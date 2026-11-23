@@ -1,0 +1,31 @@
+﻿PASS  1a connects to the real robot (20.8 s incl. scan)
+FAIL  1b first connection within 10 s (spec): 20.8 s
+PASS  1c link stays up after connecting (no false 'link lost')
+PASS  telemetry arrives and parses (compact one-packet format)
+PASS  robot reports LOCKED after power-up (state LOCKED)
+   pitch -1.3 deg, roll 74.0 deg, battery 4.07 V
+PASS  telemetry rate 10.3 lines/s (spec 10 Hz)
+PASS  i -> 'ok i' (1 ms)
+PASS  2  Walk while locked refused: 'err w locked' (180 ms)
+PASS  Home while locked refused (170 ms)
+PASS  two-packet reply arrives whole: 'err back not_available' (219 ms)
+PASS  Unlock refused until the IMU orientation is calibrated: 'err u imu_not_calibrated' (238 ms)
+PASS  command round trip 172 ms median, 176 ms worst (reply timeout 500 ms)
+PASS  burst of 4 commands: 4/4 replies arrived whole and in order
+PASS  4  E-STOP acknowledged by the robot in 148 ms (spec: act within 0.2 s)
+PASS  robot reports LIMP after E-STOP
+PASS  app: Reset available, Unlock greyed while LIMP
+PASS  Reset -> LOCKED (800 ms)
+[Warning: No nearby Bluetooth Low Energy peripheral devices with a name starting with this string detected. Try calling blelist with a
+larger 'timeout' value.] 
+PASS  reconnects to the known robot (by itself if needed) in 10.0 s and telemetry resumes
+PASS  no send attempted on a half-closed link during disconnect
+   note: Windows dropped a fresh connection 1 time(s); the app reconnected by itself each time
+19 checks, 1 failed
+
+ans =
+
+  logical
+
+   0
+

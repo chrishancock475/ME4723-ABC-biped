@@ -1,0 +1,80 @@
+﻿chassis before: volume 69.16 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-5.0,42.0] z[-31.0,31.0] mm
+Bracket screw holes M3: ok
+M3 nut pocket 1: ok (closed end at Y -2.50 mm)
+M3 nut pocket -1: ok (closed end at Y -2.50 mm)
+chassis after: volume 68.97 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-5.0,42.0] z[-31.0,31.0] mm
+material: ABS
+saved: True (err 0)
+  image chassis_revC_light_isometric.png ok
+  image chassis_revC_light_bottom.png ok
+  image chassis_revC_light_front.png ok
+  image chassis_revC_light_right.png ok
+
+  stl chassis_revC_light.stl ok
+
+saved battery drop bracket v2.SLDPRT: True (err 0)
+Platform: ok
+Flange: ok
+Struts: ok
+Flange M3 holes: ok
+Battery M3 holes (outside the struts): ok
+material: ABS
+BRACKET v2: volume 10.90 cm3, COM (0.00, -42.33, 0.00) mm | volume 10.90 cm3, solid mass 0.0 g | box x[-11.0,11.0] y[-67.0,0.1] z[-35.0,35.0] mm
+saved: True (err 0)
+  image drop_bracket_v2_isometric.png ok
+  image drop_bracket_v2_bottom.png ok
+  image drop_bracket_v2_front.png ok
+  image drop_bracket_v2_right.png ok
+
+  stl drop_bracket_v2.stl ok
+
+Countersunk M3 hole 1: ok (r 1.70 -> 3.20 mm over 1.50 mm)
+Countersunk M3 hole -1: ok (r 1.70 -> 3.20 mm over 1.50 mm)
+HOLDER v2: volume 20.18 cm3, solid mass 0.0 g | box x[-34.0,34.0] y[-19.8,0.0] z[-10.5,10.5] mm
+saved: True (err 0)
+  stl holder_screw_v2.stl ok
+
+saved M3x8 socket head screw.SLDPRT: True (err 0)
+Shank: ok
+Head: ok
+CAP SCREW: volume 0.13 cm3, solid mass 0.0 g | box x[-2.8,2.8] y[-3.0,8.0] z[-2.8,2.8] mm
+saved: True (err 0)
+  stl m3x8_cap.stl ok
+
+components before: arduino chassis revC light-1, Arduino Nano 33 IoT ABX00027-1, Arduino Nano Motor Carrier ABX00041 XT30 under-1, battery drop bracket-1, kit 18650 holder screw mount-1, M3 hex nut-1, M3 hex nut-2, M3x10 flat head screw-1, M3x12 pan head screw-1, ServoMotor 2-2, ServoMotor 2-3, ServoMotor 2-5, ServoMotor 2-6, shin and foot ch5 opt fillets-1, shin and foot ch5 opt fillets-2, thigh linkage opt-1, thigh linkage opt-2, XT30 male plug envelope-1
+deleted M3x12 pan head screw-1: True
+deleted M3 hex nut-1: True
+deleted M3 hex nut-2: True
+deleted M3x10 flat head screw-1: True
+replace battery drop bracket-1 -> battery drop bracket v2.SLDPRT: True
+replace kit 18650 holder screw mount-1 -> kit 18650 holder screw mount v2.SLDPRT: True
+added M3x8 socket head screw-1
+placed M3x8 socket head screw-1
+added M3x8 socket head screw-2
+placed M3x8 socket head screw-2
+added M3 hex nut-3
+placed M3 hex nut-3
+added M3 hex nut-4
+placed M3 hex nut-4
+added M3x10 flat head screw-2
+placed M3x10 flat head screw-2
+added M3x10 flat head screw-3
+placed M3x10 flat head screw-3
+added M3 hex nut-5
+placed M3 hex nut-5
+added M3 hex nut-6
+placed M3 hex nut-6
+components after: arduino chassis revC light-1, Arduino Nano 33 IoT ABX00027-1, Arduino Nano Motor Carrier ABX00041 XT30 under-1, battery drop bracket v2-1, kit 18650 holder screw mount v2-1, M3 hex nut-3, M3 hex nut-4, M3 hex nut-5, M3 hex nut-6, M3x10 flat head screw-2, M3x10 flat head screw-3, M3x8 socket head screw-1, M3x8 socket head screw-2, ServoMotor 2-2, ServoMotor 2-3, ServoMotor 2-5, ServoMotor 2-6, shin and foot ch5 opt fillets-1, shin and foot ch5 opt fillets-2, thigh linkage opt-1, thigh linkage opt-2, XT30 male plug envelope-1
+mate errors/warnings: 0
+
+interferences: 4
+  shin and foot ch5 opt fillets-1 <-> shin and foot ch5 opt fillets-2  volume 6.617 cm3  bbox mm X 667.7..708.0 Y 710.6..716.0 Z 1278.4..1320.7
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> XT30 male plug envelope-1  volume 0.276 cm3  bbox mm X 648.1..653.4 Y 875.9..880.9 Z 1285.8..1296.2
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 901.9..902.3 Z 1305.2..1307.1
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 901.9..902.3 Z 1307.8..1309.6
+
+saved: True (err 0)
+  stl arduino chassis revC light (print 1).stl ok
+
+  stl battery drop bracket v2 (print 1).stl ok
+

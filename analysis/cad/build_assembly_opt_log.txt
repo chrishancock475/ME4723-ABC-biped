@@ -1,0 +1,17 @@
+﻿replace thigh linkage-1 -> thigh linkage opt.SLDPRT: True
+replace shin and foot linkage ch2-1 -> shin and foot ch4 opt.SLDPRT: True
+suppressed ServoMotor 2-4: True
+added kit Nano Motor Carrier (simplified)-1
+added kit Nano 33 IoT (simplified)-1
+added kit 18650 in holder (simplified)-1
+mate errors/warnings: 0
+
+interferences: 1
+  shin and foot ch4 opt-1 <-> shin and foot ch4 opt-2  volume 6.648 cm3
+
+  image assembly_opt_abs_isometric.png ok
+  image assembly_opt_abs_bottom.png ok
+  image assembly_opt_abs_front.png ok
+  image assembly_opt_abs_right.png ok
+
+saved walker assy opt ABS.SLDASM: True (err 0)

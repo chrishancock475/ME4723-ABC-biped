@@ -1,0 +1,47 @@
+﻿saved battery drop bracket.SLDPRT: True (err 0)
+Platform: ok
+Flange: ok
+Struts: ok
+M3 holes: ok
+material: ABS
+BRACKET: volume 11.01 cm3, COM (0.00, -42.40, 0.00) mm | volume 11.01 cm3, solid mass 0.0 g | box x[-11.0,11.0] y[-67.0,0.1] z[-35.0,35.0] mm
+saved: True (err 0)
+  image drop_bracket_isometric.png ok
+  image drop_bracket_bottom.png ok
+  image drop_bracket_front.png ok
+  image drop_bracket_right.png ok
+
+  stl drop_bracket.stl ok
+
+saved M3x12 pan head screw.SLDPRT: True (err 0)
+Shank: ok
+Head: ok
+PAN SCREW: volume 0.14 cm3, solid mass 0.0 g | box x[-2.8,2.8] y[-12.0,2.5] z[-2.8,2.8] mm
+saved: True (err 0)
+chassis origin (687.859, 882.472, 1303.230) mm
+added battery drop bracket-1
+placed battery drop bracket-1
+placed kit 18650 holder screw mount-1
+placed M3x10 flat head screw-1
+placed M3 hex nut-1
+added M3x12 pan head screw-1
+placed M3x12 pan head screw-1
+added M3 hex nut-2
+placed M3 hex nut-2
+holder base top Y 810.5 (battery centre about 800.6, 110.0 mm below the hip); platform top 813.5; lower screw tip 819.0; upper nut 872.1..874.5, upper screw tip 870.5
+mate errors/warnings: 0
+
+interferences: 3
+  shin and foot ch5 opt fillets-1 <-> shin and foot ch5 opt fillets-2  volume 6.617 cm3  bbox mm X 667.7..708.0 Y 710.6..716.0 Z 1278.4..1320.7
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 901.9..902.3 Z 1307.8..1309.6
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 901.9..902.3 Z 1305.2..1307.1
+
+  image assembly_revD_isometric.png ok
+  image assembly_revD_bottom.png ok
+  image assembly_revD_front.png ok
+  image assembly_revD_right.png ok
+
+saved walker assy revD.SLDASM: True (err 0)
+  stl battery drop bracket (print 1).stl ok
+
+team folder newest file: before 10/27/2026 22:33:04, after 10/27/2026 22:33:04

@@ -1,0 +1,380 @@
+classdef SimLink < handle
+    % SIMLINK  Simulated robot with the same interface as BleLink and the same protocol and rules as the walker
+    %   firmware (lock / unlock, keep-alive timeout, home, ok / err replies, events, 10 Hz telemetry).
+    %   Used to try the app without hardware: biped_controller('sim'), and by tests/test_controller.m.
+    %   Timing is simplified (start ramp 1 s, a stop takes 0.8-2.4 s, going home about 2.5 s).
+    properties
+        LineFcn = []
+        Name = "ABC-Biped (simulated)"
+        Rssi = -55
+        Batt = 3.95          % battery voltage [V]; set below 3.5 to see the warning
+        Mute = false         % true: the robot ignores commands (tests the "no reply" display)
+        KeepAliveTimeout = 3.0
+        RebootS = 3.0        % firmware update: time the robot is away (rewriting its program + start-up)
+    end
+    properties (SetAccess = private)
+        % the "running program" (firmware Ota.h: ver reports its size and CRC)
+        FwName = "biped_walker_pid"
+        FwSize = 116996
+        FwCrc = 305419896    % 0x12345678
+        FwBuild = "Nov 16 2026 21:00:00"
+        Updates = 0          % firmware updates applied
+    end
+    properties (SetAccess = private)
+        State = "HOLD"       % HOLD / RUN / FALLEN / LIMP (as the firmware's RobotState)
+        Mode = "STAND"       % STAND / START / WALK / STOP (gait clock)
+        Locked = true
+        AtHome = true
+        Homing = false
+        Powered = true(1, 4) % servos powered [lh lk rh rk] (center <joint> / sa power them one at a time, the rest limp)
+        MotorDeg = zeros(1, 4) % manual motor mode: each servo's angle from mid travel [deg] (center = 0, sa <joint> <deg>)
+    end
+    properties (Access = private)
+        conn = false
+        tmr = []
+        t0
+        modeT = 0
+        stopDur = 1
+        lastRx = 0
+        armed = false
+        lastTele = 0
+        walkReq = false
+        centering = false
+        queue = strings(0)
+        % control constants, as the PID firmware's Params.h table (subset of ranges)
+        pNames = ["kp_h" "kp_k" "ki_h" "ki_k" "kd_h" "kd_k" "i_max" "out_max" "legs" "fade" "fall_p" "fall_r" "fall_t" ...
+                  "acc_tau" "zero0" "zero1" "zero2" "zero3" "ori" "batt_k" "ka_ms" "con_lh" "con_lk" "con_rh" "con_rk"]
+        pDef = [-0.100845 0.000486 -0.0036 -0.0034 -0.1035 0.1883 10 25 0 0.5 45 35 0.06 1 1361 2000 1639 1000 0 236 3000 1 2 3 4]
+        pLo  = [-5 -5 -5 -5 -5 -5 0 0 0 0.05 5 5 0.005 0.05 600 600 600 600 0 50 1000 1 1 1 1]
+        pHi  = [5 5 5 5 5 5 45 45 1 5 90 90 1 20 2400 2400 2400 2400 1 1000 30000 4 4 4 4]
+        pLive = [true(1, 14) false(1, 5) true true false(1, 4)]
+        pVal
+        pSaved = []          % [] = nothing saved in "flash"
+        pDirty = false
+        % firmware update (as Ota.h)
+        ota = struct('st', "idle", 'cs', 0, 'rs', 0, 'cc', 0, 'rc', 0, 'buf', zeros(1, 0, 'uint8'), 'fail', "", 'last', 0)
+        awayUntil = -inf     % restarting after an update: not reachable until then
+        applyAt = inf        % 'ota apply' accepted: restart at this time
+    end
+
+    methods
+        function obj = SimLink()
+            obj.t0 = tic; obj.pVal = obj.pDef;
+            obj.tmr = timer('ExecutionMode', 'fixedSpacing', 'Period', 0.05, 'BusyMode', 'drop', ...
+                            'TimerFcn', @(~, ~) obj.step(), 'Name', 'biped-sim');
+            start(obj.tmr);          % the robot runs whether or not the PC is connected
+        end
+        function connect(obj, ~)
+            if obj.now() < obj.awayUntil, error('biped:notFound', 'Robot "%s" not found (restarting).', obj.Name); end
+            obj.conn = true; obj.lastRx = obj.now();
+        end
+        function writeData(obj, bytes)
+            % data characteristic (firmware update): 4-byte offset + data, as Remote.h / Ota.h
+            if ~obj.conn, error('biped:notConnected', 'not connected'); end
+            o = obj.ota; bytes = uint8(bytes(:)');
+            if o.st ~= "receiving" || o.fail ~= "" || numel(bytes) < 5, return, end
+            o.last = obj.now();
+            off = double(typecast(bytes(1:4), 'uint32')); d = bytes(5:end); got = numel(o.buf);
+            if off + numel(d) <= got, obj.ota = o; return, end
+            if off ~= got, o.fail = "gap"; obj.ota = o; return, end
+            if got + numel(d) > o.cs, o.fail = "too_long"; obj.ota = o; return, end
+            o.buf = [o.buf d]; obj.ota = o;
+        end
+        function disconnect(obj)
+            obj.conn = false;
+            if obj.armed, obj.lockRobot("link lost"); end
+        end
+        function tf = isConnected(obj), tf = obj.conn; end
+        function send(obj, line)
+            if ~obj.conn, error('biped:notConnected', 'not connected'); end
+            obj.lastRx = obj.now();
+            if obj.Mute, return; end
+            obj.queue(end + 1) = string(strtrim(line));      % handled on the next tick, like a radio delay
+        end
+        function delete(obj)
+            if ~isempty(obj.tmr) && isvalid(obj.tmr), stop(obj.tmr); delete(obj.tmr); end
+        end
+
+        % ---- test hooks
+        function dropLink(obj)          % the radio link breaks
+            obj.conn = false;
+            if obj.armed, obj.lockRobot("link lost"); end
+        end
+        function fall(obj)              % the robot tips over
+            obj.State = "FALLEN"; obj.Mode = "STAND"; obj.walkReq = false; obj.Homing = false;
+            obj.lockRobot("fall"); obj.emit("ev fallen");
+        end
+        function setAtHome(obj, tf), obj.AtHome = tf; end
+        function restart(obj)            % power cycle: control constants from "flash" if saved, else config.h
+            if isempty(obj.pSaved), obj.pVal = obj.pDef; else, obj.pVal = obj.pSaved; end
+            obj.pDirty = false; obj.State = "HOLD"; obj.Mode = "STAND"; obj.Locked = true; obj.armed = false;
+        end
+        function v = param(obj, name), v = obj.pVal(obj.pNames == name); end
+    end
+
+    methods (Access = private)
+        function t = now(obj), t = toc(obj.t0); end
+
+        function emit(obj, line)
+            if obj.conn && ~isempty(obj.LineFcn), obj.LineFcn(char(line)); end
+        end
+        function reply(obj, ok, cmd, why)
+            if ok, obj.emit("ok " + cmd); else, obj.emit("err " + cmd + " " + why); end
+        end
+        function lockRobot(obj, why)
+            was = obj.Locked; obj.walkReq = false; obj.Locked = true; obj.armed = false;
+            if ~was, obj.emit("ev locked " + why); end
+        end
+        function w = stateWord(obj)
+            switch obj.State
+                case "FALLEN", w = "fallen"; case "LIMP", w = "limp"; case "HOLD", w = "holding"; otherwise, w = "running";
+            end
+        end
+        function s = teleState(obj)
+            switch obj.State
+                case "FALLEN", s = "FALLEN"; return
+                case "LIMP", s = "LIMP"; return
+                case "HOLD", if obj.Locked, s = "LOCKED"; else, s = "HOLD"; end, return
+                case "CAL", s = "CAL"; return
+            end
+            if obj.Homing && obj.Mode ~= "STAND", s = "HOMING"; return, end
+            switch obj.Mode
+                case "STAND", if obj.Locked, s = "LOCKED"; else, s = "STANDING"; end
+                case "START", s = "STARTING";
+                case "WALK",  s = "WALKING";
+                otherwise,    s = "STOPPING";
+            end
+        end
+
+        function handle(obj, c)
+            t = obj.now(); lc = lower(c);
+            if obj.paramCmd(lc), return, end
+            if obj.otaCmd(lc), return, end
+            switch lc
+                case "w"
+                    if obj.Locked, obj.reply(false, "w", "locked");
+                    elseif obj.State ~= "RUN", obj.reply(false, "w", obj.stateWord());
+                    else
+                        obj.Homing = false; obj.walkReq = true;
+                        if obj.Mode == "STAND", obj.Mode = "START"; obj.modeT = t; end
+                        obj.reply(true, "w", "");
+                    end
+                case "s"
+                    obj.walkReq = false; obj.reply(true, "s", "");
+                case "b"
+                    if obj.Locked, obj.reply(false, "b", "locked");
+                    else, if obj.State == "HOLD", obj.State = "RUN"; end, obj.reply(true, "b", ""); end
+                case "u"
+                    if any(obj.State == ["FALLEN" "LIMP"]), obj.reply(false, "u", "reset_first");
+                    elseif obj.ota.st ~= "idle", obj.reply(false, "u", "updating");
+                    else
+                        if obj.State == "HOLD", obj.State = "RUN"; obj.walkReq = false; end
+                        obj.Locked = false; obj.armed = true; obj.lastRx = t; obj.reply(true, "u", "");
+                    end
+                case "l"
+                    obj.lockRobot("lock command"); obj.reply(true, "l", "");
+                case "k"
+                    obj.reply(true, "k", "");
+                case "home"
+                    if obj.Locked, obj.reply(false, "home", "locked");
+                    elseif obj.State ~= "RUN", obj.reply(false, "home", obj.stateWord());
+                    elseif obj.Mode ~= "STAND", obj.reply(false, "home", "moving");
+                    elseif obj.AtHome, obj.reply(true, "home", ""); obj.emit("ev home_done");
+                    else
+                        obj.Homing = true; obj.walkReq = false; obj.Mode = "START"; obj.modeT = t; obj.reply(true, "home", "");
+                    end
+                case "back"
+                    obj.reply(false, "back", "not_available");
+                case "h"
+                    if any(obj.State == ["RUN" "CAL"]), obj.walkReq = false; obj.State = "HOLD"; obj.Mode = "STAND"; obj.Powered = true(1, 4); end
+                    obj.reply(true, "h", "");
+                case {"x", "estop", "limp"}
+                    obj.State = "LIMP"; obj.Mode = "STAND"; obj.walkReq = false; obj.Homing = false; obj.Powered = false(1, 4);
+                    obj.lockRobot("emergency stop"); obj.reply(true, "x", "");
+                case "r"
+                    if any(obj.State == ["FALLEN" "LIMP"])
+                        obj.State = "HOLD"; obj.Locked = true; obj.armed = false; obj.AtHome = true; obj.Powered = true(1, 4); obj.reply(true, "r", "");
+                    else, obj.reply(false, "r", "not_fallen"); end
+                case "i"
+                    obj.reply(true, "i", "");
+                otherwise
+                    obj.reply(false, string(strtok(lc)), "unknown");
+            end
+        end
+
+        function tf = paramCmd(obj, lc)
+            % plist / pget / pset / psave / pload / pdef, with the firmware's rules
+            parts = split(strtrim(lc)); w = parts(1); tf = true;
+            line = @(i) sprintf('pv %s %.6g', obj.pNames(i), obj.pVal(i));
+            idx = @(nm) find(obj.pNames == nm, 1);
+            switch w
+                case "plist"
+                    obj.reply(true, "plist", "");
+                    for i = 1:numel(obj.pNames), obj.emit(line(i)); end
+                    obj.emit(sprintf('pend %d %s', numel(obj.pNames), string(ternary(obj.pDirty, 'unsaved', 'saved'))));
+                case "pget"
+                    i = []; if numel(parts) >= 2, i = idx(parts(2)); end
+                    if isempty(i), obj.reply(false, "pget", "unknown_name"); else, obj.emit(line(i)); obj.reply(true, "pget", ""); end
+                case "pset"
+                    i = []; if numel(parts) >= 3, i = idx(parts(2)); end
+                    if isempty(i), obj.reply(false, "pset", "unknown_name"); return, end
+                    if ~obj.pLive(i) && obj.State == "RUN", obj.reply(false, "pset", "balancing_hold_first"); return, end
+                    if startsWith(obj.pNames(i), "con_"), obj.reply(false, "pset", "use_map_command"); return, end
+                    v = str2double(parts(3));
+                    if isnan(v) || v < obj.pLo(i) || v > obj.pHi(i), obj.reply(false, "pset", "out_of_range"); return, end
+                    obj.pVal(i) = v; obj.pDirty = true; obj.emit(line(i)); obj.reply(true, "pset", "");
+                case "psave"
+                    if ~obj.Locked || obj.Mode ~= "STAND", obj.reply(false, "psave", "lock_first"); return, end
+                    obj.pSaved = obj.pVal; obj.pDirty = false;
+                    obj.emit(sprintf('saved %d values in flash: they replace config.h at every start-up', numel(obj.pVal))); obj.reply(true, "psave", "");
+                case "pload"
+                    if obj.State == "RUN", obj.reply(false, "pload", "balancing_hold_first"); return, end
+                    if isempty(obj.pSaved), obj.reply(false, "pload", "nothing_saved"); return, end
+                    obj.pVal = obj.pSaved; obj.pDirty = false; obj.reply(true, "pload", "");
+                case "pdef"
+                    if obj.State == "RUN", obj.reply(false, "pdef", "balancing_hold_first"); return, end
+                    obj.pVal = obj.pDef; obj.pDirty = true; obj.reply(true, "pdef", "");
+                case "map"
+                    codes = ["lh" "lk" "rh" "rk"]; ci = find(obj.pNames == "con_lh") + (0:3);
+                    if numel(parts) == 1
+                        obj.emit(sprintf('map: left hip C%d, left knee C%d, right hip C%d, right knee C%d', obj.pVal(ci))); obj.reply(true, "map", ""); return
+                    end
+                    j = []; if numel(parts) == 3, j = find(codes == parts(2), 1); end
+                    k = str2double(parts(end));
+                    if isempty(j) || ~ismember(k, 1:4), obj.reply(false, "map", "usage"); return, end
+                    if obj.State == "RUN", obj.reply(false, "map", "balancing_hold_first"); return, end
+                    old = obj.pVal(ci(j)); other = ci(obj.pVal(ci) == k); obj.pVal(other) = old; obj.pVal(ci(j)) = k; obj.pDirty = true;
+                    obj.emit(sprintf('map: left hip C%d, left knee C%d, right hip C%d, right knee C%d', obj.pVal(ci))); obj.reply(true, "map", "");
+                case "sa"
+                    codes = ["lh" "lk" "rh" "rk"];
+                    j = []; if numel(parts) == 3, j = find(codes == parts(2), 1); end
+                    d = NaN; if numel(parts) == 3, d = str2double(parts(3)); end
+                    if isempty(j) || isnan(d), obj.reply(false, "sa", "usage"); return, end
+                    if obj.State == "RUN" && obj.Mode ~= "STAND", obj.reply(false, "sa", "moving"); return, end
+                    if ~(obj.State == "CAL" && obj.centering), obj.Powered = false(1, 4); obj.MotorDeg = zeros(1, 4); obj.lockRobot("manual motor control"); end
+                    obj.Powered(j) = true; obj.MotorDeg(j) = max(-85.5, min(85.5, d));
+                    obj.State = "CAL"; obj.centering = true; obj.walkReq = false;
+                    obj.reply(true, "sa", "");
+                case {"center", "centre"}
+                    if obj.State == "RUN" && obj.Mode ~= "STAND", obj.reply(false, "center", "moving"); return, end
+                    codes = ["lh" "lk" "rh" "rk"]; names = ["left hip" "left knee" "right hip" "right knee"];
+                    j = []; if numel(parts) >= 2, j = find(codes == strjoin(parts(2:end), ""), 1); if isempty(j), j = find(strrep(names, " ", "") == strjoin(parts(2:end), ""), 1); end, end
+                    if numel(parts) >= 2 && isempty(j) && parts(2) ~= "all", obj.reply(false, "center", "usage"); return, end
+                    if isempty(j), obj.Powered = true(1, 4); obj.MotorDeg = zeros(1, 4);
+                    elseif obj.State == "CAL" && obj.centering, obj.Powered(j) = true; obj.MotorDeg(j) = 0;
+                    else, obj.Powered = false(1, 4); obj.Powered(j) = true; obj.MotorDeg = zeros(1, 4); end
+                    obj.State = "CAL"; obj.centering = true; obj.walkReq = false; obj.lockRobot("centering");
+                    if isempty(j)
+                        obj.emit("CENTER: every servo at the middle of its travel (1500 us). Fit each leg fully extended (straight down) now.");
+                    else
+                        obj.emit("CENTER " + names(j) + sprintf(" on C%d", obj.pVal(find(obj.pNames == "con_" + codes(j), 1))) + ...
+                                 ": 1500 us. Centred: " + strjoin(names(obj.Powered), ", ") + "; the others are limp. h leaves.");
+                    end
+                    obj.reply(true, "center", "");
+                otherwise
+                    tf = false;
+            end
+        end
+        function tf = otaCmd(obj, lc)
+            % ver | ota | ota begin <csize> <rawsize> <ccrc> <rawcrc> (hex) | ota end | ota apply | ota abort (Ota.h rules)
+            parts = split(strtrim(lc)); w = parts(1); tf = true;
+            if w == "ver"
+                obj.emit(sprintf('ver %s %d %08x %s', obj.FwName, obj.FwSize, obj.FwCrc, obj.FwBuild)); obj.reply(true, "ver", ""); return
+            end
+            if w ~= "ota", tf = false; return, end
+            sub = "status"; if numel(parts) >= 2, sub = parts(2); end
+            o = obj.ota; safe = obj.Locked && obj.Mode == "STAND";
+            switch sub
+                case "status"
+                    obj.emit(sprintf('ota %s %d/%d', o.st, numel(o.buf), o.cs)); obj.reply(true, "ota", "");
+                case "begin"
+                    if ~safe, obj.reply(false, "ota", "lock_first"); return, end
+                    if numel(parts) < 6, obj.reply(false, "ota", "usage"); return, end
+                    v = hex2dec(parts(3:6))'; cs = v(1); rs = v(2);
+                    if cs < 16 || rs < 1024, obj.reply(false, "ota", "usage"); return, end
+                    base = floor((hex2dec('3FE00') - cs)/256)*256;
+                    imgEnd = hex2dec('2000') + obj.FwSize;
+                    if cs >= hex2dec('3FE00') || base < ceil(imgEnd/256)*256 || hex2dec('2000') + rs > base
+                        obj.reply(false, "ota", "too_big"); return
+                    end
+                    obj.ota = struct('st', "receiving", 'cs', cs, 'rs', rs, 'cc', v(3), 'rc', v(4), 'buf', zeros(1, 0, 'uint8'), 'fail', "", 'last', obj.now());
+                    obj.emit(sprintf('ota receiving %d bytes at 0x%x', cs, base)); obj.reply(true, "ota", "");
+                case "end"
+                    if o.st == "ready", obj.reply(true, "ota", ""); return, end
+                    if o.st ~= "receiving", obj.reply(false, "ota", "not_started"); return, end
+                    if o.fail ~= "", obj.ota.st = "idle"; obj.reply(false, "ota", o.fail); return, end
+                    if numel(o.buf) ~= o.cs, obj.reply(false, "ota", sprintf('short_%d', numel(o.buf))); return, end
+                    if biped.crc32(o.buf) ~= o.cc, obj.ota.st = "idle"; obj.reply(false, "ota", "bad_crc"); return, end
+                    try, raw = biped.lzssUnpack(o.buf, o.rs); catch, raw = []; end
+                    if numel(raw) ~= o.rs || biped.crc32(raw) ~= o.rc, obj.ota.st = "idle"; obj.reply(false, "ota", "bad_image"); return, end
+                    vt = double(typecast(raw(1:8), 'uint32'));
+                    if vt(1) < hex2dec('20000000') || vt(1) > hex2dec('20008000') || mod(vt(2), 2) ~= 1 || vt(2) < hex2dec('2000') || vt(2) >= hex2dec('2000') + o.rs
+                        obj.ota.st = "idle"; obj.reply(false, "ota", "not_a_program"); return
+                    end
+                    obj.ota.st = "ready"; obj.emit("ota ready"); obj.reply(true, "ota", "");
+                case "apply"
+                    if o.st ~= "ready", obj.reply(false, "ota", "not_ready"); return, end
+                    if ~safe, obj.reply(false, "ota", "lock_first"); return, end
+                    obj.emit("ota applying: restarting with the new firmware"); obj.reply(true, "ota", "");
+                    obj.applyAt = obj.now() + 0.5;
+                case "abort"
+                    obj.ota.st = "idle"; obj.reply(true, "ota", "");
+                otherwise
+                    obj.reply(false, "ota", "usage");
+            end
+        end
+        function applyUpdate(obj)
+            % the program is rewritten and the robot restarts: link drops, control constants are KEPT (saved ones load)
+            o = obj.ota; obj.applyAt = inf;
+            obj.FwSize = o.rs; obj.FwCrc = o.rc; obj.FwBuild = string(datetime('now', 'Format', 'MMM dd yyyy HH:mm:ss'));
+            obj.Updates = obj.Updates + 1;
+            obj.ota.st = "idle"; obj.ota.buf = zeros(1, 0, 'uint8');
+            obj.conn = false; obj.awayUntil = obj.now() + obj.RebootS;
+            obj.restart();
+        end
+
+        function step(obj)
+            try
+                t = obj.now();
+                if t >= obj.applyAt, obj.applyUpdate(); end
+                if obj.ota.st == "receiving" && t - obj.ota.last > 30, obj.ota.st = "idle"; end
+                while ~isempty(obj.queue)
+                    c = obj.queue(1); obj.queue(1) = []; obj.handle(c);
+                end
+                if ~obj.Locked && obj.armed && t - obj.lastRx > obj.KeepAliveTimeout, obj.lockRobot("no keep-alive"); end
+                switch obj.Mode
+                    case "START"
+                        if t - obj.modeT > 1.0, obj.Mode = "WALK"; obj.modeT = t; end
+                    case "WALK"
+                        if ~obj.walkReq
+                            obj.Mode = "STOP"; obj.modeT = t;
+                            if obj.Homing, obj.stopDur = 1.5; else, obj.stopDur = 0.8 + 1.6*rand; end
+                        end
+                    case "STOP"
+                        if t - obj.modeT > obj.stopDur
+                            obj.Mode = "STAND";
+                            if obj.Homing, obj.AtHome = true; obj.Homing = false; obj.emit("ev home_done");
+                            else, obj.AtHome = rand < 0.5; end
+                        end
+                end
+                if obj.conn && t - obj.lastTele >= 0.1
+                    obj.lastTele = t;
+                    moving = any(obj.Mode == ["START" "WALK" "STOP"]);
+                    amp = 1 + 9*moving;
+                    pitch = amp*sin(2*pi*t/1.6) + 0.3*randn; roll = 0.6*amp*sin(2*pi*t/3.2) + 0.3*randn;
+                    if obj.State == "FALLEN", pitch = -78; roll = 20; end
+                    % compact one-packet form, as the firmware sends it
+                    st = obj.teleState(); codes = struct('STARTING', 'A', 'STOPPING', 'P', 'LIMP', 'X', 'HOLD', 'O');
+                    if isfield(codes, st), c = codes.(st); else, c = extractBefore(st, 2); end
+                    obj.emit(sprintf('T%s%d,%d,%d,%d', c, obj.Locked, round(10*pitch), round(10*roll), round(100*obj.Batt)));
+                end
+            catch err
+                fprintf(2, 'SimLink: %s\n', err.message);
+            end
+        end
+    end
+end
+
+function v = ternary(c, a, b)
+    if c, v = a; else, v = b; end
+end

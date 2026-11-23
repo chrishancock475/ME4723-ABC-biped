@@ -1,0 +1,69 @@
+﻿PASS  1  connects and shows the robot LOCKED after power-up
+PASS  2a locked: Walk and Home greyed out, Unlock available
+PASS  2b Walk while locked is refused by the robot: 'err w locked'
+PASS  3a Unlock -> STANDING, unlocked
+PASS  3b unlocked: Walk / Home available, Unlock greyed
+PASS  3c Walk -> STARTING then WALKING
+PASS  3d Walk confirmed with 'ok w' (last reply: ok w)
+PASS  3e Stop -> finishes the step and STANDING
+PASS  3f Home -> HOMING, then STANDING with 'ev home_done'
+PASS  3g Home when already home: confirmed at once
+PASS  3h Back up is hidden and refused (stretch goal)
+PASS  4a E-STOP -> LIMP and LOCKED (shown after 0.06 s; the robot acts on receipt)
+PASS  4b after E-STOP only Reset / Stop / E-STOP are available
+PASS  4c Reset -> LOCKED in the home pose
+PASS  5a link lost while walking: app shows NOT CONNECTED, robot stops and locks
+PASS  5b app reconnects by itself and shows the robot LOCKED
+PASS  5c (robot rule) unlocked by the PC
+PASS  5d (robot rule) no keep-alive for 3 s -> locks itself (still unlocked at 2.3 s, locked at 3.8 s)
+PASS  5e the app's 1 s keep-alive keeps an idle unlocked robot unlocked for 4 s
+PASS  8a battery 3.40 V shown in the warning colour
+PASS  8b battery 3.90 V shown normally
+PASS  no reply within 0.5 s is shown as 'no reply'
+PASS  6  a fall shows FALLEN, LOCKED, Reset available
+PASS  6b Reset after the fall -> LOCKED
+PASS  T1 Tuning window reads every control constant from the robot (25 values, 25 table rows, status 'saved')
+PASS  T2 values arrive exactly (kp_h -0.100845)
+PASS  T3 edits are marked 'not sent' until the robot confirms them
+PASS  T4 Send changes -> the robot takes both values and confirms them (edited left: 0, kp_h -0.125, fall_p 50, robot kp_h -0.125)
+PASS  T5 shown as changed-but-not-saved
+PASS  T6 out-of-range value refused by the robot, old value kept
+PASS  T7 Save refused while unlocked ('lock first')
+PASS  T8 Save on robot while locked -> 'ok psave', shown as saved
+PASS  T9 after a power cycle the robot starts with the saved values
+PASS  T10 config.h values -> the robot's defaults, not saved
+PASS  T11 Undo to saved -> back to the saved values
+PASS  T12 Export writes the config.h lines (17 lines)
+PASS  T13 calibration command box sends the command, no false 'no reply'
+PASS  W1 wiring drop-downs show the robot's map (C1-C4)
+PASS  W2 Apply wiring: left hip -> C3, right hip -> C1 on the robot, read back into the drop-downs
+PASS  W3 the robot's new map is printed in the log
+PASS  W4 two joints on one connector: refused in the app, nothing sent
+PASS  W5 pset of a connector is refused (map keeps the wiring valid)
+PASS  W6 Center servos -> CAL (servos at mid travel), robot locked
+PASS  W7 Leave -> back to the standing pose, LOCKED
+PASS  W9 Center Right hip -> only that servo powered at mid travel (on its mapped connector C1), the others limp
+PASS  W10 Center Left knee next -> right hip stays centred, left knee joins it
+PASS  W11 center with an unknown joint is refused
+PASS  W12 Leave after centring one by one -> every servo powered again, LOCKED
+PASS  W8 Export includes the wiring (JOINT_CONNECTOR)
+PASS  F1 ver: the robot reports its program (name, size, CRC, build)
+PASS  F2 an update is refused while the robot is unlocked
+PASS  F3 update installs the program, the robot restarts and reports it (ver biped_walker_pid 110000 9d3392cf Nov 20 2026 14:11:29; 6 s, 110000 -> 42802 bytes)
+PASS  F4 after the update: reconnected, LOCKED, saved control constants kept
+PASS  F5 a corrupted transfer is rejected (bad_crc); the old program keeps running
+PASS  F6 a program too big for the update area is refused (too_big)
+PASS  F7 a file that is not a program (bad vector table) is rejected (not_a_program)
+PASS  F8 a missing piece is detected (err ota gap); nothing is installed
+PASS  E-STOP button fully visible (320 x 64 px at y 241 in a 640 px window)
+PASS  keys: Esc = E-STOP
+PASS  7  session log written (558 lines: commands, replies, telemetry)
+PASS  real BLE link with no robot / radio: reports 'not connected' cleanly
+61 checks, 0 failed
+
+ans =
+
+  logical
+
+   1
+

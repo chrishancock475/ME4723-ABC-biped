@@ -1,0 +1,1 @@
+push_side_s fell=0 at   NaN s | steps 12 | hip x  757 mm | pitch -28.5..27.6 deg | |yaw| max 52.0 | |roll| max  0.6

@@ -1,0 +1,36 @@
+﻿placed Arduino Nano Motor Carrier ABX00041-1
+placed Arduino Nano 33 IoT ABX00027-1
+placed kit 18650 in holder (simplified)-1
+carrier component face Y = 886.1 mm (board sits on the ledge at 884.5), Nano component face Y = 899.5 mm, battery holder bottom Y = 857.1 mm
+mate errors/warnings: 0
+
+interferences: 22
+  shin and foot ch5 opt fillets-1 <-> shin and foot ch5 opt fillets-2  volume 6.617 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.047 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.046 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.031 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.031 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.031 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.031 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.031 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.031 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.031 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.022 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.022 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.020 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.020 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.020 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.020 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.020 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.020 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.008 cm3
+  arduino chassis-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.008 cm3
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3
+
+  image assembly_opt_abs_isometric.png ok
+  image assembly_opt_abs_bottom.png ok
+  image assembly_opt_abs_front.png ok
+  image assembly_opt_abs_right.png ok
+
+saved walker assy opt ABS.SLDASM: True (err 0)

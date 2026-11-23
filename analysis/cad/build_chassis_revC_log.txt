@@ -1,0 +1,64 @@
+﻿PAD_TOP = 6 mm (team pads: 2.0 mm)
+chassis before: volume 86.14 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-5.0,42.0] z[-31.0,31.0] mm
+Standoffs raised: ok
+Standoff holes M2.5: ok
+Battery screw hole M3: ok
+material: ABS
+CHASSIS revC: volume 86.69 cm3, COM (0.00, 12.85, 0.19) mm | volume 86.69 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-5.0,42.0] z[-31.0,31.0] mm
+saved: True (err 0)
+  image chassis_revC_isometric.png ok
+  image chassis_revC_bottom.png ok
+  image chassis_revC_front.png ok
+  image chassis_revC_right.png ok
+
+  stl chassis_revC.stl ok
+
+saved kit 18650 holder screw mount.SLDPRT: True (err 0)
+Base: ok
+End walls: ok
+18650 cell: ok
+Countersunk M3 hole: ok (r 1.70 -> 3.20 mm over 1.50 mm)
+HOLDER: volume 20.24 cm3, solid mass 0.0 g | box x[-34.0,34.0] y[-19.8,0.0] z[-10.5,10.5] mm
+saved: True (err 0)
+  image holder_screw_isometric.png ok
+  image holder_screw_bottom.png ok
+  image holder_screw_front.png ok
+  image holder_screw_right.png ok
+
+saved M3x10 flat head screw.SLDPRT: True (err 0)
+Head: ok (r 3.00 -> 1.50 mm over 1.50 mm)
+Shank: ok
+SCREW: volume 0.08 cm3, solid mass 0.0 g | box x[-3.0,3.0] y[0.0,10.0] z[-3.0,3.0] mm
+saved: True (err 0)
+saved M3 hex nut.SLDPRT: True (err 0)
+Hex: ok
+Bore: ok
+NUT: volume 0.05 cm3, solid mass 0.0 g | box x[-3.2,3.2] y[-0.1,2.4] z[-2.7,2.7] mm
+saved: True (err 0)
+replace arduino chassis revB board inside-1 -> arduino chassis revC battery screw.SLDPRT: True
+replace kit 18650 in holder (simplified)-1 -> kit 18650 holder screw mount.SLDPRT: True
+chassis origin in the assembly: (687.859, 882.472, 1303.230) mm, rotation [1.000 0.000 0.000; 0.000 1.000 0.000; 0.000 0.000 1.000]
+placed Arduino Nano Motor Carrier ABX00041-1
+placed Arduino Nano 33 IoT ABX00027-1
+placed kit 18650 holder screw mount-1
+added M3x10 flat head screw-1
+placed M3x10 flat head screw-1
+added M3 hex nut-1
+placed M3 hex nut-1
+board bottom on the standoffs at Y 888.472489819894 mm (pin tails to 884.072489819894); floor top 882.472489819894; nut top 884.872489819894; screw tip 885.972489819894
+mate errors/warnings: 0
+
+interferences: 3
+  shin and foot ch5 opt fillets-1 <-> shin and foot ch5 opt fillets-2  volume 6.617 cm3  bbox mm X 667.7..708.0 Y 710.6..716.0 Z 1278.4..1320.7
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 901.9..902.3 Z 1307.8..1309.6
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 901.9..902.3 Z 1305.2..1307.1
+
+  image assembly_revC_isometric.png ok
+  image assembly_revC_bottom.png ok
+  image assembly_revC_front.png ok
+  image assembly_revC_right.png ok
+
+saved walker assy revC battery screw.SLDASM: True (err 0)
+  stl arduino chassis revC battery screw (print 1).stl ok
+
+team folder newest file: before 10/27/2026 22:33:04, after 10/27/2026 22:33:04

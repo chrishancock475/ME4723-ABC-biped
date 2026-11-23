@@ -1,0 +1,21 @@
+﻿saved kit Nano Motor Carrier (simplified).SLDPRT: True (err 0)
+Board: ok
+Nano headers: ok
+CARRIER: volume 8.02 cm3, solid mass 0.0 g | box x[-40.0,40.0] y[-8.5,1.6] z[-25.0,25.0] mm
+saved: True (err 0)
+  stl kit_motor_carrier.stl ok
+
+saved kit Nano 33 IoT (simplified).SLDPRT: True (err 0)
+Board: ok
+Module: ok
+NANO: volume 1.69 cm3, solid mass 0.0 g | box x[-22.5,22.5] y[-2.0,1.6] z[-9.0,9.0] mm
+saved: True (err 0)
+  stl kit_nano33iot.stl ok
+
+saved kit 18650 in holder (simplified).SLDPRT: True (err 0)
+Holder: ok
+18650 cell: ok
+BATTERY: volume 23.14 cm3, solid mass 0.0 g | box x[-33.0,33.0] y[0.0,19.9] z[-10.5,10.5] mm
+saved: True (err 0)
+  stl kit_18650.stl ok
+

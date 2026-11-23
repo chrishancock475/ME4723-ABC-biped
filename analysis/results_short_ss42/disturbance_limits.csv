@@ -1,0 +1,11 @@
+Push,dV_m_s,Rocks_back,With_one_step
+"0.30 BW, 50 ms",0.14715,1,1
+"0.30 BW, 100 ms",0.2943,0,0
+"0.45 BW, 50 ms",0.220725,0,1
+"0.45 BW, 100 ms",0.44145,0,0
+"0.60 BW, 50 ms",0.2943,0,0
+"0.60 BW, 100 ms",0.5886,0,0
+"Released from 8 deg tilt",0,1,1
+"Released from 10 deg tilt",0,1,1
+"Released from 13 deg tilt",0,1,1
+"Released from 15 deg tilt",0,1,1

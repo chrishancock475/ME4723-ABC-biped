@@ -1,0 +1,116 @@
+# Biped controller: guide for teammates
+
+How to drive the Team ABC biped from your own PC over Bluetooth. Last updated 2026-11-23.
+
+## 1. What you need
+
+- **Windows 10 or 11** with **Bluetooth turned on**.
+- **MATLAB R2019b or later**. We use R2024a. No extra toolboxes: Bluetooth support is built into base MATLAB.
+- The **`pc_controller`** folder (from the zip).
+- You don't need Arduino or any firmware tools. The robot already has its firmware, and this app only sends it commands.
+
+**Only one PC can be connected to the robot at a time.** If someone else is connected, ask them to press **Disconnect** first.
+
+## 2. Start the app
+
+1. Unzip `pc_controller` anywhere.
+2. In MATLAB, change into the `pc_controller` folder.
+3. Type one of these in the Command Window:
+
+```matlab
+biped_controller          % the real robot ("ABC-Biped")
+biped_controller('sim')   % a simulated robot: practise with no hardware
+```
+
+**Practise with `'sim'` first.** It behaves like the real robot, refusals and all.
+
+## 3. Connect
+
+1. Switch the robot on with the **battery connected**. **Keep it still for 2 s**, while it measures its gyro.
+2. Press **Connect**. The first connection takes **about 20 s**; Windows may drop it once and the app reconnects by itself.
+3. The top bar shows **CONNECTED** and the battery voltage. The robot always starts **LOCKED**.
+
+If it won't connect, pair "ABC-Biped" once in *Windows Settings > Bluetooth & devices*, then try again.
+
+## 4. Main window
+
+| Button | Key | What it does |
+|---|---|---|
+| **Unlock** | U | Starts balancing in place. Needed before any motion. |
+| **Walk** | W / ↑ | Walks forward. |
+| **Stop** | S / Space | Finishes the current step, then stands. Always allowed. |
+| **Home** | H | Takes one step if needed, ending in the home standing pose. |
+| **Lock** | L | Stops accepting motion commands. Do this when you're done. |
+| **E-STOP** | **Esc** | **Servos go limp instantly**, from any state. |
+| **Reset** | R | After an E-STOP or a fall: back to the locked standing pose. Then Unlock again. |
+
+- **Greyed-out buttons** aren't allowed in the robot's current state.
+- **Refusals:** the robot also refuses with a reason, shown as *last reply*, for example `err w locked`.
+- **Display:** the chart shows torso pitch and roll for the last 10 s. The battery turns **red below 3.5 V**: stop and charge.
+
+### Safety rules (please read)
+
+- **Keep a hand near Esc** whenever the robot is unlocked.
+- **The robot locks itself** if it hears nothing from the PC for **3 s**: a dropped link, MATLAB freezing, or the app closing. It finishes its step, then stands locked.
+- **Fall detection:** a fall (large tilt) locks it, and the state shows **FALLEN**. Stand it up, press **Reset**, then **Unlock**.
+- **Lay the robot down or hold it** before a firmware update or anything that makes the servos go limp.
+
+## 5. Motors window (Motors... button)
+
+Moves each servo by hand. Use it for checks and leg fitting, **not** while walking.
+
+- **Each row:** one servo, with its connector, a **slider** and box for the angle (−85° to +85° from the middle of its travel), and a **Home** button that sends it to the middle (0°).
+- **Limp until touched:** a servo stays limp until you move or home it.
+- **Home all:** sends every servo to the middle. **Leave (standing pose)** powers every servo again and returns to the standing pose.
+- **Locking:** the robot locks while you use this window. Press **Leave** before unlocking to walk.
+
+**The angles are raw motor angles. Joint limits are not applied**, so watch that a leg doesn't hit the chassis at large angles.
+
+## 6. Tuning window (Tuning... button)
+
+The robot's control settings, changed over Bluetooth.
+
+- **To change a value:** type it in the *Value* column, press **Send changes**, then press **Save on robot** to keep it after a restart. Saving needs the robot **locked** and still.
+- **Undoing changes:** **Undo to saved** goes back to the saved values. **config.h values** goes back to the firmware defaults.
+- **`k_set` picks the balance controller:**
+  - **0** = main (LQR 3.75), the default;
+  - **1** = backup (LQR 4.0).
+
+  Change it only while the robot isn't balancing. If the robot wobbles or reacts badly on `k_set` 0, try 1.
+- **Wiring:** one drop-down per joint sets which servo header (C1–C4) it's plugged into. Press **Apply wiring**, then **Save on robot**. The Motors window is the easy way to see which motor is which.
+- **Center all / Leave:** every servo to the middle of its travel, and back to the standing pose.
+- **Calibration command** box: sends commands like `o`, `g`, `cal`. Their printout appears in the window's log.
+- **Update firmware...:** for the person who maintains the firmware. It needs `arduino-cli`, or a ready-built `.bin` file.
+
+## 7. Before the first walk: IMU orientation calibration (once)
+
+The robot **refuses to Unlock** (`err u imu_not_calibrated`) until it knows which way is forward. **Do this on the fully assembled robot:**
+
+1. Connect, open **Tuning...**.
+2. Type `h` in the Calibration command box and press Send.
+3. Hold the torso **level** (use a level on the chassis). Send `o`.
+4. Tip the torso **forward** (top toward the walking direction) by 20–40°, hold it still, and send `o` again.
+5. Press **Read from robot**, then **Save on robot**.
+6. **Check:** leaning the torso forward must show **positive pitch** on the main window's chart.
+
+**Forward** is the side of the chassis with the engraved part number **"101 H"**. Looking at that label, the USB hole is on your **right**, the robot's left.
+
+## 8. Troubleshooting
+
+| You see | Meaning / fix |
+|---|---|
+| `err u imu_not_calibrated` | Do the IMU calibration (section 7). |
+| `err w locked` | Press **Unlock** first. |
+| `err ... balancing_hold_first` | That setting can't change while balancing. Press **Lock** or **Stop** first. |
+| Connect hangs or fails | Another PC is connected, the robot is off, or Bluetooth is off. Pair "ABC-Biped" in Windows once. |
+| `LOCKED: no keep-alive` | The link dropped or MATLAB stalled for more than 3 s. Reconnect and Unlock. |
+| Battery shows `?` or 0.00 V, servos don't move | The battery isn't connected (USB alone doesn't power the servos). |
+| Servos twitch or buzz | Tell whoever maintains the firmware: the carrier firmware must be **0.3v**. |
+| No reply to a command | Usually a lost Bluetooth packet. Send it again. |
+
+Every session is logged to `pc_controller/logs/` (commands, replies, telemetry), which is useful when reporting a problem.
+
+## 9. Good to know
+
+- The servos plug into the **Motor Carrier's SERVO1–4 headers**: left hip, left knee, right hip, right knee by default.
+- **Walking hasn't been tested on the real robot yet.** Start slowly: Unlock and watch it balance in place before you press Walk, and keep a hand on Esc.

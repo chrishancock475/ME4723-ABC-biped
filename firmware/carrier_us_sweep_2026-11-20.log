@@ -1,0 +1,771 @@
+﻿> center lk
+CENTER left knee on C2 (SERVO2): 1500 us. Powered: left knee; the others are limp. h leaves.
+ok center
+
+> sa lk 1
+ok sa
+
+> sa lk 2
+ok sa
+
+> sa lk 3
+ok sa
+
+> sa lk 4
+ok sa
+
+> sa lk 5
+ok sa
+
+> sa lk 6
+ok sa
+
+> sa lk 0
+ok sa
+
+> sa lk 1
+ok sa
+
+> sa lk 2
+ok sa
+
+> sa lk 3
+ok sa
+
+> sa lk 4
+ok sa
+
+> sa lk 5
+ok sa
+
+> sa lk 6
+ok sa
+
+> sa lk 7
+ok sa
+
+> sa lk 8
+ok sa
+
+> sa lk 9
+ok sa
+
+> sa lk 10
+ok sa
+
+> sa lk 11
+ok sa
+
+> sa lk 12
+ok sa
+
+> sa lk 13
+ok sa
+
+> sa lk 14
+ok sa
+
+> sa lk 15
+ok sa
+
+> sa lk 16
+ok sa
+
+> sa lk 17
+ok sa
+
+> sa lk 18
+ok sa
+
+> sa lk 19
+ok sa
+
+> sa lk 20
+ok sa
+
+> sa lk 21
+ok sa
+
+> sa lk 22
+ok sa
+
+> sa lk 23
+ok sa
+
+> sa lk 24
+ok sa
+
+> sa lk 25
+ok sa
+
+> sa lk 26
+ok sa
+
+> sa lk 27
+ok sa
+
+> sa lk 28
+ok sa
+
+> sa lk 29
+ok sa
+
+> sa lk 30
+ok sa
+
+> sa lk 29
+ok sa
+
+> sa lk 28
+ok sa
+
+> sa lk 27
+ok sa
+
+> sa lk 26
+ok sa
+
+> sa lk 25
+ok sa
+
+> sa lk 24
+ok sa
+
+> sa lk 23
+ok sa
+
+> sa lk 22
+ok sa
+
+> sa lk 21
+ok sa
+
+> sa lk 20
+ok sa
+
+> sa lk 19
+ok sa
+
+> sa lk 18
+ok sa
+
+> sa lk 17
+ok sa
+
+> sa lk 16
+ok sa
+
+> sa lk 15
+ok sa
+
+> sa lk 14
+ok sa
+
+> sa lk 13
+ok sa
+
+> sa lk 12
+ok sa
+
+> sa lk 11
+ok sa
+
+> sa lk 10
+ok sa
+
+> sa lk 9
+ok sa
+
+> sa lk 8
+ok sa
+
+> sa lk 7
+ok sa
+
+> sa lk 6
+ok sa
+
+> sa lk 5
+ok sa
+
+> sa lk 4
+ok sa
+
+> sa lk 3
+ok sa
+
+> sa lk 2
+ok sa
+
+> sa lk 1
+ok sa
+
+> sa lk 0
+ok sa
+
+> sa lk -1
+ok sa
+
+> sa lk -2
+ok sa
+
+> sa lk -3
+ok sa
+
+> sa lk -4
+ok sa
+
+> sa lk -5
+ok sa
+
+> sa lk -6
+ok sa
+
+> sa lk -7
+ok sa
+
+> sa lk -8
+ok sa
+
+> sa lk -9
+ok sa
+
+> sa lk -10
+ok sa
+
+> sa lk -11
+ok sa
+
+> sa lk -12
+ok sa
+
+> sa lk -13
+ok sa
+
+> sa lk -14
+ok sa
+
+> sa lk -15
+ok sa
+
+> sa lk -16
+ok sa
+
+> sa lk -17
+ok sa
+
+> sa lk -18
+ok sa
+
+> sa lk -19
+ok sa
+
+> sa lk -20
+ok sa
+
+> sa lk -21
+ok sa
+
+> sa lk -22
+ok sa
+
+> sa lk -23
+ok sa
+
+> sa lk -24
+ok sa
+
+> sa lk -25
+ok sa
+
+> sa lk -26
+ok sa
+
+> sa lk -27
+ok sa
+
+> sa lk -28
+ok sa
+
+> sa lk -29
+ok sa
+
+> sa lk -30
+ok sa
+
+> sa lk -29
+ok sa
+
+> sa lk -28
+ok sa
+
+> sa lk -27
+ok sa
+
+> sa lk -26
+ok sa
+
+> sa lk -25
+ok sa
+
+> sa lk -24
+ok sa
+
+> sa lk -23
+ok sa
+
+> sa lk -22
+ok sa
+
+> sa lk -21
+ok sa
+
+> sa lk -20
+ok sa
+
+> sa lk -19
+ok sa
+
+> sa lk -18
+ok sa
+
+> sa lk -17
+ok sa
+
+> sa lk -16
+ok sa
+
+> sa lk -15
+ok sa
+
+> sa lk -14
+ok sa
+
+> sa lk -13
+ok sa
+
+> sa lk -12
+ok sa
+
+> sa lk -11
+ok sa
+
+> sa lk -10
+ok sa
+
+> sa lk -9
+ok sa
+
+> sa lk -8
+ok sa
+
+> sa lk -7
+ok sa
+
+> sa lk -6
+ok sa
+
+> sa lk -5
+ok sa
+
+> sa lk -4
+ok sa
+
+> sa lk -3
+ok sa
+
+> sa lk -2
+ok sa
+
+> sa lk -1
+ok sa
+
+> sa lk 0
+ok sa
+
+> center rk
+CENTER right knee on C4 (SERVO4): 1500 us. Powered: left knee, right knee; the others are limp. h leaves.
+ok center
+
+> sa rk 1
+ok sa
+
+> sa rk 2
+ok sa
+
+> sa rk 3
+ok sa
+
+> sa rk 4
+ok sa
+
+> sa rk 5
+ok sa
+
+> sa rk 6
+ok sa
+
+> sa rk 0
+ok sa
+
+> sa rk 1
+ok sa
+
+> sa rk 2
+ok sa
+
+> sa rk 3
+ok sa
+
+> sa rk 4
+ok sa
+
+> sa rk 5
+ok sa
+
+> sa rk 6
+ok sa
+
+> sa rk 7
+ok sa
+
+> sa rk 8
+ok sa
+
+> sa rk 9
+ok sa
+
+> sa rk 10
+ok sa
+
+> sa rk 11
+ok sa
+
+> sa rk 12
+ok sa
+
+> sa rk 13
+ok sa
+
+> sa rk 14
+ok sa
+
+> sa rk 15
+ok sa
+
+> sa rk 16
+ok sa
+
+> sa rk 17
+ok sa
+
+> sa rk 18
+ok sa
+
+> sa rk 19
+ok sa
+
+> sa rk 20
+ok sa
+
+> sa rk 21
+ok sa
+
+> sa rk 22
+ok sa
+
+> sa rk 23
+ok sa
+
+> sa rk 24
+ok sa
+
+> sa rk 25
+ok sa
+
+> sa rk 26
+ok sa
+
+> sa rk 27
+ok sa
+
+> sa rk 28
+ok sa
+
+> sa rk 29
+ok sa
+
+> sa rk 30
+ok sa
+
+> sa rk 29
+ok sa
+
+> sa rk 28
+ok sa
+
+> sa rk 27
+ok sa
+
+> sa rk 26
+ok sa
+
+> sa rk 25
+ok sa
+
+> sa rk 24
+ok sa
+
+> sa rk 23
+ok sa
+
+> sa rk 22
+ok sa
+
+> sa rk 21
+ok sa
+
+> sa rk 20
+ok sa
+
+> sa rk 19
+ok sa
+
+> sa rk 18
+ok sa
+
+> sa rk 17
+ok sa
+
+> sa rk 16
+ok sa
+
+> sa rk 15
+ok sa
+
+> sa rk 14
+ok sa
+
+> sa rk 13
+ok sa
+
+> sa rk 12
+ok sa
+
+> sa rk 11
+ok sa
+
+> sa rk 10
+ok sa
+
+> sa rk 9
+ok sa
+
+> sa rk 8
+ok sa
+
+> sa rk 7
+ok sa
+
+> sa rk 6
+ok sa
+
+> sa rk 5
+ok sa
+
+> sa rk 4
+ok sa
+
+> sa rk 3
+ok sa
+
+> sa rk 2
+ok sa
+
+> sa rk 1
+ok sa
+
+> sa rk 0
+ok sa
+
+> sa rk -1
+ok sa
+
+> sa rk -2
+ok sa
+
+> sa rk -3
+ok sa
+
+> sa rk -4
+ok sa
+
+> sa rk -5
+ok sa
+
+> sa rk -6
+ok sa
+
+> sa rk -7
+ok sa
+
+> sa rk -8
+ok sa
+
+> sa rk -9
+ok sa
+
+> sa rk -10
+ok sa
+
+> sa rk -11
+ok sa
+
+> sa rk -12
+ok sa
+
+> sa rk -13
+ok sa
+
+> sa rk -14
+ok sa
+
+> sa rk -15
+ok sa
+
+> sa rk -16
+ok sa
+
+> sa rk -17
+ok sa
+
+> sa rk -18
+ok sa
+
+> sa rk -19
+ok sa
+
+> sa rk -20
+ok sa
+
+> sa rk -21
+ok sa
+
+> sa rk -22
+ok sa
+
+> sa rk -23
+ok sa
+
+> sa rk -24
+ok sa
+
+> sa rk -25
+ok sa
+
+> sa rk -26
+ok sa
+
+> sa rk -27
+ok sa
+
+> sa rk -28
+ok sa
+
+> sa rk -29
+ok sa
+
+> sa rk -30
+ok sa
+
+> sa rk -29
+ok sa
+
+> sa rk -28
+ok sa
+
+> sa rk -27
+ok sa
+
+> sa rk -26
+ok sa
+
+> sa rk -25
+ok sa
+
+> sa rk -24
+ok sa
+
+> sa rk -23
+ok sa
+
+> sa rk -22
+ok sa
+
+> sa rk -21
+ok sa
+
+> sa rk -20
+ok sa
+
+> sa rk -19
+ok sa
+
+> sa rk -18
+ok sa
+
+> sa rk -17
+ok sa
+
+> sa rk -16
+ok sa
+
+> sa rk -15
+ok sa
+
+> sa rk -14
+ok sa
+
+> sa rk -13
+ok sa
+
+> sa rk -12
+ok sa
+
+> sa rk -11
+ok sa
+
+> sa rk -10
+ok sa
+
+> sa rk -9
+ok sa
+
+> sa rk -8
+ok sa
+
+> sa rk -7
+ok sa
+
+> sa rk -6
+ok sa
+
+> sa rk -5
+ok sa
+
+> sa rk -4
+ok sa
+
+> sa rk -3
+ok sa
+
+> sa rk -2
+ok sa
+
+> sa rk -1
+ok sa
+
+> sa rk 0
+ok sa
+
+

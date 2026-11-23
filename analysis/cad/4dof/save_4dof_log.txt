@@ -1,0 +1,17 @@
+﻿repoint arduino chassis revB board inside.SLDPRT -> C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\4dof\arduino chassis revB board inside.SLDPRT: True
+repoint Arduino Nano 33 IoT ABX00027.SLDPRT -> C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\4dof\Arduino Nano 33 IoT ABX00027.SLDPRT: True
+repoint Arduino Nano Motor Carrier ABX00041.SLDPRT -> C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\4dof\Arduino Nano Motor Carrier ABX00041.SLDPRT: True
+repoint kit 18650 in holder (simplified).SLDPRT -> C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\4dof\kit 18650 in holder (simplified).SLDPRT: True
+repoint shin and foot ch5 opt fillets.SLDPRT -> C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\4dof\shin and foot ch5 opt fillets.SLDPRT: True
+repoint thigh linkage opt.SLDPRT -> C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\4dof\thigh linkage opt.SLDPRT: True
+repoint ServoMotor 2.SLDPRT -> C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\4dof\ServoMotor 2.SLDPRT: True
+components now referenced: 7; outside the 4dof folder: 0 
+mate errors/warnings: 0
+
+  image assembly_4dof_isometric.png ok
+  image assembly_4dof_bottom.png ok
+  image assembly_4dof_front.png ok
+  image assembly_4dof_right.png ok
+
+saved: True (err 0)
+print STLs copied: arduino chassis revB board inside (print 1).STL, shin and foot ch5 opt fillets (print 2).STL, thigh linkage opt (print 2).STL

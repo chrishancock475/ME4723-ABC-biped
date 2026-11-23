@@ -1,0 +1,14 @@
+Stable CN design, voxel FEA (ABS E 1800 MPa, 30 MPa strength). W = 2.96 N
+
+Thigh stable: 103901 voxels of 0.55 mm = 17.29 cm3, COM 17.9 mm below the hip along the thigh
+  sideways W*e: 3.53 MPa (99.5%) | knee-end tilt 0.14 deg | footfall x2 FoS 4.2 (2.0), gait FoS 8.1 (3.3), fall x3 FoS 2.8 (1.2)
+  knee stall x1.5: 11.21 MPa | FoS 2.7 (1.5) | knee fore-aft deflection 9.59 mm -> 1.17 mm at brisk-gait knee torque 63 N mm (limit 1.0)
+
+Shin bar + rocker tab foot: 190252 voxels of 0.6 mm = 41.09 cm3 | COM 125.0 mm below the knee, 0.0 mm forward, -7.9 mm lateral (- = inward)
+  single support, W on the tab under the midline: 1.56 MPa | shin tilt 0.91 deg | gait FoS 18.4 (3.3), footfall x2 FoS 9.6 (2.0), fall x3 FoS 6.4 (1.2)
+  knee stall x1.5: 5.38 MPa | FoS 5.6 (1.5)
+  fall onto the rocker toe (3W): 5.80 MPa | FoS 5.2 (1.2) | toe deflection 7.26 mm
+  weight on the tab tip (LC5): 2.09 MPa | FoS 14.3 (3.3) | tab tip deflection 1.63 mm (limit 1.0)
+
+Total sideways tilt from link flex, single support: 1.05 deg (thigh 0.14 + shin 0.91; limit 1.5; CN original 3.2; Chris 1.5)
+Printed masses (ABS 1.04 g/cm3; fill 0.85 thigh, 0.70 shin+foot): thigh 16.4 g, shin + foot 29.9 g each

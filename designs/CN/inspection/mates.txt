@@ -1,0 +1,21 @@
+﻿Coincident1 [MateCoincident] type 0 | Chassis-1 ent4 | BIPED ASSEMBLY ent4
+Coincident2 [MateCoincident] type 0 | Chassis-1 ent2 | Arduino_Motor_Carrier_and_Nano-1 ent2
+Parallel1 [MateParallel] type 3 | Chassis-1 ent2 | Arduino_Motor_Carrier_and_Nano-1 ent2
+Coincident4 [MateCoincident] type 0 | Chassis-1 ent2 | Arduino_Motor_Carrier_and_Nano-1 ent2
+Coincident5 [MateCoincident] type 0 | Chassis-1 ent2 | Arduino_Motor_Carrier_and_Nano-1 ent2
+Coincident6 [MateCoincident] type 0 | ServoMotor 2-1 ent2 | ServO2_Stabilizer-1 ent2
+Coincident7 [MateCoincident] type 0 | ServoMotor 2-1 ent5 | ServO2_Stabilizer-1 ent5
+Parallel2 [MateParallel] type 3 | Chassis-1 ent2 | ServoMotor 2-1 ent2
+Coincident9 [MateCoincident] type 0 | Chassis-1 ent2 | MotorSideChassis-1 ent2
+Coincident10 [MateCoincident] type 0 | Chassis-1 ent2 | MotorSideChassis-1 ent2
+Coincident11 [MateCoincident] type 0 | Chassis-1 ent2 | MotorSideChassis-1 ent2
+Coincident12 [MateCoincident] type 0 | ServoMotor 2-1 ent2 | MotorSideChassis-1 ent2
+Coincident13 [MateCoincident] type 0 | ServoMotor 2-1 ent2 | MotorSideChassis-1 ent2
+Coincident14 [MateCoincident] type 0 | ServoMotor 2-1 ent2 | MotorSideChassis-1 ent2
+Coincident16 [MateCoincident] type 0 | Thigh-1 ent2 | ServO2_Stabilizer-2 ent2
+Coincident17 [MateCoincident] type 0 | ServO2_Stabilizer-2 ent2 | Thigh-1 ent2
+Coincident19 [MateCoincident] type 0 | ServO2_Stabilizer-1 ent4 | Thigh-1 ent4
+Coincident23 [MateCoincident] type 0 | ServO2_Stabilizer-2 ent5 | Thigh-1 ent5
+Concentric6 [MateConcentric] type 1 | Shin Axle-1 ent5 | Foot-1/Ankle-Connector-1 ent2
+Concentric7 [MateConcentric] type 1 | Thigh-1 ent2 | Shin Axle-1 ent2
+

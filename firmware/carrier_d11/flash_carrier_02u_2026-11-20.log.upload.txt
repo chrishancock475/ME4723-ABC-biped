@@ -1,0 +1,38 @@
+﻿Sketch uses 25872 bytes (9%) of program storage space. Maximum is 262144 bytes.
+Global variables use 4240 bytes (12%) of dynamic memory, leaving 28528 bytes for local variables. Maximum is 32768 bytes.
+Atmel SMART device 0x10010005 found
+Device       : ATSAMD21G18A
+Chip ID      : 10010005
+Version      : v2.0 [Arduino:XYZ] Apr 19 2019 14:38:48
+Address      : 8192
+Pages        : 3968
+Page Size    : 64 bytes
+Total Size   : 248KB
+Planes       : 1
+Lock Regions : 16
+Locked       : none
+Security     : false
+Boot Flash   : true
+BOD          : true
+BOR          : true
+Arduino      : FAST_CHIP_ERASE
+Arduino      : FAST_MULTI_PAGE_WRITE
+Arduino      : CAN_CHECKSUM_MEMORY_BUFFER
+Erase flash
+done in 0.794 seconds
+
+Write 25872 bytes to flash (405 pages)
+
+[====                          ] 15% (64/405 pages)
+[=========                     ] 31% (128/405 pages)
+[==============                ] 47% (192/405 pages)
+[==================            ] 63% (256/405 pages)
+[=======================       ] 79% (320/405 pages)
+[============================  ] 94% (384/405 pages)
+[==============================] 100% (405/405 pages)
+done in 0.205 seconds
+
+Verify 25872 bytes of flash with checksum.
+Verify successful
+done in 0.024 seconds
+CPU reset.

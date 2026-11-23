@@ -1,0 +1,1 @@
+mu04      fell=1 at 22.94 s | steps  4 | hip x  293 mm | pitch -29.7..32.3 deg | |yaw| max 55.1 | |roll| max 11.8

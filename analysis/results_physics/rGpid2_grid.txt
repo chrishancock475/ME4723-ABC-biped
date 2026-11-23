@@ -1,0 +1,16 @@
+﻿rGpid2_p070_d090_nom: FELL at t = 5.45 s | tilt 52.6/31.5 | 99 mm | drift -57.0
+rGpid2_p070_d095_nom: FELL at t = 5.40 s | tilt 47.9/30.3 | 102 mm | drift -71.2
+rGpid2_p070_d105_nom: FELL at t = 4.26 s | tilt 55.8/72.1 | -37 mm | drift -56.6
+rGpid2_p070_d110_nom: FELL at t = 4.25 s | tilt 47.5/78.2 | -44 mm | drift -68.5
+rGpid2_p085_d090_nom: FELL at t = 5.45 s | tilt 54.4/29.1 | 103 mm | drift -53.8
+rGpid2_p085_d095_nom: FELL at t = 5.43 s | tilt 49.7/31.4 | 101 mm | drift -63.4
+rGpid2_p085_d105_nom: FELL at t = 4.27 s | tilt 59.5/71.5 | -39 mm | drift -63.8
+rGpid2_p085_d110_nom: FELL at t = 4.24 s | tilt 43.8/79.6 | -47 mm | drift -73.2
+rGpid2_p100_d090_nom: FELL at t = 5.46 s | tilt 54.0/29.4 | 102 mm | drift -53.6
+rGpid2_p100_d095_nom: FELL at t = 5.45 s | tilt 55.6/26.4 | 107 mm | drift -53.8
+rGpid2_p100_d105_nom: FELL at t = 4.30 s | tilt 60.5/72.0 | -41 mm | drift -63.1
+rGpid2_p100_d110_nom: FELL at t = 4.23 s | tilt 53.6/79.8 | -48 mm | drift -83.5
+rGpid2_p070_d100_i000_nom: FELL at t = 10.32 s | tilt 54.9/38.2 | 331 mm | drift 63.3
+rGpid2_p070_d100_i050_nom: FELL at t = 5.40 s | tilt 46.6/29.3 | 98 mm | drift -70.8
+rGpid2_p070_d100_i200_nom: FELL at t = 8.71 s | tilt 52.7/38.0 | 246 mm | drift -65.7
+rGpid2_p100_d100_i000_nom: FELL at t = 10.19 s | tilt 30.2/40.6 | 328 mm | drift 110.3

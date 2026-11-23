@@ -1,0 +1,34 @@
+Team ABC biped - 3D physics tip-over check (2026-11-11 14:45)
+Gait: results_abs (step 50 mm, single-support roll +-21 mm, tab covers +-21 mm)
+
+Part              mass g  vol cm3   COM in assembly frame [mm]
+chassis rev C       67.6    86.69   (687.9, 895.3, 1303.4)
+hip servo L         13.0     7.52   (727.5, 910.6, 1298.1)
+hip servo R         13.0     7.52   (648.2, 910.6, 1298.1)
+Motor Carrier       35.0    23.55   (686.0, 891.8, 1302.9)
+Nano 33 IoT          5.0     2.50   (689.0, 903.1, 1303.2)
+18650 + holder      48.0    20.16   (687.9, 868.0, 1303.2)
+thigh L             17.3    19.50   (745.9, 861.5, 1301.8)
+knee servo L        13.0     7.52   (749.2, 815.6, 1300.5)
+thigh R             17.3    19.50   (629.8, 861.5, 1301.8)
+knee servo R        13.0     7.52   (626.5, 815.6, 1300.5)
+shin/foot L         44.7    61.27   (726.0, 734.3, 1299.7)
+shin/foot R         44.7    61.27   (649.8, 734.3, 1299.7)
+regulator etc.      31.5            (687.9, 893.0, 1303.2)
+Pendulum strength (mass x depth below hip): torso 4.3 g m, both legs 19.9 g m (straight)
+Body masses [g]: torso 213.1, thighs 30.3, shins 44.7; total 363.0 g
+Foot L: 899 contact points (846 on the rocker arc), sole radius 200.0 mm (STL facets deviate 0.07 mm rms), centre -0.0 mm above / -1.9 mm ahead of the hip
+Foot R: 915 contact points (849 on the rocker arc), sole radius 200.0 mm (STL facets deviate 0.07 mm rms), centre -0.0 mm above / -1.9 mm ahead of the hip
+
+Torso tilt needed for static balance (legs at their planned angles to the floor): -72.6 to 60.3 deg (double support -6.9 to 3.7 deg)
+
+LQR (gain-scheduled over 64 gait phases): closed-loop slowest pole 6.26 1/s (open loop fastest unstable 0.13 1/s); |K| range 2.09..2.51
+
+Saved the LQR design: 64 phases x 4 joints x 10 states -> lqr_gains.mat / lqr_gains.csv / lqr_poles.csv
+  closed loop: every phase stable = 1, slowest decay 6.26 1/s, |K| 2.09..2.51
+  mean IMU gains (du = g_p*pitch + g_d*rate, rad/rad and rad/(rad/s)) by role:
+    stance hip : g_p -0.712  g_d -0.374
+    stance knee: g_p +0.143  g_d +0.530
+    swing  hip : g_p +0.126  g_d +0.034
+    swing  knee: g_p +0.022  g_d +0.005
+  firmware gait_tables.h copied as gait_tables_snapshot.h

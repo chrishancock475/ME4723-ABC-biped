@@ -1,0 +1,4 @@
+﻿   0.0  Bluetooth LE test - Nano 33 IoT built-in NINA module
+   0.0  IMU: found
+   1.2  PASS: BLE started. Board address b0:b2:1c:4a:6d:56, advertising as "ABC-Biped"
+   1.2  Connect with a phone app (see the top of this file), then send: ping, imu, burst 100, rssi, hb on, led on

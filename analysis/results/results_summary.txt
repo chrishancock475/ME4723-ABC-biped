@@ -1,0 +1,87 @@
+Team ABC biped - first-pass analysis (2026-11-05 14:50)
+
+Gait: step 50 mm, Tss 0.60 s, Tds 0.40 s, cycle 2.00 s, speed 5.0 cm/s
+Leg reach used: max 88% of L1+L2
+Min swing-foot lift while passing the other foot's tab: 11.9 mm (tab 4 mm thick)
+
+Joint-side peak torques per load case (kit-class servos, 2:1 knee):
+  Nominal walk (1.0 s/step)    hip 0.053 N m   knee 0.248 N m
+  Fast walk (0.6 s/step)       hip 0.139 N m   knee 0.289 N m
+  Crouched walk (hip 170 mm)   hip 0.056 N m   knee 0.347 N m
+
+=== Servo comparison (same servo at all 4 joints, worst of 3 load cases) ===
+                <strong>Servo</strong>                 <strong>Stall_Nm</strong>    <strong>Allowable_peak_Nm</strong>    <strong>Best_knee_ratio</strong>    <strong>Peak_hip_Nm</strong>    <strong>Peak_knee_motor_Nm</strong>    <strong>RMS_hip_Nm</strong>    <strong>RMS_knee_motor_Nm</strong>    <strong>Speed_margin_hip</strong>    <strong>Speed_margin_knee</strong>    <strong>Hip_pass</strong>    <strong>Knee_pass</strong>    <strong>Robot_mass_kg</strong>
+    <strong>______________________________</strong>    <strong>________</strong>    <strong>_________________</strong>    <strong>_______________</strong>    <strong>___________</strong>    <strong>__________________</strong>    <strong>__________</strong>    <strong>_________________</strong>    <strong>________________</strong>    <strong>_________________</strong>    <strong>________</strong>    <strong>_________</strong>    <strong>_____________</strong>
+
+    "Kit-class micro (GS-D9025MG)"    0.27468          0.12047                 2            0.13877             0.204           0.048264          0.12571              2.8504              1.2313           false        false          0.428    
+    "MG92B micro"                     0.34335          0.15059                 2            0.14042           0.20607           0.048611          0.12702              2.6534               1.129           true         false          0.432    
+    "MG996R standard"                  1.0791          0.47329               1.5             0.2078           0.38783           0.063377          0.24136              2.0522               1.121           true         true           0.596    
+    "DS3218 20 kg"                      1.962          0.86053                 1            0.21601           0.60243           0.065235          0.37525              1.9504              1.5777           true         true           0.616    
+    "STS3215 bus servo"                 1.913          0.83901                 1             0.2078           0.58175           0.063377          0.36204              1.3295               1.075           true         true           0.596    
+    "DS3235 35 kg"                     3.4335           1.5059                 1            0.22916           0.63553           0.068225          0.39638              2.2715              1.8397           true         true           0.648    
+
+
+Recommended (lightest passing hip/knee pair): HIP = MG996R standard, KNEE = MG996R standard, knee pulley 1.5:1
+Pass matrix written (rows = hip servo, columns = knee servo).
+Kit-class micro as HIP, nominal gait only: peak 0.063 N m vs allowable 0.120, RMS 0.034 vs 0.082, speed margin 5.02
+
+Robot mass 0.596 kg, COM height 0.207 m above floor
+Min ZMP margin inside support polygon: WITH tabs +9.9 mm, WITHOUT tabs -25.0 mm
+  (negative = ZMP outside the feet = robot tips sideways in single support)
+ZMP inside polygon for 100% of the cycle with tabs
+
+=== Per-motor results, nominal gait, recommended servos ===
+     <strong>Motor</strong>            <strong>Servo</strong>          <strong>Peak_joint_torque_Nm</strong>    <strong>Peak_motor_torque_Nm</strong>    <strong>RMS_motor_torque_Nm</strong>    <strong>Allowable_peak_Nm</strong>    <strong>Peak_motor_speed_rad_s</strong>    <strong>Mean_current_A</strong>    <strong>Peak_current_A</strong>
+    <strong>________</strong>    <strong>_________________</strong>    <strong>____________________</strong>    <strong>____________________</strong>    <strong>___________________</strong>    <strong>_________________</strong>    <strong>______________________</strong>    <strong>______________</strong>    <strong>______________</strong>
+
+    "L hip"     "MG996R standard"          0.066402                0.066402                0.03756               0.47329                 2.1007               0.084526          0.16322    
+    "L knee"    "MG996R standard"           0.35226                 0.27628                 0.1709               0.47329                 3.8866                0.31403          0.64751    
+    "R hip"     "MG996R standard"          0.066402                0.066402                0.03756               0.47329                 2.1007               0.084526          0.16322    
+    "R knee"    "MG996R standard"           0.35226                 0.27628                 0.1709               0.47329                 3.8866                0.31403          0.64751    
+
+
+Total servo current: mean 0.80 A, peak 0.96 A at 6.0 V
+All-4-stalled worst case: 10.0 A  -> size the servo regulator (BEC) for >= 10 A
+
+=== Battery ===
+Walking: servo 4.78 W, battery draw 6.37 W | Standing: battery draw 5.66 W
+                     <strong>Battery</strong>                     <strong>Energy_Wh</strong>    <strong>Walk_life_min</strong>    <strong>Stand_life_min</strong>    <strong>Peak_batt_current_A</strong>    <strong>Batt_max_cont_A</strong>    <strong>Peak_OK</strong>
+    <strong>_________________________________________</strong>    <strong>_________</strong>    <strong>_____________</strong>    <strong>______________</strong>    <strong>___________________</strong>    <strong>_______________</strong>    <strong>_______</strong>
+
+    "Kit 1x18650 (1S, 3.6 V, 2.5 Ah) ASSUMED"         9          67.853            76.299              2.0839                  8            true  
+    "2S 18650 pack (7.2 V, 2.5 Ah)"                  18          135.71             152.6               1.042                 10            true  
+    "2S LiPo (7.4 V, 1.0 Ah)"                       7.4           55.79            62.734              1.0138                 20            true  
+
+
+=== Disturbance (sagittal) ===
+COM height 0.207 m, omega0 = 6.89 rad/s
+Max push-induced COM velocity: no step 0.241 m/s, one step 0.302 m/s
+            <strong>Disturbance</strong>            <strong>dV_m_s</strong>     <strong>Capture_offset_mm</strong>    <strong>Recover_in_place</strong>    <strong>Recover_one_step</strong>
+    <strong>___________________________</strong>    <strong>_______</strong>    <strong>_________________</strong>    <strong>________________</strong>    <strong>________________</strong>
+
+    "0.30 BW pulse, 50 ms"         0.14715         21.361               true                true       
+    "0.30 BW pulse, 100 ms"         0.2943         42.723               false               true       
+    "0.45 BW pulse, 50 ms"         0.22073         32.042               true                true       
+    "0.45 BW pulse, 100 ms"        0.44145         64.084               false               false      
+    "0.60 BW pulse, 50 ms"          0.2943         42.723               false               true       
+    "0.60 BW pulse, 100 ms"         0.5886         85.446               false               false      
+    "Released from 8 deg tilt"           0         29.054               true                true       
+    "Released from 10 deg tilt"          0         36.452               false               true       
+    "Released from 15 deg tilt"          0         55.394               false               false      
+
+
+Frontal plane (single support, tab feet): lateral margin 15 mm -> max lateral dV 0.103 m/s
+
+=== FEA load cases (robot weight 5.85 N) ===
+                <strong>LoadCase</strong>                 <strong>Foot_force_N</strong>    <strong>Joint_torque_Nm</strong>    <strong>Knee_thread_tension_N</strong>    <strong>Target_FoS</strong>
+    <strong>_________________________________</strong>    <strong>____________</strong>    <strong>_______________</strong>    <strong>_____________________</strong>    <strong>__________</strong>
+
+    "LC1 Quiet stand (both feet)"           2.9234              NaN                   NaN              "3.3"   
+    "LC2 Peak single-support (gait)"        5.9565              NaN                12.581              "3.3"   
+    "LC3 Footfall impact (2x LC2)"          11.913              NaN                25.161              "2.0"   
+    "LC4 Hip servo stall into link"            NaN           1.0791                   NaN              "1.5"   
+    "LC5 Knee servo stall via pulley"          NaN           1.3759                57.809              "1.5"   
+    "LC6 Fall onto foot (3x weight)"         17.54              NaN                   NaN              "1.2"   
+
+
+Done. Results in C:\Users\drago\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\127f6b69-97d1-4821-b13f-e14f18babc43\d891a310-fb25-43dc-bfda-a5718060b4fb\scratch-2026-11-05-6f2e79\analysis\results

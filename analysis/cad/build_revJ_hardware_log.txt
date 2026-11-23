@@ -1,0 +1,176 @@
+﻿build_revJ_hardware 2026-11-23T16:15:05
+saved 204-A M2 hex nut.SLDPRT: True (err 0)
+Hex: ok
+Bore: ok
+material: ABS
+204-A M2 hex nut: volume 0.02 cm3, solid mass 0.0 g | box x[-2.3,2.3] y[-0.1,1.6] z[-2.0,2.0] mm
+saved: True (err 0)
+saved 205-A M2x8 pan head screw.SLDPRT: True (err 0)
+Head: ok
+Shank: ok
+material: ABS
+205-A M2x8 pan head screw: volume 0.05 cm3, solid mass 0.0 g | box x[-2.0,2.0] y[-8.0,1.6] z[-2.0,2.0] mm
+saved: True (err 0)
+saved 206-A M2x10 pan head screw.SLDPRT: True (err 0)
+Head: ok
+Shank: ok
+material: ABS
+206-A M2x10 pan head screw: volume 0.05 cm3, solid mass 0.0 g | box x[-2.0,2.0] y[-10.0,1.6] z[-2.0,2.0] mm
+saved: True (err 0)
+saved 207-A M2.5x16 pan head screw.SLDPRT: True (err 0)
+Head: ok
+Shank: ok
+material: ABS
+207-A M2.5x16 pan head screw: volume 0.12 cm3, solid mass 0.0 g | box x[-2.5,2.5] y[-16.0,2.0] z[-2.5,2.5] mm
+saved: True (err 0)
+saved 208-A M2.5 hex nut.SLDPRT: True (err 0)
+Hex: ok
+Bore: ok
+material: ABS
+208-A M2.5 hex nut: volume 0.03 cm3, solid mass 0.0 g | box x[-2.9,2.9] y[-0.1,2.0] z[-2.5,2.5] mm
+saved: True (err 0)
+saved 209-A M2x4 servo horn screw.SLDPRT: True (err 0)
+Head: ok
+Shank: ok
+material: ABS
+209-A M2x4 servo horn screw: volume 0.03 cm3, solid mass 0.0 g | box x[-2.0,2.0] y[-4.0,1.3] z[-2.0,2.0] mm
+saved: True (err 0)
+saved 210-A servo horn double arm drilled.SLDPRT: True (err 0)
+Arms: ok
+Hub: ok
+Spline bore: ok
+Drilled hole -13.5: ok, removed 7.60 mm3 (faces Y 0.00..2.00)
+Drilled hole +13.5: ok, removed 7.60 mm3 (faces Y 0.00..2.00)
+material: ABS
+210-A servo horn double arm drilled: volume 0.36 cm3, solid mass 0.0 g | box x[-3.6,3.6] y[-0.1,3.0] z[-18.9,18.2] mm
+saved: True (err 0)
+copied M3 hex nut -> 201-A M3 hex nut
+copied M3x8 socket head screw -> 202-A M3x8 socket head screw
+copied M3x10 flat head screw -> 203-A M3x10 flat head screw
+101-J from 101-H arduino chassis revH usb: volume 78.44 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-12.0,42.0] z[-31.0,31.0] mm
+Part number 101-H: deleted True
+Hip tab hole M2 -X z9: ok, removed 12.57 mm3 (faces X -46.00..-41.00)
+Hip tab hole M2 +X z9: ok, removed 12.57 mm3 (faces X 41.00..46.00)
+Hip tab hole M2 -X z-20: ok, removed 12.57 mm3 (faces X -46.00..-41.00)
+Hip tab hole M2 +X z-20: ok, removed 12.57 mm3 (faces X 41.00..46.00)
+Carrier hole M2.5 1 1: ok, removed 18.66 mm3 (faces Y -12.00..-1.00)
+Carrier hole M2.5 1 -1: ok, removed 18.66 mm3 (faces Y -12.00..-1.00)
+Carrier hole M2.5 -1 1: ok, removed 18.66 mm3 (faces Y -12.00..-1.00)
+Carrier hole M2.5 -1 -1: ok, removed 18.66 mm3 (faces Y -12.00..-1.00)
+Part number 101-J: ok '101 J' 24.71 mm3 removed, faces X -9.6..10.0 Y -8.1..-2.0 Z 30.4..31.0 mm, off-centre 0.18/-0.04 mm (c0:-24.7 mm3)
+101-J: old label +0.030 cm3, holes -0.120 cm3 | volume 78.32 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-12.0,42.0] z[-31.0,31.0] mm
+saved: True (err 0)
+  image label_101-J_isometric.png ok
+  image label_101-J_bottom.png ok
+  image label_101-J_front.png ok
+  image label_101-J_right.png ok
+
+104-C from 104-B thigh linkage opt: volume 19.51 cm3, solid mass 0.0 g | box x[-20.1,20.1] y[-8.0,5.0] z[-20.0,120.0] mm
+Part number 104-B: deleted True
+Horn hole M2 z86.5: ok, removed 6.10 mm3 (faces Y 0.00..3.00)
+Horn hole M2 z113.5: ok, removed 6.10 mm3 (faces Y 0.00..3.00)
+Knee servo tab hole M2 z-9.1: ok, removed 6.93 mm3 (faces Y 0.00..5.07)
+Knee servo tab hole M2 z19.9: ok, removed 6.91 mm3 (faces Y 0.00..5.00)
+Loose peg removed: deleted body 141.4 mm3 box (-3.0,0.0,-3.0)-(3.0,5.0,3.0) | bodies left 1
+Part number 104-C: ok '104 C' 16.69 mm3 removed, faces X -7.9..7.9 Y 4.4..5.0 Z 23.2..27.8 mm, off-centre 0.00/0.00 mm (c0:-16.7 mm3 | recentre c0:-16.7 mm3)
+104-C: old label +0.010 cm3, holes -0.160 cm3 | volume 19.34 cm3, solid mass 0.0 g | box x[-20.1,20.1] y[-8.0,5.1] z[-20.0,120.0] mm
+saved: True (err 0)
+  image label_104-C_isometric.png ok
+  image label_104-C_bottom.png ok
+  image label_104-C_front.png ok
+  image label_104-C_right.png ok
+
+105-C from 105-B shin and foot ch5 opt fillets: volume 61.34 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm
+Part number 105-B: deleted True
+Horn hole M2 z86.5: ok, removed 6.10 mm3 (faces Y 0.00..3.00)
+Horn hole M2 z113.5: ok, removed 6.10 mm3 (faces Y 0.00..3.00)
+Part number 105-C: ok '105 C' 21.12 mm3 removed, faces X -8.8..8.8 Y 14.4..15.0 Z 4.9..10.1 mm, off-centre 0.00/0.00 mm (c0:-21.1 mm3 | recentre c0:-21.1 mm3)
+105-C: old label +0.030 cm3, holes -0.010 cm3 | volume 61.33 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm
+saved: True (err 0)
+  image label_105-C_isometric.png ok
+  image label_105-C_bottom.png ok
+  image label_105-C_front.png ok
+  image label_105-C_right.png ok
+
+replace all 101-H arduino chassis revH usb-1 -> 101-J arduino chassis revJ hardware.SLDPRT: True
+replace all 104-B thigh linkage opt-1 -> 104-C thigh linkage M2 horn.SLDPRT: True
+replace all 105-B shin and foot ch5 opt fillets-1 -> 105-C shin and foot M2 horn.SLDPRT: True
+replace all M3 hex nut-11 -> 201-A M3 hex nut.SLDPRT: True
+replace all M3x8 socket head screw-5 -> 202-A M3x8 socket head screw.SLDPRT: True
+replace all M3x10 flat head screw-6 -> 203-A M3x10 flat head screw.SLDPRT: True
+components after replace: 101-J arduino chassis revJ hardware-1, 102-F battery drop bracket v6 70mm-1, 103-C kit 18650 holder screw mount v3-1, 104-C thigh linkage M2 horn-1, 104-C thigh linkage M2 horn-2, 105-C shin and foot M2 horn-1, 105-C shin and foot M2 horn-2, 201-A M3 hex nut-11, 201-A M3 hex nut-12, 201-A M3 hex nut-13, 201-A M3 hex nut-14, 202-A M3x8 socket head screw-5, 202-A M3x8 socket head screw-6, 203-A M3x10 flat head screw-6, 203-A M3x10 flat head screw-7, Arduino Nano 33 IoT ABX00027-1, Arduino Nano Motor Carrier ABX00041 XT30 under-1, ServoMotor 2-2, ServoMotor 2-3, ServoMotor 2-5, ServoMotor 2-6, XT30 male plug envelope-1
+210-A servo horn double arm drilled-1    horn on 104-C thigh linkage M2 horn-1 at (632.86, 910.57, 1303.13)
+209-A M2x4 servo horn screw-1            horn screw into the spline, 104-C thigh linkage M2 horn-1 at (629.86, 910.57, 1303.13)
+205-A M2x8 pan head screw-1              horn M2x8, 104-C thigh linkage M2 horn-1 z86.5 at (627.86, 897.08, 1302.76)
+204-A M2 hex nut-1                       horn nut, 104-C thigh linkage M2 horn-1 z86.5 at (632.86, 897.08, 1302.76)
+205-A M2x8 pan head screw-2              horn M2x8, 104-C thigh linkage M2 horn-1 z113.5 at (627.86, 924.07, 1303.50)
+204-A M2 hex nut-2                       horn nut, 104-C thigh linkage M2 horn-1 z113.5 at (632.86, 924.07, 1303.50)
+210-A servo horn double arm drilled-2    horn on 104-C thigh linkage M2 horn-2 at (742.86, 910.57, 1303.13)
+209-A M2x4 servo horn screw-2            horn screw into the spline, 104-C thigh linkage M2 horn-2 at (745.86, 910.57, 1303.13)
+205-A M2x8 pan head screw-3              horn M2x8, 104-C thigh linkage M2 horn-2 z86.5 at (747.86, 897.08, 1302.76)
+204-A M2 hex nut-3                       horn nut, 104-C thigh linkage M2 horn-2 z86.5 at (742.86, 897.08, 1302.76)
+205-A M2x8 pan head screw-4              horn M2x8, 104-C thigh linkage M2 horn-2 z113.5 at (747.86, 924.07, 1303.50)
+204-A M2 hex nut-4                       horn nut, 104-C thigh linkage M2 horn-2 z113.5 at (742.86, 924.07, 1303.50)
+210-A servo horn double arm drilled-3    horn on 105-C shin and foot M2 horn-1 at (641.86, 810.61, 1300.36)
+209-A M2x4 servo horn screw-3            horn screw into the spline, 105-C shin and foot M2 horn-1 at (644.86, 810.61, 1300.36)
+205-A M2x8 pan head screw-5              horn M2x8, 105-C shin and foot M2 horn-1 z86.5 at (646.86, 797.11, 1300.24)
+204-A M2 hex nut-5                       horn nut, 105-C shin and foot M2 horn-1 z86.5 at (641.86, 797.11, 1300.24)
+205-A M2x8 pan head screw-6              horn M2x8, 105-C shin and foot M2 horn-1 z113.5 at (646.86, 824.11, 1300.47)
+204-A M2 hex nut-6                       horn nut, 105-C shin and foot M2 horn-1 z113.5 at (641.86, 824.11, 1300.47)
+210-A servo horn double arm drilled-4    horn on 105-C shin and foot M2 horn-2 at (733.86, 810.61, 1300.36)
+209-A M2x4 servo horn screw-4            horn screw into the spline, 105-C shin and foot M2 horn-2 at (730.86, 810.61, 1300.36)
+205-A M2x8 pan head screw-7              horn M2x8, 105-C shin and foot M2 horn-2 z86.5 at (728.86, 797.11, 1300.24)
+204-A M2 hex nut-7                       horn nut, 105-C shin and foot M2 horn-2 z86.5 at (733.86, 797.11, 1300.24)
+205-A M2x8 pan head screw-8              horn M2x8, 105-C shin and foot M2 horn-2 z113.5 at (728.86, 824.11, 1300.47)
+204-A M2 hex nut-8                       horn nut, 105-C shin and foot M2 horn-2 z113.5 at (733.86, 824.11, 1300.47)
+206-A M2x10 pan head screw-1             knee tab M2x10, 104-C thigh linkage M2 horn-1 z-9.1 at (627.86, 801.51, 1300.11)
+204-A M2 hex nut-9                       knee tab nut, 104-C thigh linkage M2 horn-1 z-9.1 at (634.86, 801.51, 1300.11)
+206-A M2x10 pan head screw-2             knee tab M2x10, 104-C thigh linkage M2 horn-1 z19.9 at (627.86, 830.50, 1300.91)
+204-A M2 hex nut-10                      knee tab nut, 104-C thigh linkage M2 horn-1 z19.9 at (634.86, 830.50, 1300.91)
+206-A M2x10 pan head screw-3             knee tab M2x10, 104-C thigh linkage M2 horn-2 z-9.1 at (747.86, 801.51, 1300.11)
+204-A M2 hex nut-11                      knee tab nut, 104-C thigh linkage M2 horn-2 z-9.1 at (740.86, 801.51, 1300.11)
+206-A M2x10 pan head screw-4             knee tab M2x10, 104-C thigh linkage M2 horn-2 z19.9 at (747.86, 830.50, 1300.91)
+204-A M2 hex nut-12                      knee tab nut, 104-C thigh linkage M2 horn-2 z19.9 at (740.86, 830.50, 1300.91)
+206-A M2x10 pan head screw-5             hip tab M2x10, -X wall z9          at (639.86, 910.57, 1312.23)
+204-A M2 hex nut-13                      hip tab nut, -X wall z9            at (646.86, 910.57, 1312.23)
+206-A M2x10 pan head screw-6             hip tab M2x10, +X wall z9          at (735.86, 910.57, 1312.23)
+204-A M2 hex nut-14                      hip tab nut, +X wall z9            at (728.86, 910.57, 1312.23)
+206-A M2x10 pan head screw-7             hip tab M2x10, -X wall z-20        at (639.86, 910.57, 1283.23)
+204-A M2 hex nut-15                      hip tab nut, -X wall z-20          at (646.86, 910.57, 1283.23)
+206-A M2x10 pan head screw-8             hip tab M2x10, +X wall z-20        at (735.86, 910.57, 1283.23)
+204-A M2 hex nut-16                      hip tab nut, +X wall z-20          at (728.86, 910.57, 1283.23)
+207-A M2.5x16 pan head screw-1           carrier M2.5x16 1 1                at (725.16, 883.14, 1280.93)
+208-A M2.5 hex nut-1                     carrier nut 1 1                    at (725.16, 870.47, 1280.93)
+207-A M2.5x16 pan head screw-2           carrier M2.5x16 1 -1               at (725.16, 883.14, 1325.53)
+208-A M2.5 hex nut-2                     carrier nut 1 -1                   at (725.16, 870.47, 1325.53)
+207-A M2.5x16 pan head screw-3           carrier M2.5x16 -1 1               at (650.56, 883.14, 1280.93)
+208-A M2.5 hex nut-3                     carrier nut -1 1                   at (650.56, 870.47, 1280.93)
+207-A M2.5x16 pan head screw-4           carrier M2.5x16 -1 -1              at (650.56, 883.14, 1325.53)
+208-A M2.5 hex nut-4                     carrier nut -1 -1                  at (650.56, 870.47, 1325.53)
+placed: 204 x16, 205 x8, 206 x8, 207 x4, 208 x4, 209 x4, 210 x4
+mate errors/warnings: 1
+  mate issue: Concentric2 code 48
+
+interferences: 9
+  105-C shin and foot M2 horn-1 <-> 105-C shin and foot M2 horn-2  volume 6.617 cm3  bbox mm X 667.7..708.0 Y 710.6..716.0 Z 1278.4..1320.7
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> XT30 male plug envelope-1  volume 0.276 cm3  bbox mm X 648.1..653.4 Y 868.9..873.9 Z 1285.8..1296.2
+  ServoMotor 2-2 <-> 209-A M2x4 servo horn screw-1  volume 0.004 cm3  bbox mm X 629.9..633.9 Y 909.6..911.6 Z 1302.1..1304.1
+  ServoMotor 2-6 <-> 209-A M2x4 servo horn screw-2  volume 0.004 cm3  bbox mm X 741.9..745.9 Y 909.6..911.6 Z 1302.1..1304.1
+  ServoMotor 2-3 <-> 209-A M2x4 servo horn screw-3  volume 0.004 cm3  bbox mm X 640.9..644.9 Y 809.6..811.6 Z 1299.4..1301.4
+  ServoMotor 2-5 <-> 209-A M2x4 servo horn screw-4  volume 0.004 cm3  bbox mm X 730.9..734.9 Y 809.6..811.6 Z 1299.4..1301.4
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1305.2..1307.1
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1307.8..1309.6
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> 207-A M2.5x16 pan head screw-2  volume 0.000 cm3  bbox mm X 722.7..722.7 Y 883.1..885.1 Z 1325.2..1325.8
+
+  image assembly_revJ_isometric.png ok
+  image assembly_revJ_bottom.png ok
+  image assembly_revJ_front.png ok
+  image assembly_revJ_right.png ok
+
+saved: True (err 0)
+  stl 101-J arduino chassis revJ hardware (print 1).stl ok
+
+  stl 104-C thigh linkage M2 horn (print 2).stl ok
+
+  stl 105-C shin and foot M2 horn (print 2).stl ok
+

@@ -1,0 +1,498 @@
+<title>ABC Biped Gait Viewer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a lab-instrument screen. 3D stage left, live readouts right, transport + torque trace below. */
+:root {
+  --bg: #f3f4f1; --panel: #ffffff; --fg: #17202b; --muted: #5d6874; --line: #d9dcd6;
+  --navy: #1d3557; --gold: #a8913f; --accent: #a8913f; --scene: #e9ebe6; --gridc: #c6cac2;
+  --left: #0b6fa8; --right: #c4520a; --ok: #1e7f4f; --okbg: #e2f2e9; --bad: #b3261e; --badbg: #fbe6e4;
+  --chip: #eceee9;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11161c; --panel: #18202a; --fg: #e6e9ec; --muted: #9aa5b1; --line: #2b3542;
+  --navy: #3d6a9e; --gold: #cdb76a; --accent: #cdb76a; --scene: #141b23; --gridc: #2c3744;
+  --left: #4fa8dd; --right: #f08a45; --ok: #5cc28c; --okbg: #15301f; --bad: #ff7b6e; --badbg: #3a1714;
+  --chip: #212b36; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #11161c; --panel: #18202a; --fg: #e6e9ec; --muted: #9aa5b1; --line: #2b3542;
+  --navy: #3d6a9e; --gold: #cdb76a; --accent: #cdb76a; --scene: #141b23; --gridc: #2c3744;
+  --left: #4fa8dd; --right: #f08a45; --ok: #5cc28c; --okbg: #15301f; --bad: #ff7b6e; --badbg: #3a1714;
+  --chip: #212b36; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 14px; line-height: 1.4; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 24px; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: 1.6rem; margin: 0; letter-spacing: 0.01em; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; max-width: 70ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--chip); border-radius: 4px; padding: 2px 8px; font-family: var(--f-mono); font-size: 12px; color: var(--fg); }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; }
+.stage { position: relative; height: clamp(360px, 62vh, 620px); background: var(--scene); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.views { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; }
+.hint { position: absolute; bottom: 8px; left: 10px; font-size: 11px; color: var(--muted); pointer-events: none; }
+.seg button, .views button { font: 500 12px var(--f-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); padding: 4px 9px; border-radius: 4px; cursor: pointer; }
+.seg button[aria-pressed="true"], .views button[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+aside { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 4px 0; font-weight: 600; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+.pill.ok { background: var(--okbg); color: var(--ok); }
+.pill.bad { background: var(--badbg); color: var(--bad); }
+.pill.neutral { background: var(--chip); color: var(--fg); }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.stat { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+table.j { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.j th { text-align: left; font-weight: 500; color: var(--muted); font-size: 11px; padding: 0 4px 4px 0; }
+table.j td { padding: 4px 4px 4px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+table.j td.n { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sw { display: inline-block; width: 14px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 5px; }
+.sw.dash { border-top-style: dashed; }
+.bar { height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden; min-width: 50px; }
+.bar > i { display: block; height: 100%; background: var(--navy); border-radius: 3px; }
+.bar > i.hot { background: var(--bad); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.transport { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+#play { font: 600 13px var(--f-body); background: var(--navy); color: #fff; border: 0; border-radius: 4px; padding: 6px 14px; cursor: pointer; min-width: 78px; }
+.seg { display: inline-flex; gap: 3px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+.toggles label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.scrubwrap { display: flex; flex-direction: column; gap: 3px; }
+#scrub { width: 100%; accent-color: var(--navy); }
+.phaseband { position: relative; height: 8px; border-radius: 2px; overflow: hidden; display: flex; }
+.phaseband span { height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+#chart { width: 100%; height: 170px; display: block; }
+.note { font-size: 12px; color: var(--muted); max-width: 95ch; margin: 0; }
+@media (max-width: 860px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .stage { height: clamp(300px, 55vh, 480px); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>ABC Biped Gait Viewer</h1>
+    <div class="chips" id="chips"></div>
+    <p class="sub">One quasi-static walking cycle from <span class="stat">biped_analysis.m</span>, replayed in 3D. The robot moves exactly as the joint angles computed in MATLAB. It shows the planned motion; it is not a physics engine, so it will not fall over on its own.</p>
+  </header>
+
+  <div class="main">
+    <div class="stage" id="stage">
+      <div class="views" role="group" aria-label="Camera view">
+        <button id="v3d" aria-pressed="true">3D</button>
+        <button id="vside" aria-pressed="false">Side</button>
+        <button id="vfront" aria-pressed="false">Front</button>
+        <button id="vtop" aria-pressed="false">Top</button>
+      </div>
+      <div class="hint">Drag to orbit, scroll or pinch to zoom, right-drag to pan</div>
+    </div>
+
+    <aside aria-live="polite">
+      <div>
+        <p class="lbl">Gait phase</p>
+        <div class="row" style="gap:8px"><span class="pill neutral" id="phase"><span class="dot"></span><span>-</span></span><span class="stat" id="tcycle">0.00 s</span></div>
+      </div>
+      <div>
+        <p class="lbl">Balance (ZMP inside foot area)</p>
+        <span class="pill ok" id="stab"><span class="dot"></span><span>-</span></span>
+        <p class="note" id="stabnote" style="margin-top:6px"></p>
+      </div>
+      <div>
+        <p class="lbl">Servos</p>
+        <table class="j">
+          <thead><tr><th>Joint</th><th style="text-align:right">Angle</th><th style="text-align:right">Torque</th><th>Load</th><th style="text-align:right">Current</th></tr></thead>
+          <tbody id="jrows"></tbody>
+        </table>
+        <p class="note" style="margin-top:6px">Load bar = |servo torque| / allowable (stall / 2.28).</p>
+      </div>
+      <dl class="kv">
+        <dt>Total servo current</dt><dd id="itot">-</dd>
+        <dt>Servo power</dt><dd id="pw">-</dd>
+        <dt>COM height</dt><dd id="zcom">-</dd>
+        <dt>Distance walked</dt><dd id="dist">-</dd>
+      </dl>
+    </aside>
+  </div>
+
+  <div class="transport">
+    <div class="row">
+      <button id="play" aria-label="Play or pause">Pause</button>
+      <div class="seg" role="group" aria-label="Playback speed">
+        <button data-s="0.25" aria-pressed="false">0.25x</button>
+        <button data-s="0.5" aria-pressed="false">0.5x</button>
+        <button data-s="1" aria-pressed="true">1x</button>
+        <button data-s="2" aria-pressed="false">2x</button>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="tTabs" checked> Foot tabs</label>
+        <label><input type="checkbox" id="tZmp" checked> COM and ZMP</label>
+        <label><input type="checkbox" id="tPoly" checked> Foot contact area</label>
+        <label><input type="checkbox" id="tPath" checked> Swing paths</label>
+        <label><input type="checkbox" id="tFollow" checked> Follow robot</label>
+      </div>
+    </div>
+    <div class="scrubwrap">
+      <label for="scrub" class="lbl" style="margin:0">Position in gait cycle</label>
+      <input type="range" id="scrub" min="0" max="1000" value="0">
+      <div class="phaseband" id="band" aria-hidden="true"></div>
+      <div class="legend"><span><i style="background:var(--muted);opacity:.45"></i>Double support</span><span><i style="background:var(--left)"></i>Left foot planted, right swinging</span><span><i style="background:var(--right)"></i>Right foot planted, left swinging</span></div>
+    </div>
+    <div>
+      <p class="lbl">Servo torque over the cycle [N m]</p>
+      <canvas id="chart" aria-label="Servo torque over the gait cycle for the four joints"></canvas>
+      <div class="legend"><span><span class="sw" style="border-color:var(--left)"></span>Left hip</span><span><span class="sw dash" style="border-color:var(--left)"></span>Left knee</span><span><span class="sw" style="border-color:var(--right)"></span>Right hip</span><span><span class="sw dash" style="border-color:var(--right)"></span>Right knee</span><span><span class="sw dash" style="border-color:var(--bad)"></span>Allowable</span></div>
+    </div>
+  </div>
+  <p class="note">Geometry: thigh 130.3 mm and shin 112.5 mm (Progress Report 2). Foot size, hip spacing and masses are first-pass assumptions (plan Section 2). Turn off <b>Foot tabs</b> to see the ZMP leave the foot whenever one leg swings: with pitch-only joints, nothing moves the body sideways.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const RAW = /*__DATA__*/null;
+const P = RAW.params, D = RAW.data, N = D.length;
+const C = {}; RAW.cols.forEach((c, i) => C[c] = i);
+const DT = D[1][C.t] - D[0][C.t], TC = P.Tc, ADV = 2 * P.stepS;   // one cycle = two steps
+const NCYC = 6;                                                       // walk 6 cycles, then restart
+const XCOLS = new Set(['hipx','kLx','aLx','kRx','aRx','xcom','xzmp']);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- header chips ----------
+const chips = [`${(P.mass*1000).toFixed(0)} g robot`, `${P.stepS*1000} mm steps`, `${(P.Tss+P.Tds).toFixed(1)} s per step`,
+  `${(100*ADV/TC).toFixed(0)} cm/s`, `${P.hipServo} x4`, `knee pulley ${P.kneeRatio}:1`];
+document.getElementById('chips').innerHTML = chips.map(c => `<span class="chip">${c}</span>`).join('');
+
+// ---------- phase band ----------
+(function () {
+  const band = document.getElementById('band'); let html = '', start = 0;
+  for (let i = 1; i <= N; i++) {
+    if (i === N || D[i][C.supp] !== D[start][C.supp]) {
+      const s = D[start][C.supp], w = 100 * (i - start) / N;
+      const col = s === 0 ? 'background:var(--muted);opacity:.45' : (s === 1 ? 'background:var(--left)' : 'background:var(--right)');
+      html += `<span style="width:${w}%;${col}"></span>`; start = i;
+    }
+  }
+  band.innerHTML = html;
+})();
+
+// ---------- sample the data at any time ----------
+function sample(tc) {               // tc = time within cycle [0, TC)
+  const f = tc / DT, i0 = Math.floor(f) % N, i1 = (i0 + 1) % N, a = f - Math.floor(f);
+  const o = {};
+  for (const k in C) {
+    let v0 = D[i0][C[k]], v1 = D[i1][C[k]];
+    if (i1 === 0 && XCOLS.has(k)) v1 += ADV;
+    if (k === 't' || k === 'pct') { if (i1 === 0) v1 = k === 't' ? TC : 100; }
+    o[k] = (k === 'supp') ? D[i0][C.supp] : v0 + (v1 - v0) * a;
+  }
+  return o;
+}
+
+// ---------- three.js scene ----------
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.insertBefore(renderer.domElement, stage.firstChild);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.005, 20);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.12;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f86, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+sun.position.set(0.6, 1.2, 0.8); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -0.5, right: 0.5, top: 0.5, bottom: -0.5, near: 0.1, far: 4 });
+scene.add(sun); scene.add(sun.target);
+
+// world (x fwd, y lateral +left, z up) -> three (x, z, -y)
+const V3 = (x, y, z) => new THREE.Vector3(x, z, -y);
+const yL = P.hipW / 2, yR = -P.hipW / 2;
+
+// ground
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: 0.18 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+let grid;
+function makeGrid() {
+  if (grid) scene.remove(grid);
+  grid = new THREE.GridHelper(2, 80, css('--gridc'), css('--gridc'));   // 25 mm squares
+  grid.position.set(0.4, 0.0002, 0); scene.add(grid);
+}
+
+// materials
+const M = {
+  print: new THREE.MeshStandardMaterial({ color: 0xa88f3d, roughness: 0.7 }),
+  torso: new THREE.MeshStandardMaterial({ color: 0x1d3557, roughness: 0.6 }),
+  servo: new THREE.MeshStandardMaterial({ color: 0x23272b, roughness: 0.5 }),
+  pulley: new THREE.MeshStandardMaterial({ color: 0x8e99a6, roughness: 0.5, transparent: true, opacity: 0.85 }),
+  pad: new THREE.MeshStandardMaterial({ color: 0x3b4148, roughness: 0.9 }),
+  tab: new THREE.MeshStandardMaterial({ color: 0xd98a2b, roughness: 0.6 }),
+  board: new THREE.MeshStandardMaterial({ color: 0x0f7f6e, roughness: 0.5 }),
+  batt: new THREE.MeshStandardMaterial({ color: 0x5a6b7d, roughness: 0.4 }),
+  stop: new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.5 }),
+};
+function box(sx, sy, sz, mat) { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat); m.castShadow = true; m.receiveShadow = true; return m; }
+function cyl(r, h, mat, seg = 32) { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat); m.castShadow = true; return m; }
+function seg(sx, sz, mat) { const m = box(sx, 1, sz, mat); scene.add(m); return m; }          // unit length along Y, scaled per frame
+const UP = new THREE.Vector3(0, 1, 0);
+function place(m, a, b) {
+  const d = new THREE.Vector3().subVectors(b, a), L = d.length();
+  m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(1, L, 1);
+  m.quaternion.setFromUnitVectors(UP, d.normalize());
+}
+
+// torso (hips sit at the bottom of the electronics bay)
+const torso = new THREE.Group(); scene.add(torso);
+const bay = box(0.085, 0.07, P.hipW + 0.032, M.torso); bay.position.set(0, 0.045, 0); torso.add(bay);
+const nano = box(0.045, 0.004, 0.018, M.board); nano.position.set(0.01, 0.082, 0); torso.add(nano);
+for (const z of [-0.012, 0.012]) { const c = cyl(0.009, 0.065, M.batt); c.rotation.z = Math.PI / 2; c.position.set(-0.012, 0.09, z); torso.add(c); }
+const ks = cyl(0.007, 0.012, M.stop); ks.position.set(0.03, 0.086, -0.035); torso.add(ks);
+for (const y of [yL, yR]) { const s = box(0.04, 0.02, 0.02, M.servo); s.position.set(0, 0.012, -(y * 0.72)); torso.add(s); }
+
+// legs
+function makeLeg(side) {      // side = +1 left, -1 right
+  const y = side * P.hipW / 2, g = {};
+  g.y = y; g.side = side;
+  g.thigh = seg(0.014, 0.006, M.print);
+  g.kservo = box(0.022, 0.012, 0.03, M.servo); scene.add(g.kservo);
+  g.spul = cyl(0.028 / P.kneeRatio, 0.005, M.pulley); g.spul.rotation.x = Math.PI / 2; scene.add(g.spul);
+  g.kpul = cyl(0.028, 0.005, M.pulley, 48); g.kpul.rotation.x = Math.PI / 2; scene.add(g.kpul);
+  g.shinA = seg(0.010, 0.004, M.print); g.shinB = seg(0.010, 0.004, M.print);
+  g.thread = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3)),
+                                    new THREE.LineBasicMaterial({ color: 0x444444 }));
+  scene.add(g.thread);
+  // foot: TPU pad + sole + ankle block, all parallel to the floor
+  g.foot = new THREE.Group(); scene.add(g.foot);
+  const pad = box(P.footL, 0.003, P.footW, M.pad); pad.position.y = 0.0015; g.foot.add(pad);
+  const sole = box(P.footL - 0.004, 0.005, P.footW - 0.004, M.print); sole.position.y = 0.0055; g.foot.add(sole);
+  const blk = box(0.022, P.ankleToSole - 0.008, 0.016, M.print); blk.position.y = 0.008 + (P.ankleToSole - 0.008) / 2; g.foot.add(blk);
+  // inward tab: from the foot centre line to tabOver past the body midline
+  const yIn = -side * P.tabOver, w = Math.abs(y - yIn);
+  g.tab = box(P.tabL, P.tabT, w, M.tab); g.tab.position.set(0, P.tabT / 2, -((yIn - y) / 2)); g.foot.add(g.tab);
+  return g;
+}
+const legs = { L: makeLeg(1), R: makeLeg(-1) };
+
+// COM, ZMP, support polygon
+const comM = new THREE.Mesh(new THREE.SphereGeometry(0.0065, 24, 16), new THREE.MeshBasicMaterial({ color: 0x17202b }));
+scene.add(comM);
+const comLine = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3)),
+  new THREE.LineDashedMaterial({ color: 0x17202b, dashSize: 0.006, gapSize: 0.004 }));
+scene.add(comLine);
+const zmpM = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.0016, 32), new THREE.MeshBasicMaterial({ color: 0x1e7f4f }));
+scene.add(zmpM);
+const polyGeo = new THREE.BufferGeometry();
+polyGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(64 * 3), 3));
+const polyMat = new THREE.MeshBasicMaterial({ color: 0x1e7f4f, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
+const polyM = new THREE.Mesh(polyGeo, polyMat); scene.add(polyM);
+const polyEdge = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(32 * 3), 3)),
+  new THREE.LineBasicMaterial({ color: 0x1e7f4f }));
+scene.add(polyEdge);
+
+// swing paths (ankle traces for all cycles)
+const paths = new THREE.Group(); scene.add(paths);
+function buildPaths() {
+  while (paths.children.length) paths.remove(paths.children[0]);
+  for (const [key, y, col] of [['L', yL, css('--left')], ['R', yR, css('--right')]]) {
+    const pts = [];
+    for (let c = 0; c < NCYC; c++) for (let i = 0; i < N; i += 2) {
+      const r = D[i]; pts.push(V3(r[C['a' + key + 'x']] + c * ADV, y, r[C['a' + key + 'z']] - P.ankleToSole + 0.001));
+    }
+    const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: col, dashSize: 0.004, gapSize: 0.003 }));
+    ln.computeLineDistances(); paths.add(ln);
+  }
+}
+
+// convex hull (monotone chain) in world x/y
+function hull(pts) {
+  pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of pts.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function footPts(xc, yc, side, tabs) {
+  const p = [[xc - P.footL / 2, yc - P.footW / 2], [xc + P.footL / 2, yc - P.footW / 2], [xc + P.footL / 2, yc + P.footW / 2], [xc - P.footL / 2, yc + P.footW / 2]];
+  if (tabs) { const yIn = -side * P.tabOver; p.push([xc - P.tabL / 2, yIn], [xc + P.tabL / 2, yIn]); }
+  return p;
+}
+
+// ---------- state + UI ----------
+let playing = !reduce, speed = 1, simT = 0, last = performance.now();
+const $ = id => document.getElementById(id);
+const ui = { tabs: $('tTabs'), zmp: $('tZmp'), poly: $('tPoly'), path: $('tPath'), follow: $('tFollow') };
+$('play').textContent = playing ? 'Pause' : 'Play';
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; last = performance.now(); };
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  speed = +b.dataset.s; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+$('scrub').addEventListener('input', e => {
+  playing = false; $('play').textContent = 'Play';
+  const cyc = Math.floor(simT / TC); simT = cyc * TC + (e.target.value / 1000) * TC * 0.9999;
+});
+ui.path.onchange = () => paths.visible = ui.path.checked;
+
+const names = [['L hip', 'qLh', 'tLh', 'iLh', 'allowHip', '--left', false], ['L knee', 'qLk', 'tLk', 'iLk', 'allowKnee', '--left', true],
+               ['R hip', 'qRh', 'tRh', 'iRh', 'allowHip', '--right', false], ['R knee', 'qRk', 'tRk', 'iRk', 'allowKnee', '--right', true]];
+$('jrows').innerHTML = names.map((n, i) => `<tr><td><span class="sw${n[6] ? ' dash' : ''}" style="border-color:var(${n[5]})"></span>${n[0]}</td>
+  <td class="n" id="a${i}"></td><td class="n" id="t${i}"></td><td><div class="bar"><i id="b${i}"></i></div></td><td class="n" id="c${i}"></td></tr>`).join('');
+
+// camera presets (relative to the target)
+const VIEWS = { v3d: [0.48, 0.30, 0.62], vside: [0.0, 0.06, 0.85], vfront: [0.85, 0.08, 0.0001], vtop: [0.0001, 0.95, 0.0001] };
+let curView = 'v3d';
+function setView(id, s) {
+  curView = id; Object.keys(VIEWS).forEach(k => $(k).setAttribute('aria-pressed', k === id));
+  const tx = s ? s.hipx : 0, o = VIEWS[id];
+  controls.target.set(tx, 0.13, 0); camera.position.set(tx + o[0], 0.13 + o[1], o[2]); controls.update();
+}
+Object.keys(VIEWS).forEach(k => $(k).onclick = () => setView(k, lastS));
+
+// ---------- per-frame update ----------
+let lastS = null, lastHipX = null;
+function update(s, cyc) {
+  const off = cyc * ADV, tabs = ui.tabs.checked;
+  const hx = s.hipx + off;
+  torso.position.set(hx, s.hipz, 0);
+  for (const [k, g] of Object.entries(legs)) {
+    const hip = V3(hx, g.y, s.hipz), knee = V3(s['k' + k + 'x'] + off, g.y, s['k' + k + 'z']), ank = V3(s['a' + k + 'x'] + off, g.y, s['a' + k + 'z']);
+    place(g.thigh, hip, knee);
+    const dir = new THREE.Vector3().subVectors(knee, hip).normalize();
+    const sp = hip.clone().addScaledVector(dir, 0.025);
+    const out = new THREE.Vector3(0, 0, -g.side * 0.011);           // pulleys sit outside the leg
+    g.kservo.position.copy(sp).add(new THREE.Vector3(0, 0, -g.side * 0.004)); g.kservo.quaternion.setFromUnitVectors(UP, dir);
+    g.spul.position.copy(sp).add(out); g.kpul.position.copy(knee).add(out);
+    const lat = new THREE.Vector3(0, 0, 0.006);
+    place(g.shinA, knee.clone().add(lat), ank.clone().add(lat)); place(g.shinB, knee.clone().sub(lat), ank.clone().sub(lat));
+    // thread: two tangent lines between servo pulley and knee pulley
+    const perp = new THREE.Vector3(-(knee.y - sp.y), knee.x - sp.x, 0).normalize();
+    const r1 = 0.028 / P.kneeRatio, r2 = 0.028, a = g.spul.position, b = g.kpul.position, pa = g.thread.geometry.attributes.position;
+    const q = [a.clone().addScaledVector(perp, r1), b.clone().addScaledVector(perp, r2), a.clone().addScaledVector(perp, -r1), b.clone().addScaledVector(perp, -r2)];
+    q.forEach((v, i) => pa.setXYZ(i, v.x, v.y, v.z)); pa.needsUpdate = true;
+    g.foot.position.set(ank.x, s['a' + k + 'z'] - P.ankleToSole, ank.z);
+    g.tab.visible = tabs;
+  }
+  // COM / ZMP
+  const show = ui.zmp.checked; comM.visible = comLine.visible = zmpM.visible = show;
+  comM.position.copy(V3(s.xcom + off, 0, s.zcom));
+  const cl = comLine.geometry.attributes.position; cl.setXYZ(0, s.xcom + off, s.zcom, 0); cl.setXYZ(1, s.xcom + off, 0.001, 0); cl.needsUpdate = true; comLine.computeLineDistances();
+  const margin = tabs ? s.mTab : s.mNoTab, inside = margin > 0;
+  zmpM.position.set(s.xzmp + off, 0.0012, 0);
+  const okc = new THREE.Color(css('--ok')), badc = new THREE.Color(css('--bad'));
+  zmpM.material.color = inside ? okc : badc;
+  // support polygon
+  let pts;
+  if (s.supp === 1) pts = footPts(s.aLx + off, yL, 1, tabs);
+  else if (s.supp === 2) pts = footPts(s.aRx + off, yR, -1, tabs);
+  else pts = footPts(s.aLx + off, yL, 1, tabs).concat(footPts(s.aRx + off, yR, -1, tabs));
+  const h = hull(pts), pp = polyGeo.attributes.position, pe = polyEdge.geometry.attributes.position;
+  let cx = 0, cy = 0; h.forEach(p => { cx += p[0]; cy += p[1]; }); cx /= h.length; cy /= h.length;
+  for (let i = 0; i < h.length; i++) {
+    const p1 = h[i], p2 = h[(i + 1) % h.length], base = i * 9;
+    pp.array.set([cx, 0.0008, -cy, p1[0], 0.0008, -p1[1], p2[0], 0.0008, -p2[1]], base);
+    pe.setXYZ(i, p1[0], 0.0009, -p1[1]);
+  }
+  polyGeo.setDrawRange(0, h.length * 3); pp.needsUpdate = true;
+  polyEdge.geometry.setDrawRange(0, h.length); pe.needsUpdate = true;
+  polyMat.color = inside ? okc : badc; polyEdge.material.color = inside ? okc : badc;
+  polyM.visible = polyEdge.visible = ui.poly.checked;
+
+  // follow camera
+  if (ui.follow.checked && lastHipX !== null) {
+    const dx = hx - lastHipX;
+    if (Math.abs(dx) < 0.2) { controls.target.x += dx; camera.position.x += dx; } else setView(curView, { hipx: hx });
+  }
+  lastHipX = hx;
+
+  // readouts
+  const ph = $('phase');
+  ph.className = 'pill neutral';
+  ph.lastElementChild.textContent = s.supp === 0 ? 'Double support' : (s.supp === 1 ? 'Left foot planted, right swinging' : 'Right foot planted, left swinging');
+  ph.style.color = s.supp === 1 ? 'var(--left)' : (s.supp === 2 ? 'var(--right)' : '');
+  $('tcycle').textContent = `${s.t.toFixed(2)} s / ${TC.toFixed(1)} s`;
+  const st = $('stab'); st.className = 'pill ' + (inside ? 'ok' : 'bad');
+  st.lastElementChild.textContent = inside ? `Balanced, ${(margin * 1000).toFixed(0)} mm inside` : `Tips over, ${(-margin * 1000).toFixed(0)} mm outside`;
+  $('stabnote').textContent = inside ? (tabs ? 'The ZMP stays inside the area of the feet touching the ground.' : 'In double support both feet hold the robot up.')
+    : 'One foot is in the air and the body centre line is outside the planted foot. With hip/knee pitch joints only, the robot falls sideways here.';
+  names.forEach((n, i) => {
+    const tq = s[n[2]], al = P[n[4]], frac = Math.min(1, Math.abs(tq) / al);
+    $('a' + i).textContent = `${s[n[1]].toFixed(1)}°`;
+    $('t' + i).textContent = tq.toFixed(3);
+    const b = $('b' + i); b.style.width = (frac * 100).toFixed(1) + '%'; b.className = frac > 0.85 ? 'hot' : '';
+    $('c' + i).textContent = `${s[n[3]].toFixed(2)} A`;
+  });
+  $('itot').textContent = `${s.itot.toFixed(2)} A`;
+  $('pw').textContent = `${(s.itot * P.Vservo).toFixed(1)} W at ${P.Vservo} V`;
+  $('zcom').textContent = `${(s.zcom * 1000).toFixed(0)} mm`;
+  $('dist').textContent = `${((hx - D[0][C.hipx]) * 100).toFixed(1)} cm`;
+  $('scrub').value = Math.round(1000 * s.t / TC);
+  drawChart(s.pct);
+  lastS = { hipx: hx };
+}
+
+// ---------- torque chart ----------
+const chart = $('chart'), ctx = chart.getContext('2d');
+function drawChart(cursorPct) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = chart.clientWidth, h = chart.clientHeight;
+  if (chart.width !== Math.round(w * dpr)) { chart.width = Math.round(w * dpr); chart.height = Math.round(h * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  const padL = 40, padR = 8, padT = 8, padB = 22, ymin = -0.1, ymax = 0.5;
+  const X = p => padL + (w - padL - padR) * p / 100, Y = v => padT + (h - padT - padB) * (ymax - v) / (ymax - ymin);
+  ctx.font = '11px "IBM Plex Mono", Consolas, monospace'; ctx.fillStyle = css('--muted'); ctx.strokeStyle = css('--line'); ctx.lineWidth = 1;
+  for (let v = -0.1; v <= 0.5001; v += 0.1) {
+    ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(w - padR, Y(v)); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(v.toFixed(1), padL - 6, Y(v));
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let p = 0; p <= 100; p += 25) ctx.fillText(p + '%', X(p), h - padB + 6);
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = css('--bad'); ctx.beginPath(); ctx.moveTo(padL, Y(P.allowKnee)); ctx.lineTo(w - padR, Y(P.allowKnee)); ctx.stroke();
+  const ser = [['tLh', '--left', false], ['tLk', '--left', true], ['tRh', '--right', false], ['tRk', '--right', true]];
+  ctx.lineWidth = 2;
+  for (const [k, col, dash] of ser) {
+    ctx.setLineDash(dash ? [6, 4] : []); ctx.strokeStyle = css(col); ctx.beginPath();
+    for (let i = 0; i < N; i++) { const x = X(D[i][C.pct]), y = Y(D[i][C[k]]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]); ctx.strokeStyle = css('--fg'); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(X(cursorPct), padT); ctx.lineTo(X(cursorPct), h - padB); ctx.stroke();
+}
+
+// ---------- theme + resize ----------
+function applyTheme() {
+  scene.background = new THREE.Color(css('--scene'));
+  makeGrid(); buildPaths(); paths.visible = ui.path.checked;
+  const fg = new THREE.Color(css('--fg')); comM.material.color = fg; comLine.material.color = fg;
+}
+applyTheme();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage); resize();
+
+// ---------- loop ----------
+setView('v3d', { hipx: D[0][C.hipx] });
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (playing) simT += dt * speed;
+  if (simT >= NCYC * TC) { simT = 0; lastHipX = null; setView(curView, { hipx: D[0][C.hipx] }); }
+  const cyc = Math.floor(simT / TC), tc = simT - cyc * TC;
+  const s = sample(tc);
+  update(s, cyc);
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>

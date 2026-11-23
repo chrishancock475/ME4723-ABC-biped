@@ -1,0 +1,36 @@
+Team ABC biped, 8-DOF (hip roll + ankle roll) - 3D physics check (2026-11-07 21:03)
+Gait: results_8dof (step 50 mm, single-support roll +-15 mm, double support 40% of each step)
+Hip-roll axes over the feet (x = +-43.5 mm) at hip height; ankle-roll axes 30 mm above the soles.
+Weight shift: hips roll +-20.1 deg, ankles -+20.1 deg, feet stay flat; torso slides 58 mm each way.
+Servos: hip roll 13 g, ankle roll 13 g each (masses used in this run)
+
+Part                      mass g   COM relative to the hip axis [mm]
+chassis rev B               51.7   (-0.0, -10.6, 0.3)
+Motor Carrier               35.0   (-1.9, -22.8, -0.2)
+Nano 33 IoT                  5.0   (1.1, -11.6, 0.1)
+18650 + holder              48.0   (0.0, -44.8, 0.1)
+hip-roll servo L            13.0   (40.7, 0.0, 36.2)
+hip-roll servo R            13.0   (-46.2, 0.0, 36.2)
+hip-pitch servo L           13.0   (39.6, -0.0, -5.0)
+hip-pitch servo R           13.0   (-39.7, -0.0, -5.0)
+thigh L                     17.3   (58.0, -49.1, -1.4)
+knee servo L                13.0   (61.3, -95.0, -2.6)
+thigh R                     17.3   (-58.1, -49.1, -1.4)
+knee servo R                13.0   (-61.4, -95.0, -2.6)
+shin (no tab) L              9.1   (42.9, -122.9, -3.0)
+foot (sole, no tab) L       29.3   (43.6, -188.2, -3.5)
+shin (no tab) R              9.1   (-42.7, -122.9, -3.0)
+foot (sole, no tab) R       29.3   (-43.4, -188.2, -3.5)
+regulator etc.              30.0   (0.0, -17.6, 0.1)
+hip-roll bracket L           8.0   (43.5, -4.0, 0.0)
+hip-roll bracket R           8.0   (-43.5, -4.0, 0.0)
+ankle-roll servos           13.0 each (on the shin, above the ankle axis); ankle brackets 4 g each (on the foot)
+Body masses [g]: torso 195.7, hip-roll brackets 21.0, thighs 30.3, shins 22.1, feet 33.3 (each); total 409.0 g
+Foot contact points: 267 / 269
+
+Static check at mid single support (left foot): COM -1.0 mm from the stance-foot centre line (sole +-12.5 mm)
+
+=== Nominal (none), 3.0 s/step ===
+  FELL at t = 3.02 s (body dropped 30 mm, falling fore-aft). Max torso tilt: sideways 28.2 deg, fore-aft 59.9 deg. Walked 117 mm, heading drift 39.3 deg, foot slip 41.1 mm.
+  Servo torque (walking part): peak hip pitch 0.176, knee 0.088, hip roll 0.317, ankle roll 0.055 N m; RMS 0.039 / 0.041 / 0.157 / 0.028 N m. Peak speed hip roll 63 deg/s.
+

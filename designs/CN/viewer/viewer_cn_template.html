@@ -1,0 +1,363 @@
+<title>CN Biped Gait Viewer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: lab-instrument screen (same family as Chris's viewer). 3D stage left, live readouts right, transport + torque trace below. */
+:root {
+  --bg: #f3f4f1; --panel: #ffffff; --fg: #17202b; --muted: #5d6874; --line: #d9dcd6;
+  --navy: #1d3557; --accent: #a8913f; --scene: #e9ebe6; --gridc: #c6cac2;
+  --left: #0b6fa8; --right: #c4520a; --ok: #1e7f4f; --okbg: #e2f2e9; --bad: #b3261e; --badbg: #fbe6e4; --warn: #8a5a00; --warnbg: #fbf0d9;
+  --chip: #eceee9;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11161c; --panel: #18202a; --fg: #e6e9ec; --muted: #9aa5b1; --line: #2b3542;
+  --navy: #3d6a9e; --accent: #cdb76a; --scene: #141b23; --gridc: #2c3744;
+  --left: #4fa8dd; --right: #f08a45; --ok: #5cc28c; --okbg: #15301f; --bad: #ff7b6e; --badbg: #3a1714; --warn: #e8b85a; --warnbg: #33270f;
+  --chip: #212b36; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #11161c; --panel: #18202a; --fg: #e6e9ec; --muted: #9aa5b1; --line: #2b3542;
+  --navy: #3d6a9e; --accent: #cdb76a; --scene: #141b23; --gridc: #2c3744;
+  --left: #4fa8dd; --right: #f08a45; --ok: #5cc28c; --okbg: #15301f; --bad: #ff7b6e; --badbg: #3a1714; --warn: #e8b85a; --warnbg: #33270f;
+  --chip: #212b36; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 14px; line-height: 1.4; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 24px; max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: 1.6rem; margin: 0; letter-spacing: 0.01em; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; max-width: 78ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--chip); border-radius: 4px; padding: 2px 8px; font-family: var(--f-mono); font-size: 12px; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; }
+.stage { position: relative; height: clamp(360px, 62vh, 620px); background: var(--scene); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.views { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; }
+.hint { position: absolute; bottom: 8px; left: 10px; font-size: 11px; color: var(--muted); pointer-events: none; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+.loading[hidden] { display: none; }
+.seg button, .views button { font: 500 12px var(--f-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); padding: 4px 9px; border-radius: 4px; cursor: pointer; }
+.seg button[aria-pressed="true"], .views button[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+aside { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 4px 0; font-weight: 600; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+.pill.ok { background: var(--okbg); color: var(--ok); } .pill.bad { background: var(--badbg); color: var(--bad); }
+.pill.warn { background: var(--warnbg); color: var(--warn); } .pill.neutral { background: var(--chip); color: var(--fg); }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.stat { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+table.j { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.j th { text-align: left; font-weight: 500; color: var(--muted); font-size: 11px; padding: 0 4px 4px 0; }
+table.j td { padding: 4px 4px 4px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+table.j td.n { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sw { display: inline-block; width: 14px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 5px; }
+.sw.dash { border-top-style: dashed; }
+.bar { height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden; min-width: 50px; }
+.bar > i { display: block; height: 100%; background: var(--navy); border-radius: 3px; }
+.bar > i.hot { background: var(--bad); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13px; margin: 0; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.transport { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+#play { font: 600 13px var(--f-body); background: var(--navy); color: #fff; border: 0; border-radius: 4px; padding: 6px 14px; cursor: pointer; min-width: 78px; }
+.seg { display: inline-flex; gap: 3px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+.toggles label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.scrubwrap { display: flex; flex-direction: column; gap: 3px; }
+#scrub { width: 100%; accent-color: var(--navy); }
+.phaseband { height: 8px; border-radius: 2px; overflow: hidden; display: flex; }
+.phaseband span { height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+#chart { width: 100%; height: 170px; display: block; }
+.note { font-size: 12px; color: var(--muted); max-width: 95ch; margin: 0; }
+@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr); } .stage { height: clamp(300px, 55vh, 480px); } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>CN Biped Gait Viewer</h1>
+    <div class="chips" id="chips"></div>
+    <p class="sub">Chijindum Nwagwu's design (<i>BIPED ASSEMBLY</i>, V8 10/26): his SolidWorks parts with flat feet, plus the Engineering Kit Rev 2 Nano 33 IoT, Nano Motor Carrier and 18650 battery hung under the chassis floor, walking the quasi-static flat-foot gait from <span class="stat">cn_biped_analysis.m</span>. This is a replay of the planned motion, not a physics simulation.</p>
+  </header>
+
+  <div class="main">
+    <div class="stage" id="stage">
+      <div class="loading" id="loading">Loading CAD meshes...</div>
+      <div class="views" role="group" aria-label="Camera view">
+        <button id="v3d" aria-pressed="true">3D</button>
+        <button id="vside" aria-pressed="false">Side</button>
+        <button id="vfront" aria-pressed="false">Front</button>
+        <button id="vtop" aria-pressed="false">Top</button>
+      </div>
+      <div class="hint">Drag to orbit, scroll or pinch to zoom, right-drag to pan</div>
+    </div>
+    <aside aria-live="polite">
+      <div>
+        <p class="lbl">Gait phase</p>
+        <div class="row" style="gap:8px"><span class="pill neutral" id="phase"><span class="dot"></span><span>-</span></span><span class="stat" id="tcycle">0.00 s</span></div>
+      </div>
+      <div>
+        <p class="lbl">Sideways balance</p>
+        <span class="pill ok" id="lat"><span class="dot"></span><span>-</span></span>
+        <p class="note" id="latnote" style="margin-top:6px"></p>
+      </div>
+      <div>
+        <p class="lbl">Fore-aft balance (flat foot)</p>
+        <span class="pill ok" id="sag"><span class="dot"></span><span>-</span></span>
+        <p class="note" style="margin-top:6px">The ZMP (orange disc) must stay between the heel (17.6 mm behind the shin) and the toe (55 mm ahead).</p>
+      </div>
+      <div>
+        <p class="lbl">Servos</p>
+        <table class="j">
+          <thead><tr><th>Joint</th><th style="text-align:right">Angle</th><th style="text-align:right">Torque</th><th>Load</th><th style="text-align:right">Current</th></tr></thead>
+          <tbody id="jrows"></tbody>
+        </table>
+        <p class="note" style="margin-top:6px">Angle 0 = straight leg, shin vertical. Load = |torque| / allowable (stall / 2.28).</p>
+      </div>
+      <dl class="kv">
+        <dt>Total servo current</dt><dd id="itot">-</dd>
+        <dt>Servo power</dt><dd id="pw">-</dd>
+        <dt>Distance walked</dt><dd id="dist">-</dd>
+      </dl>
+    </aside>
+  </div>
+
+  <div class="transport">
+    <div class="row">
+      <button id="play" aria-label="Play or pause">Pause</button>
+      <div class="seg" role="group" aria-label="Playback speed">
+        <button data-s="0.25" aria-pressed="false">0.25x</button>
+        <button data-s="0.5" aria-pressed="false">0.5x</button>
+        <button data-s="1" aria-pressed="true">1x</button>
+        <button data-s="2" aria-pressed="false">2x</button>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="tTabs"> Proposed foot tabs (not in CN's CAD)</label>
+        <label><input type="checkbox" id="tMark" checked> COM and ZMP</label>
+        <label><input type="checkbox" id="tFollow" checked> Follow robot</label>
+      </div>
+    </div>
+    <div class="scrubwrap">
+      <label for="scrub" class="lbl" style="margin:0">Position in gait cycle</label>
+      <input type="range" id="scrub" min="0" max="1000" value="0">
+      <div class="phaseband" id="band" aria-hidden="true"></div>
+      <div class="legend"><span><i style="background:var(--muted);opacity:.45"></i>Double support (both feet flat, body pauses)</span><span><i style="background:var(--left)"></i>Left foot planted, right swinging</span><span><i style="background:var(--right)"></i>Right foot planted, left swinging</span></div>
+    </div>
+    <div>
+      <p class="lbl">Servo torque over the cycle [N m]</p>
+      <canvas id="chart" aria-label="Servo torque over the gait cycle for the four joints"></canvas>
+      <div class="legend"><span><span class="sw" style="border-color:var(--left)"></span>Left hip</span><span><span class="sw dash" style="border-color:var(--left)"></span>Left knee</span><span><span class="sw" style="border-color:var(--right)"></span>Right hip</span><span><span class="sw dash" style="border-color:var(--right)"></span>Right knee</span><span><span class="sw dash" style="border-color:var(--bad)"></span>Allowable</span></div>
+    </div>
+  </div>
+  <p class="note">Meshes and joint centres come from CN's <i>BIPED ASSEMBLY.SLDASM</i> (read-only): hip = servo output shaft, knee = 3 mm axle; the shin bar and the foot are one rigid part. Grey = printed parts, dark = servos (the knee servo sits in the top of the thigh, above the hip; its drive to the knee is not modelled in the CAD). Electronics: green = Nano Motor Carrier, blue = Nano 33 IoT, purple = 18650 in holder, placed as in the interference-checked copy. Forward = -Z in the assembly (the toes point that way). Orange plates = proposed inward tabs, shown only when ticked; even with them the single-support margin stays negative at 50 mm steps.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script>
+const RAW = /*__DATA__*/null;
+const STL = /*__STL__*/null;
+const P = RAW.params, D = RAW.data, N = D.length;
+const C = {}; RAW.cols.forEach((c, i) => C[c] = i);
+const DT = D[1][C.t] - D[0][C.t], TC = P.Tc, ADV = 2 * P.step, NCYC = 5;
+const XC = new Set(['hipx','kLx','sLx','kRx','sRx','xzmp','xcom']);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+$('chips').innerHTML = [`${(P.mass*1000).toFixed(0)} g robot`, `${(P.step*1000).toFixed(0)} mm steps`, `${(P.Tss+P.Tds).toFixed(1)} s per step`,
+  `${(100*ADV/TC).toFixed(1)} cm/s`, `${P.servo} x4`, `flat feet 72.6 x 24.6 mm`].map(c => `<span class="chip">${c}</span>`).join('');
+(function () {
+  let html = '', s0 = 0;
+  for (let i = 1; i <= N; i++) if (i === N || D[i][C.supp] !== D[s0][C.supp]) {
+    const s = D[s0][C.supp], w = 100 * (i - s0) / N;
+    html += `<span style="width:${w}%;${s === 0 ? 'background:var(--muted);opacity:.45' : (s === 1 ? 'background:var(--left)' : 'background:var(--right)')}"></span>`; s0 = i;
+  }
+  $('band').innerHTML = html;
+})();
+function sample(tc) {
+  const f = tc / DT, i0 = Math.floor(f) % N, i1 = (i0 + 1) % N, a = f - Math.floor(f), o = {};
+  for (const k in C) {
+    let v0 = D[i0][C[k]], v1 = D[i1][C[k]];
+    if (i1 === 0 && XC.has(k)) v1 += ADV;
+    if (i1 === 0 && k === 't') v1 = TC; if (i1 === 0 && k === 'pct') v1 = 100;
+    o[k] = k === 'supp' ? D[i0][C[k]] : v0 + (v1 - v0) * a;
+  }
+  return o;
+}
+
+// ---------- scene (world: x forward, y up, z lateral; metres) ----------
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.insertBefore(renderer.domElement, stage.firstChild);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 0.005, 20);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.12;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f86, 0.8));
+const sun = new THREE.DirectionalLight(0xffffff, 0.7);
+sun.position.set(0.5, 1.0, 0.7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -0.4, right: 0.4, top: 0.4, bottom: -0.4, near: 0.1, far: 3 });
+scene.add(sun); scene.add(sun.target);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: 0.18 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+let grid;
+function makeGrid() { if (grid) scene.remove(grid); grid = new THREE.GridHelper(2, 80, css('--gridc'), css('--gridc')); grid.position.set(0.4, 0.0002, 0); scene.add(grid); }
+
+// ---------- CAD robot: meshes are in CN's assembly coordinates (mm): up = -Y, forward = -Z, lateral = X ----------
+// root maps assembly (x, y, z) -> world (-z, -y, -x) * 0.001, then translates so the hip sits at (hipx, hipz)
+const root = new THREE.Group(); root.matrixAutoUpdate = false; scene.add(root);
+const MAT = {
+  link: new THREE.MeshStandardMaterial({ color: 0xb9b2a0, roughness: 0.7 }),
+  torso: new THREE.MeshStandardMaterial({ color: 0x24508f, roughness: 0.6 }),
+  servo: new THREE.MeshStandardMaterial({ color: 0x25292d, roughness: 0.5 }),
+  foot: new THREE.MeshStandardMaterial({ color: 0x8f8a7c, roughness: 0.8 }),
+  board: new THREE.MeshStandardMaterial({ color: 0x0f7f6e, roughness: 0.5 }),
+  nano: new THREE.MeshStandardMaterial({ color: 0x1a5f8a, roughness: 0.5 }),
+  batt: new THREE.MeshStandardMaterial({ color: 0x7a3fa0, roughness: 0.4 }),
+  tab: new THREE.MeshStandardMaterial({ color: 0xd98a1f, roughness: 0.6, transparent: true, opacity: 0.75 }),
+};
+const loader = new THREE.STLLoader();
+function b64ToBuf(b64) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+const GEO = {}; for (const k in STL) { const g = loader.parse(b64ToBuf(STL[k])); g.computeVertexNormals(); GEO[k] = g; }
+function mesh(key, mat, xf) {   // xf: optional part->assembly placement {rot (row-vector convention), pos} in mm
+  const m = new THREE.Mesh(GEO[key], mat); m.castShadow = true; m.receiveShadow = true;
+  if (xf) { const r = xf.rot, p = xf.pos; m.matrixAutoUpdate = false; m.matrix.set(r[0], r[3], r[6], p[0], r[1], r[4], r[7], p[1], r[2], r[5], r[8], p[2], 0, 0, 0, 1); }
+  return m;
+}
+['chassis', 'sideA', 'sideB'].forEach(k => root.add(mesh(k, MAT.torso)));
+['hipServoA', 'hipServoB'].forEach(k => root.add(mesh(k, MAT.servo)));
+const RB = [0, 0, 1, 0, -1, 0, 1, 0, 0];   // board long axis -> fore-aft, components down
+root.add(mesh('batt', MAT.batt, { rot: RB, pos: [0, 986.7, 1363.6] }));
+root.add(mesh('carrier', MAT.board, { rot: RB, pos: [0, 993.0, 1363.6] }));
+root.add(mesh('nano', MAT.nano, { rot: RB, pos: [0, 1006.4, 1363.1] }));
+const HIP = { y: 933.9, z: 1379.2 }, KNEE = { y: 1001.1, z: 1315.9 }, US = [0.9608, 0.2785];   // US = down the shin (y, z)
+const q1cad = Math.atan2(HIP.z - KNEE.z, KNEE.y - HIP.y);      // thigh angle in the CAD pose (+ = forward)
+const q2cad = Math.atan2(-US[1], US[0]) - q1cad;               // shin pitch minus thigh angle
+function buildLeg(side) {   // 'L' = +X leg (Thigh-2, Foot-3), 'R' = -X leg (Thigh-1, Foot-1)
+  const s = side === 'L' ? 'A' : 'B', sx = side === 'L' ? 1 : -1;
+  const hipG = new THREE.Group(); hipG.position.set(0, HIP.y, HIP.z); root.add(hipG);
+  const hipIn = new THREE.Group(); hipIn.position.set(0, -HIP.y, -HIP.z); hipG.add(hipIn);
+  hipIn.add(mesh('thigh' + s, MAT.link)); hipIn.add(mesh('stab' + s, MAT.servo)); hipIn.add(mesh('axle' + s, MAT.servo));
+  const kneeG = new THREE.Group(); kneeG.position.set(0, KNEE.y, KNEE.z); hipIn.add(kneeG);
+  const kneeIn = new THREE.Group(); kneeIn.position.set(0, -KNEE.y, -KNEE.z); kneeG.add(kneeIn);
+  kneeIn.add(mesh('shin' + s, MAT.link)); kneeIn.add(mesh('foot' + s, MAT.foot)); kneeIn.add(mesh('fixer' + s, MAT.foot));
+  // proposed tab: plate on the sole, inner foot edge (x = 38.1) to 25 mm past the midline, sole positions tab[0..1]
+  const L2 = P.L2 * 1000, t0 = P.tab[0] * 1000, t1 = P.tab[1] * 1000, thk = P.tabThk * 1000;
+  const yIn = P.yIn * 1000, over = P.tabOver * 1000, w = yIn + over;
+  const tab = new THREE.Mesh(new THREE.BoxGeometry(w, thk, t1 - t0), MAT.tab); tab.castShadow = true;
+  const sole = [KNEE.y + L2 * US[0], KNEE.z + L2 * US[1]], fwd = [US[1], -US[0]], sc = L2 - thk / 2, mid = (t0 + t1) / 2;
+  tab.matrixAutoUpdate = false;
+  tab.matrix.set(1, 0, 0, sx * (yIn - w / 2),
+                 0, US[0], fwd[0], KNEE.y + sc * US[0] + mid * fwd[0],
+                 0, US[1], fwd[1], KNEE.z + sc * US[1] + mid * fwd[1], 0, 0, 0, 1);
+  kneeIn.add(tab);
+  return { hipG, kneeG, tab };
+}
+const legs = { L: buildLeg('L'), R: buildLeg('R') };
+$('loading').hidden = true;
+
+// markers (world, metres)
+const comM = new THREE.Mesh(new THREE.SphereGeometry(0.006, 24, 16), new THREE.MeshBasicMaterial({ color: 0x17202b })); scene.add(comM);
+const comLine = new THREE.Line(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3)),
+  new THREE.LineDashedMaterial({ color: 0x17202b, dashSize: 0.006, gapSize: 0.004 })); scene.add(comLine);
+const zmpM = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.0016, 32), new THREE.MeshBasicMaterial({ color: 0xc4520a })); scene.add(zmpM);
+
+// ---------- UI ----------
+let playing = !reduce, speed = 1, simT = 0, last = performance.now();
+$('play').textContent = playing ? 'Pause' : 'Play';
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; last = performance.now(); };
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { speed = +b.dataset.s; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('scrub').addEventListener('input', e => { playing = false; $('play').textContent = 'Play'; simT = Math.floor(simT / TC) * TC + (e.target.value / 1000) * TC * 0.9999; });
+const J = [['L hip', 'qLh', 'tLh', 'iLh', '--left', false], ['L knee', 'qLk', 'tLk', 'iLk', '--left', true], ['R hip', 'qRh', 'tRh', 'iRh', '--right', false], ['R knee', 'qRk', 'tRk', 'iRk', '--right', true]];
+$('jrows').innerHTML = J.map((n, i) => `<tr><td><span class="sw${n[5] ? ' dash' : ''}" style="border-color:var(${n[4]})"></span>${n[0]}</td><td class="n" id="a${i}"></td><td class="n" id="t${i}"></td><td><div class="bar"><i id="b${i}"></i></div></td><td class="n" id="c${i}"></td></tr>`).join('');
+const VIEWS = { v3d: [0.45, 0.24, 0.55], vside: [0.0, 0.03, 0.8], vfront: [0.8, 0.05, 0.0001], vtop: [0.0001, 0.9, 0.0001] };
+let curView = 'v3d', lastHX = null;
+function setView(id, hx) { curView = id; Object.keys(VIEWS).forEach(k => $(k).setAttribute('aria-pressed', k === id)); const o = VIEWS[id]; controls.target.set(hx, 0.12, 0); camera.position.set(hx + o[0], 0.12 + o[1], o[2]); controls.update(); }
+Object.keys(VIEWS).forEach(k => $(k).onclick = () => setView(k, lastHX || 0));
+
+function update(s, cyc) {
+  const off = cyc * ADV, hx = s.hipx + off, tabs = $('tTabs').checked, deg = Math.PI / 180;
+  root.matrix.set(0, 0, -0.001, hx + HIP.z * 0.001, 0, -0.001, 0, s.hipz + HIP.y * 0.001, -0.001, 0, 0, 0, 0, 0, 0, 1);
+  for (const [k, g] of Object.entries(legs)) {
+    g.hipG.rotation.x = -(s['q' + k + 'h'] * deg - q1cad);
+    g.kneeG.rotation.x = -(s['q' + k + 'k'] * deg - q2cad);
+    g.tab.visible = tabs;
+  }
+  const mk = $('tMark').checked; comM.visible = comLine.visible = zmpM.visible = mk;
+  comM.position.set(s.xcom + off, s.zcom, 0);
+  const cl = comLine.geometry.attributes.position; cl.setXYZ(0, s.xcom + off, s.zcom, 0); cl.setXYZ(1, s.xcom + off, 0.001, 0); cl.needsUpdate = true; comLine.computeLineDistances();
+  zmpM.position.set(s.xzmp + off, 0.0012, -s.yzmp);
+  if ($('tFollow').checked && lastHX !== null) { const dx = hx - lastHX; if (Math.abs(dx) < 0.2) { controls.target.x += dx; camera.position.x += dx; } else setView(curView, hx); }
+  lastHX = hx;
+  const ph = $('phase'); ph.lastElementChild.textContent = s.supp === 0 ? 'Double support (pause)' : (s.supp === 1 ? 'Left foot planted, right swinging' : 'Right foot planted, left swinging');
+  ph.style.color = s.supp === 1 ? 'var(--left)' : (s.supp === 2 ? 'var(--right)' : '');
+  $('tcycle').textContent = `${s.t.toFixed(2)} s / ${TC.toFixed(1)} s`;
+  const m = (tabs ? s.latTab : s.latBare) * 1000, lat = $('lat');
+  let cls, txt, note;
+  if (s.supp === 0) { cls = 'ok'; txt = 'Balanced: both feet down'; note = 'Stance 125 mm wide (outer foot edges); the body is locked in place while weight shifts.'; }
+  else if (m >= 3) { cls = 'ok'; txt = `Balanced: ${m.toFixed(0)} mm inside`; note = 'The ZMP is inside the planted foot plus its tab.'; }
+  else if (m >= 0) { cls = 'warn'; txt = `Edge: ${m.toFixed(1)} mm inside`; note = 'Barely inside the support area; any disturbance tips it.'; }
+  else { cls = 'bad'; txt = `Tips: ${(-m).toFixed(0)} mm outside`; note = tabs ? 'Even with the proposed tab the ZMP leaves the support area near the start of each step (behind the heel / tab end).' : 'Pitch-only hips and knees cannot move the body sideways, so the body midline stays 38 mm beyond the planted foot\'s inner edge, outside the foot. The robot falls toward the swinging leg.'; }
+  lat.className = 'pill ' + cls; lat.lastElementChild.textContent = txt; $('latnote').textContent = note;
+  const sg = $('sag');
+  if (s.supp === 0) { sg.className = 'pill neutral'; sg.lastElementChild.textContent = 'Both feet down'; }
+  else {
+    const ank = s.supp === 1 ? s.sLx : s.sRx, rel = (s.xzmp - ank) * 1000, mm = Math.min(rel + P.heel * 1000, P.toe * 1000 - rel);
+    sg.className = 'pill ' + (mm >= 3 ? 'ok' : (mm >= 0 ? 'warn' : 'bad'));
+    sg.lastElementChild.textContent = mm >= 0 ? `ZMP ${mm.toFixed(0)} mm inside the foot` : `ZMP ${(-mm).toFixed(0)} mm ${rel < 0 ? 'behind the heel' : 'past the toe'}`;
+  }
+  J.forEach((n, i) => {
+    const tq = s[n[2]], frac = Math.min(1, Math.abs(tq) / P.allow);
+    $('a' + i).textContent = `${s[n[1]].toFixed(1)}°`; $('t' + i).textContent = tq.toFixed(3);
+    const b = $('b' + i); b.style.width = (frac * 100).toFixed(1) + '%'; b.className = frac > 0.85 ? 'hot' : '';
+    $('c' + i).textContent = `${s[n[3]].toFixed(2)} A`;
+  });
+  $('itot').textContent = `${s.itot.toFixed(2)} A`; $('pw').textContent = `${(s.itot * P.Vservo).toFixed(1)} W at ${P.Vservo} V`;
+  $('dist').textContent = `${((hx - D[0][C.hipx]) * 100).toFixed(1)} cm`;
+  $('scrub').value = Math.round(1000 * s.t / TC);
+  drawChart(s.pct);
+}
+
+const chart = $('chart'), ctx = chart.getContext('2d');
+function drawChart(cur) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = chart.clientWidth, h = chart.clientHeight;
+  if (chart.width !== Math.round(w * dpr)) { chart.width = Math.round(w * dpr); chart.height = Math.round(h * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  const pL = 44, pR = 8, pT = 8, pB = 22, lo = -0.2, hi = 0.2;
+  const X = p => pL + (w - pL - pR) * p / 100, Y = v => pT + (h - pT - pB) * (hi - v) / (hi - lo);
+  ctx.font = '11px "IBM Plex Mono", Consolas, monospace'; ctx.fillStyle = css('--muted'); ctx.strokeStyle = css('--line'); ctx.lineWidth = 1;
+  for (let v = lo; v <= hi + 1e-9; v += 0.1) { ctx.beginPath(); ctx.moveTo(pL, Y(v)); ctx.lineTo(w - pR, Y(v)); ctx.stroke(); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(v.toFixed(1), pL - 6, Y(v)); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top'; for (let p = 0; p <= 100; p += 25) ctx.fillText(p + '%', X(p), h - pB + 6);
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = css('--bad');
+  for (const v of [P.allow, -P.allow]) { ctx.beginPath(); ctx.moveTo(pL, Y(v)); ctx.lineTo(w - pR, Y(v)); ctx.stroke(); }
+  ctx.lineWidth = 2;
+  for (const [k, col, dash] of [['tLh', '--left', false], ['tLk', '--left', true], ['tRh', '--right', false], ['tRk', '--right', true]]) {
+    ctx.setLineDash(dash ? [6, 4] : []); ctx.strokeStyle = css(col); ctx.beginPath();
+    for (let i = 0; i < N; i++) { const x = X(D[i][C.pct]), y = Y(D[i][C[k]]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+  }
+  ctx.setLineDash([]); ctx.strokeStyle = css('--fg'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(cur), pT); ctx.lineTo(X(cur), h - pB); ctx.stroke();
+}
+function applyTheme() { scene.background = new THREE.Color(css('--scene')); makeGrid(); const fg = new THREE.Color(css('--fg')); comM.material.color = fg; comLine.material.color = fg; zmpM.material.color = new THREE.Color(css('--right')); }
+applyTheme();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage); resize();
+setView('v3d', D[0][C.hipx]);
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (playing) simT += dt * speed;
+  if (simT >= NCYC * TC) { simT = 0; lastHX = null; setView(curView, D[0][C.hipx]); }
+  const cyc = Math.floor(simT / TC); update(sample(simT - cyc * TC), cyc);
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>

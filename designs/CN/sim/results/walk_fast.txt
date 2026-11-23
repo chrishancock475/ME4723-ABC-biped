@@ -1,0 +1,1 @@
+fast      fell=1 at  4.14 s | steps  1 | hip x -113 mm | pitch -44.1..33.4 deg | |yaw| max 54.8 | |roll| max  9.7

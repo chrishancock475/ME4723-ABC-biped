@@ -1,0 +1,83 @@
+﻿   0.0  Team ABC biped walker - LQR balance, walk/stand on command
+   0.0  Board: Nano 33 IoT
+   0.0  Charging enabled....
+   0.0  Motor Carrier connected, firmware 0.20
+   1.0  warning: could not enable PMIC boost mode
+   2.2  Bluetooth LE: advertising as ABC-Biped (b0:b2:1c:4a:6d:56)
+   2.8  keep the robot still: calibrating the gyro...
+   4.8  IMU orientation not calibrated yet: run o (see README) before b / w
+   4.8  w walk | s stand | b balance standing | h hold pose (balance off) | x limp | r reset | t telemetry | i status
+   4.8  cal: calibration pose (q = 0) | j <joint> <us>: nudge zero | q <joint> <deg>: move one joint | p: print zeros
+   4.8  o: IMU orientation (torso level), then o again with the torso tipped forward 20-40 deg | g: gyro bias
+   4.8  joints: 0 left hip, 1 left knee, 2 right hip, 3 right knee
+   4.8  PC link: u unlock | l lock | home | k keep-alive. The robot starts LOCKED; w / b / home need u first.
+   4.8  state HOLD, gait standing (tau 0.000 s, speed 0.00), walk request 0, pitch 7.3 deg, roll -0.2 deg, balance  0%, overruns 0, max loop 0 us
+   4.8  IMU orientation NOT calibrated
+   4.8  LOCKED, Bluetooth advertising, battery ?
+   4.8  LOCKED: send u (or Unlock in the PC app) to allow motion
+   7.1 >> i
+   7.1  state HOLD, gait standing (tau 0.000 s, speed 0.00), walk request 0, pitch 7.3 deg, roll -0.3 deg, balance  0%, overruns 0, max loop 4398 us
+   7.1  IMU orientation NOT calibrated
+   7.1  LOCKED, Bluetooth advertising, battery 0.00 V
+   8.1 >> w
+   8.1  err w locked
+   9.0 >> home
+   9.0  err home locked
+  10.0 >> back
+  10.0  err back not_available
+  11.1 >> u
+  11.1  refused: the IMU orientation is not calibrated (command o, see README) - a wrong sign pushes the robot over
+  11.1  err u imu_not_calibrated
+  12.0 >> k
+  12.0  ok k
+  13.0 >> s
+  13.0  standing still
+  13.0  ok s
+  14.1 >> l
+  14.1  ok l
+  15.1 >> x
+  15.1  servos LIMP, LOCKED. r = reset
+  15.1  ok x
+  16.0 >> r
+  16.6  reset: holding the standing pose, LOCKED. Stand the robot up, then u (unlock)
+  16.6  ok r
+  17.1 >> zz
+  17.1  unknown command: zz  (? = help)
+  17.1  err zz unknown
+  18.1 >> t
+  18.1  ms,state,gait,tau,speed,pitch_deg,pitchrate_dps,roll_deg,qLh,qLk,qRh,qRk,duLh,duLk,duRh,duRk
+  18.1  19961,HOLD,standing,0.000,0.00,7.27,-0.0,-0.27,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.1  20011,HOLD,standing,0.000,0.00,7.27,0.0,-0.27,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.2  20061,HOLD,standing,0.000,0.00,7.27,-0.0,-0.27,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.2  20111,HOLD,standing,0.000,0.00,7.27,0.1,-0.27,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.3  20161,HOLD,standing,0.000,0.00,7.27,0.0,-0.27,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.3  20211,HOLD,standing,0.000,0.00,7.27,0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.4  20261,HOLD,standing,0.000,0.00,7.27,0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.4  20311,HOLD,standing,0.000,0.00,7.27,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.5  20361,HOLD,standing,0.000,0.00,7.27,0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.5  20411,HOLD,standing,0.000,0.00,7.27,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.6  20461,HOLD,standing,0.000,0.00,7.27,0.1,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.6  20511,HOLD,standing,0.000,0.00,7.27,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.7  20561,HOLD,standing,0.000,0.00,7.27,0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.7  20611,HOLD,standing,0.000,0.00,7.27,0.1,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.8  20661,HOLD,standing,0.000,0.00,7.27,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.8  20711,HOLD,standing,0.000,0.00,7.27,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.9  20761,HOLD,standing,0.000,0.00,7.27,0.1,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  18.9  20811,HOLD,standing,0.000,0.00,7.27,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.0  20861,HOLD,standing,0.000,0.00,7.27,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.0  20911,HOLD,standing,0.000,0.00,7.27,0.1,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.1  20961,HOLD,standing,0.000,0.00,7.27,0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.1  21011,HOLD,standing,0.000,0.00,7.27,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.2  21061,HOLD,standing,0.000,0.00,7.27,0.1,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.2  21111,HOLD,standing,0.000,0.00,7.27,0.1,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.3  21161,HOLD,standing,0.000,0.00,7.27,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.3  21211,HOLD,standing,0.000,0.00,7.27,0.1,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.4  21261,HOLD,standing,0.000,0.00,7.27,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.4  21311,HOLD,standing,0.000,0.00,7.27,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.5  21361,HOLD,standing,0.000,0.00,7.27,0.1,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.5  21411,HOLD,standing,0.000,0.00,7.27,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.5 >> t
+  28.0 >> i
+  28.0  state HOLD, gait standing (tau 0.000 s, speed 0.00), walk request 0, pitch 7.3 deg, roll -0.3 deg, balance  0%, overruns 1, max loop 6283 us
+  28.0  IMU orientation NOT calibrated
+  28.1  LOCKED, Bluetooth advertising, battery 0.02 V

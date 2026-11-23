@@ -1,0 +1,24 @@
+Physics simulation stability tests - stable CN design (2026-11-07 22:10)
+
+One-foot stance: tab carries 2.86 of 2.98 N at the end; roll 0.1 deg, pitch -1.1 deg
+
+Test                                                           Result   Peak tilt [deg]
+Released from 8 deg fore-aft tilt (both feet)                  RECOVERS 8.0
+Released from 10 deg fore-aft tilt (both feet)                 RECOVERS 10.1
+Released from 12 deg fore-aft tilt (both feet)                 RECOVERS 12.1
+Released from 13 deg fore-aft tilt (both feet)                 RECOVERS 13.1
+Released from 15 deg fore-aft tilt (both feet)                 RECOVERS 15.1
+Push 0.30 BW x 50 ms forward (both feet)                       RECOVERS 15.1
+Push 0.30 BW x 50 ms backward (both feet)                      RECOVERS 11.4
+Push 0.30 BW x 50 ms sideways (both feet)                      RECOVERS 3.0
+Push 0.45 BW x 50 ms forward (both feet)                       FALLS    39.5
+Push 0.60 BW x 50 ms forward (both feet)                       FALLS    39.6
+Push 0.60 BW x 100 ms sideways (both feet)                     FALLS    39.6
+Stand on one foot for 3 s (on the rocker tab)                  RECOVERS 2.1
+One foot, lifted leg held with thigh only 15 deg forward       FALLS    38.6
+One foot, sideways push 0.05 m/s inward (towards the lifted leg) RECOVERS 0.6
+One foot, sideways push 0.05 m/s outward                       RECOVERS 0.3
+One foot, sideways push 0.11 m/s inward (towards the lifted leg) RECOVERS 2.7
+One foot, sideways push 0.11 m/s outward                       RECOVERS 1.1
+One foot, sideways push 0.15 m/s inward (towards the lifted leg) FALLS    39.1
+One foot, sideways push 0.15 m/s outward                       RECOVERS 2.5

@@ -1,0 +1,7 @@
+LoadCase,Foot_force_N,Joint_torque_Nm,Knee_thread_tension_N,Target_FoS
+LC1 Quiet stand (both feet),2.92338,NaN,NaN,3.3
+LC2 Peak single-support (gait),5.9565139756197,NaN,12.5806009596893,3.3
+LC3 Footfall impact (2x LC2),11.9130279512394,NaN,25.1612019193786,2.0
+LC4 Hip servo stall into link,NaN,1.0791,NaN,1.5
+LC5 Knee servo stall via pulley,NaN,1.3758525,57.8089285714286,1.5
+LC6 Fall onto foot (3x weight),17.54028,NaN,NaN,1.2

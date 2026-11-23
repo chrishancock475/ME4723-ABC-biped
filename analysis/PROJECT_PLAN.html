@@ -1,0 +1,287 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Biped Project Plan Rev B</title>
+<style>
+body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.35; color: #1a1a1a; background: #ffffff; max-width: 900px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 20pt; color: #003057; margin-bottom: 2px; }
+h2 { font-size: 15pt; color: #003057; border-bottom: 1px solid #b3a369; padding-bottom: 2px; margin-top: 22px; }
+h3 { font-size: 12pt; color: #003057; margin-top: 14px; }
+table { border-collapse: collapse; margin: 6px 0 10px 0; width: 100%; }
+th, td { border: 1px solid #999; padding: 3px 6px; font-size: 9.5pt; vertical-align: top; }
+th { background: #e8e2cf; text-align: left; }
+td.n { text-align: right; }
+.key { background: #f4f1e6; border-left: 4px solid #b3a369; padding: 6px 10px; margin: 8px 0; }
+.warn { background: #fdecea; border-left: 4px solid #c0392b; padding: 6px 10px; margin: 8px 0; }
+img { max-width: 100%; display: block; margin: 6px 0 2px 0; }
+.cap { font-size: 9pt; font-style: italic; color: #444; margin-bottom: 10px; }
+code { font-family: Consolas, monospace; font-size: 9.5pt; }
+</style></head>
+<body>
+
+<h1>4-DOF Educational Biped: Engineering Analysis and Project Plan (Rev B)</h1>
+<p><b>Team ABC (Autonomous Biped Controls), ME 4723</b>: Daniel Andre, Chris Hancock, Chijindum Nwagwu, Marino Serna<br>
+Advisor: Dr. Carl Hoover. Rev B, 5 November 2026. This revision analyses the <b>current CAD</b> (<i>arduino walker smaller motor robot assembly</i>, 27 Oct). Rev A analysed the pulley-knee concept in Progress Report 2 and is kept separately for reference.</p>
+
+<div class="key"><b>How to use this document.</b> All numbers come from <code>biped_rocker_analysis.m</code> (MATLAB R2024a). Geometry was read directly from your SolidWorks files through the SolidWorks API (read-only).
+Masses are estimates (PLA at an assumed infill) until you weigh the parts. Change the parameter block in Section 1 of the script and re-run to refresh every table and figure in <code>results_rocker/</code>.</div>
+
+<h2>1. Summary</h2>
+<table>
+<tr><th>Item</th><th>Result</th><th>What it means</th></tr>
+<tr><td>Design analysed</td><td>Hip and knee servos drive the joints directly. Thigh 100 mm, shin-and-foot 100 mm. The sole is a <b>200 mm radius rocker</b>, 93.6 x 25 mm.</td><td>200 mm = thigh + shin. So a straight leg rolls like a wheel centred on the hip, and the hip stays level. The robot walks by rolling over each foot.</td></tr>
+<tr><td>Mass, size</td><td>0.47 kg with 4 micro servos and a 2S battery. COM 141 mm above the floor, 59 mm below the hip. Height about 215 mm.</td><td>Mass is inside spec. <b>Height is below the 300 to 450 mm spec</b>: either change the spec or lengthen the links (the rocker radius must then grow to keep R = L1 + L2).</td></tr>
+<tr><td>Gait</td><td>Rolling gait: 50 mm steps, 1.6 s per step (3.1 cm/s). The stance leg stays straight and rolls 8.3&deg; (the sole allows 13&deg;).</td><td>Quasi-static and freezable in double support.</td></tr>
+<tr><td><b>Swing constraint</b></td><td>The swing knee must <b>never straighten mid-swing</b> (a straight leg's rocker touches the floor). It folds 30&deg; at toe-off and 60&deg; under the body.</td><td>The keyframes in <code>results_rocker</code> respect this. Hand-made keyframes that straighten the knee will scuff.</td></tr>
+<tr><td><b>Side-to-side balance</b></td><td>Without a fix, the body midline is <b>31 mm outside</b> the planted foot.</td><td>A pitch-only biped tips sideways. Fix: <b>rocker-tab foot (new part, Section 8)</b>, giving a 15 mm margin.</td></tr>
+<tr><td><b>Servos</b></td><td><b>MG92B-class micro (3.5 kg&middot;cm) at all 4 joints</b> passes every case. The kit-class micro (2.8 kg&middot;cm) passes at 1.6 s per step but fails at 1.3 s per step. The MG996R fails at 1.3 s per step because it is too <i>slow</i>.</td><td>Bigger servos are not better here: swing speed matters more than torque. Buy 4 MG92B-class servos, or use the kit servo plus 3 matching micros and limit the gait to at least 1.6 s per step.</td></tr>
+<tr><td>Current</td><td>0.35 A mean, 0.86 A peak (6 V rail). All 4 stalled: 4 A.</td><td>A 6 V / 3 to 5 A BEC is enough.</td></tr>
+<tr><td>Battery</td><td>3.2 W walking, 1.0 W standing. 2S 18650: about 4.5 h walking. Kit 1S cell: about 2.2 h.</td><td>The kit's single 18650 is enough for a class period. A 2S pack is optional.</td></tr>
+<tr><td><b>Fore-aft sensitivity</b></td><td>The rocker centre is only 59 mm above the COM. Swing-leg motion moves the ZMP up to 23 mm from the contact point, which would rock the body about 20&deg; if uncorrected.</td><td><b>Main open design issue.</b> Use the IMU loop to correct, swing more slowly, put the battery lower, or use a flatter rocker (R about 300 mm). See Section 9.</td></tr>
+<tr><td>Push / tilt recovery</td><td>The rocker self-rights from tilts up to 13&deg; with no control, and absorbs about 0.17 m/s of push.</td><td>Spec: 8&deg; and 10&deg; tilts pass passively. 13&deg; needs a step. 15&deg; fails. A 0.3 BW pulse passes at 50 ms but not at 100 ms.</td></tr>
+</table>
+
+<h2>2. Geometry from the CAD, and assumptions</h2>
+<table>
+<tr><th>Quantity</th><th>Value</th><th>Source</th></tr>
+<tr><td>Hip to knee pivot / knee pivot to sole</td><td>100.0 / 100.0 mm</td><td>Hole positions in <i>thigh linkage</i> and <i>shin and foot linkage ch2</i>, read via the API</td></tr>
+<tr><td>Sole</td><td>Arc R = 200 mm (fit 199.6 to 200.3), 93.6 mm long, 25 mm wide, 2 mm tip rounds</td><td>Exported mesh of <i>shin and foot linkage ch2</i></td></tr>
+<tr><td>Leg spacing / hip height</td><td>87 mm between leg centres / 200 mm</td><td>Assembly placements</td></tr>
+<tr><td>Chassis</td><td>92 x 47 x 62 mm, 86 cm&sup3;; COM about 12 mm below the hip axis</td><td>Assembly mass properties</td></tr>
+<tr><td>Part masses (ASSUMED)</td><td>Chassis 80 g, thigh 26 g, shin+foot+tab 56 g each (PLA 1.24 g/cm&sup3; at 0.70 to 0.85 fill); electronics 25 g; 2S battery pack 106 g; servos 13 to 14 g each</td><td>Your parts have <b>no material assigned</b> in SolidWorks (they show 1.0 g/cm&sup3;). Assign PLA and weigh the printed parts.</td></tr>
+<tr><td>Servo data (ASSUMED)</td><td>Typical published stall torque, speed and stall current</td><td>Verify with the datasheet and measure (Section 11)</td></tr>
+<tr><td>Walking direction</td><td>+Z in the assembly is taken as forward</td><td>Assumed; the gait is symmetric</td></tr>
+<tr><td>Housekeeping</td><td>A spare "ServoMotor 2-4" sits about 0.9 m from the robot in the assembly</td><td>Delete it before computing assembly mass properties</td></tr>
+</table>
+
+<h2>3. Motion analysis of the gait cycle</h2>
+<h3>3.1 Kinematics with a rocker foot</h3>
+<p>Each leg is a planar 2R chain with hip angle q<sub>1</sub> (thigh from the downward vertical) and knee angle q<sub>2</sub> (shin relative to thigh). The foot is fixed to the shin, so foot pitch = q<sub>1</sub> + q<sub>2</sub>.</p>
+<p>The sole's centre of curvature lies R = 200 mm up the shin line from the sole's lowest point. On flat ground the contact point is always directly below that centre. For a straight leg (q<sub>2</sub> = 0) the centre is exactly at the hip, which gives three useful properties:</p>
+<ol>
+<li>The hip moves level.</li>
+<li>The hip advances by R x (roll angle).</li>
+<li>The ground force passes under the hip.</li>
+</ol>
+
+<h3>3.2 Gait design (rolling, quasi-static)</h3>
+<ul>
+<li><b>Single support (1.2 s):</b> the stance leg stays straight and rolls from sole arc position -21 mm to +21 mm (42 mm of hip travel). The torso stays upright: hip servo angle = -roll angle.</li>
+<li><b>Swing (same 1.2 s):</b> joint-space waypoints:
+  <ul>
+  <li>Toe-off: thigh -15&deg;, knee folds 30&deg; while the toe rolls off.</li>
+  <li>Under the body: knee folded 60&deg;.</li>
+  <li>Reach forward with the foot nearly level.</li>
+  <li>Set down straight.</li>
+  </ul>
+  The script picks the smallest motion that clears the floor by at least 5 mm mid-swing and the other foot's tab by at least 3 mm. The result is 4.5 mm and 12.1 mm. Toe-off and heel-strike press the pad by at most 1.7 mm.</li>
+<li><b>Double support (0.4 s):</b> both straight legs roll together for 8 mm. This keeps the two tabs 8 mm apart while both feet are down.</li>
+</ul>
+<img src="results_rocker/fig1_gait_stick_figure.png" alt="gait">
+<div class="cap">Figure 1. One gait cycle, showing legs, sole arcs and COM.</div>
+<img src="results_rocker/fig2_joint_angles.png" alt="angles">
+<div class="cap">Figure 2. Servo angles from the straight-leg CAD pose. Keyframes are in <code>results_rocker/viewer_data.json</code>.</div>
+
+<h3>3.3 COM / ZMP check</h3>
+<p>With a rocker the support "polygon" in the walking direction is a single contact line, so the ZMP must sit on the contact point. Swing-leg motion moves it by up to 23 mm (Figure 3).</p>
+<p>The rocker is self-righting because the COM is below the centre of curvature. However, with only 59 mm between them, uncorrected the body would rock about 20&deg;. Section 9 covers the fixes.</p>
+<img src="results_rocker/fig3_balance.png" alt="balance">
+<div class="cap">Figure 3. ZMP minus contact point during the cycle. This is the correction the IMU loop must supply.</div>
+
+<h2>4. Torque and servo selection</h2>
+<p><b>Method:</b> inverse dynamics with point masses and rod inertias. Swing joints carry their distal links. Stance joints carry everything above them. In double support each leg carries half the torso.</p>
+<p><b>Load cases:</b></p>
+<ul>
+<li>Nominal: 1.6 s per step, 50 mm.</li>
+<li>Brisk: 1.3 s per step.</li>
+<li>Long steps: 60 mm.</li>
+</ul>
+<p><b>Pass rule:</b> peak torque &le; stall/2.28, RMS torque &le; 0.3 x stall, and speed within the servo's torque-speed line.</p>
+<table>
+<tr><th>Servo</th><th>Stall N&middot;m</th><th>Allowable</th><th>Peak hip</th><th>Peak knee</th><th>Speed margin hip / knee</th><th>Result</th></tr>
+<tr><td>Kit-class micro (GS-D9025MG)</td><td class="n">0.27</td><td class="n">0.12</td><td class="n">0.140</td><td class="n">0.113</td><td class="n">1.30 / 1.39</td><td>Hip fails in the brisk case. Passes at 1.6 s per step.</td></tr>
+<tr><td><b>MG92B micro</b></td><td class="n">0.34</td><td class="n">0.15</td><td class="n">0.140</td><td class="n">0.114</td><td class="n">1.23 / 1.29</td><td><b>Passes all cases (recommended)</b></td></tr>
+<tr><td>MG996R standard</td><td class="n">1.08</td><td class="n">0.47</td><td class="n">0.165</td><td class="n">0.138</td><td class="n">0.94 / 1.00</td><td>Too slow in the brisk case; adds 164 g</td></tr>
+<tr><td>DS3218 20 kg</td><td class="n">1.96</td><td class="n">0.86</td><td class="n">0.168</td><td class="n">0.142</td><td class="n">0.88 / 0.94</td><td>Too slow</td></tr>
+<tr><td>STS3215 bus servo</td><td class="n">1.91</td><td class="n">0.84</td><td class="n">0.165</td><td class="n">0.138</td><td class="n">0.60 / 0.64</td><td>Too slow</td></tr>
+<tr><td>DS3235 35 kg</td><td class="n">3.43</td><td class="n">1.51</td><td class="n">0.173</td><td class="n">0.147</td><td class="n">1.02 / 1.10</td><td>Passes but is 4x heavier than needed</td></tr>
+</table>
+<p>Values are the worst of the 3 cases, in N&middot;m.</p>
+<p><b>How fast can it walk?</b> The margin is the worst of (allowable/peak torque) and (available/needed speed); it must be &ge; 1.</p>
+<table>
+<tr><th>Step time</th><th>2.4 s</th><th>2.0 s</th><th>1.6 s</th><th>1.3 s</th><th>1.0 s</th></tr>
+<tr><td>Kit-class micro, hip / knee</td><td class="n">2.28 / 1.41</td><td class="n">2.04 / 1.35</td><td class="n">1.58 / 1.22</td><td class="n">0.72 / 1.01</td><td class="n">0.00 / 0.48</td></tr>
+<tr><td>MG996R, hip / knee</td><td class="n">1.97 / 2.12</td><td class="n">1.58 / 1.69</td><td class="n">1.19 / 1.26</td><td class="n">0.87 / 0.93</td><td class="n">0.50 / 0.59</td></tr>
+</table>
+<img src="results_rocker/fig4_motor_torques.png" alt="torques">
+<div class="cap">Figure 4. Servo torque over the nominal cycle (MG92B) with the allowable limit.</div>
+<img src="results_rocker/fig6_servo_comparison.png" alt="servos">
+<div class="cap">Figure 5. Peak required torque against the allowable torque for each candidate.</div>
+<p><b>Kit servo:</b> it is a micro-class servo, so it matches the recommendation. Use it at one joint together with 3 purchased micros of the same class, and keep steps at 1.6 s or slower. For the brisk gait, or for margin, buy 4 MG92B-class servos.</p>
+
+<h2>5. Current draw</h2>
+<table>
+<tr><th>Motor (MG92B, nominal)</th><th>Peak torque N&middot;m</th><th>RMS torque N&middot;m</th><th>Peak speed rad/s</th><th>Mean current A</th><th>Peak current A</th></tr>
+<tr><td>L hip / R hip</td><td class="n">0.077</td><td class="n">0.031</td><td class="n">6.3</td><td class="n">0.076</td><td class="n">0.23</td></tr>
+<tr><td>L knee / R knee</td><td class="n">0.099</td><td class="n">0.039</td><td class="n">5.8</td><td class="n">0.098</td><td class="n">0.30</td></tr>
+<tr><th>Total (6 V)</th><th></th><th></th><th></th><th class="n">0.35</th><th class="n">0.86</th></tr>
+</table>
+<p>The model is I = I<sub>idle</sub> + (I<sub>stall</sub> - I<sub>idle</sub>) x |&tau;|/&tau;<sub>stall</sub>.</p>
+<p>Standing on straight legs needs almost no torque, so each servo draws close to its idle current, about 0.01 A.</p>
+<p>All 4 servos stalled draw 4 A. Add a firmware cut-out: kill the servo rail if the current stays above 2 A for more than 0.5 s.</p>
+<img src="results_rocker/fig5_currents.png" alt="currents">
+<div class="cap">Figure 6. Current for each motor and in total.</div>
+
+<h2>6. Battery sizing and life</h2>
+<p>Battery power is 6 V x I<sub>mean</sub> / 0.85 + 0.74 W logic. That gives 3.2 W walking and 1.0 W standing. Life uses 80% of the rated capacity.</p>
+<table>
+<tr><th>Battery</th><th>Energy</th><th>Walking</th><th>Standing</th><th>Peak battery current</th><th>Verdict</th></tr>
+<tr><td>Kit: 1 x 18650, 3.6 V, 2.5 Ah (assumed)</td><td class="n">9 Wh</td><td class="n">135 min</td><td class="n">7 h</td><td class="n">1.9 A</td><td>Enough. Needs a 6 V boost or 5 V rail for the servos; check the Motor Carrier servo supply.</td></tr>
+<tr><td>2S 18650 pack + 6 V BEC</td><td class="n">18 Wh</td><td class="n">270 min</td><td class="n">14 h</td><td class="n">0.95 A</td><td>Most robust supply. Adds about 60 g over the kit cell (the mass budget already includes the 2S pack).</td></tr>
+<tr><td>2S LiPo 1.0 Ah</td><td class="n">7.4 Wh</td><td class="n">111 min</td><td class="n">5.8 h</td><td class="n">0.92 A</td><td>Light, but needs LiPo handling</td></tr>
+</table>
+
+<h2>7. Electrical architecture</h2>
+<ul>
+<li>Battery feeds the kill switch (latching e-stop on the servo rail).</li>
+<li>From there, a 6 V / 3 to 5 A regulator drives the 4 servos. Signals come from the Nano Motor Carrier servo headers.</li>
+<li>The logic runs from a separate rail, with grounds common.</li>
+<li>Put at least 470 &micro;F of bulk capacitance at the servo connector.</li>
+</ul>
+
+<h2>8. New SolidWorks part: rocker-tab foot (ch3)</h2>
+<p><b>File:</b> <code>cad/new_parts/shin and foot linkage ch3 rocker tab.SLDPRT</code>. It is a copy of your ch2 part with one added feature, "Rocker tab". The original is unchanged.</p>
+<ul>
+<li><b>Tab shape:</b> 4 mm thick and 42 mm long fore-aft (sole arc positions -21 to +21 mm). Its underside lies on the same 200 mm sole radius, so it rolls with the foot.</li>
+<li><b>Reach:</b> from the sole's inner edge to 20 mm past the body midline. It adds 8.5 cm&sup3;, about 7.5 g printed.</li>
+<li><b>One part fits both legs.</b> Your assembly uses the ch2 part mirrored by a 180&deg; rotation, and the tab sits on local -Y, which is the inner side for both legs. To fit it: in the assembly, Replace Components, swap ch2 for ch3 for both instances, and check the mates.</li>
+<li><b>Why 42 mm long:</b> in double support both rockers touch directly under the hips. Tabs that crossed the midline over the whole sole would hit each other. Covering only the middle 42 mm of the roll leaves an 8 mm gap.</li>
+<li><b>Lateral margin:</b> 15 mm in single support. The cost is a short window at the ends of each roll (4 mm of contact travel) where the tab is not under the contact, while the other foot is just lifting or landing.</li>
+<li><b>Strength (hand calc):</b> body weight on the tab tip gives M = 4.65 N x 51 mm = 0.24 N&middot;m. With Z = 42 x 4&sup2;/6 = 112 mm&sup3;, &sigma; = 2.1 MPa. That is FoS 9.5 against a 20 MPa layer strength, with 0.5 mm deflection. The tab prints as a vertical wall when the shin lies flat, so check layer adhesion (Section 10).</li>
+</ul>
+<img src="cad/new_parts/shin_foot_ch3_rocker_tab_isometric.png" alt="ch3 iso">
+<div class="cap">Figure 7. New part, isometric view. The tab is the plate below the sole, perpendicular to the shin plate.</div>
+<img src="cad/new_parts/shin_foot_ch3_rocker_tab_front.png" alt="ch3 front">
+<div class="cap">Figure 8. View onto the sole. The tab extends inward from the 25 mm sole.</div>
+<img src="results_rocker/fig7_footprints.png" alt="footprints">
+<div class="cap">Figure 9. Footprints with tabs (top view). Tabs cross the midline but never overlap while both are on the floor.</div>
+
+<h2>9. Stretch goal: disturbance rejection</h2>
+<h3>9.1 Limits for this design</h3>
+<p><b>What the rocker gives you passively:</b></p>
+<ul>
+<li>It self-rights from up to 13&deg; of fore-aft tilt; beyond that the contact runs off the sole tip.</li>
+<li>It absorbs about 0.17 m/s of push-induced COM speed (the COM rises 1.5 mm before the tip).</li>
+<li>One 60 mm recovery step adds a little: about 0.21 m/s.</li>
+<li>Sideways in single support the margin is 15 mm (about 0.12 m/s); in double support the stance is 87 mm wide.</li>
+</ul>
+<table>
+<tr><th>Disturbance</th><th>&Delta;v m/s</th><th>Rocks back on its own</th><th>With one step</th></tr>
+<tr><td>0.30 BW, 50 ms</td><td class="n">0.15</td><td>yes</td><td>yes</td></tr>
+<tr><td>0.30 BW, 100 ms / 0.60 BW, 50 ms</td><td class="n">0.29</td><td>no</td><td>no</td></tr>
+<tr><td>0.45 BW, 50 ms</td><td class="n">0.22</td><td>no</td><td>no</td></tr>
+<tr><td>Released from 8&deg; / 10&deg; tilt</td><td class="n">0</td><td>yes / yes</td><td>yes</td></tr>
+<tr><td>Released from 13&deg; tilt</td><td class="n">0</td><td>no</td><td>yes</td></tr>
+<tr><td>Released from 15&deg; tilt</td><td class="n">0</td><td>no</td><td>no</td></tr>
+</table>
+
+<h3>9.2 Sensing</h3>
+<ul>
+<li>Nano 33 IoT IMU (or the Motor Carrier IMU) at 200 Hz, with a complementary filter for torso pitch, roll and rates.</li>
+<li>Foot contact switches: you already have a contact-switch footpad design.</li>
+<li>Optional servo-rail current sensing (INA219).</li>
+</ul>
+
+<h3>9.3 Control</h3>
+<ol>
+<li><b>Torso-pitch hold.</b> PD on IMU pitch, added to both hip commands. This uses the stance hip to keep the torso level as the robot rocks, and cancels the up-to-23 mm ZMP shift caused by the swing leg.</li>
+<li><b>Roll-phase timing.</b> Trigger lift-off when the stance roll reaches its target angle, measured by IMU pitch rate plus the joint angles, rather than on a fixed timer.</li>
+<li><b>Recovery step.</b> If the predicted roll exceeds 11&deg;, step in the direction of the fall.</li>
+<li><b>Safe stop.</b> If the tilt exceeds 20&deg;, crouch and cut servo power.</li>
+</ol>
+
+<h3>9.4 Design options to reduce sensitivity (decide before final print)</h3>
+<ul>
+<li><b>Flatter rocker (R about 300 mm).</b> The centre of curvature rises to about 160 mm above the COM, so swing-induced rocking drops to about 8&deg;. The hip no longer moves perfectly level (it bobs about 1 mm).</li>
+<li><b>Lower COM.</b> Mount the battery under the chassis, between the hips.</li>
+<li><b>Slower or smaller swing.</b> Torque and ZMP shift fall roughly with 1/T&sup2;.</li>
+</ul>
+
+<h3>9.5 Testing</h3>
+<ul>
+<li><b>Tilt-release jig:</b> 5, 8, 10, 13&deg;.</li>
+<li><b>Pendulum impactor at torso height:</b> calibrate impulse with a force gauge.</li>
+<li><b>Logging:</b> IMU, step events and rail current at 100 Hz, plus 120 fps video.</li>
+<li><b>Pass criterion:</b> at least 8 of 10 trials without a hand catch.</li>
+<li><b>Proposed spec wording:</b> "recover from release at 10&deg; tilt and from a 0.3 BW x 50 ms push."</li>
+</ul>
+
+<h2>10. FEA plan for the 3D-printed parts</h2>
+<p><b>Parts, in priority order:</b></p>
+<ol>
+<li>Shin-and-foot ch3: tab root, shin plate neck at the knee horn, and the rocker tips.</li>
+<li>Thigh linkage: 5 mm plate, hip and knee bores.</li>
+<li>Chassis hip-servo pockets.</li>
+</ol>
+<p>Use SolidWorks Simulation, linear static. Assign PLA, using the XY modulus (2.0 GPa, conservative) and judging failure two ways:</p>
+<ul>
+<li>Von Mises against the XY strength (40 MPa).</li>
+<li>Maximum principal stress against the inter-layer (Z) strength (20 MPa) wherever stress crosses the layers. Von Mises alone is unconservative for layer splitting.</li>
+</ul>
+<table>
+<tr><th>LC</th><th>Load (from <code>results_rocker/fea_load_cases.csv</code>)</th><th>Boundary conditions</th><th>Target FoS</th></tr>
+<tr><td>LC1 Quiet stand</td><td>2.3 N per foot at the sole contact</td><td>Fixed at the knee horn screw pattern; force on a 5 mm patch under the sole centre</td><td>3.3, plus creep: &le; 20% of yield</td></tr>
+<tr><td>LC2 Single support, gait peak</td><td>4.9 N at the contact, anywhere along &plusmn;29 mm of the arc; knee torque 0.10 N&middot;m</td><td>Same fixture; run contact at 0, &plusmn;21 and &plusmn;29 mm</td><td>3.3</td></tr>
+<tr><td>LC3 Footfall x2</td><td>9.8 N at the rocker tip region</td><td>Same</td><td>2.0</td></tr>
+<tr><td>LC4 Servo stall into link</td><td>0.34 N&middot;m (MG92B stall) at the horn pattern; opposite end fixed</td><td>Remote moment on the horn holes</td><td>1.5</td></tr>
+<tr><td>LC5 Weight on the tab tip</td><td>4.65 N on a 10 x 10 mm patch at the tab tip</td><td>Fixed at the horn pattern</td><td>3.3; tip deflection &le; 1 mm</td></tr>
+<tr><td>LC6 Fall onto foot x3</td><td>14 N axial plus 10&deg; off-axis</td><td>Linear buckling of the shin plate, pinned-pinned</td><td>1.2; buckling factor &ge; 3</td></tr>
+</table>
+<p><b>Mesh and checks:</b></p>
+<ul>
+<li>Curvature-based mesh, at least 3 elements through 4 to 5 mm walls, 0.3 mm at holes.</li>
+<li>Convergence study on 3 mesh sizes; accept when peak stress changes by less than 5%.</li>
+<li>Fatigue: 3,600 steps per hour, so 200 h of use is about 7 x 10<sup>5</sup> cycles. Keep the alternating stress below 4 MPa at notches.</li>
+<li>Validate one part physically: hang a known weight on the tab tip and compare the measured deflection with the FEA.</li>
+</ul>
+
+<h2>11. Measurements that replace assumptions</h2>
+<ul>
+<li><b>Masses:</b> weigh every part (assign PLA in SolidWorks and compare).</li>
+<li><b>Servo stall torque:</b> 50 mm arm pressing on a kitchen scale, at 5 and 6 V.</li>
+<li><b>Current:</b> inline meter or INA219 during the walk.</li>
+<li><b>No-load speed:</b> 120 fps video of a 60&deg; move.</li>
+<li><b>Kit servo:</b> identify its model and run the same tests.</li>
+<li><b>Sole radius:</b> trace the printed sole on paper; the TPU pad changes the effective radius.</li>
+</ul>
+
+<h2>12. Schedule (weeks from 9 Nov 2026)</h2>
+<table>
+<tr><th>Week</th><th>Task</th><th>Owner</th><th>Done when</th></tr>
+<tr><td>1</td><td>Assign PLA, weigh parts, re-run the script. Decide on rocker radius R = 200 or 300 mm and the height spec.</td><td>Hancock / Nwagwu</td><td>Updated results</td></tr>
+<tr><td>1</td><td>Print ch3 feet; buy servos (MG92B-class x4, or 3 to match the kit servo)</td><td>Hancock / Andre</td><td>Parts in hand</td></tr>
+<tr><td>2</td><td>FEA LC1 to LC6 with convergence, plus the tab deflection test</td><td>Nwagwu</td><td>FoS table</td></tr>
+<tr><td>2 (Gate A)</td><td>Single leg on the bench: play the Figure 2 keyframes and measure current</td><td>Serna / Andre</td><td>Tracking error under 3&deg;</td></tr>
+<tr><td>3 (Gate B)</td><td>Stand for 30 s or more; tilt-release test</td><td>Serna</td><td>Video and IMU log</td></tr>
+<tr><td>3 to 4 (Gate C)</td><td>Rolling walk at 1.6 s per step with the torso-pitch hold</td><td>All</td><td>Several body lengths</td></tr>
+<tr><td>5 (Gate E)</td><td>Push and tilt tests (Section 9.5)</td><td>Serna / Andre</td><td>Measured limits table</td></tr>
+<tr><td>5 to 6 (Gate F)</td><td>Demo, BOM, report</td><td>All</td><td>Submitted</td></tr>
+</table>
+
+<h2>13. Risks</h2>
+<table>
+<tr><th>Risk</th><th>L / I</th><th>Mitigation</th></tr>
+<tr><td>Robot rocks too much fore-aft (COM only 59 mm below the rocker centre)</td><td>High / high</td><td>Torso-pitch hold on the IMU; lower the battery; consider R = 300 mm</td></tr>
+<tr><td>Robot tips sideways at the ends of each roll (tab window)</td><td>Medium / high</td><td>Keep the double-support roll short; land the swing foot promptly; widen the tab if testing allows</td></tr>
+<tr><td>Swing foot scuffs (long rigid foot)</td><td>Medium / medium</td><td>Use the generated keyframes, never straighten the knee mid-swing, use a TPU pad</td></tr>
+<tr><td>Height below the 300 mm spec</td><td>Certain / low</td><td>Revise the spec with the advisor, or scale the links and R together</td></tr>
+<tr><td>Kit micro servo too weak above 1.6 s per step</td><td>Medium / medium</td><td>Buy MG92B-class servos</td></tr>
+</table>
+
+<h2>14. Files</h2>
+<ul>
+<li><b>Analysis:</b> <code>biped_rocker_analysis.m</code> and <code>results_rocker/</code> (figures, CSVs, summary, keyframes).</li>
+<li><b>CAD:</b> <code>cad/new_parts/shin and foot linkage ch3 rocker tab.SLDPRT</code> (plus STL and images). <code>cad/</code> also holds the read-only inspection scripts: <code>SwTools.cs</code>, <code>inspect_cad.ps1</code>, <code>pivots.ps1</code>, <code>build_rocker_tab.ps1</code>.</li>
+<li><b>3D viewer:</b> <code>walking_viewer.html</code>, your CAD meshes walking this gait.</li>
+<li><b>Rev A:</b> the pulley-knee analysis, <code>Team_ABC_Biped_Project_Plan_RevA_pulley_design.docx</code>.</li>
+</ul>
+</body></html>

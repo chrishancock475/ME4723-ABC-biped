@@ -1,0 +1,39 @@
+﻿   0.0  
+   0.0  IMU test (Nano 33 IoT on-board LSM6DS3). Send one letter:
+   0.0    a  automatic tests (ID, self-test, still check)   s  self-test   r  still check
+   0.0    f  six-face accelerometer test   t  gyro vs accelerometer tilt test   p  plotter stream   ?  help
+   0.0  
+   0.0    PASS  chip ID 0x6c (LSM6DSOX)
+   0.0  Built-in self-test (keep the board still)
+   0.4    PASS  accel self-test X: 454 mg (50..1700)
+   0.4    PASS  accel self-test Y: 440 mg (50..1700)
+   0.4    PASS  accel self-test Z: 242 mg (50..1700)
+   0.8    PASS  gyro self-test X: 420 dps (150..700)
+   0.8    PASS  gyro self-test Y: 386 dps (150..700)
+   0.8    PASS  gyro self-test Z: 393 dps (150..700)
+   0.8  Still check: leave the board flat and untouched for 3 s...
+   1.1 >> a
+   3.7    accel mean [g]: X -0.131  Y -0.006  Z 1.005
+   3.7    PASS  gravity magnitude 1.014 g (0.93..1.07)
+   3.7    PASS  accel noise (RMS, worst axis) 0.76 mg (< 5)
+   3.7    PASS  gyro bias X 0.61  Y -0.32  Z 0.17 dps (each within +-10; the firmware removes it at start-up)
+   3.7    PASS  gyro noise (RMS, worst axis) 0.021 dps (< 0.5)
+   3.7    PASS  temperature 25.4 degC
+   3.7  Result: 12 passed, 0 failed  - IMU OK
+   3.7  
+   3.7    PASS  chip ID 0x6c (LSM6DSOX)
+   3.7  Built-in self-test (keep the board still)
+   4.1    PASS  accel self-test X: 453 mg (50..1700)
+   4.1    PASS  accel self-test Y: 440 mg (50..1700)
+   4.1    PASS  accel self-test Z: 242 mg (50..1700)
+   4.5    PASS  gyro self-test X: 420 dps (150..700)
+   4.5    PASS  gyro self-test Y: 386 dps (150..700)
+   4.5    PASS  gyro self-test Z: 393 dps (150..700)
+   4.6  Still check: leave the board flat and untouched for 3 s...
+   7.5    accel mean [g]: X -0.131  Y -0.006  Z 1.006
+   7.5    PASS  gravity magnitude 1.014 g (0.93..1.07)
+   7.5    PASS  accel noise (RMS, worst axis) 0.68 mg (< 5)
+   7.5    PASS  gyro bias X 0.61  Y -0.32  Z 0.17 dps (each within +-10; the firmware removes it at start-up)
+   7.5    PASS  gyro noise (RMS, worst axis) 0.020 dps (< 0.5)
+   7.5    PASS  temperature 25.5 degC
+   7.5  Result: 12 passed, 0 failed  - IMU OK

@@ -1,0 +1,30 @@
+﻿Board pin relief: ok
+material: ABS
+CHASSIS revB: volume 66.28 cm3, COM (0.00, 17.52, 0.25) mm | volume 66.28 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-5.0,42.0] z[-31.0,31.0] mm
+saved: True (err 0)
+  image chassis_revB_isometric.png ok
+  image chassis_revB_bottom.png ok
+  image chassis_revB_front.png ok
+  image chassis_revB_right.png ok
+
+  stl chassis_revB.stl ok
+
+select arduino chassis-1 FAILED
+placed Arduino Nano Motor Carrier ABX00041-1
+placed Arduino Nano 33 IoT ABX00027-1
+placed kit 18650 in holder (simplified)-1
+mate errors/warnings: 0
+
+interferences: 3
+  shin and foot ch5 opt fillets-1 <-> shin and foot ch5 opt fillets-2  volume 6.617 cm3  bbox mm X 667.7..708.0 Y 710.6..716.0 Z 1278.4..1320.7
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.1 Y 897.9..898.3 Z 1305.2..1307.0
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.1 Y 897.9..898.3 Z 1307.7..1309.6
+
+  image assembly_opt_abs_isometric.png ok
+  image assembly_opt_abs_bottom.png ok
+  image assembly_opt_abs_front.png ok
+  image assembly_opt_abs_right.png ok
+
+saved walker assy opt ABS.SLDASM: True (err 0)
+  stl arduino chassis revB board inside (print 1).stl ok
+

@@ -1,0 +1,225 @@
+---
+name: abc-biped-cad-state
+description: "Team ABC biped CAD/analysis state as of 2026-11-07 (chassis rev B, boards inside) and SolidWorks API gotchas"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 0b582d4c-4453-4db8-a837-e331eda6c03c
+  modified: 2026-11-20T20:12:07.615Z
+---
+
+As of 2026-11-07 the working assembly is analysis/cad/new_parts/walker assy opt ABS.SLDASM (copies only; the team folder "capstone 3d printed parts" stays read-only).
+- Chassis rev B ("arduino chassis revB board inside"): a plus-shaped pin-relief window through the floor and the 2 mm hole-pad ledge (|X|<=35, |Z|<=25.5, and |X|<=40.5, |Z|<=17.6). The Motor Carrier sits component-side up on the 4 corner pads; the Nano plugs in on top; the 18650 is under the floor (needs a strap).
+- 2026-11-09: the stray "ServoMotor 2-4" (was suppressed, ~1 m away) is DELETED from both copies (opt ABS and 4dof) by delete_stray_servo.ps1; 4 servos remain (2-2, 2-3, 2-5, 2-6). Backups in cad/backup_before_stray_delete. The team original still has it.
+- Chassis rev C (2026-11-11; build_chassis_revC.ps1, assembly "new_parts/walker assy revC battery screw.SLDASM"): the team's CLOSED-floor chassis with
+  - corner standoffs raised to 6 mm (raised part at |X| 35.3..41: the carrier's corner pin tails hang 2.6 mm at |X| 33.6..34.8);
+  - a 3.4 mm hole in the floor centre;
+  - the 18650 holder ("kit 18650 holder screw mount", base up against the floor underside, cell below) held by an M3x10 countersunk screw + nut on the floor top.
+  - Boards raised 4 mm. Only the pre-existing interferences remain. Carrier pin tails reach 4.4 mm below the board.
+  - Chassis origin in the assembly is (687.859, 882.472, 1303.230) mm, not the rounded values.
+  - Sim option revC (servoMass option too; 4 servos x 13 g = MG90S class). Every rev C start/stop case FALLS, with PID, LQR and retuned PID, for both the as-built legs and the short legs. The torso pendulum is only 4.3 g m with the battery under the floor. Best: as built + walking-design PID, 8.6 s of walking. See results_physics/revC_summary.md.
+  - Chassis rev C light (build_chassis_revC_light.ps1; assembly "walker assy revC light.SLDASM"): 86.69 -> 69.30 cm3 (~67.6 -> 54.1 g).
+    - Cuts: front/back wall windows X +-10..33, Y 8..36, r3; floor pockets 2.5 mm deep in the quadrants, closed bottom.
+    - Side walls, standoffs and the centre boss are untouched.
+    - Strength is a hand calc only (cad/fea/chassis_revC_light_strength.txt), because SolidWorks Simulation returns no API object when SolidWorks is hidden and the PDE Toolbox is not installed. The old run_fea never actually ran.
+  - Rev C light + drop bracket (battDrop 110, sim options revC/revCLight) + short legs. Passes the full start/stop sequence with:
+    - LQR lqrInDeg 4 (also friction 0.3 and 4.5 Hz servos; saved in results_physics/lqr_revC_light_in4);
+    - LQR lqrInDeg 3;
+    - PID with Kp x 0.8 = [-0.0896 0.0004], same Ki/Kd.
+    - All fail with 8 Hz servos. The firmware is NOT updated for this design yet.
+  - Rev C light: the team's Cut-Extrude2 (4 x 3.3 mm holes under the servo windows, Z +-5, Y 19.15) was DELETED on user request (delete_wall_holes.ps1; backup in cad/backup_before_wall_holes). Now 69.47 cm3.
+  - XT30 moved under the board (2026-11-12, build_xt30_under.ps1; backup in cad/backup_before_xt30):
+    - XT30 = carrier part "Body 40", part X -39.75..-34.45, Z 7.02..17.42 (chassis Z -17.42..-7.02, near the -X/-Z standoff).
+    - Carrier copy "Arduino Nano Motor Carrier ABX00041 XT30 under" is used in rev D.
+    - Floor opening in rev C light: X -40.6..-33.45, Z -18.3..-6.02. The connector reaches 1.6 mm below the floor.
+  - CURRENT = REV E (2026-11-15, build_revE.ps1; "walker assy revE.SLDASM"; report cad/fea/bracket_v4_strength.md):
+    - Bracket v4 = v3 with struts at Z +-8..10, long plate 64x24, gussets (top 4/2, bottom 4/4 mm), 10x33 r4 windows. 11.86 cm3 (v3 11.82).
+    - Sitting load 1.5 x 0.38 kg: worst 4.4 MPa; SF 6.8 along layers, 2.7 across layers. v3 was SF 1.29 across layers (fails if printed upright).
+    - analysis/bracket_strength.m is the frame model. SwBuild.PolysRightMid makes ribs in the Z-Y plane; check them by volume/box, not face boxes.
+  - Bracket v3 (2026-11-14, build_bracket_v3.ps1; backup of the v2 state in cad/backup_before_bracket_v3):
+    - Long plate 64x22 on top, running along X, under the floor: 2x M3x8 socket heads from below at X +-20 into flush nut pockets in the floor (chassis restored from before v2, so no X +-6 holes).
+    - Small plate 20x45 at the bottom: holder v3 countersunk holes at +-18, nuts on top.
+    - The 70 mm plate clipped the XT30 plug, hence 64 mm.
+    - Print files: "battery drop bracket v3 (print 1)" and the chassis STL. v1 and v2 are obsolete.
+  - (superseded) Two-screw joints v2 (2026-11-14, build_bracket_v2.ps1; backup in cad/backup_before_bracket_v2):
+    - Chassis rev C light: 3.4 mm holes at X +-6, Z 0 with flush M3 nut pockets (5.7 AF, 2.5 deep) from the floor top.
+    - "battery drop bracket v2": flange holes X +-6; battery holes Z +-20, outside the struts. Print STL "battery drop bracket v2 (print 1)"; v1 is obsolete.
+    - "kit 18650 holder screw mount v2" has countersunk holes at part X +-20.
+    - Rev D uses 2x M3x8 socket heads from below and 2x M3x10 countersunk with nuts on the platform. Interference is clean.
+  - REV D (2026-11-11): "new_parts/walker assy revD.SLDASM" (build_revD.ps1) = rev C light chassis + "battery drop bracket" (two 20x2 struts, 61 mm; 8.6 g; print STL exported) + M3x12 pan head + 2 nuts. Battery centre 110 mm below the hip; holder turned fore-aft; interference clean.
+    - Sim option revD: LQR lqrInDeg 4 passes the nominal start/stop sequence but now falls at friction 0.3.
+    - The CAD legs are still the 100 mm ones. The walking result is for the short-leg sim variant.
+  - SwBuild cone helpers: a failed FeatureCut4/Extrusion leaves its sketch OPEN; DropOpenSketch fixes it.
+- Interference is clean apart from the foot-tab rest overlap and the Nano socket seat.
+- Analysis run: cfg Vthigh 19.52e-6, Vshin 61.37e-6, Vchassis 66.28e-6, torsoCOMz -0.0231, outName results_abs, smooth true. Results: mass 0.346 kg; kit micro servos pass.
+- Gotcha: the team chassis Top Plane is the floor TOP (y=0); a cut's first depth goes DOWN. Check the cut on the exported mesh, not just the volume change.
+- Viewer: https://claude.ai/artifact/HNhVJzjcb5nmxr8PtwvmUh (v7).
+- 3D physics sim (analysis/physics_tipover_sim.m, results_physics/, 2026-11-07): the design tips over in its first step.
+  - Every variant tried falls: open loop, IMU, feedforward, lighter 30 g shins, ±12 mm single-support roll, and a slower step.
+  - Cause: legs out-pendulum the torso (10.5 vs 4.1 g·m), and the stance contact runs past the ±21 mm tab.
+  - The analysis gives the quick check: single-support roll plus balance (ZMP) offset must stay within ±21 mm.
+  - Battery hung 100 or 150 mm below the hip on straps, with 30 g shins: still falls. It lasts up to 3.9 s and the legs never touch the battery.
+- The 4-DOF design is frozen in analysis/cad/4dof (assembly "walker assy 4dof.SLDASM") and "STL for printing/4dof".
+- Hip-roll study (physics_6dof_sim.m, results_6dof gait, results_physics/6dof):
+  - Tried: roll axes at ±30 mm and over the feet; canted soles; roof soles.
+  - Result: with hip roll only and rigid feet, every version tips at the start of the double-support weight shift. There is no margin when the stance foot rocks off its flat face.
+  - Roll servos would need about 0.2 N·m (micro servo allows 0.12).
+  - Ankle-roll only was not modelled: it has the same rigid-frame problem in double support.
+- 8-DOF study (hip roll + ankle roll; physics_8dof_sim.m; gaits results_8dof and results_8dof_s30):
+  - The sideways weight shift works (feet flat, torso slides level).
+  - It still falls within the 2nd step from fore-aft rocking on the hip-centred rocker. That rocking is undamped and the hips have no authority over it.
+  - Changes that did not help: 30 mm steps, 3 s/step, and a pitch-rate damping controller.
+  - Proposed next: flat feet and a "vertical stance shin" gait (knee = -hip), so the robot stands statically over the foot in both directions.
+  - Roll servos need about 0.2 N·m RMS (standard servo).
+- Short light-leg 4-DOF variant (physics_tipover_sim options legScale/kneeAtHip/thighMass; gaits results_short_ss24/30/42; results_physics/short_ss24, short_ss30):
+  - Changes: legs 75+75 mm, knee servos at the hips, thighs 13 g, shins 22.5 g, battery 110 mm below the hip.
+  - Torso and legs are now balanced as pendulums (7.5 vs 7.1 g·m). The swing-leg balance shift drops to 9–10 mm, and the double-support roll reaches 61–100% of plan.
+  - It still falls at 2.2–3.9 s: at lift-off the stance contact rocks to the sole end.
+- IMU knee balance controller (physics_tipover_sim options balKp/balKd/balKnee/balHip/balMax):
+  - Law: knee += K*(pitch + Td*pitch rate) on every leg on the floor, with 30 ms filter and 30 ms servo lag.
+  - Best setting: Kp 2, Kd 0.05, no hip mix (results_physics/bal_best). It walks about 300 mm and recovers from tilts several times, but falls at 5 s.
+  - Higher gains and hip mixing were worse; the reversed sign falls at 0.75 s.
+  - Remaining failure: the contact hits the sole ends and the tab edge, and the touchdown impacts exceed micro-servo torque.
+- Gain-scheduled LQR (physics_tipover_sim lqrOn; lqrTable/planarF/planarPos; 2nd-order 6 Hz servo model; results_physics/lqr_final):
+  - Design: 64 planar linearisations of the robot rolling on the stance rocker; weights on contact position, pitch, joints and inputs.
+  - Best input weight: lqrInDeg 5 (3, 4 and 7 fail).
+  - With the short light-leg design and the results_short_ss24 gait, it WALKS on a flat floor: 8–12 steps, tilt ±16°.
+  - Also walks at 1.0 and 1.3 s/step and on friction 0.3 and 0.2.
+  - Fails at 2.4 s/step, on 3–5° sideways slopes and on ±3° fore-aft slopes. Weak to pushes in single support (inward 3% of body weight).
+  - Heading drifts about 30° per 8 steps. Torque spikes come from touchdown impacts.
+- TPU foot pads (cad/foot_pads, built by build_foot_pads.ps1; STLs in "STL for printing/foot_pads"):
+  - ABS foot copy with 3 dovetail grooves at x -25, 0, +25 mm: 4→6 mm wide, 2 mm deep, closed 0.5 mm short of the tab.
+  - Flat 1.6 mm TPU pad with matching rails (0.15 mm glue gap per side), 7.19 cm³, about 8.7 g.
+  - Simulation (sim options padT/padMass): every padded or high-grip case FALLS at 3–5.7 s, including friction 0.8 and the pad at friction 0.5, even after re-tuning the LQR.
+  - The walking result depends on some foot slip (position-controlled closed chain in double support) and on light feet.
+  - Light pad "TPU foot pad light (sole only)": 0.8 mm, same rails, 2.25 cm³ ≈ 2.7 g; built with build_foot_pads.ps1 -Light.
+    - Sim, sole only: falls at about 3.9 s at friction 0.8/0.65, and at 12.2 s at 0.5. The 0.8 mm step leaves the tab short of the floor.
+    - Sim, 0.8 mm covering the tab too (≈4.7 g): falls at about 5.9 s.
+    - The sim option padMu sets friction per contact point.
+  - Conclusion: no pad variant walks in the sim; bare ABS at friction ≈0.5 is best for this controller.
+- HARDWARE (2026-11-14, board on COM3; firmware/serial_session.ps1 scripts a serial session):
+  - IMU is an LSM6DSOX (WHO_AM_I 0x6C); all sketches accept it.
+  - NINA firmware updated 1.4.8 -> 3.0.2 (arduino-fwuploader 2.4.1 in the session scratchpad).
+  - Serial1 echoed its own output back as commands, so USE_SERIAL1 is 0 by default.
+  - The LQR walker is on the board. The PC's Bluetooth was OFF, so the PC-to-robot link is untested.
+- Gyro calibrated (2026-11-14, test_imu 'c', guided 90-degree turns): GYRO_SCALE {1.0168, 0.9864, 1.0027} in both walker config.h and applied in Imu.h. Bias about 0.6/-0.18/0.23 dps (re-measured at boot).
+  - Interactive serial sessions: the user's PowerShell blocks .ps1 files and arduino-cli monitor closed unexpectedly. What works: hold the port with serial_session.ps1 in the background (live -Log) and show the log in a terminal tab with Get-Content -Wait.
+  - IMU orientation calibration ('o') is still to do, on the assembled robot.
+- BLE on the real board + MATLAB/Windows (2026-11-14): tests/test_hardware.m passes 18/19. Only the first connect is slow (~16 s; spec 10 s).
+  - Packets closer than ~50 ms get LOST, hence: robot queue with a 70 ms gap; compact one-packet telemetry "T<L><0/1>,p10,r10,V100"; telemetry only when idle; PC writes 40 ms apart.
+  - Robot captures writes with rx.setEventHandler(BLEWritten).
+  - Windows drops a fresh connection once or twice; the app auto-reconnects.
+- PC controller (2026-11-14): pc_controller/ is a MATLAB app (biped_controller / biped_controller('sim')) built to SPEC.md v0.3.
+  - Link: built-in BLE NUS "ABC-Biped".
+  - Firmware (both walkers, Remote.h): boots LOCKED; u/l/k/home/back commands; ok/err replies; ev lines; T telemetry at 10 Hz with battery (raw/236); keep-alive timeout 3 s.
+  - tests/test_controller.m: 28 checks pass against biped.SimLink. Not tested on hardware.
+  - Gotcha: a MATLAB stall of more than 3 s locks the robot (keep-alive).
+- Tuning over BLE (2026-11-15; the user's USB port is unreachable once the robot is assembled): firmware Params.h in both walkers.
+  - Each walker has a PARAMS table of {name, variable, type, range, live}. Commands: plist/pget/pset/psave/pload/pdef. Values are saved in 2 NVM rows (PARAM_FLASH, no library) and loaded at boot over config.h.
+  - A USB upload (bossac -e) erases the saved values, so export config.h lines first.
+  - Calibration printout (cal/j/q/p/o/g) is echoed to BLE.
+  - Remote queue: QN 48, whole-line-or-nothing.
+  - PC app: "Tuning..." window. test_controller has 41 checks (40/41 once, then 41/41 twice).
+  - On the board (2026-11-15, LQR walker on COM3, no servos): tests/test_tuning_hw.m 19/19 (one pget miss on the 1st run, likely a lost packet). Added a `reboot` command (locked only). The board was left with config.h values saved, ori 0.
+  - SERVO WIRING ON THE REAL ROBOT (2026-11-20): the servos are plugged into the Motor Carrier's SERVO1–4 headers, NOT Nano D2–D5. The normal (direct) firmware sends them nothing.
+    - config.h now has `#ifndef SERVO_BACKEND`. A carrier test build uses `--build-property "compiler.cpp.extra_flags=-DSERVO_BACKEND=2"`, giving coarse ~7° steps that are fine for checks.
+    - With that build, sweeps of SERVO2 (left knee) and SERVO4 (right knee) worked: the user saw both move. Scripts: pc_controller/tests/motor_sweep.m (BLE), firmware/carrier_sweep*_2026-11-20.log.
+    - USER DECISION: the servos stay on the carrier headers. CUSTOM CARRIER FIRMWARE 0.2u (firmware/carrier_d11):
+      - Stock D11 servo PWM is 8-bit at 45.8 Hz (85 us steps), and its setFrequency is unimplemented. In the sim the walker falls at 7, 3.6, 1.8 and 1.1 deg steps (rGc_*).
+      - 0.2u ServoMotor::setDuty treats duty > 255 as microseconds (TCC0 at 3 MHz, 3 counts per us). Version "0.2u". Fix16(value*1.0) was changed to Fix16((int32_t)value) to drop double maths.
+      - Build with carrier_d11/build.sh: core arduino/ArduinoCore-samd branch mkrmotorcarrier cloned to Documents/Arduino/hardware/arduino-mc/samd; CMSIS-Atmel 1.2.0 with -DSAMD=1 -DSAMD11=1 -DSAMD11D=1; gcc-ar; -flto + thumb flags at link; -lgcc in the group. 10,740/12,288 B.
+      - Flashed 2026-11-20 with carrier_d11/flash_carrier_02u (the library Flasher plus our fw_nano.h). Recovery: the library Flasher unchanged (stock 0.20); the bootloader listens 100 ms after power-up and after a WDT reset.
+      - Walker default is SERVO_BACKEND_CARRIER_US (3): mc::setData(SET_PWM_DUTY_CYCLE_SERVO, header-1, us), at most once per servo per 20 ms. joints.carrierUs is set at boot if the carrier reports "0.2u"; otherwise it falls back to 7 deg steps.
+      - Board now: walker 125,928 B with carrier 0.2u. Boot says "1 us pulses"; 254/254 sa steps accepted on lk/rk. The user confirmed the knees moved SMOOTHLY in 1 deg steps (second sweep).
+      - SYNCED FRAMES (option 2, 2026-11-20), carrier firmware 0.3t:
+        - Command 0x1D carries 4 x int16 us (header order; 0 = unchanged, -1 = off). The carrier writes TCC0 CC directly and RETRIGGERs, so a new pulse goes out within the transfer.
+        - Walker: joints.carrierSync sends one Wire message to 0x66 every CARRIER_FRAME_US (20000) from writeQ/writeRawEach/writeRawUs, at CARRIER_I2C_HZ 100 kHz (400 kHz hung).
+        - GOTCHA: 0.3s waited on SYNCBUSY.CCB. With a RETRIGGER every 20 ms (shorter than PER, 21.8 ms) UPDATE never happens, so it waited for ever inside the I2C ISR and held SCL. The walker hung and the D11 needed a POWER CYCLE (USB + battery). No soft reset: Nano D6 is the carrier IRQ line, not a reset.
+        - Never use CCB or analogWrite's LUPD path once frames run; bound every SYNCBUSY wait.
+        - Verified: 254/254 sa steps, board responsive. Overruns about 50 with a 7 ms max loop during the serial sweep (5 ms loop).
+        - 0.3t made every servo twitch every few seconds: the D11 loop only sees PING if no other message overwrites `command`, and a frame every 20 ms hid the pings, so its 10 s no-ping reboot fired. 0.3u sets lastMessageReceived in receiveEvent for any message. Flashed 2026-11-20 17:5x; the walker accepts 0.3u/0.3t. Not yet confirmed steady by the user.
+        - STILL twitched with 0.3u. HOLD telemetry showed constant commands, but about 4 overruns/s (max loop 13.7 ms), so frame gaps reached about 25 ms > the 21.85 ms PER: the timer pulsed on its own, then the late frame RETRIGGERed about 3 ms later, giving a double pulse and a twitch. 0.3v sets TCC0 PER = 120000 (40 ms) in sync mode. USER CONFIRMED STEADY (2026-11-20). Also worth reducing walker loop overruns.
+        - Sim (synced 50 Hz = rGcS50): LQR 3.75 and 4.0 both 5/6; 100 Hz synced is worse. Recommended LQR 3.75. GAIT TABLES EXPORTED 2026-11-20 18:04: rev G, battDrop 70, results_bz_70, LQR 3.75, quantDeg 0.09, into both walkers (the old rev F LQR 3.25 tables are in firmware/archive/gait_tables_2026-11-20_revF_70mm_lqr325.h). Uploaded to the board (126,424 B) with carrier 0.3v. NOT yet walked on the robot.
+        - OVERRUNS FIXED (2026-11-20, LQR walker only): profiling (command lt) showed BLE polling (poll, send, commands) blocking loop() for up to 24-56 ms. The control tick now runs in a TC3 interrupt (priority 3, 5 ms) via controlTick(). The ISR uses no String and no say/notify (isrEv flags, printed by flushIsrEvents in loop). command() pauses the tick with NVIC_DisableIRQ(TC3_IRQn); otaBeforeApply stops it. CARRIER_I2C_HZ 400 kHz works with carrier 0.3v (soak 480/480 sa, 30 s hold).
+          - The user confirmed the servos hold steady with the battery at 400 kHz + ISR tick (2026-11-20).
+          - Result: worst tick 2.7 ms, 0 overruns (before: 51 per 20 s, starts up to 22.9 ms late). The PID walker still has the old loop (config 400 kHz only).
+          - "could not enable PMIC boost mode" appears when the battery is unplugged (battery reads 0.00 V); it is not a firmware fault.
+        - PID walker (2026-11-20): it got the TC3 interrupt tick + lt (compiled, not uploaded). A PID retune for rev G + carrier found NOTHING that walks: 35+16 grid points, pid_design on rev G (best hip Kp +1.50) and 4 candidates all fall within 4-19 s, mostly sideways. Gains left unchanged; the LQR walker is the only usable one. Write-up in battery_drop_gaits.md.
+        - BACKUP CONTROLLER (2026-11-20): lqr_alt.h LQR_K_B = LQR 4.0 gains; param k_set (0 = 3.75 main, 1 = 4.0), Balance::kSet in Gait.h. Uploaded and switching checked. Firmware 137.8 KB, near the ~139 KB OTA limit. Fixed full-state gains (sim lqrFixed mean/stance) were weak (best 3/6) and are not in the firmware.
+  - Motors window (2026-11-20, user request):
+    - Firmware commands: `center <lh|lk|rh|rk>`, and `sa <joint> <deg>` for the raw servo angle from mid travel (±85, no zeros/limits), stored in manualUs[] and written with writeRawEach.
+    - Servos not set yet stay limp (Joints::setPowered/onMask; `attached` now means all four on).
+    - App: "Motors..." button → per-joint slider + number box + Home, Home all, Leave. Sliders are throttled to one update per motor every 0.12 s. The per-joint Center buttons were removed from Tuning.
+    - Tests: SimLink.Powered/MotorDeg; test_controller 66/66 (M1–M9).
+    - Uploaded to the board 2026-11-20 14:39 (126,248 B); not yet tried with servos moving.
+  - Wiring/centring (2026-11-15): `map <lh|lk|rh|rk> <1-4>` swaps connectors (Joints::conn, params con_*, config JOINT_CONNECTOR). `center` = all servos 1500 us (ST_CAL + centering flag). App Tuning window has Wiring drop-downs and Center/Leave buttons. Tests: 49 pass in sim. On the board: tests/test_wiring_hw.m 14/14. The board (LQR walker with map/center) was left with the config.h wiring saved. The board can enumerate as COM4 in bootloader mode (double-tap) and COM3 when running.
+- Rev E sim (2026-11-15): physics_tipover_sim option 'revE' (chassis mass from the STL, 53.8 g; holder v3; bracket v4 12.3 g + 4 M3 pairs 4.8 g; total 313.4 g vs rev D 306.7 g).
+  - Run with the short design opts + revC/revCLight/revE.
+  - BOTH controllers FALL early in the second walk: LQR lqrInDeg 4 sideways at 21.2 s; PID Kp x0.8 fore-aft at 21.1 s. First walk and stop are fine. Outputs results_physics/revE_lqr4, revE_pid08.
+  - Retune DONE (2026-11-16; analysis/results_physics/revE_tuning_status.md):
+    - LQR lqrInDeg 3 passes nominal, friction 0.3 and 4.5 Hz servos. gait_tables.h was re-exported from rev E into both walkers; the old one is in firmware/archive/gait_tables_2026-11-08.
+    - PID Kp x0.9 [-0.100845 0.000486] is in config.h. It is a lucky point: every neighbour falls.
+    - SimLink and test_controller were updated to that default.
+    - Not uploaded to the board.
+    - test_controller timing flakes FIXED (2026-11-16): waitFor adds SLACK = 4 s, 5c and T1 now wait too. 4/4 runs 49/49.
+  - Hips closer together (2026-11-17, sim option hipIn [mm per side], moves legs + hip servos inward; feet-vs-feet contact NOT modelled). Rev E chassis is 92 wide x 62 fore-aft, so rotating it 90 deg = hipIn ~15 (hips 79 -> ~49 mm). LQR 3, same gait: hipIn 8 FALLS 8.8 s; hipIn 15 FALLS sideways 9.0 s; hipIn 15 friction 0.3 stays up (237 mm slip). Not better without a new gait/feet. results_physics/revE_lqr3_hipIn*.
+  - BATTERY CLASH + battery-drop study (2026-11-18; write-up analysis/results_physics/battery_drop_gaits.md):
+    - At drop 110 the swing foot's inner tab passes through the holder (about 10 mm, 12% of the cycle; found with the new 3 mm-grid legClearance / 'clearance' mode). The old "legs never hit the battery" claim was wrong.
+    - No clash-free gait exists for drops of 90–105. Drop 60–80 gaits: make_batt_gaits.m -> results_bg_d<drop>_t12/t10/t8/t6.
+    - Best clash-free: drop 70 + results_bz_70 + LQR 3 (3/6 robustness tests). The current 110 + ss24 gets 4/6. Drop 60: nothing walks.
+    - Narrow hips (rotated chassis), wider hips, tab trims (sim options tabArc, tabOver) all fail.
+    - All designs fail with 8 Hz true servos (the LQR assumes 6 Hz).
+    - ADOPTED (user said "do 70 mm"): rev F = build_revF.ps1 (bracket v5 70mm, 21 mm struts, 9.92 cm3; holder + screws are PLACED not mated, so moved +40 mm explicitly).
+      - gait_tables.h re-exported (results_bz_70, battDrop 70, lqrInDeg 3.25) into both walkers; old tables in firmware/archive/gait_tables_2026-11-18_revE_110mm.
+      - LQR 3.25 passes 5/6 tests (fails 8 Hz servos). The v5 mass (2 g lighter) made LQR 3 fall, which shows how fragile this is.
+      - Not uploaded. The PID walker is untuned for 70 mm.
+    - REV G (2026-11-19, user asked for a new chassis rev; build_revG.ps1, write-up in battery_drop_gaits.md):
+      - REV H chassis (2026-11-20, part 101-H, build_revH.ps1): the USB hole is on the +X wall. On the real robot the Nano's USB faces +X; the CAD Nano faces −X. The user says ONLY the USB is flipped; the XT30 is where the CAD has it.
+      - CURRENT (2026-11-20, user wanted only "enough to let the usb not interfere"): build_revG.ps1 -DROP 7 -BATT 70.
+        - Arduino stack 7 mm lower; port Y 14.0..16.7 vs the servo underside at 22.0.
+        - USB hole in the −X wall: Y 10.6..20.1, Z ±6.25.
+        - Chassis 78.47 cm3; bracket v6 with 14 mm struts + gussets, 9.36 cm3; no shin notches (legs ≥9 mm clear).
+        - Controller: LQR 3.5 at the 6 Hz design, 5/6 (fails 8 Hz servos). 4.0 is also 5/6 but drifts more.
+        - Designing the LQR for 7 or 8 Hz servos (sim option servoWn) is much worse: 1–2/6 and 0/6.
+        - The 15 mm first version is superseded (it had stepped shin notches; LQR 3.75/4.0 passed 5/6).
+      - Sim options: 'revG' (implies revE), 'boardDrop' (default 7), 'brVol', 'servoWn' (LQR design model), 'servoWnTrue'. Sweep script: analysis/run_revG_sweep.ps1. Clearance mode also checks the legs against the chassis bottom.
+      - The rev G firmware is NOT exported: the board runs rev F tables (LQR 3.25), uploaded 2026-11-19.
+      - Gotcha (2026-11-20): all MATLAB -batch runs hung at startup overnight because MathWorksServiceHost had wedged after 2 days up. The user approved restarting it (kill MathWorksServiceHost*, and it relaunches). Check a sweep's CPU a few minutes in. Nested Start-Job inside Start-Job was also in play.
+      - SwBuild.PolyCutYOffset: Flip=true in FeatureCut4 cuts OUTSIDE the profile, so never try it. Cache the convention; a cut next to an earlier one shares faces.
+      - A C# Add-Type that references SwTools from a separate Add-Type does not compile. COM objects can't be passed as typed SldWorks params from PowerShell either. Use [SwBuild]::Place with the transform read back.
+    - BLE validated 2026-11-19 on the board with servos: test_hardware 18/19 (only the first connect is slow, 20.8 s). The control loop overran during BLE (15.7 ms worst vs 5 ms); still to check while walking.
+    - OPEN QUESTION (2026-11-18, asked before a PC restart): every walking result is for the SIM-ONLY short legs (75+75, knee servos at the hips).
+      - The only printable legs are the 100 mm CAD legs.
+      - The user wants to print; I asked which legs the robot uses. If it uses the 100 mm legs, re-run the clearance/walking analysis for them; otherwise offer to design short-leg CAD.
+    - The OTA test images fwA/fwB were moved to firmware/ota_test_builds (built with the OLD 110 mm tables; for testing the update mechanism only).
+    - Gotcha: PowerShell variables are case-insensitive ($B overwrote $b -> MATLAB "Duplicate field name").
+  - Start-Job MATLAB runs die when the launching shell exits; use one background shell per run (Start-Job + Wait-Job inside one background command works).
+  - Launch MATLAB sims with `matlab -sd <analysis> -batch "<call>"` in a background shell. Not Start-Process or run(): those broke the path / quoting.
+  - test_controller.m has an intermittent single-check timing failure (T1 once, T4 once), each passing on rerun. Not diagnosed.
+- FIRMWARE UPDATE OVER BLUETOOTH (2026-11-17, Ota.h in both walkers):
+  - BLE data characteristic 6E400004 (write with response, 4-byte offset + 128 B).
+  - The PC LZSS-packs the .bin (+biped/lzssPack.m, ~82%) and stages it at the top of flash below the params. The robot checks the CRCs and does a dry-run unpack, then a RAM routine (.data.ramfunc) rewrites the program and writes row 0 last.
+  - Params.h moved to fixed 0x3FE00 (kept across updates).
+  - Commands: ver, ota begin/end/apply/abort. App: Tuning > Update firmware... (.ino compiles via arduino-cli, or a .bin).
+  - Max program ~139 KB.
+  - Sim tests 57/57 (F1-F8). Hardware test tests/test_ota_hw.m (binA, binB) NOT RUN YET: the board needs one USB upload first.
+  - Gotchas:
+    - arduino-cli reuses the sketch build, so a rebuild needs --clean for a different CRC.
+    - The PowerShell alias R = Invoke-History; don't name helper functions R.
+- Firmware (2026-11-08): firmware/biped_walker (Nano 33 IoT sketch) walks / stands on command (serial w/s, button D7, Serial1 BT).
+  - Ports the sim's LQR and a gait clock (min-jerk start ramp 1 s; stop lands on the next step boundary, decel 0.4 s gait time).
+  - gait_tables.h is generated by physics_tipover_sim('export', walking-design opts). Sim modes 'startstop' / 'stopsweep'; options cmd, tEnd, ctrlHz, pwmHz, quantDeg, standFrac, servoWnTrue.
+  - Stand phase must be the START of double support (standFrac 0). Mid double support (0.5) falls in the walk that follows.
+  - Carrier SERVO headers only give 22 pulse widths (about 7 deg per step); the sim falls with them. Use direct Nano pins (default D2-D5) with Servo.writeMicroseconds.
+  - The plan uses hip -28..+53 deg and knee -90..0 deg (team q convention; q = TH_CAD - th).
+  - Gotcha: [IO.File] calls use the process cwd, not the PowerShell location. A null ReadAllText once wrote an EMPTY sim file. Restore from ~/.claude/file-history/<session>/f91cd09a965c89bf@vN.
+- LQR saved for verification (2026-11-10): results_physics/lqr_gains (mat with K, A, B, Q, R, poles, d0 drift, plan rates; csv; README). Mode physics_tipover_sim('savelqr', walking opts + tag).
+- PID firmware (2026-11-11): firmware/biped_walker_pid (copy of the LQR sketch with Balance = PID; live kp/ki/kd/k/legs commands). The LQR sketch firmware/biped_walker is unchanged, and also zipped in firmware/archive/biped_walker_LQR_2026-11-11.zip.
+- PID balance controller (2026-11-11): sim options pidOn/pidKp/pidKi/pidKd/pidLegs; mode 'pidtune'; design script analysis/pid_design.m (LTV on saved LQR models incl. drift d0 and the LQR observer).
+  - Final gains (th coords, stance leg only): Kp [-0.1121 0.0005], Ki [-0.0036 -0.0034], Kd [-0.1035 0.1883]. Passes the nominal start/stop and 4.5 Hz servos; falls at friction 0.3 and with 8 Hz servos. Window is narrow (±10% gains fall). Write-up: results_physics/pid_final/PID_README.md.
+  - The LQR's averaged pitch gains used as a plain PID fall within 1 s. Linear-model optima with high gains fall in the 3D sim.
+  - Each 29 s start/stop run takes 4–12 min; 7 parallel `matlab -batch` processes are fine (14 cores). A 1000-eval robust fminsearch over 3 LTV models is far too slow (hours).
+
+**Why:** this is a long multi-session project; each step builds on the last.
+**How to apply:** start from these files and cfg values. Related: [[cn-design-analysis]]
+- IN PROGRESS 2026-11-23: full hardware assembly "walker assy revJ.SLDASM" (build_revJ_hardware.ps1): chassis 101-J, thigh 104-C, shin 105-C, hardware 201-210 (M2 horn screw+nut, M2 tab screws+nuts, M2.5 carrier screws+nuts). Resume from analysis/cad/RESUME_revJ_hardware.md.

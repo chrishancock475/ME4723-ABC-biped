@@ -1,0 +1,15 @@
+PASS  M1 'map' shows the default wiring: map: left hip C1 (D2), left knee C2 (D3), right hip C3 (D4), right knee C4 (D5)
+PASS  M2 'map rh 1': right hip -> C1, left hip takes its old C3: map: left hip C3 (D4), left knee C2 (D3), right hip C1 (D2), right knee C4 (D5)
+PASS  M3 'map right knee 2' (written-out label) swaps with the left knee: map: left hip C3 (D4), left knee C4 (D5), right hip C1 (D2), right knee C2 (D3)
+PASS  M4 unknown joint -> 'err map usage'
+PASS  M5 connector 7 -> 'err map usage'
+PASS  M6 pset of a connector -> 'err pset use_map_command'
+PASS  M7 unlock -> 'ok u'
+PASS  M8 map while balancing -> refused
+PASS  M9 psave + reboot
+PASS  M10 after the reboot the saved wiring is back (lh C3, lk C4, rh C1, rk C2)
+PASS  M11 'center' -> 'ok center', printout, telemetry CAL and locked: TC1,238,-49,406
+PASS  M12 'h' leaves the centre pose -> LOCKED: TL1,239,-50,406
+PASS  M13 pdef restores the config.h wiring: map: left hip C1 (D2), left knee C2 (D3), right hip C3 (D4), right knee C4 (D5)
+PASS  M14 config.h values saved again (board left as uploaded)
+14 checks, 0 failed  (15-Nov-2026 15:39:33)

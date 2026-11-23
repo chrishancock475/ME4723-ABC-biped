@@ -1,0 +1,4 @@
+﻿   1.0 >> a
+   1.0  
+   1.0    FAIL  chip ID 0x6c - no IMU answering at I2C 0x6A
+   1.0  Result: 0 passed, 1 failed  <-- check the FAIL lines

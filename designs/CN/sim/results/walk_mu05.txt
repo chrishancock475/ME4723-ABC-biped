@@ -1,0 +1,1 @@
+mu05      fell=0 at   NaN s | steps 12 | hip x  785 mm | pitch -29.0..28.2 deg | |yaw| max 52.6 | |roll| max  0.6

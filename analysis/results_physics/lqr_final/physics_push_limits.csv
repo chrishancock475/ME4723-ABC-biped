@@ -1,0 +1,9 @@
+Phase,Direction,Max_force_N_0p1s,Impulse_Ns,Body_speed_change_mm_s
+mid single support,forward,0.1875,0.01875,63.1575842119578
+mid single support,backward,0.5625,0.05625,189.472752635873
+mid single support,outward (away from stance side),1.125,0.1125,378.945505271747
+mid single support,inward (toward the lifted foot),0.09375,0.009375,31.5787921059789
+double support,forward,1.125,0.1125,378.945505271747
+double support,backward,0.5625,0.05625,189.472752635873
+double support,outward (away from stance side),1.96875,0.196875,663.154634225557
+double support,inward (toward the lifted foot),2.0625,0.20625,694.733426331536

@@ -1,0 +1,358 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>CN Biped Design Analysis</title>
+<style>
+body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.35; color: #1a1a1a; background: #ffffff; max-width: 900px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 20pt; color: #003057; margin-bottom: 2px; }
+h2 { font-size: 15pt; color: #003057; border-bottom: 1px solid #b3a369; padding-bottom: 2px; margin-top: 22px; }
+h3 { font-size: 12pt; color: #003057; margin-top: 14px; }
+table { border-collapse: collapse; margin: 6px 0 10px 0; width: 100%; }
+th, td { border: 1px solid #999; padding: 3px 6px; font-size: 9.5pt; vertical-align: top; }
+th { background: #e8e2cf; text-align: left; }
+td.n { text-align: right; }
+td.good { background: #e2f2e9; } td.bad { background: #fbe6e4; } td.mid { background: #fbf0d9; }
+.key { background: #f4f1e6; border-left: 4px solid #b3a369; padding: 6px 10px; margin: 8px 0; }
+.warn { background: #fdecea; border-left: 4px solid #c0392b; padding: 6px 10px; margin: 8px 0; }
+img { max-width: 100%; display: block; margin: 6px 0 2px 0; }
+.cap { font-size: 9pt; font-style: italic; color: #444; margin-bottom: 10px; }
+code { font-family: Consolas, monospace; font-size: 9.5pt; }
+</style></head>
+<body>
+
+<h1>Chijindum Nwagwu's Biped Design: Analysis and Comparison</h1>
+<p><b>Team ABC, ME 4723.</b> Design analysed: <i>BIPED ASSEMBLY.SLDASM</i> from <i>ABC_ASSEMBLY_V8_1026_CN</i> (Chijindum Nwagwu, 26 Oct). Analysis 7 November 2026, using the same method, assumptions and pass rules as Chris Hancock's design (Rev B plan and the group summary), so the two designs can be compared directly.</p>
+
+<div class="key"><b>How this was done.</b> Chijindum's files were opened <b>read-only</b> through the SolidWorks API (hidden), and their file dates were checked before and after every run (unchanged). All edits were made in copies under <code>designs/CN/cad_copy</code>. Numbers come from <code>analysis/cn_biped_analysis.m</code> (gait, balance, torque, servos, current, battery, disturbance) and <code>analysis/cn_voxel_fea.m</code> (structure), MATLAB R2024a. Masses use printed ABS at the same infill as Chris's parts; weigh the printed parts to confirm.</div>
+
+<h2>1. Summary</h2>
+<table>
+<tr><th>Item</th><th>Result</th><th>What it means</th></tr>
+<tr><td>Design</td><td>Thigh 92.3 mm hip to knee. Shin bar and foot bolted into one rigid part, 151.4 mm knee to sole. <b>Flat foot</b> 72.6 x 24.6 mm, no ankle joint, toes 55 mm ahead of the shin line. Hip servos in the chassis; the knee servo sits inside the top of the thigh, 27 mm <i>above</i> the hip.</td><td>A conventional flat-foot layout. With no ankle, a planted foot stays flat only if the shin stays vertical, so the hip swings on a circle around the stance knee.</td></tr>
+<tr><td>Mass, size</td><td>0.288 kg with kit electronics. Hip 244 mm high, top of the thigh blocks about 287 mm (straight legs). COM 188 mm above the floor.</td><td>Lighter than Chris's design (0.361 kg) and much closer to the 300 mm height spec.</td></tr>
+<tr><td>Gait</td><td>50 mm steps at 1.6 s per step (3.1 cm/s). Quasi-static: with both feet flat the hip is locked, so the body pauses 0.35 s every step to shift weight.</td><td>Feasible. Swing clears the floor by 6.5 mm. Peak servo speed 346 &deg;/s, acceleration 2,900 &deg;/s&sup2; (Chris's Gait B: 192 &deg;/s, 1,390 &deg;/s&sup2;).</td></tr>
+<tr><td><b>Sideways balance</b></td><td>Standing on one foot, the body midline is <b>39 mm outside</b> the foot. A rocker-style inward tab (as on Chris's feet) only brings it to <b>&minus;4.5 mm</b>.</td><td><b>Main issue.</b> The robot cannot stand on one foot, so it cannot walk as drawn. Flat feet make the tab fix much weaker than on a rocker (Section 5).</td></tr>
+<tr><td>Fore-aft balance</td><td>The ZMP leaves the foot 4.5 mm behind the heel at the start of each single support (50 mm steps). With 40 mm steps it stays 5 mm inside.</td><td>Marginal. Shorter steps or a longer heel fix it.</td></tr>
+<tr><td>Servos</td><td>Peak knee torque 0.105 N&middot;m (nominal), 0.120 N&middot;m (60 mm steps). Hip only 0.044 to 0.049. The kit-class micro passes every case <b>by 0.7%</b>.</td><td>The knee works twice as hard as on Chris's design (rocker contact passes under the hip; here the weight hangs off the stance knee). Buy MG92B-class servos for margin.</td></tr>
+<tr><td>Current, battery</td><td>0.32 A mean, 0.54 A peak at 6 V. Kit 18650: about 2.6 h walking, 3.7 h standing.</td><td>Similar to Chris's design. Standing costs more here because the torso hangs 14 mm ahead of the hips.</td></tr>
+<tr><td>Structure</td><td>Every FEA case passes its safety factor (minimum 2.5 against 1.5 at knee-servo stall). But the shin bar bends <b>3.1&deg; sideways</b> under body weight, and the 3.3 mm thigh strap lets the knee move <b>2.5 mm fore-aft</b> at walking torque.</td><td>Strong enough, too flexible in two places. Both are cheap fixes (Section 8).</td></tr>
+<tr><td>Electronics</td><td>The 50 mm Motor Carrier does not fit in the 46 mm chassis tray. Placed instead under the floor: 18650 holder, then Motor Carrier and Nano. No interference.</td><td>Works, and lowers the COM. The chassis needs mounting holes for this layout.</td></tr>
+<tr><td>Disturbances</td><td>Tips at 13.2&deg; forward, 8.5&deg; back, 18.4&deg; sideways. Passive push limit 0.32 / 0.20 / 0.45 m/s.</td><td>Better than Chris's rocker forward and sideways; worse backward (short heel). 0.3 BW &times; 50 ms passes in every direction.</td></tr>
+<tr><td><b>Stable version, physics simulation</b></td><td>With rocker-tab feet (Section 12) it stands on one foot. A sensor-triggered controller walks it 12 steps (0.68 m) in 60 s in the simulator.</td><td>Walking is possible but fragile and slow: a 0.03 BW fore-aft push or a friction change can make it fall. Lighter legs or a smaller rocker radius would help (Section 13.1).</td></tr>
+</table>
+
+<h2>2. Side-by-side comparison</h2>
+<p>Chris's numbers are from the final optimized ABS design with kit electronics and Gait B (group summary, <code>analysis/results_abs</code>). Chijindum's are from this report. Same material, electronics, servos, safety factors and nominal gait (50 mm, 1.6 s/step) for both.</p>
+<table>
+<tr><th>Quantity</th><th>Chris Hancock (rocker feet)</th><th>Chijindum Nwagwu (flat feet)</th><th>Better</th></tr>
+<tr><td>Robot mass</td><td class="n">361 g</td><td class="n">288 g</td><td>Chijindum</td></tr>
+<tr><td>Height (straight legs)</td><td class="n">hip 200 mm, about 215 mm overall</td><td class="n">hip 244 mm, about 287 mm overall</td><td>Chijindum (spec 300 to 450 mm)</td></tr>
+<tr><td>COM height</td><td class="n">137 mm</td><td class="n">188 mm</td><td>Chris (lower)</td></tr>
+<tr><td>Sideways balance margin, one foot</td><td class="n good">+15 mm (with rocker tab)</td><td class="n bad">&minus;39 mm bare; &minus;4.5 mm with a tab</td><td>Chris</td></tr>
+<tr><td>Fore-aft balance</td><td class="mid">Rocker self-rights; swing leg rocks it about 13&deg; uncorrected (IMU loop needed)</td><td class="mid">ZMP 4.5 mm behind the heel at step start (50 mm steps); 5 mm inside at 40 mm steps</td><td>Neither is free; both need work</td></tr>
+<tr><td>Peak torque, nominal (hip / knee)</td><td class="n">0.065 / 0.066 N&middot;m</td><td class="n">0.044 / 0.105 N&middot;m</td><td>Chris (knee)</td></tr>
+<tr><td>Peak torque, worst case (hip / knee)</td><td class="n">0.091 / 0.078 N&middot;m (brisk)</td><td class="n">0.049 / 0.120 N&middot;m (60 mm steps)</td><td>Chris</td></tr>
+<tr><td>Worst margin, kit-class micro (allowable 0.120 N&middot;m)</td><td class="n good">1.32 (hip, brisk)</td><td class="n mid">1.007 (knee, 60 mm steps)</td><td>Chris</td></tr>
+<tr><td>Servo choice</td><td>Kit micro passes; buy MG92B (4 + 1 spare)</td><td>Kit micro passes by 0.7%; buy MG92B (4 + 1 spare)</td><td>Same part</td></tr>
+<tr><td>Peak servo speed / acceleration</td><td class="n">192 &deg;/s / 1,390 &deg;/s&sup2;</td><td class="n">346 &deg;/s / 2,910 &deg;/s&sup2;</td><td>Chris (smoother)</td></tr>
+<tr><td>Servo current (mean / peak)</td><td class="n">0.30 / 0.68 A</td><td class="n">0.32 / 0.54 A</td><td>Even</td></tr>
+<tr><td>Battery life, kit 18650 (walking / standing)</td><td class="n">2.7 h / 7.7 h</td><td class="n">2.6 h / 3.7 h</td><td>Chris (standing)</td></tr>
+<tr><td>Minimum structural FoS (vs target)</td><td class="n">8.5 (2.0), thigh sideways footfall</td><td class="n">2.5 (1.5), thigh at knee-servo stall x1.5</td><td>Both pass; Chris has more margin</td></tr>
+<tr><td>Sideways tilt from link flex under body weight</td><td class="n good">1.5&deg; (optimized links)</td><td class="n bad">3.2&deg; (shin bar 3.1&deg;, thigh 0.1&deg;)</td><td>Chris</td></tr>
+<tr><td>Fore-aft link flex at walking torque</td><td class="n">small (5 mm plates in the walking plane)</td><td class="n mid">2.5 mm at the knee (3.3 mm thigh strap)</td><td>Chris</td></tr>
+<tr><td>Printed parts / print volume</td><td class="n">5 parts, 248 cm&sup3;</td><td class="n">13 parts (+2 steel pins), 147 cm&sup3;</td><td>Chijindum (less plastic), Chris (fewer parts)</td></tr>
+<tr><td>Tilt released without falling (fwd / back / side)</td><td class="n">13&deg; fore-aft (rocker run-out)</td><td class="n">13.2&deg; / 8.5&deg; / 18.4&deg;</td><td>Chijindum except backward</td></tr>
+<tr><td>Passive push limit (COM speed)</td><td class="n">0.18 m/s fore-aft; 0.13 m/s sideways on one foot</td><td class="n">0.32 fwd / 0.20 back / 0.45 side m/s (both feet down)</td><td>Chijindum</td></tr>
+<tr><td>Spec pushes (0.3 to 0.6 BW)</td><td>0.3 BW &times; 50 ms only</td><td>0.3 BW &times; 50 ms all directions; 0.3 BW &times; 100 ms forward and sideways; 0.45 BW &times; 50 ms forward, sideways, and backward with one step</td><td>Chijindum</td></tr>
+<tr><td>Main open risks</td><td>Fore-aft rocking needs IMU control; height below spec; tab window at roll ends</td><td>No one-foot balance; knee drive not designed; knee pin and thigh strap; electronics mounting</td><td>Chris (risks are control, not geometry)</td></tr>
+</table>
+<div class="key"><b>Bottom line.</b> Chijindum's design is lighter, taller, uses less plastic and resists pushes better while standing. But as drawn it <b>cannot balance on one foot</b>, and with flat feet the simple inward tab that fixed Chris's design is not enough. Chris's rocker design walks on paper today; Chijindum's needs a balance concept first (Section 5.3). A strong combination would be Chijindum's taller links and lighter structure with a rocker sole (R = L1 + L2 = 244 mm) and Chris's tab.</div>
+
+<h2>3. Geometry from the CAD, and assumptions</h2>
+<table>
+<tr><th>Quantity</th><th>Value</th><th>Source</th></tr>
+<tr><td>Coordinate frame</td><td>Lateral = X, up = &minus;Y, forward = &minus;Z (toes point that way). The robot sits about 1 m from the assembly origin.</td><td>Component placements and the foot orientation</td></tr>
+<tr><td>Hip axis</td><td>Hip servo output shaft along X at (y 933.9, z 1379.2) mm</td><td>ServoMotor 2 mesh; the thigh is mated to the servo horn plate (ServO2_Stabilizer)</td></tr>
+<tr><td>Knee axis</td><td>3 mm Shin Axle hole at (y 1001.1, z 1315.9) mm</td><td>Cylinder faces of Ankle-Connector and Thigh</td></tr>
+<tr><td>Thigh, hip to knee</td><td>92.3 mm</td><td>Pivot positions</td></tr>
+<tr><td>Knee to sole</td><td>151.4 mm along the shin (knee to ankle boss 112.3 mm, matches CN's 112.34 mm dimension)</td><td>Ankle-Connector + ROBOT_FOOT_1 meshes</td></tr>
+<tr><td>Foot</td><td>Flat sole 72.6 mm long, 24.6 mm wide; 55.0 mm ahead of the shin line, 17.6 mm behind. Square to the shin (foot is level when the shin is vertical).</td><td>ROBOT_FOOT_1 (an imported faceted mesh)</td></tr>
+<tr><td>Leg spacing</td><td>Leg centre lines &plusmn;49.6 mm; foot inner edges &plusmn;38.1 mm, outer edges &plusmn;62.7 mm</td><td>Assembly placements</td></tr>
+<tr><td>Thigh</td><td>Two 3.3 mm side plates (a channel) from 38 mm above to 40 mm below the hip, then one 15 x 3.3 mm strap down to a knee fork. A 7.5 cm&sup3; servo-shaped body inside the top of the channel (26.6 mm above the hip) is taken as the <b>knee servo</b>.</td><td>Thigh.SLDPRT has 4 bodies (all hidden in the part file)</td></tr>
+<tr><td>Knee drive</td><td><b>Not in the CAD.</b> Assumed a 1:1 pushrod or belt from the thigh-top servo to the knee, no losses.</td><td>ASSUMED; ask Chijindum</td></tr>
+<tr><td>Chassis</td><td>Tray 50 x 91 x 25 mm (2 mm walls, 46 mm inside) with two 6 mm side plates carrying the hip servos</td><td>Chassis, MotorSideChassis, MirrorMotorSideChassis</td></tr>
+<tr><td>Materials in CAD</td><td>Chassis and side plates ABS; Thigh, horn plates and shin bones PET (1.42 g/cm&sup3;); foot, shin bar and others none. <b>All taken as printed ABS</b> (1.04 g/cm&sup3;) with Chris's fill factors (chassis 0.75, thigh 0.85, shin 0.70).</td><td>CAD material assignment; ASSUMED ABS</td></tr>
+<tr><td>Masses</td><td>Torso print 39.2 g; thigh 16.2 g each; shin + foot 23.3 g each (incl. a 1.5 g steel knee pin); servos 13 g (kit micro) or 14 g (MG92B); kit electronics 118 g</td><td>CAD volumes x ABS x fill; kit listings</td></tr>
+<tr><td>Unused files</td><td>Knee Joint, Shin Bones / Shine Bone / Shin.SLDASM, spacer foot, AEK-MC-CS and AEK-MC-HB (Engineering Kit reference parts)</td><td>Not in the main assembly; not analysed</td></tr>
+</table>
+
+<h2>4. Motion analysis</h2>
+<h3>4.1 Kinematics with flat feet and no ankle</h3>
+<p>Each leg is a planar 2-link chain: hip angle q<sub>1</sub> (thigh from the downward vertical) and knee angle q<sub>2</sub> (shin relative to thigh). The foot is fixed to the shin, so foot pitch = q<sub>1</sub> + q<sub>2</sub>.</p>
+<ul>
+<li><b>Stance:</b> the foot is flat, so the shin is vertical (q<sub>2</sub> = &minus;q<sub>1</sub>). The hip moves on a circle of radius 92.3 mm around the stance knee. Over a 50 mm step it bobs 3.5 mm, and the thigh swings &plusmn;15.7&deg;.</li>
+<li><b>The knee changes direction.</b> When the hip is behind the stance foot the knee bends normally. When the hip is ahead it bends backward ("bird knee"). It is straight at mid-stance. The knee servo and its linkage must allow &plusmn;16&deg; through straight.</li>
+<li><b>Double support:</b> with both feet flat the hip must be 92.3 mm from both knees, which fixes it at one point. The body cannot move. Weight shifts from one leg to the other while the robot pauses (0.35 s per step). Moving through double support would need heel-and-toe rolling, which a rigid flat foot cannot do without slipping.</li>
+</ul>
+<h3>4.2 Gait (quasi-static)</h3>
+<ul>
+<li><b>Single support, 1.25 s:</b> the hip travels 50 mm, from 25 mm behind the stance shin to 25 mm ahead, with a smooth (minimum-jerk) start and stop. The torso stays upright.</li>
+<li><b>Swing, same 1.25 s:</b> joint-space path through 4 waypoints, chosen as the gentlest motion that clears the floor. Result: early knee fold 20&deg;, mid-swing knee fold 90&deg;, reach 20&deg;. The foot clears the floor by 6.5 mm mid-swing and presses the pad by at most 1.6 mm at lift-off and touch-down (same 2 mm allowance as Chris's gait).</li>
+<li><b>Double support, 0.35 s:</b> stationary weight shift.</li>
+</ul>
+<img src="../analysis/results/fig1_gait_stick_figure.png" alt="gait">
+<div class="cap">Figure 1. One gait cycle: legs, feet and COM.</div>
+<img src="../analysis/results/fig2_joint_angles.png" alt="angles">
+<div class="cap">Figure 2. Joint angles from the straight-leg pose. The 90&deg; mid-swing knee fold drives the peak speed (346 &deg;/s) and acceleration (2,900 &deg;/s&sup2;), about twice Chris's Gait B, because the long flat foot (55 mm of toe) has to be lifted clear. Below the micro servo's no-load speed (about 670 &deg;/s).</div>
+
+<h2>5. Balance</h2>
+<h3>5.1 Fore-aft (sagittal)</h3>
+<p>With flat feet the ZMP must stay between the heel (17.6 mm behind the shin line) and the toe (55 mm ahead). The torso hangs 14 mm ahead of the hip axis, which suits the long toe. During single support the ZMP runs from 22 mm behind to 40 mm ahead of the shin line. At the start of each step it is 4.5 mm behind the heel: the robot would rock back onto its heel. Shorter steps fix this (40 mm steps: 5 mm inside), as would a heel 8 to 10 mm longer.</p>
+<h3>5.2 Sideways (frontal)</h3>
+<p>Hips and knees only pitch, so nothing moves the body sideways. The centre of mass stays on the midline, and in single support it is <b>38 mm beyond the inner edge</b> of the planted foot. The robot falls toward the swinging leg every step. This is the same problem Chris's design had (31 mm), and it is the main issue with this design.</p>
+<img src="../analysis/results/fig3_balance.png" alt="balance">
+<div class="cap">Figure 3. Top: ZMP inside the stance foot, fore-aft. Bottom: ZMP inside the whole support area (feet plus proposed tabs). Negative = falls.</div>
+<h3>5.3 Why a tab does not fix it here, and what would</h3>
+<p>Chris's fix was a thin inward tab under each foot reaching past the midline, short enough that the two tabs never touch when both feet are down. A rocker can do this because both feet roll in double support, so the body moves only about 42 mm over each tab. With flat feet the body is locked in double support, so it crosses the <b>whole 50 mm step</b> over one foot. Each tab must still be shorter than the step (here 42 mm, 8 mm gap). The best tab position gives &minus;4.5 mm: the ZMP leaves the support area near the heel at the start of each step. At 40 mm steps the margin is 0.0 mm. Neither is usable.</p>
+<img src="../analysis/results/fig7_footprints.png" alt="footprints">
+<div class="cap">Figure 4. Top view: flat feet with the best possible tab (orange), and the COM path in single support.</div>
+<p><b>Options for Chijindum (a design decision for the team):</b></p>
+<ol>
+<li><b>Rocker sole with R = L1 + L2 = 244 mm, plus Chris's tab.</b> Restores rolling double support and the 15 mm margin. Stance knee torque drops close to zero (contact under the hip). Smallest change: replace ROBOT_FOOT_1.</li>
+<li><b>Feet that cross the midline, staggered fore-aft.</b> For example, each foot shifted inward so its inner edge reaches 10 to 15 mm past the midline, with left and right feet never level with each other. Needs a careful footstep pattern and a wider swing.</li>
+<li><b>Add hip-roll servos (6 DOF).</b> The standard fix; outside the 4-DOF kit scope.</li>
+</ol>
+
+<h2>6. Torque and servo selection</h2>
+<p>Same inverse-dynamics model and pass rule as Chris's: peak &le; stall/2.28, RMS &le; 0.3 x stall, speed within the torque-speed line. Load cases: nominal (1.6 s, 50 mm), brisk (1.3 s), long steps (60 mm).</p>
+<table>
+<tr><th>Servo</th><th>Stall N&middot;m</th><th>Allowable</th><th>Peak hip</th><th>Peak knee</th><th>Speed margin hip / knee</th><th>Result</th></tr>
+<tr><td>Kit-class micro (GS-D9025MG)</td><td class="n">0.275</td><td class="n">0.120</td><td class="n">0.049</td><td class="n">0.120</td><td class="n">1.73 / 1.49</td><td>Passes, knee by 0.7% (60 mm steps)</td></tr>
+<tr><td><b>MG92B micro</b></td><td class="n">0.343</td><td class="n">0.151</td><td class="n">0.049</td><td class="n">0.121</td><td class="n">1.57 / 1.35</td><td><b>Passes with 25% torque margin (recommended)</b></td></tr>
+<tr><td>MG996R standard</td><td class="n">1.08</td><td class="n">0.47</td><td class="n">0.053</td><td class="n">0.175</td><td class="n">1.15 / 0.99</td><td>Knee too slow; +170 g</td></tr>
+<tr><td>DS3218 20 kg</td><td class="n">1.96</td><td class="n">0.86</td><td class="n">0.054</td><td class="n">0.182</td><td class="n">1.08 / 0.93</td><td>Knee too slow</td></tr>
+<tr><td>STS3215 bus servo</td><td class="n">1.91</td><td class="n">0.84</td><td class="n">0.053</td><td class="n">0.175</td><td class="n">0.74 / 0.64</td><td>Too slow</td></tr>
+<tr><td>DS3235 35 kg</td><td class="n">3.43</td><td class="n">1.51</td><td class="n">0.057</td><td class="n">0.193</td><td class="n">1.25 / 1.08</td><td>Passes, 5x heavier than needed</td></tr>
+</table>
+<p><b>Why the knee works harder than on Chris's design:</b> in stance the shin is vertical and the hip moves up to 25 mm ahead of or behind the knee. The whole upper body (about 0.25 kg) acts on that lever, giving about 0.1 N&middot;m. On a rocker the ground force passes under the hip, so the stance joints carry almost nothing.</p>
+<p><b>How fast can it walk?</b> Worst of torque and speed margin, kit micro / MG92B: 2.4 s 1.19 / 1.47; 2.0 s 1.17 / 1.45; 1.6 s 1.14 / 1.42; 1.3 s 1.11 / 1.35; 1.0 s 1.04 / 1.05 (knee). It is limited by knee torque, not speed.</p>
+<img src="../analysis/results/fig4_motor_torques.png" alt="torques">
+<div class="cap">Figure 5. Servo torque over the nominal cycle (kit-class micro) with the allowable limit.</div>
+<img src="../analysis/results/fig6_servo_comparison.png" alt="servos">
+<div class="cap">Figure 6. Peak torque against allowable for each candidate.</div>
+<p><b>Sensitivity:</b> moving the knee servo from the top of the thigh to the knee changes peak knee torque by less than 1% (0.107 vs 0.106 N&middot;m) but lowers the COM about 10 mm. The placement matters for the linkage, not for servo size.</p>
+
+<h2>7. Current and battery</h2>
+<table>
+<tr><th>Motor (kit micro, nominal)</th><th>Peak torque N&middot;m</th><th>RMS N&middot;m</th><th>Peak speed rad/s</th><th>Mean A</th><th>Peak A</th></tr>
+<tr><td>L hip / R hip</td><td class="n">0.044</td><td class="n">0.019</td><td class="n">5.2</td><td class="n">0.054</td><td class="n">0.14</td></tr>
+<tr><td>L knee / R knee</td><td class="n">0.105</td><td class="n">0.045</td><td class="n">6.0</td><td class="n">0.104</td><td class="n">0.31</td></tr>
+<tr><th>Total (6 V)</th><th></th><th></th><th></th><th class="n">0.32</th><th class="n">0.54</th></tr>
+</table>
+<p>All 4 stalled: 3.2 A (kit micro) or 4.0 A (MG92B). Battery power = 6 V x I<sub>mean</sub> / 0.80 (boost) + 0.74 W logic: 3.1 W walking, 2.2 W standing. Life uses 80% of rated capacity.</p>
+<table>
+<tr><th>Battery</th><th>Energy</th><th>Walking</th><th>Standing</th><th>Peak battery current</th></tr>
+<tr><td>Kit 18650 (1S, 3.6 V)</td><td class="n">10 Wh</td><td class="n">154 min</td><td class="n">223 min</td><td class="n">1.3 A</td></tr>
+<tr><td>2S 18650 pack</td><td class="n">18 Wh</td><td class="n">278 min</td><td class="n">402 min</td><td class="n">0.67 A</td></tr>
+<tr><td>2S LiPo 1.0 Ah</td><td class="n">7.4 Wh</td><td class="n">114 min</td><td class="n">165 min</td><td class="n">0.65 A</td></tr>
+</table>
+<img src="../analysis/results/fig5_currents.png" alt="currents">
+<div class="cap">Figure 7. Current per servo and total.</div>
+
+<h2>8. Structure (FEA, printed ABS)</h2>
+<p><b>Method:</b> SolidWorks Simulation is not licensed on this PC, so the FEA uses Chris's MATLAB voxel method. The exact part geometry (exported from Chijindum's assembly) is filled with 0.55 to 0.6 mm cubes, using ABS (E = 1.8 GPa, 30 MPa along layers). The robust peak stress is the 99.5th percentile. A direct sparse solver was used. A check of the shin bar alone against beam theory agreed within 7% (3.1&deg; vs 3.4&deg;), at 0.45 mm and 0.6 mm voxels; 0.8 mm voxels gave a falsely stiff shin and were not used. Loads use W = 2.83 N and the sideways lever e = 49.6 mm (leg line to midline).</p>
+<table>
+<tr><th>Part</th><th>Load case</th><th>Stress (99.5th %)</th><th>FoS (target)</th><th>Deflection</th></tr>
+<tr><td>Thigh (plates)</td><td>Sideways bending W&middot;e, scaled to footfall x2</td><td class="n">7.5 MPa</td><td class="n">4.0 (2.0)</td><td class="n">tilt 0.1&deg; per W&middot;e</td></tr>
+<tr><td>Thigh (plates)</td><td>Knee servo stall x1.5 (0.515 N&middot;m)</td><td class="n">11.8 MPa</td><td class="n">2.5 (1.5)</td><td class="n">12 mm at the knee; 2.5 mm at walking torque</td></tr>
+<tr><td>Shin + foot</td><td>Sideways bending W&middot;e, scaled to footfall x2</td><td class="n">8.1 MPa</td><td class="n">3.7 (2.0)</td><td class="n">tilt 3.1&deg; per W&middot;e (5.2 mm at the sole)</td></tr>
+<tr><td>Shin + foot</td><td>Knee servo stall x1.5</td><td class="n">5.2 MPa</td><td class="n">5.7 (1.5)</td><td class="n">5.4 mm (max)</td></tr>
+<tr><td>Shin + foot</td><td>Fall onto the toe (3W)</td><td class="n">4.9 MPa</td><td class="n">6.2 (1.2)</td><td class="n">4.9 mm (max)</td></tr>
+</table>
+<p>Gait (LC2, 1.05 W&middot;e) and fall (LC6, 3 W&middot;e) sideways cases scale linearly: thigh FoS 7.7 and 2.7, shin 7.0 and 2.5, all above targets (3.3 and 1.2).</p>
+<p><b>Hand checks (not in the voxel model):</b></p>
+<ul>
+<li><b>Knee pin, 3 mm.</b> Footfall bending about 11 MPa (FoS 2.8 if printed). Use a steel M3 pin or shoulder bolt. If it carries the knee torque it sees 65 MPa in torsion, so the knee drive must not go through the pin.</li>
+<li><b>Thigh strap, 15 x 3.3 mm,</b> at walking knee torque: 3.9 MPa (FoS 7.6). Strong enough, but this strap is what lets the knee move 2.5 mm fore-aft (about 1.5&deg; of knee angle error).</li>
+</ul>
+<p><b>Recommended changes (cheap):</b></p>
+<ul>
+<li>Shin bar 5.4 &rarr; 8 mm thick sideways: tilt 3.1&deg; &rarr; about 0.9&deg;, plus about 3 g per leg.</li>
+<li>Thigh strap 3.3 &rarr; 6 mm, or continue the second side plate to the knee: fore-aft flex drops about 6x.</li>
+</ul>
+
+<h2>9. Kit electronics and interference check</h2>
+<p>A copy of the assembly (<code>cad_copy/BIPED ASSEMBLY CN kit electronics.SLDASM</code>) has Chijindum's zero-volume board model suppressed and the kit models added: Nano 33 IoT ABX00027 and Nano Motor Carrier ABX00041, both from Arduino's official board files, and the 18650 holder.</p>
+<ul>
+<li><b>The Motor Carrier does not fit in the tray.</b> It is 50 mm wide; the tray is 46 mm inside.</li>
+<li><b>Neither does the 66 x 21 mm battery holder.</b> The tray floor has rails at &plusmn;8.3 mm, and the hip servos above it are only 16.6 mm apart.</li>
+<li><b>Layout used:</b> 18650 holder strapped under the floor (y 966.8 to 986.7). Motor Carrier below it on standoffs, components down. Nano plugged into it.</li>
+<li><b>Interference check:</b> no clashes with the new parts except the Nano-in-socket contact (0.001 cm&sup3;, same as Chris's assembly). The carrier clears the thighs by 1.2 mm sideways.</li>
+</ul>
+<p><b>Already in Chijindum's assembly:</b> the same 4 mate errors (code 48: Coincident11, Coincident16, Coincident17, Concentric6) and small overlaps of 0.12 cm&sup3; or less. These are foot into shin bar, knee fork into shin eye, servo into horn plate, horn plate into thigh, and chassis into side plates. The knee-fork overlap may stop the knee turning freely. A stray sketch line in MotorSideChassis runs about 1.4 m back to the origin.</p>
+<img src="../cad_copy/images/electronics_layout.png" alt="electronics">
+<div class="cap">Figure 8. Torso with the kit electronics as placed in the copy.</div>
+
+<h2>10. Disturbance rejection</h2>
+<p>Standing straight on both feet, the robot is a rigid body that tips over a foot edge once the COM passes it: toe 44 mm ahead of the COM, heel 28 mm behind, outer edges 63 mm to the side. COM height 189 mm. The push limit uses the energy needed to lift the COM over the edge. One recovery step (60 mm, 0.3 s) adds a little fore-aft. A sideways step is impossible with pitch-only legs.</p>
+<table>
+<tr><th>Disturbance</th><th>&Delta;v m/s</th><th>Recovers without stepping</th><th>With one step</th></tr>
+<tr><td>0.30 BW, 50 ms</td><td class="n">0.15</td><td>forward, back, side</td><td>forward, back, side</td></tr>
+<tr><td>0.30 BW, 100 ms / 0.60 BW, 50 ms</td><td class="n">0.29</td><td>forward, side</td><td>forward, side</td></tr>
+<tr><td>0.45 BW, 50 ms</td><td class="n">0.22</td><td>forward, side</td><td>forward, back, side</td></tr>
+<tr><td>0.45 BW, 100 ms</td><td class="n">0.44</td><td>side</td><td>side</td></tr>
+<tr><td>0.60 BW, 100 ms</td><td class="n">0.59</td><td>none</td><td>none</td></tr>
+<tr><td>Released from 8&deg; tilt</td><td class="n">0</td><td>forward, back, side</td><td>all</td></tr>
+<tr><td>Released from 10&deg; / 13&deg; tilt</td><td class="n">0</td><td>forward, side</td><td>10&deg;: all; 13&deg;: forward, side</td></tr>
+<tr><td>Released from 15&deg; tilt</td><td class="n">0</td><td>side</td><td>forward, side</td></tr>
+</table>
+<p>Against the spec (8 to 15&deg; tilt, 0.3 to 0.6 BW push), backward is the weak direction (short heel). These limits apply to <b>standing on both feet</b>. On one foot the sideways margin is negative, so any sideways push during a step tips it.</p>
+
+<h2>11. Open risks and questions for Chijindum</h2>
+<table>
+<tr><th>Risk</th><th>L / I</th><th>Action</th></tr>
+<tr><td>Cannot stand on one foot (39 mm outside; tab only reaches &minus;4.5 mm)</td><td>Certain / high</td><td>Choose a balance concept (Section 5.3): rocker sole + tab is the smallest change</td></tr>
+<tr><td>Knee drive from the thigh-top servo to the knee is not designed</td><td>Certain / high</td><td>Design the pushrod or belt; it must allow &plusmn;16&deg; through straight and up to 90&deg; fold, and must not drive through the 3 mm pin</td></tr>
+<tr><td>ZMP behind the heel at step start (50 mm steps)</td><td>High / medium</td><td>Lengthen the heel by about 10 mm or use 40 mm steps</td></tr>
+<tr><td>Kit micro knee margin 0.7% (60 mm steps)</td><td>Medium / medium</td><td>Buy MG92B-class servos (4 + 1 spare), standard 180&deg; version</td></tr>
+<tr><td>Shin bar sideways flex 3.1&deg;; thigh strap fore-aft flex 2.5 mm</td><td>Medium / medium</td><td>Shin bar 8 mm thick; thigh strap 6 mm or a second plate to the knee</td></tr>
+<tr><td>Electronics do not fit in the tray</td><td>Certain / low</td><td>Add under-floor mounting holes for the holder and carrier standoffs (layout in the copy)</td></tr>
+<tr><td>Stop-go gait, 2x the joint speed and acceleration of Chris's Gait B</td><td>Medium / low</td><td>Acceptable for micro servos; interpolate targets at 50 Hz</td></tr>
+<tr><td>CAD housekeeping</td><td>Certain / low</td><td>Fix the 4 mate errors and overlaps, delete the stray sketch, assign ABS, add the knee linkage and real servo model</td></tr>
+</table>
+
+<h2>12. Stable, optimised version (built as copies)</h2>
+<p>With the team's go-ahead, Chijindum's design was made stable with the smallest change from Section 5.3 (rocker sole + tab), and the leg parts were sized for minimum mass against the plan's safety factors with a stiffness limit (sideways tilt from link flex &le; 1.5&deg;, as Chris's optimisation; knee fore-aft flex &le; 1 mm at walking torque). <b>The result balances on one foot with a 15 mm margin and passes every structural check.</b> All parts are new files or copies in <code>cad_copy</code>; Chijindum's originals are unchanged.</p>
+<table>
+<tr><th>Change</th><th>What was built</th><th>Why</th></tr>
+<tr><td>New foot: <i>CN rocker tab foot</i> (one part for both legs)</td><td>Rocker sole R = 243.7 mm (thigh + shin, so the curvature centre is at the hip), 114 mm long, 24.6 mm wide, 5 mm thick; 3.5 mm tab over &plusmn;21 mm reaching 20 mm past the midline, with a 3 x 6 mm rib; socket for the shin plug with a 3.2 mm cross pin; two gussets</td><td>Rolling double support lets the tabs work (+15 mm sideways margin). The longer sole self-rights to 12.9&deg; (a 92 mm sole only 10.8&deg;).</td></tr>
+<tr><td>New shin bar: <i>CN shin bar stable</i></td><td>Bar 11.5 mm sideways x 6 mm fore-aft (was 5.4 x 10.2 to 15.2); knee eye and stub 4.4 mm wide; 12.4 mm square plug</td><td>Sideways stiffness (tilt 3.1&deg; &rarr; 0.9&deg;). The eye now fits the fork slot, which is only 4.8 mm wide; CN's 5.1 mm eye did not, so his knee could not turn.</td></tr>
+<tr><td>Thigh copy: <i>Thigh stable</i></td><td>3 x 3.3 mm rib under the lower strap (s = 40 to 84 mm), +0.4 cm&sup3;</td><td>Fore-aft knee flex at brisk walking torque 1.50 &rarr; 1.27 mm</td></tr>
+<tr><td>Electronics moved 28 mm rearward</td><td>Holder, Motor Carrier and Nano still under the floor; the stack overhangs the back of the chassis by 23 mm</td><td>A rocker rests tilted unless the COM is under the hip; torso COM now 0.8 mm from the hip line</td></tr>
+</table>
+<table>
+<tr><th>Quantity (50 mm, 1.6 s/step unless noted)</th><th>CN original</th><th>CN stable</th><th>Chris</th></tr>
+<tr><td>Robot mass</td><td class="n">288 g</td><td class="n">302 g</td><td class="n">361 g</td></tr>
+<tr><td>Sideways margin on one foot</td><td class="n bad">&minus;39 mm</td><td class="n good">+15 mm</td><td class="n good">+15 mm</td></tr>
+<tr><td>Fore-aft</td><td>ZMP 4.5 mm behind the heel</td><td>Rocker self-rights; rocks about 9&deg; uncorrected</td><td>Rocks about 13&deg; uncorrected</td></tr>
+<tr><td>Peak torque nominal / worst (hip; knee)</td><td class="n">0.044, 0.105 / 0.049, 0.120 N&middot;m</td><td class="n">0.051, 0.055 / 0.073, 0.068 N&middot;m</td><td class="n">0.065, 0.066 / 0.091, 0.078 N&middot;m</td></tr>
+<tr><td>Worst margin, kit micro servo</td><td class="n mid">1.007</td><td class="n good">1.65</td><td class="n good">1.32</td></tr>
+<tr><td>Peak servo speed / acceleration</td><td class="n">346 &deg;/s / 2,910 &deg;/s&sup2;</td><td class="n">170 &deg;/s / 1,330 &deg;/s&sup2;</td><td class="n">192 &deg;/s / 1,390 &deg;/s&sup2;</td></tr>
+<tr><td>Servo current mean / peak</td><td class="n">0.32 / 0.54 A</td><td class="n">0.19 / 0.57 A</td><td class="n">0.30 / 0.68 A</td></tr>
+<tr><td>Kit 18650 walking / standing</td><td class="n">2.6 h / 3.7 h</td><td class="n">3.7 h / 7.3 h</td><td class="n">2.7 h / 7.7 h</td></tr>
+<tr><td>Sideways tilt from link flex</td><td class="n bad">3.2&deg;</td><td class="n good">1.05&deg;</td><td class="n">1.5&deg;</td></tr>
+<tr><td>Minimum structural FoS (target)</td><td class="n">2.5 (1.5)</td><td class="n">2.7 (1.5), thigh at stall</td><td class="n">8.5 (2.0)</td></tr>
+<tr><td>Tilt survived / with one step</td><td class="n">13.2&deg; fwd, 8.5&deg; back</td><td class="n">12.9&deg; / 15&deg;</td><td class="n">13&deg; / 13&deg;</td></tr>
+<tr><td>Spec pushes</td><td>0.3 BW x 50 ms (on both feet only)</td><td>0.3 BW x 50 ms; 0.45 BW x 50 ms with one step</td><td>0.3 BW x 50 ms</td></tr>
+<tr><td>Printed parts / plastic</td><td class="n">13 / 147 cm&sup3;</td><td class="n">11 + 4 steel pins / 170 cm&sup3;</td><td class="n">5 / 248 cm&sup3;</td></tr>
+</table>
+<p><b>FEA of the built parts</b> (<code>analysis/cn_voxel_fea_opt.m</code>, 0.55 to 0.6 mm voxels, direct solver; the shin plug is modelled bonded in its pinned socket). The single-support case pushes body weight up on the tab under the midline, so the sideways moment goes through the real geometry.</p>
+<table>
+<tr><th>Part</th><th>Load case</th><th>Stress (99.5th %)</th><th>FoS (target)</th><th>Deflection</th></tr>
+<tr><td>Thigh stable</td><td>Sideways W&middot;e (x2 footfall / x3 fall)</td><td class="n">3.5 MPa</td><td class="n">4.2 (2.0) / 2.8 (1.2)</td><td class="n">tilt 0.14&deg;</td></tr>
+<tr><td>Thigh stable</td><td>Knee servo stall x1.5</td><td class="n">11.2 MPa</td><td class="n">2.7 (1.5)</td><td class="n">knee 1.27 mm fore-aft at brisk torque</td></tr>
+<tr><td>Shin bar + foot</td><td>Single support, weight on the tab (x2 / x3)</td><td class="n">1.6 MPa</td><td class="n">9.6 (2.0) / 6.4 (1.2)</td><td class="n">tilt 0.91&deg;</td></tr>
+<tr><td>Shin bar + foot</td><td>Knee servo stall x1.5</td><td class="n">5.4 MPa</td><td class="n">5.6 (1.5)</td><td class="n">&ndash;</td></tr>
+<tr><td>Shin bar + foot</td><td>Fall onto the rocker toe, 3W</td><td class="n">5.8 MPa</td><td class="n">5.2 (1.2)</td><td class="n">7.3 mm (whole leg bends fore-aft)</td></tr>
+<tr><td>Shin bar + foot</td><td>Weight on the tab tip (LC5)</td><td class="n">2.1 MPa</td><td class="n">14.3 (3.3)</td><td class="n">1.6 mm at the tip; about 1.5 mm is the whole leg tilting, the tab itself about 0.1 mm</td></tr>
+</table>
+<img src="../analysis/results_fea_opt/shin_foot_single_support_vm.png" alt="FEA shin and foot">
+<div class="cap">Figure 9. Shin bar + rocker tab foot, standing on one foot with the weight on the tab: von Mises stress.</div>
+<img src="../analysis/results_rocker/fig1_gait_stick_figure.png" alt="stable gait">
+<div class="cap">Figure 10. Stable version: one rolling gait cycle (Chris's Gait B on Chijindum's legs).</div>
+<p><b>What is still open:</b></p>
+<ul>
+<li>The knee drive is still not designed. The thigh's remaining fore-aft flex (1.27 mm, about 0.8&deg; of knee angle, against a 1 mm target) sits mostly in the knee fork and hip end, not the strap, so the real fix belongs with the linkage design.</li>
+<li>The electronics overhang the back of the chassis by 23 mm; a small rear extension plate is needed.</li>
+<li>The feet overlap only in the CAD's side-by-side pose (tabs cross the midline); in the gait they are always staggered with an 8 mm gap.</li>
+<li>Pins: two 3 mm knee pins and two 3.2 mm foot cross pins, steel.</li>
+</ul>
+<p><b>Files:</b> <code>cad_copy/BIPED ASSEMBLY CN stable.SLDASM</code>, <code>CN rocker tab foot.SLDPRT</code>, <code>CN shin bar stable.SLDPRT</code>, <code>Thigh stable.SLDPRT</code>; STLs in <code>stl_print_stable</code>; analysis <code>analysis/cn_rocker_analysis.m</code> (results_rocker), <code>cn_size_parts.m</code>, <code>cn_voxel_fea_opt.m</code> (results_fea_opt).</p>
+
+<h2>13. Physics simulation of the stable version</h2>
+<p>The stable version was simulated as a full 3D rigid-body system (<code>designs/CN/sim/cn_physics_sim.m</code>). <b>It is statically stable, including on one foot.</b> Playing back the planned joint angles open loop, it falls at the first or second lift-off. <b>With a sensor-triggered gait controller (Section 13.1) it walks</b>: 12 steps, 0.68 m in 60 s, without falling. But the walk is fragile, slow (about 4.5 s per step), and drifts in heading.</p>
+<p><b>Simulator:</b></p>
+<ul>
+<li><b>Bodies:</b> torso, 2 thighs, 2 shin-and-feet, 10 degrees of freedom with a floating base. Masses and inertias come from voxelising the CAD meshes: 303.6 g in total, against 302 g in the analysis.</li>
+<li><b>Dynamics:</b> standard spatial-vector rigid-body equations (Featherstone).</li>
+<li><b>Ground contact:</b> exact lowest point of each rocker and tab arc, a compliant normal force, and stick-slip friction with &mu; = 0.6.</li>
+<li><b>Servos:</b> position control limited by the kit servo's stall torque (0.275 N&middot;m) and its torque-speed line.</li>
+<li><b>Checks:</b> in free fall, pushes on the torso and on a foot change the centre-of-mass velocity by F&middot;t/m to within 1%. Foot friction equals the measured centre-of-mass acceleration.</li>
+</ul>
+<table>
+<tr><th>Test (no balance control)</th><th>Result</th><th>Peak tilt</th></tr>
+<tr><td>Released from 8, 10, 12, 13 and 15&deg; fore-aft tilt, both feet</td><td class="good">Recovers</td><td class="n">= initial tilt</td></tr>
+<tr><td>Push 0.3 BW x 50 ms forward / backward / sideways, both feet</td><td class="good">Recovers</td><td class="n">15 / 11 / 3&deg;</td></tr>
+<tr><td>Push 0.45 BW x 50 ms forward; 0.6 BW x 50 ms forward; 0.6 BW x 100 ms sideways</td><td class="bad">Falls</td><td class="n">&ndash;</td></tr>
+<tr><td>Stand on one foot for 3 s (other leg held: thigh 30&deg; forward, knee folded 60&deg;)</td><td class="good">Holds: the tab carries 2.86 of 2.98 N, roll 0.1&deg;</td><td class="n">2.1&deg;</td></tr>
+<tr><td>Same, but lifted thigh only 15&deg; forward (leg COM 6 mm behind the contact)</td><td class="bad">Falls backward</td><td class="n">&ndash;</td></tr>
+<tr><td>One foot, sideways push 0.05 / 0.11 m/s, both directions</td><td class="good">Recovers</td><td class="n">&le; 2.7&deg;</td></tr>
+<tr><td>One foot, sideways push 0.15 m/s toward the lifted leg (outward: recovers)</td><td class="bad">Falls</td><td class="n">&ndash;</td></tr>
+<tr><td>Walking, open-loop playback of the plan (1.6, 2.4 and 3.2 s/step; with and without IMU pitch feedback)</td><td class="bad">Falls at the 1st or 2nd lift-off</td><td class="n">&ndash;</td></tr>
+<tr><td>Walking with the sensor-triggered controller (Section 13.1)</td><td class="good">12 steps, 0.68 m in 60 s, no fall</td><td class="n">28&deg; (planned)</td></tr>
+</table>
+<p>The one-foot push limit (0.11 m/s passes, 0.15 m/s fails) matches the analysis's 15 mm tab margin (0.11 m/s), and the tilt limits are better than the analysis estimate (12.9&deg;).</p>
+<img src="../sim/results/sim_walk_slow_open_loop.png" alt="walking simulation">
+<div class="cap">Figure 11. Slow stop-and-go walk (3.2 s per step) played back open loop. Grey = planned double support. The robot stands on its left tab alone from 2.3 to 3.0 s and completes the first step, but each lift-off starts with the rear foot still loaded, which yaws it about 40&deg;; it falls at the second lift-off.</div>
+<p><b>Why open-loop walking fails</b> (these apply to Chris's rocker design too, which uses the same R = L1 + L2 geometry and gait):</p>
+<ol>
+<li><b>The rocker rocks with almost no damping.</b> Released from 8&deg; it swings through to &minus;7&deg; and settles slowly. With fixed timing, the body is several mm and a few degrees away from the plan when the rear foot is due to lift, so that foot is still loaded.</li>
+<li><b>Lifting a loaded rear rocker foot spins the robot.</b> Folding the knee lowers the arc's centre (it sits at the hip only when the leg is straight), so the toe digs in. The pushing foot is 46 mm off the centreline, so the robot yaws 40 to 90&deg;.</li>
+<li><b>The swing leg leans the robot about 10&deg;.</b> Its mass (about 60 g) moves the centre of mass up to 13 mm from the contact. With the centre of mass only 65 mm below the hip, that tilt is close to the rocker's limit.</li>
+<li><b>Hip-based IMU pitch feedback rolls the robot like a wheel.</b> With both feet down, turning both hips rolls the robot instead of righting the torso. A proportional gain causes slow drift, a reversed gain is violently unstable, and rate-only damping helps only a little.</li>
+</ol>
+<p><b>Gait-plan changes the simulator led to</b> (now in <code>cn_rocker_analysis.m</code>):</p>
+<ul>
+<li>Single support stops 4 mm inside each tab end (roll &plusmn;17 mm, double-support roll 16 mm; the step and the 8 mm tab gap are unchanged).</li>
+<li>No backward thigh push at toe-off.</li>
+<li>Planned toe contact is limited to 0.8 mm instead of 2 mm.</li>
+</ul>
+<p>Updated nominal / brisk peak torques: hip 0.067 / 0.098 N&middot;m, knee 0.062 / 0.081 N&middot;m. The kit micro still passes (allowable 0.120); 3.8 h of walking on the kit 18650.</p>
+<h3>13.1 Sensor-triggered walking controller</h3>
+<p>The controller is in <code>sim/cn_walk_ctrl.m</code>, with its settings in <code>sim/cn_walk_params.m</code>. It uses only sensors the robot can carry: an IMU (torso pitch and pitch rate), a load sensor or contact switch under each foot, and the servo angles. Each step has five phases, each a smooth (minimum-jerk) move that starts and ends at rest:</p>
+<ol>
+<li><b>Double-support roll</b> (1.0 s): both straight legs roll the hip forward 16 mm.</li>
+<li><b>Wait</b>: hold until the rocking has settled (pitch rate below 3&deg;/s) and the rear foot carries less than 35% of the weight. This replaces the clock that made open-loop walking fail.</li>
+<li><b>Lift</b> (0.9 s): the hip rolls forward 17 mm on the front tab. The rear leg keeps its shin angle and swings its thigh back, so the foot rises straight up instead of digging its toe in.</li>
+<li><b>Swing</b> (1.6 s): the leg folds (knee 80&deg;) and swings through. In the air it is referenced to the measured torso pitch, so it clears the floor even when the body is off-plan.</li>
+<li><b>Land</b> (0.9 s): the foot lowers straight down. The step ends when the foot sensor feels 15% of the weight.</li>
+</ol>
+<p><b>Key idea: the torso is the counterweight.</b> With R = L1 + L2 rockers the contact is always under the hip, so the robot stays put only if the whole centre of mass is under the hip. Every tick, the controller calculates the torso tilt that achieves this for the planned leg angles (up to 28&deg; when the swing leg is folded behind), and it commands the stance hip to give that tilt. IMU feedback on the stance leg was tried and is unstable: the robot rolls like a wheel under a hanging pendulum. Rocking is damped only in double support.</p>
+<table>
+<tr><th>Walking case (60 s)</th><th>Result</th></tr>
+<tr><td>Nominal (&mu; 0.6, kit servo)</td><td class="good">12 steps, 0.68 m, no fall</td></tr>
+<tr><td>Servo 20% weaker</td><td class="good">12 steps, 0.84 m, no fall</td></tr>
+<tr><td>Friction &mu; 0.5</td><td class="good">12 steps, 0.79 m, no fall</td></tr>
+<tr><td>Friction &mu; 0.4 / 0.7 / 0.9</td><td class="bad">Falls after 4 / 3 / 1 steps</td></tr>
+<tr><td>Sideways push 0.03 BW for 0.1 s (0.03 m/s) at 20 s</td><td class="good">12 steps, no fall</td></tr>
+<tr><td>Forward or backward push 0.03 BW for 0.1 s at 20 s</td><td class="bad">Falls 2 to 16 s later</td></tr>
+<tr><td>Pushes of 0.1 BW for 0.2 s, any direction</td><td class="bad">Falls within 2 s</td></tr>
+<tr><td>Faster phases (3.3 s per step instead of 4.4 s)</td><td class="bad">Falls on the first step</td></tr>
+<tr><td>Electronics hung 30 or 50 mm lower (design study; bigger counterweight)</td><td class="bad">Falls on the 2nd step (same controller, not re-tuned)</td></tr>
+</table>
+<img src="../sim/results/sim_walk_ctrl.png" alt="closed-loop walking simulation">
+<div class="cap">Figure 12. Nominal closed-loop walk. Top: the measured torso pitch follows the planned counterweight tilt (dashed). Middle: the foot loads alternate cleanly, with single-support periods of about 2.5 s. Bottom: forward progress, and the heading, which swings &plusmn;25&deg; each step and drifts about 25&deg; overall.</div>
+<p><b>What this shows:</b></p>
+<ul>
+<li><b>The stable CN design can walk</b>, but only slowly (about 11 mm/s, against the 31 mm/s plan) and with a small margin. A tiny fore-aft push or a change in friction makes it fall a few steps later.</li>
+<li><b>The limit is the torso counterweight.</b> The rear foot needs at least 3 mm floor clearance during the swing, and the folded leg that gives it moves the centre of mass so far back that the torso must tilt 29&ndash;35&deg; forward. The torso moment (184.5 g &times; 34 mm below the hip) is small next to the legs (about 60 g each, swinging 100+ mm). So the robot runs near the edge on every step, and the pitch oscillates in single support (Figure 12, top).</li>
+<li><b>No yaw control.</b> With one hip servo per leg the robot cannot steer. The foot that pushes off is 46 mm from the centreline, so the heading swings and drifts.</li>
+<li>These findings apply to Chris's rocker design too, which uses the same R = L1 + L2 geometry and stop-and-go gait.</li>
+</ul>
+<p><b>Recommendations for a robust walk:</b></p>
+<ol>
+<li>Make the legs lighter relative to the torso: thinner shin bars or lighter feet, or move mass (battery, boards) into the torso. This cuts the counterweight tilt the swing needs.</li>
+<li>Use a smaller rocker radius than L1 + L2, so that the contact moves ahead of the hip as the body tilts. This gives the robot a restoring tendency instead of the neutral "wheel" behaviour.</li>
+<li>Add sole damping (TPU pads) to kill the lightly damped rocking.</li>
+<li>Before relying on walking, re-tune and re-simulate after each change. The lowered-electronics study shows that one change alone, without re-tuning, does not help.</li>
+</ol>
+
+<h2>14. Files</h2>
+<ul>
+<li><b>Analysis:</b> <code>designs/CN/analysis/cn_biped_analysis.m</code>, results in <code>analysis/results</code>. Variants: <code>results_S40</code>, <code>results_S45</code> and <code>results_kneeServoAtKnee</code> (run <code>run_variants.m</code>).</li>
+<li><b>FEA:</b> <code>analysis/cn_voxel_fea.m</code> (results in <code>analysis/results_fea</code>) and <code>fea_check_shinbar.m</code> (validation).</li>
+<li><b>CAD:</b> originals read-only in <code>cad_original</code>; the electronics copy in <code>cad_copy</code>; inspection outputs in <code>inspection</code>; SolidWorks scripts in <code>scripts</code>.</li>
+<li><b>STLs:</b> <code>stl_print</code> (printed parts, part coordinates, mm, fine; the thigh STL has the servo body removed), <code>stl_parts</code> (every part), <code>stl_assembly</code> (every component in assembly coordinates).</li>
+<li><b>Physics simulation:</b> <code>sim/cn_physics_sim.m</code> (simulator), <code>sim/cn_walk_ctrl.m</code> and <code>cn_walk_params.m</code> (walking controller), <code>sim/run_walk_case.m</code> (walking cases), <code>sim/run_stability_tests.m</code>, <code>sim/search_swing.m</code> and <code>check_swing.m</code> (swing-path search), results in <code>sim/results</code>.</li>
+<li><b>3D viewer:</b> <code>viewer/walking_viewer_cn.html</code> (also a private claude.ai artifact).</li>
+</ul>
+</body></html>

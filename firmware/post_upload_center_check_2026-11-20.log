@@ -1,0 +1,18 @@
+﻿> ver
+ver biped_walker 125848 d46a56c2 Nov 20 2026 14:09:13
+ok ver
+
+> map
+map: left hip C1 (D2), left knee C2 (D3), right hip C3 (D4), right knee C4 (D5)
+ok map
+
+> center elbow
+usage: center [lh|lk|rh|rk|all]
+err center usage
+
+> i
+state HOLD, gait standing (tau 0.000 s, speed 0.00), walk request 0, pitch -1.5 deg, roll 16.5 deg, balance  0%, overruns 1, max loop 4460 us
+IMU orientation NOT calibrated
+LOCKED, Bluetooth advertising, battery 0.03 V
+ok i
+

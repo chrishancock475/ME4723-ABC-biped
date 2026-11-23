@@ -1,0 +1,7 @@
+LoadCase,Force_N,Joint_torque_Nm,Target_FoS
+LC1 Quiet stand,2.4760918728,NaN,3.3
+LC2 Single support (gait peak),5.16591073344643,0.0926962134330531,3.3
+LC3 Footfall x2,10.3318214668929,NaN,2.0
+LC4 Servo stall into link,NaN,1.0791,1.5
+LC5 Weight on tab tip,4.9521837456,NaN,3.3
+LC6 Fall onto foot x3,14.8565512368,NaN,1.2

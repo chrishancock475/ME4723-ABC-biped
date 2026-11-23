@@ -1,0 +1,94 @@
+Team ABC biped - 3D physics tip-over check (2026-11-11 14:45)
+Gait: results_short_ss24 (step 50 mm, single-support roll +-12 mm, tab covers +-21 mm)
+
+Part              mass g  vol cm3   COM in assembly frame [mm]
+chassis rev C       67.6    86.69   (687.9, 895.3, 1303.4)
+hip servo L         13.0     7.52   (727.5, 910.6, 1298.1)
+hip servo R         13.0     7.52   (648.2, 910.6, 1298.1)
+Motor Carrier       35.0    23.55   (686.0, 891.8, 1302.9)
+Nano 33 IoT          5.0     2.50   (689.0, 903.1, 1303.2)
+18650 + holder      48.0    20.16   (687.9, 868.0, 1303.2)
+thigh L             13.0    14.63   (745.9, 873.8, 1301.8)
+knee servo L        13.0     5.64   (749.2, 902.6, 1300.5)
+thigh R             13.0    14.63   (629.8, 873.8, 1301.8)
+knee servo R        13.0     5.64   (626.5, 902.6, 1300.5)
+shin/foot L         22.5    45.95   (726.0, 778.4, 1299.7)
+shin/foot R         22.5    45.95   (649.8, 778.4, 1299.7)
+regulator etc.      31.5            (687.9, 893.0, 1303.2)
+Pendulum strength (mass x depth below hip): torso 4.3 g m, both legs 7.1 g m (straight)
+Body masses [g]: torso 213.1, thighs 26.0, shins 22.5; total 310.1 g
+Foot L: 906 contact points (845 on the rocker arc), sole radius 150.0 mm (STL facets deviate 0.09 mm rms), centre -0.0 mm above / -1.9 mm ahead of the hip
+Foot R: 927 contact points (849 on the rocker arc), sole radius 150.0 mm (STL facets deviate 0.09 mm rms), centre -0.0 mm above / -1.9 mm ahead of the hip
+
+Torso tilt needed for static balance (legs at their planned angles to the floor): -29.7 to 20.4 deg (double support -10.5 to 5.8 deg)
+
+LQR (gain-scheduled over 64 gait phases): closed-loop slowest pole 6.72 1/s (open loop fastest unstable 0.17 1/s); |K| range 1.88..2.66
+
+Saved the LQR design: 64 phases x 4 joints x 10 states -> lqr_gains.mat / lqr_gains.csv / lqr_poles.csv
+  closed loop: every phase stable = 1, slowest decay 6.72 1/s, |K| 1.88..2.66
+  mean IMU gains (du = g_p*pitch + g_d*rate, rad/rad and rad/(rad/s)) by role:
+    stance hip : g_p -0.440  g_d -0.233
+    stance knee: g_p +0.690  g_d +0.466
+    swing  hip : g_p +0.058  g_d +0.014
+    swing  knee: g_p +0.011  g_d +0.002
+  firmware gait_tables.h copied as gait_tables_snapshot.h
+PID balance controller design on the saved LQR linear models (2026-11-11 14:45)
+Model: 64 phases, gait cycle 3.20 s; forced LTV response over 3 cycles; ctrl 200 Hz, servo refresh 50 Hz, IMU filter 10 ms
+
+Gains tuned for the mean cost over servo speeds 6 Hz (the controller has no model of the servos)
+Reference, same model and cost:
+  open loop (plan only): DIVERGES at 2.46 s (cost 1.74e+06)
+  gain-scheduled LQR:    cost 150, pitch peak 19.7 deg, contact travel peak 55.6 mm, correction peak 25.0 deg
+
+ 
+Exiting: Maximum number of function evaluations has been exceeded
+         - increase MaxFunEvals option.
+         Current function value: 64.358071 
+
+  legs stance start 1 -> Kp [+0.422 -0.539] Ki [-0.312 -0.033] Kd [-0.269 +0.534]: cost 64.4, pitch peak 4.6 deg, contact travel peak 29.0 mm, correction peak 19.2 deg
+  legs stance start 2 -> Kp [-0.227 +0.011] Ki [+0.000 +0.000] Kd [-0.141 +0.157]: cost 1.12e+03, pitch peak 34.7 deg, contact travel peak 83.8 mm, correction peak 25.0 deg
+  legs stance start 3 -> Kp [-0.440 +0.021] Ki [+0.000 +0.000] Kd [-0.280 +0.347]: cost 1.34e+03, pitch peak 36.5 deg, contact travel peak 94.6 mm, correction peak 25.0 deg
+ 
+Exiting: Maximum number of function evaluations has been exceeded
+         - increase MaxFunEvals option.
+         Current function value: 61.249570 
+
+  legs stance start 4 -> Kp [+1.258 -0.006] Ki [+0.011 +0.003] Kd [-0.469 +1.002]: cost 61.2, pitch peak 2.3 deg, contact travel peak 27.8 mm, correction peak 25.0 deg
+ 
+Exiting: Maximum number of function evaluations has been exceeded
+         - increase MaxFunEvals option.
+         Current function value: 128.914807 
+
+  legs floor  start 1 -> Kp [+0.067 -0.304] Ki [+0.079 -0.039] Kd [-0.119 +0.232]: cost 129, pitch peak 9.5 deg, contact travel peak 30.9 mm, correction peak 11.9 deg
+  legs floor  start 2 -> Kp [-0.245 +0.011] Ki [-0.000 +0.000] Kd [-0.138 +0.172]: DIVERGES at 4.91 s (cost 1.49e+06)
+ 
+Exiting: Maximum number of function evaluations has been exceeded
+         - increase MaxFunEvals option.
+         Current function value: 3563.805801 
+
+  legs floor  start 3 -> Kp [-0.451 +0.021] Ki [-0.000 -0.000] Kd [-0.282 +0.347]: cost 3.56e+03, pitch peak 34.5 deg, contact travel peak 88.9 mm, correction peak 25.0 deg
+ 
+Exiting: Maximum number of function evaluations has been exceeded
+         - increase MaxFunEvals option.
+         Current function value: 99.050537 
+
+  legs floor  start 4 -> Kp [-0.433 -0.009] Ki [+0.004 +0.005] Kd [-0.078 +0.105]: cost 99.1, pitch peak 16.0 deg, contact travel peak 32.4 mm, correction peak 12.5 deg
+
+BEST: legs stance, Kp [+1.2581 -0.0063]  Ki [+0.0108 +0.0028]  Kd [-0.4690 +1.0020]  (hip, knee; rad per rad, rad per rad s, rad per rad/s)
+  cost 61.2, pitch peak 2.3 deg, contact travel peak 27.8 mm, correction peak 25.0 deg
+  cost vs LQR: 0.41 x
+
+Robustness of the best PID vs the LQR (same LTV model):
+  servo 4.5 Hz: PID DIVERGES at 3.26 s (cost 1.66e+06)
+                LQR cost 138, pitch peak 9.7 deg, contact travel peak 42.1 mm, correction peak 25.0 deg
+  servo 6.0 Hz: PID cost 61.2, pitch peak 2.3 deg, contact travel peak 27.8 mm, correction peak 25.0 deg
+                LQR cost 150, pitch peak 19.7 deg, contact travel peak 55.6 mm, correction peak 25.0 deg
+  servo 8.0 Hz: PID cost 39.6, pitch peak 2.1 deg, contact travel peak 21.6 mm, correction peak 16.6 deg
+                LQR cost 117, pitch peak 13.8 deg, contact travel peak 54.9 mm, correction peak 25.0 deg
+  pitch-rate kick 0.5 rad/s at t = 4.0 s: PID cost 61.4, pitch peak 2.3 deg, contact travel peak 27.8 mm, correction peak 25.0 deg
+                                       LQR cost 149, pitch peak 19.7 deg, contact travel peak 55.6 mm, correction peak 25.0 deg
+  pitch-rate kick 1.0 rad/s at t = 4.0 s: PID DIVERGES at 4.86 s (cost 1.49e+06)
+                                       LQR cost 154, pitch peak 19.7 deg, contact travel peak 55.6 mm, correction peak 25.0 deg
+  frozen-phase closed-loop poles: largest real part -0.01 1/s (negative = every phase stable when frozen)
+
+Saved pid_gains.mat and pid_vs_lqr_ltv.png in C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\results_physics\pid_design_revC_short

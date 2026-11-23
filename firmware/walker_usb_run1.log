@@ -1,0 +1,1606 @@
+﻿   0.0  Team ABC biped walker - LQR balance, walk/stand on command
+   0.0  Board: Nano 33 IoT
+   0.0  Charging enabled....
+   0.0  Motor Carrier connected, firmware 0.20
+   1.0  warning: could not enable PMIC boost mode
+   2.2  Bluetooth LE: advertising as ABC-Biped (b0:b2:1c:4a:6d:56)
+   2.8  keep the robot still: calibrating the gyro...
+   4.8  IMU orientation not calibrated yet: run o (see README) before b / w
+   4.8  w walk | s stand | b balance standing | h hold pose (balance off) | x limp | r reset | t telemetry | i status
+   4.8  cal: calibration pose (q = 0) | j <joint> <us>: nudge zero | q <joint> <deg>: move one joint | p: print zeros
+   4.8  o: IMU orientation (torso level), then o again with the torso tipped forward 20-40 deg | g: gyro bias
+   4.8  joints: 0 left hip, 1 left knee, 2 right hip, 3 right knee
+   4.8  PC link: u unlock | l lock | home | k keep-alive. The robot starts LOCKED; w / b / home need u first.
+   4.9  state HOLD, gait standing (tau 0.000 s, speed 0.00), walk request 0, pitch 7.3 deg, roll -0.2 deg, balance  0%, overruns 0, max loop 0 us
+   4.9  IMU orientation NOT calibrated
+   4.9  LOCKED, Bluetooth advertising, battery ?
+   4.9  LOCKED: send u (or Unlock in the PC app) to allow motion
+   4.9  unknown command: Team ABC biped walker - LQR balance, walk/stand on command  (? = help)
+   4.9  err team unknown
+   4.9  unknown command: Motor Carrier connected, firmware 0.20  (? = help)
+   4.9  err motor unknown
+   4.9  unknown command: warning: could not enable PMIC boost mode  (? = help)
+   4.9  err warning: unknown
+   4.9  unknown command: Bluetooth LE: advertising as ABC-Biped (b0:b2:1c:4a:6d:56)  (? = help)
+   4.9  err bluetooth unknown
+   4.9  unknown command: keep the robot still: calibrating the gyro...  (? = help)
+   4.9  err keep unknown
+   4.9  unknown command: IMU orait standing (tau 0.000 s, speed 0.00), walk request 0  (? = help)
+   4.9  err imu unknown
+   4.9  unknown command: IMU orientation NOT cal?  (? = help)
+   4.9  err imu unknown
+   4.9  unknown command: LOCKED: send u (or Unlock in the PC app)alker - LQR balance,  (? = help)
+   4.9  err locked: unknown
+   4.9  unknown command: err ed, firmware 0.20  (? = help)  (? = help)
+   5.0  err err unknown
+   5.0  unknown command: err motor unknowMIC boost mode  (? = help)  (? = help)
+   5.0  err err unknown
+   5.0  unknown command: err warning: unknown  (? = help)
+   5.0  err err unknown
+   5.0  unknown command: unknown command: Bluetooth LE: a0:b2:1c:4a:6d:56)  (? = heee  (? = help)
+   5.0  err unknown unknown
+   5.0  unknown command: err keep unknown  (? = help)
+   5.0  err err unknown
+   5.0  unknown command: unknown command: IMU(tau 0.000 s, speed 0.00), walk reqomman  (? = help)
+   5.0  err unknown unknown
+   5.0  unknown command: unknown command: err ed, firmware 0.20  (? = help)  (? = hel  (? = help)
+   5.0  err unknown unknown
+   5.0  unknown command: err err unknown  (? = help)
+   5.0  err err unknown
+   5.0  unknown command: unknown command: err motor unknowMICrr unknown  (? = help)
+   5.0  err unknown unknown
+   5.0  unknown command: unknown command: err warning: unknown  (? = help)  (? = help)
+   5.0  err unknown unknown
+   5.0  unknown command: err err unknown  (? = help)
+   5.0  err err unknown
+   5.0  unknown command: unknown command: unknown command: Bluetooth LE: a0:b2:1c:4a:  (? = help)
+   5.0  err unknown unknown
+   5.0  unknown command: err unknown unknown  (? = help)
+   5.0  err err unknown
+   5.0  unknown command: unknown con  (? = help)  (? = help)
+   5.0  err unknown unknown
+   5.1  unknown command: erd: IMU(tau 0.000 s, speed 0.00), walk reqomman  unknown co  (? = help)
+   5.1  err erd: unknown
+   5.1  unknown command: err unknown unknown  (? = help)
+   5.1  err err unknown
+   5.1  unknown command: unnown command: err war?? err err unknown  (? =  (? = help)
+   5.1  err unnown unknown
+   5.1  unknown command: unknown command: unknown command: unknown command: Bluetooth  (? = help)
+   5.1  err unknown unknown
+   5.1  unknown command: err unkn?-?????? un?(?HB???  (? = help)
+   5.1  err err unknown
+   5.1  unknown command: err err unknown  (? = help)
+   5.1  err err unknown
+   5.1  unknown command: unknown command: unknown con  (? = help)  (? = help)  (? = help)
+   5.1  err unknown unknown
+   5.1  unknown command: err unknown unknown  (? = help)
+   5.1  err err unknown
+   5.1  unknown command: unknown command: erd: IMU(tau 0.000 s, s????erd: unknown  (? = help)
+   5.1  err unknown unknown
+   5.1  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+   5.1  err unknown unknown
+   5.1  unknown command: err err unknown  (? = help)
+   5.1  err err unknown
+   5.1  unknown command: unknown command: unnown command: err war?? err err ???? unkn  (? = help)
+   5.1  err unknown unknown
+   5.1  unknown command: unknown.??????? (? = help)  (? = help)
+   5.1  err unknown.??????? unknown
+   5.2  unknown command: err err unknown  (? = help)
+   5.2  err err unknown
+   5.2  unknown command: unknown command: unkn command: unknown con  (? = help)  (? =  (? = help)
+   5.2  err unknown unknown
+   5.2  unknown command: u: unknown command: erd: IMU(tau 0.000 s, s????erd: unknown  (? = help)
+   5.2  err u: unknown
+   5.2  unknown command: err unknown ? = help)  (? = help)
+   5.2  err err unknown
+   5.2  unknown command: err unknown unknown  (? = help)
+   5.2  err err unknown
+   5.2  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+   5.2  err unknown unknown
+   5.2  unknown command: err erwn command??~??????????  (? = help)
+   5.2  err err unknown
+   5.2  unknown command: unknown command: unknown.??????? (? = help)  (? = help)  (? = help)
+   5.2  err unknown unknown
+   5.2  unknown command: err unknown.??????? unknown  (? = help)
+   5.2  err err unknown
+   5.2  unknown command: unknown c???-?????? unknown con  (? = help)  (? =  (? = hel  (? = help)
+   5.2  err unknown unknown
+   5.2  unknown command: err u????unknown  (? = help)
+   5.2  err err unknown
+   5.2  unknown command: unknown command: u: uno???unknow? ? } he?p)  (???  (? = help)
+   5.2  err unknown unknown
+   5.3  unknown command: ???err un?n??n?????????? er? unknown unk?????? unonon unkn  (? = help)
+   5.3  err ???err unknown
+   5.3  unknown command: err???j??`unknow~ ?~k????unkno?  (? = help)
+   5.3  err err???j??`unknow~ unknown
+   5.3  unknown command: ????unknow?  (? = help)
+   5.3  err ????unknow? unknown
+   8.1 >> i
+   8.1  state HOLD, gait standing (tau 0.000 s, speed 0.00), walk request 0, pitch 7.3 deg, roll -0.3 deg, balance  0%, overruns 1, max loop 4543 us
+   8.1  IMU orientation NOT calibrated
+   8.1  LOCKED, Bluetooth advertising, battery 0.00 V
+   8.1  unknown command: ???un{?ow?  (??state HOLD, gait standing (tau 0.000 s, spee  (? = help)
+   8.1  err ???un{?ow? unknown
+   8.1  unknown command: IMU orientation NOT calibrated  (? = help)
+   8.1  err imu unknown
+   8.1  unknown command: LOCKED, Bluetooth advertising, battery 0.00 V  (? = help)
+   8.1  err locked, unknown
+   8.1  unknown command: unknown command: ???un{?ow?  (??state HOLD, gait standing (  (? = help)
+   8.1  err unknown unknown
+   8.1  unknown command: err ???un{?ow? unknown  (? = help)
+   8.1  err err unknown
+   8.1  unknown command: unknown command: IMU orientation NOT calibrated  (? = help)  (? = help)
+   8.1  err unknown unknown
+   8.1  unknown command: err imu unknown  (? = help)
+   8.1  err err unknown
+   8.1  unknown command: unknown command: LOCKED, Bluetooth advertising, battery 0.00  (? = help)
+   8.1  err unknown unknown
+   8.1  unknown command: err locked, unknown  (? = help)
+   8.2  err err unknown
+   8.2  unknown command: unknown command: unknown command: ???un{?ow?  (??state HOLD  (? = help)
+   8.2  err unknown unknown
+   8.2  unknown command: err unknown unknown  (? = help)
+   8.2  err err unknown
+   8.2  unknown command: unknown command: err ???un{?ow? unknown  (? = help)  (? = help)
+   8.2  err unknown unknown
+   8.2  unknown command: err err unknown  (? = help)
+   8.2  err err unknown
+   8.2  unknown command: unknown command: unknown command: IMU orientation NOT calibr  (? = help)
+   8.2  err unknown unknown
+   8.2  unknown command: unknown command: err imu unknown  (? = help)  (? = help)
+   8.2  err unknown unknown
+   8.2  unknown command: err err unknown  (? = help)
+   8.2  err err unknown
+   8.2  unknown command: unknown commanOCKED, Bluetooth adve unknown  (? = help)
+   8.2  err unknown unknown
+   8.2  unknown command: unknown command: err locked, unknown  (? = hmmand: unknown c  (? = help)
+   8.2  err unknown unknown
+   8.2  unknown command: err unknown unknown  (? = help)
+   8.2  err err unknown
+   8.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+   8.2  err unknown unknown
+   8.2  unknown command: err err unknown command: err ???un{?ow? unknown  (? = help)  (? = help)
+   8.2  err err unknown
+   8.2  unknown command: unknown command: unknown command: err imu unknown  (? = help  (? = help)
+   8.3  err unknown unknown
+   8.3  unknown command: err unknown unknown  (? = help)
+   8.3  err err unknown
+   8.3  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+   8.3  err unknown unknown
+   8.3  unknown command: err err unknown  (? = help)
+   8.3  err err unknown
+   8.3  unknown command: unknown command: unknown command: err unknown unknown  (? =  (? = help)
+   8.3  err unknown unknown
+   8.3  unknown command: err unknown unknown  (? = help)
+   8.3  err err unknown
+   8.3  unknown command: unknown command: err err unknon command: err ???un{?ow? un  (? = help)
+   8.3  err unknown unknown
+   8.3  unknown command: err err unknown  (? = help)
+   8.3  err err unknown
+   8.3  unknown command: unknown command: unknown command: unknown commalp)  (? = help)
+   8.3  err unknown unknown
+   8.3  unknown command: err unknown unknown  (? = help)
+   8.3  err err unknown
+   8.3  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+   8.3  err unknown unknown
+   8.3  unknown command: errnknown command: err uknown unknown  (? = help)
+   8.3  err errnknown unknown
+   8.3  unknown command: unknown command: err ????p)  (? = help)
+   8.3  err unknown unknown
+   8.3  unknown command: err err unknown  (? = help)
+   8.3  err err unknown
+   8.4  unknown command: unknown command: unknown commaunknown command: nown unknown  (? = help)
+   8.4  err unknown unknown
+   8.4  unknown command: unknown command: err unknown u?unknownown command: err err )  (? = help)
+   8.4  err unknown unknown
+   8.4  unknown command: err unknown unknown  (? = help)
+   8.4  err err unknown
+   8.4  unknown command: unknown command: err err u?command: unknown command: unknown  (? = help)
+   8.4  err unknown unknown
+   8.4  unknown command: err unknown unknown  (? = help)
+   8.4  err err unknown
+   8.4  unknown command: unknown command: errnknown command: er  (? = help)
+   8.4  err unknown unknown
+   8.4  unknown command: err unknown unknown  (? = help)
+   8.4  err err unknown
+   8.4  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+   8.4  err unknown unknown
+   8.4  unknown command: err err unknowunkn?own  (? = help)
+   8.4  err err unknown
+   8.4  unknown command: unknown command: unknown command: err unknown u?unknownown c  (? = help)
+   8.4  err unknown unknown
+   8.4  unknown command: err unknown unknown  (? = help)
+   8.4  err err unknown
+   8.4  unknown command: unkno??, unknown command: err err u?command: unknown command  (? = help)
+   8.4  err unkno??, unknown
+   8.4  unknown command: err unknown unknown  (? = help)
+   8.5  err err unknown
+   8.5  unknown command: unknown commandommand: errnknown comman  (? = help)
+   8.5  err unknown unknown
+   8.5  unknown command: err unknown unknown  (? = help)
+   8.5  err err unknown
+   8.5  unknown command: unknown command: err unknown unknown  (? = help)}??  (? = help)
+   8.5  err unknown unknown
+   8.5  unknown command: err unknown unknown  (? = help)
+   8.5  err err unknown
+   8.5  unknown command: unknown command: err err unknowunkn?own  (? = help)  (? = help)
+   8.5  err unknown unknown
+   8.5  unknown command: err err unknown  (? = help)
+   8.5  err err unknown
+   8.5  unknown command: unkn??know?k???  (? = help)
+   8.5  err unkn??know?k??? unknown
+   8.5  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+   8.5  err unknown unknown
+   8.5  unknown command: err err unknown  (? = help)
+   8.5  err err unknown
+   8.5  unknown command: unknow???known command: err unknown unknown  (? = help)  (? = help)
+   8.5  err unknow???known unknown
+   8.5  unknown command: err err unknow?  (? = help)
+   8.5  err err unknown
+   8.5  unknown command: ?nkn??command: unknow?????????????>??r?B????{????  (? = help)
+   8.5  err ?nkn??command: unknown
+   8.6  unknown command: unk?ow? ??~k????????unkno?n  (??err`}n?non  (? = help)
+   8.6  err unk?ow? unknown
+   9.1 >> w
+   9.1  err w locked
+   9.1  unknown command: u????????r??????o?? ???err w locked  (? = help)
+   9.1  err u????????r??????o?? unknown
+   9.1  unknown command: unknown command: u????????r??????o?? ???err w locked  (? =  (? = help)
+   9.1  err unknown unknown
+   9.1  unknown command: err u????????r??????o?? unknown  (? = help)
+   9.1  err err unknown
+   9.1  unknown command: unknown command: unknown command: u????????r??????o?? ???e  (? = help)
+   9.1  err unknown unknown
+   9.1  unknown command: err unknown unknown  (? = help)
+   9.1  err err unknown
+   9.1  unknown command: unknown command: err u????????r??????o?? unknown  (? = help  (? = help)
+   9.1  err unknown unknown
+   9.1  unknown command: err err unknown  (? = help)
+   9.1  err err unknown
+   9.1  unknown command: unknown command: unknown command: unknown command: u???????  (? = help)
+   9.1  err unknown unknown
+   9.1  unknown command: err unknown unknown  (? = help)
+   9.1  err err unknown
+   9.1  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+   9.1  err unknown unknown
+   9.1  unknown command: err err unknown  (? = help)
+   9.1  err err unknown
+   9.1  unknown command: unknown command: unknown command: err u????????r??????o?? u  (? = help)
+   9.2  err unknown unknown
+   9.2  unknown command: err unknown unknown  (? = help)
+   9.2  err err unknown
+   9.2  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+   9.2  err unknown unknown
+   9.2  unknown command: err err unknown  (? = help)
+   9.2  err err unknown
+   9.2  unknown command: unknown command: unknown command: unknown command: unknown c  (? = help)
+   9.2  err unknown unknown
+   9.2  unknown command: err unknown unknown  (? = help)
+   9.2  err err unknown
+   9.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+   9.2  err unknown unknown
+   9.2  unknown command: err err unknownknown command: err unnown unknown  (? = help)
+   9.2  err err unknown
+   9.2  unknown command: unknown command: err err unknownknown command: un= help)  (? = help)
+   9.2  err unknown unknown
+   9.2  unknown command: err unknown unknown  (? = help)
+   9.2  err err unknown
+   9.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+   9.2  err unknown unknown
+   9.2  unknown command: err e: unknown command: ernown unknown  (? = help)
+   9.2  err err unknown
+   9.2  unknown command: unknown command: err err unknown  (?n command: unknown comma  (? = help)
+   9.2  err unknown unknown
+   9.2  unknown command: err err unknownknown  (? = help)  (?: err err unknownknown c  (? = help)
+   9.3  err err unknown
+   9.3  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+   9.3  err unknown unknown
+   9.3  unknown command: err err unknown  (? = help)
+   9.3  err err unknown
+   9.3  unknown command: unknown command: ???B??B???  (? = help)  (? = help)
+   9.3  err unknown unknown
+   9.3  unknown command: err unknown unknown  (? = help)
+   9.3  err err unknown
+   9.3  unknown command: unknown command: err e: unknown command: ernown unknown  (?  (? = help)
+   9.3  err unknown unknown
+   9.3  unknown command: err err unknown  (? = help)
+   9.3  err err unknown
+   9.3  unknown command: unknown command: unk????????comma  (? = help)  (? = help)
+   9.3  err unknown unknown
+   9.3  unknown command: err unknown unknown  (? = help)
+   9.3  err err unknown
+   9.3  unknown command: unknown command: err err unknownknown  (? = help)  (?: err e  (? = help)
+   9.3  err unknown unknown
+   9.3  unknown command: err unknown unknown  (? = help)
+   9.3  err err unknown
+   9.3  unknown command: unknown command: err err unknown  (? ??unknown unknown  (? = help)
+   9.3  err unknown unknown
+   9.3  unknown command: unknown command: err unknown unknown  (? = he: unknown comma  (? = help)
+   9.3  err unknown unknown
+   9.3  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+   9.4  err unknown unknown
+   9.4  unknown command: err err unknown  (? = help)
+   9.4  err err unknown
+   9.4  unknown command: unknown command: unknown command: unk????????comma  (? ?know  (? = help)
+   9.4  err unknown unknown
+   9.4  unknown command: err err unknown  (? = help)
+   9.4  err err unknown
+   9.4  unknown command: unknown command: unknown command: err err unknownknown  (? =  (? = help)
+   9.4  err unknown unknown
+   9.4  unknown command: unknown command: unknown command: err err unknowknown unknow  (? = help)
+   9.4  err unknown unknown
+   9.4  unknown command: err unknown unknown  (? = help)
+   9.4  err err unknown
+   9.4  unknown command: unknown commanl: unknown command: err err unknown  (? =;???  (? = help)
+   9.4  err unknown unknown
+   9.4  unknown command: unknown command: unknown comm? unknown command: unk????????c  (? = help)
+   9.4  err unknown unknown
+   9.4  unknown command: ???nown command:?nknown command: err err ??-??????`?B???Be  (? = help)
+   9.4  err ???nown unknown
+  10.1 >> home
+  10.1  err home locked
+  10.1  unknown command: err unknown ????8?????????-??comm? ?nk??err }nkn??`?-r ???n  (? = help)
+  10.1  err err unknown
+  10.1  unknown command: unknown command: err unknown ????8?????????-??comm? ?nk??er  (? = help)
+  10.1  err unknown unknown
+  10.1  unknown command: err err unknown  (? = help)
+  10.1  err err unknown
+  10.1  unknown command: unknown command: unknown command: err unknown ????8????????  (? = help)
+  10.1  err unknown unknown
+  10.1  unknown command: err unknown unknown  (? = help)
+  10.1  err err unknown
+  10.1  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  10.1  err unknown unknown
+  10.1  unknown command: err err unknown  (? = help)
+  10.1  err err unknown
+  10.1  unknown command: unknown command: unknown command: unknown command: err unkno  (? = help)
+  10.1  err unknown unknown
+  10.1  unknown command: err unknown unknown  (? = help)
+  10.1  err err unknown
+  10.1  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  10.1  err unknown unknown
+  10.1  unknown command: err err unknown  (? = help)
+  10.2  err err unknown
+  10.2  unknown command: unknown command: unknown command: err err unknown  (? = help  (? = help)
+  10.2  err unknown unknown
+  10.2  unknown command: err unknown unknown  (? = help)
+  10.2  err err unknown
+  10.2  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  10.2  err unknown unknown
+  10.2  unknown command: err err unknown  (? = help)
+  10.2  err err unknown
+  10.2  unknown command: unknown command: unknown command: unknown command: unknown c  (? = help)
+  10.2  err unknown unknown
+  10.2  unknown command: err unknown unknown  (? = help)
+  10.2  err err unknown
+  10.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  10.2  err unknown unknown
+  10.2  unknown command: err err uknown command: err unnown unknown  (? = help)
+  10.2  err err unknown
+  10.2  unknown command: unknown command: err err unknownknown command: un= help)  (? = help)
+  10.2  err unknown unknown
+  10.2  unknown command: err unknown unknown  (? = help)
+  10.2  err err unknown
+  10.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  10.2  err unknown unknown
+  10.2  unknown command: err err unk: unknown command: ernown unknown  (? = help)
+  10.2  err err unknown
+  10.2  unknown command: unknown command: err err unknown  (?n command: unknown comma  (? = help)
+  10.3  err unknown unknown
+  10.3  unknown command: err err uown unknown  (? = helommand: err err uknown command  (? = help)
+  10.3  err err unknown
+  10.3  unknown command: err err unknown  (? = help)
+  10.3  err err unknown
+  10.3  unknown command: unknown command: unknown command: err unknown unknown  (? =  (? = help)
+  10.3  err unknown unknown
+  10.3  unknown command: err unknown unknown  (? = help)
+  10.3  err err unknown
+  10.3  unknown command: unknown command: err err unk: ??X?????? (? = help)  (? = help)
+  10.3  err unknown unknown
+  10.3  unknown command: err err unknown  (? = help)
+  10.3  err err unknown
+  10.3  unknown command: unknown command: unknown command: err err unknown  (?n comma  (? = help)
+  10.3  err unknown unknown
+  10.3  unknown command: err unknown unknown  (? = help)
+  10.3  err err unknown
+  10.3  unknown command: unknown c?????? err err uknown command  (? = help)  (? = help)
+  10.3  err unknown unknown
+  10.3  unknown command: err err unknown  (? = help)
+  10.3  err err unknown
+  10.3  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  10.3  err unknown unknown
+  10.3  unknown command: err err unk?????? =  (? = h)  (? = help)
+  10.3  err err unknown
+  10.3  unknown command: err unknown unknown  (? = help)
+  10.3  err err unknown
+  10.4  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  10.4  err unknown unknown
+  10.4  unknown command: err err unknown  (? = help)
+  10.4  err err unknown
+  10.4  unknown command: own command: er?`???unknown  (? = help)
+  10.4  err own unknown
+  10.4  unknown command: unknown command: err err unknown  (? = help)command: unknown  (? = help)
+  10.4  err unknown unknown
+  10.4  unknown command: err errwn command: unknown c?????? err= help)  (? = help)
+  10.4  err err unknown
+  10.4  unknown command: mrr err unknown  (? = help)
+  10.4  err mrr unknown
+  10.4  unknown command: unknown command: unknown command: err err unkwn unknownown  (? = help)
+  10.4  err unknown unknown
+  10.4  unknown command: unknown command: err unknown u  (? = help)
+  10.4  err unknown unknown
+  10.4  unknown command: err err unknown  (? = help)
+  10.4  err err unknown
+  10.4  unknown command: unknown command: unknown command: err unkno?unknown  (? = he  (? = help)
+  10.4  err unknown unknown
+  10.4  unknown command: err err unknown  (? = help)
+  10.4  err err unknown
+  10.4  unknown command: unknown command: own command: er?`???unknown  (? = help)  (? = help)
+  10.4  err unknown unknown
+  10.4  unknown command: err ow?B???  (? = help)
+  10.4  err err unknown
+  10.4  unknown command: err unknown unknown  (? = help)
+  10.5  err err unknown
+  10.5  unknown command: unknown command: err errwn command: unknown c?????? err= hel  (? = help)
+  10.5  err unknown unknown
+  10.5  unknown command: err u????)  (? = help)
+  10.5  err err unknown
+  10.5  unknown command: ??H???? un??R?unonown  (? = help)
+  10.5  err ??h???? unknown
+  10.5  unknown command: unknknown  (? = help)
+  10.5  err unknknown unknown
+  11.0 >> back
+  11.0  err back not_available
+  11.0  unknown command: unknown ???????n?H??err un{nown??B????err back not_availab  (? = help)
+  11.0  err unknown unknown
+  11.0  unknown command: unknown command: unknown ???????n?H??err un{nown??B????err  (? = help)
+  11.0  err unknown unknown
+  11.0  unknown command: err unknown unknown  (? = help)
+  11.0  err err unknown
+  11.0  unknown command: unknown command: unknown command: unknown ???????n?H??err un  (? = help)
+  11.0  err unknown unknown
+  11.0  unknown command: err unknown unknown  (? = help)
+  11.0  err err unknown
+  11.1  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  11.1  err unknown unknown
+  11.1  unknown command: err err unknown  (? = help)
+  11.1  err err unknown
+  11.1  unknown command: unknown command: unknown command: unknown command: unknown ?  (? = help)
+  11.1  err unknown unknown
+  11.1  unknown command: err unknown unknown  (? = help)
+  11.1  err err unknown
+  11.1  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  11.1  err unknown unknown
+  11.1  unknown command: err err unknown  (? = help)
+  11.1  err err unknown
+  11.1  unknown command: unknown command: unknown command: err unknown unknown  (? =  (? = help)
+  11.1  err unknown unknown
+  11.1  unknown command: err unknown unknown  (? = help)
+  11.1  err err unknown
+  11.1  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  11.1  err unknown unknown
+  11.1  unknown command: err err unknown  (? = help)
+  11.1  err err unknown
+  11.1  unknown command: unknown command: unknown command: unknown command: unknown c  (? = help)
+  11.1  err unknown unknown
+  11.1  unknown command: err unknown unknown  (? = help)
+  11.1  err err unknown
+  11.1  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  11.1  err unknown unknown
+  11.1  unknown command: err err unknown command: err uknown unknown  (? = help)
+  11.1  err err unknown
+  11.2  unknown command: unknown command: err err unknownknown command: u= help)  (? = help)
+  11.2  err unknown unknown
+  11.2  unknown command: err unknown unknown  (? = help)
+  11.2  err err unknown
+  11.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  11.2  err unknown unknown
+  11.2  unknown command: err err unk: unknown command: ernown unknown  (? = help)
+  11.2  err err unknown
+  11.2  unknown command: unknown command: err err unknown  (?n command: unknown comma  (? = help)
+  11.2  err unknown unknown
+  11.2  unknown command: err err uown unknown  (? = helommand: err err unknown comman  (? = help)
+  11.2  err err unknown
+  11.2  unknown command: err err unknown  (? = help)
+  11.2  err err unknown
+  11.2  unknown command: unknown command: unknown command: err unknown unknown  (? =  (? = help)
+  11.2  err unknown unknown
+  11.2  unknown command: e?????????*??unk: unknown command: ernown unknown  (? = help  (? = help)
+  11.2  err e?????????*??unk: unknown
+  11.2  unknown command: err err unknown  (? = help)
+  11.2  err err unknown
+  11.2  unknown command: unknown command: unknown command: err err unknown  (?n comma  (? = help)
+  11.2  err unknown unknown
+  11.2  unknown command: err err unknown  (? = help)
+  11.2  err err unknown
+  11.2  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  11.3  err unknown unknown
+  11.3  unknown command: ???command: err unknown unknown  (? =  (? = help)  (? = help)
+  11.3  err ???command: unknown
+  11.3  unknown command: err unknown unknown  (? = help)
+  11.3  err err unknown
+  11.3  unknown command: unknown command: e?????????*??unk: unknown command: ernown u  (? = help)
+  11.3  err unknown unknown
+  11.3  unknown command: err err unknown  (? = help)
+  11.3  err err unknown
+  11.3  unknown command: unknown command: unknown command: unknown command: err err u  (? = help)
+  11.3  err unknown unknown
+  11.3  unknown command: err err unknown  (? = help)
+  11.3  err err unknown
+  11.3  unknown command: unknown command: unknown command: err err unknown  (? = help  (? = help)
+  11.3  err unknown unknown
+  11.3  unknown command: err`? = help)  (? = help)  (? = help)
+  11.3  err err`? unknown
+  11.3  unknown command: err ???command: unknown  (? = help)
+  11.3  err err unknown
+  11.3  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  11.3  err unknown unknown
+  11.3  unknown command: err err unknown  (? = help)
+  11.3  err err unknown
+  11.3  unknown command: ?????B???  (? = help)
+  11.3  err ?????b??? unknown
+  11.3  unknown command: err unknown unknown  (? = help)
+  11.3  err err unknown
+  11.4  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  11.4  err unknown unknown
+  11.4  unknown command: err err unknown  (? = help)
+  11.4  err err unknown
+  11.4  unknown command: unknown command??????  (? = help)
+  11.4  err unknown unknown
+  11.4  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  11.4  err unknown unknown
+  11.4  unknown command: err err unknown  (? = help)
+  11.4  err err unknown
+  11.4  unknown command: unknown command: unknown co?ma?mand: err`? = help)  (? = hel  (? = help)
+  11.4  err unknown unknown
+  12.1 >> u
+  12.1  refused: the IMU orientation is not calibrated (command o, see README) - a wrong sign pushes the robot over
+  12.1  err u imu_not_calibrated
+  12.1  unknown command: e??????????J?err unk?o?????k????co??c???refused: the IMU or  (? = help)
+  12.1  err e??????????j?err unknown
+  12.1  unknown command: err u imu_not_calibrated  (? = help)
+  12.1  err err unknown
+  12.1  unknown command: unknown command: e??????????J?err unk?o?????k????co??c???re  (? = help)
+  12.1  err unknown unknown
+  12.1  unknown command: err e??????????j?err unknown  (? = help)
+  12.1  err err unknown
+  12.1  unknown command: unknown command: err u imu_not_calibrated  (? = help)  (? = help)
+  12.1  err unknown unknown
+  12.1  unknown command: err err unknown  (? = help)
+  12.1  err err unknown
+  12.1  unknown command: unknown command: unknown command: e??????????J?err unk?o???  (? = help)
+  12.1  err unknown unknown
+  12.1  unknown command: err unknown unknown  (? = help)
+  12.1  err err unknown
+  12.1  unknown command: unknown command: err e??????????j?err unknown  (? = help)  (? = help)
+  12.1  err unknown unknown
+  12.1  unknown command: err err unknown  (? = help)
+  12.1  err err unknown
+  12.1  unknown command: unknown command: unknown command: err u imu_not_calibrated  (? = help)
+  12.1  err unknown unknown
+  12.1  unknown command: err unknown unknown  (? = help)
+  12.1  err err unknown
+  12.1  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  12.1  err unknown unknown
+  12.1  unknown command: err err unknown  (? = help)
+  12.2  err err unknown
+  12.2  unknown command: unknown command: unknown command: unknown command: e????????  (? = help)
+  12.2  err unknown unknown
+  12.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  12.2  err unknown unknown
+  12.2  unknown command: err err unknown  (? = help)
+  12.2  err err unknown
+  12.2  unknown command: ummand: err e?????????nknown unknown  (? = help)
+  12.2  err ummand: unknown
+  12.2  unknown command: unknown command: err err unknounknown command: = help)  (? = help)
+  12.2  err unknown unknown
+  12.2  unknown command: err unknown unknown  (? = help)
+  12.2  err err unknown
+  12.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  12.2  err unknown unknown
+  12.2  unknown command: err err unknown  (? = help)
+  12.2  err err unknown
+  12.2  unknown command: unknow: unknown command: err err unknown  (? = help)  (?r er  (? = help)
+  12.2  err unknow: unknown
+  12.2  unknown command: unknown command: unknown command: err unknown unknonknown co  (? = help)
+  12.2  err unknown unknown
+  12.2  unknown command: err unknown unknown  (? = help)
+  12.2  err err unknown
+  12.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  12.2  err unknown unknown
+  12.2  unknown command: err err unknown  (? = help)
+  12.3  err err unknown
+  12.3  unknown command: unknown command: unknown command: err unknown unknown  (? =  (? = help)
+  12.3  err unknown unknown
+  12.3  unknown command: ?????????command: err err unknown  (? = help)  (? = help)
+  12.3  err ?????????command: unknown
+  12.3  unknown command: err err unknown  (? = help)
+  12.3  err err unknown
+  12.3  unknown command: unknown command: unknow: unknown command: err err unknown  (  (? = help)
+  12.3  err unknown unknown
+  12.3  unknown command: e????????? unknown clp)  (? = help)
+  12.3  err e????????? unknown
+  12.3  unknown command: err unknown unknown  (? = help)
+  12.3  err err unknown
+  12.3  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  12.3  err unknown unknown
+  12.3  unknown command: err??unknown  (? = help)  (? = help)  (? = help)
+  12.3  err err??unknown unknown
+  12.3  unknown command: err unknown known  (? = help)B??B???  (? = help)
+  12.3  err err unknown
+  12.3  unknown command: err unknown unknown  (? = help)
+  12.3  err err unknown
+  12.3  unknown command: unknown command: ?????????command: err err unknown  (? = he  (? = help)
+  12.3  err unknown unknown
+  12.3  unknown command: err ???unknown  (? = help)
+  12.3  err err unknown
+  12.3  unknown command: unknown command: unknown command: unknow: unknown command: e  (? = help)
+  12.4  err unknown unknown
+  12.4  unknown command: un?k???  (? = help)
+  12.4  err un?k??? unknown
+  12.4  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  12.4  err unknown unknown
+  12.4  unknown command: err err unkn command: err unknow?rr??unknown  (? = help)  (?  (? = help)
+  12.4  err err unknown
+  12.4  unknown command: err err??unknown unknown  (? = help)
+  12.4  err err unknown
+  12.4  unknown command: unmmand: err unknow?wn  (? = help)  (? = help)
+  12.4  err unmmand: unknown
+  12.4  unknown command: err err unknown  (? = help)
+  12.4  err err unknown
+  12.4  unknown command: unknown command: unknown command: ?????????c????????  (? = help)
+  12.4  err unknown unknown
+  12.4  unknown command: unknown commanl: unknown command: unknown command: unknow: u  (? = help)
+  12.4  err unknown unknown
+  12.4  unknown command: k???????? err unknown unknown  (? = help)  (? = help)  (? = help)
+  12.4  err k???????? unknown
+  12.4  unknown command: err unknown unknown  (? = help)
+  12.4  err err unknown
+  12.4  unknown command: unknow??w??c|????????????????unknown commandz ?om? u~?no????  (? = help)
+  12.4  err unknow??w??c|????????????????unknown unknown
+  12.5  unknown command: un??? err un{nown  (? = help)
+  12.5  err un??? unknown
+  13.1 >> k
+  13.1  ok k
+  13.1  unknown command: un-??????unkn?n command??*??un{now??ok k  (? = help)
+  13.1  err un-??????unkn?n unknown
+  13.1  unknown command: unknown command: un-??????unkn?n command??*??un{now??ok k  (? = help)
+  13.1  err unknown unknown
+  13.1  unknown command: err un-??????unkn?n unknown  (? = help)
+  13.1  err err unknown
+  13.1  unknown command: unknown command: unknown command: un-??????unkn?n command??  (? = help)
+  13.1  err unknown unknown
+  13.1  unknown command: err unknown unknown  (? = help)
+  13.1  err err unknown
+  13.1  unknown command: unknown command: err un-??????unkn?n unknown  (? = help)  (? = help)
+  13.1  err unknown unknown
+  13.1  unknown command: err err unknown  (? = help)
+  13.1  err err unknown
+  13.1  unknown command: unknown command: unknown command: unknown command: un-??????  (? = help)
+  13.1  err unknown unknown
+  13.1  unknown command: err unknown unknown  (? = help)
+  13.1  err err unknown
+  13.1  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  13.1  err unknown unknown
+  13.1  unknown command: err err unknown  (? = help)
+  13.2  err err unknown
+  13.2  unknown command: unknown command: unknown command: err un-??????unkn?n unkno  (? = help)
+  13.2  err unknown unknown
+  13.2  unknown command: err unknown unknown  (? = help)
+  13.2  err err unknown
+  13.2  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  13.2  err unknown unknown
+  13.2  unknown command: err err unknown  (? = help)
+  13.2  err err unknown
+  13.2  unknown command: unknown command: unknown command: unknown command: unknown c  (? = help)
+  13.2  err unknown unknown
+  13.2  unknown command: err unknown unknown  (? = help)
+  13.2  err err unknown
+  13.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  13.2  err unknown unknown
+  13.2  unknown command: err err unknknown command: err unnown unknown  (? = help)
+  13.2  err err unknown
+  13.2  unknown command: unknown command: err err unknownknown command: un= help)  (? = help)
+  13.2  err unknown unknown
+  13.2  unknown command: err unknown unknown  (? = help)
+  13.2  err err unknown
+  13.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  13.2  err unknown unknown
+  13.2  unknown command: err err : unknown command: ernown unknown  (? = help)
+  13.2  err err unknown
+  13.2  unknown command: unknown command: err err unknown  (?n command: unknown comma  (? = help)
+  13.3  err unknown unknown
+  13.3  unknown command: err err unkn unknown  (? = help) and: err err unknknown comm  (? = help)
+  13.3  err err unknown
+  13.3  unknown command: err err unknown  (? = help)
+  13.3  err err unknown
+  13.3  unknown command: unknown command: unknown command: err unknown unknown  (? =  (? = help)
+  13.3  err unknown unknown
+  13.3  unknown command: err unknown unknown  (? = help)
+  13.3  err err unknown
+  13.3  unknown command: unknown ??????? ernown unknown  (? = help)  (? = help)
+  13.3  err unknown unknown
+  13.3  unknown command: err err unknown  (? = help)
+  13.3  err err unknown
+  13.3  unknown command: unknown command: unknown command: err err unknown  (?n comma  (? = help)
+  13.3  err unknown unknown
+  13.3  unknown command: err unknown u???unknown  (? = help) and: err err unknknown c  (? = help)
+  13.3  err err unknown
+  13.3  unknown command: err err unknown  (? = help)
+  13.3  err err unknown
+  13.3  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  13.3  err unknown unknown
+  13.3  unknown command: err err??????{n unknown ? = help)  (? = help)
+  13.3  err err unknown
+  13.3  unknown command: err unknown unknown  (? = help)
+  13.3  err err unknown
+  13.3  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  13.4  err unknown unknown
+  13.4  unknown command: err err und: unk?r unknown unknown  (? = help)
+  13.4  err err unknown
+  13.4  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  13.4  err unknown unknown
+  13.4  unknown command: err err unknown  (? = help)
+  13.4  err err unknown
+  13.4  unknown command: unknmmand: unknown commandz??????command: err unknown u???un  (? = help)
+  13.4  err unknmmand: unknown
+  13.4  unknown command: unkno????? err err unknown  (? = help)  (? = help)  (? = help)
+  13.4  err unkno????? unknown
+  13.4  unknown command: errnknown  (? = help)
+  13.4  err errnknown unknown
+  13.4  unknown command: unknown command: err err????elp)  (? = help)
+  13.4  err unknown unknown
+  13.4  unknown command: err err unknown  (? = help)
+  13.4  err err unknown
+  13.4  unknown command: unknown command: unknwn command: err unknown ??k???  (? = help)
+  13.4  err unknown unknown
+  13.4  unknown command: unknown command: unknown command: err err unknown  (? = help  (? = help)
+  13.4  err unknown unknown
+  13.4  unknown command: err unknown unknown  (? = help)
+  13.4  err err unknown
+  13.4  unknown command: un???? ?n??n commandz??????command: err unknown u???un  (? =  (? = help)
+  13.4  err un???? unknown
+  13.4  unknown command: err unknmmand: unknown  (? = help)
+  13.5  err err unknown
+  13.5  unknown command: unknown comman? command: errnknown  (? = help)  (? = help)
+  13.5  err unknown unknown
+  13.5  unknown command: err errnknown un????  (? = help)
+  13.5  err err unknown
+  13.5  unknown command: unknown command: unknown comma??????????????????????|?z?????  (? = help)
+  13.5  err unknown unknown
+  13.5  unknown command: unknow?????? err e??unknown  (? = help)
+  13.5  err unknow?????? unknown
+  13.5  unknown command: unkn???o (? = hmlp9  (? = help)
+  13.5  err unkn???o unknown
+  14.1 >> s
+  14.1  standing still
+  14.1  ok s
+  14.1  unknown command: mrr?????????standing still  (? = help)
+  14.1  err mrr?????????standing unknown
+  14.1  unknown command: ok s  (? = help)
+  14.1  err ok unknown
+  14.1  unknown command: unknown command: mrr?????????standing still  (? = help)  (? = help)
+  14.1  err unknown unknown
+  14.1  unknown command: err mrr?????????standing unknown  (? = help)
+  14.1  err err unknown
+  14.1  unknown command: unknown command: ok s  (? = help)  (? = help)
+  14.1  err unknown unknown
+  14.1  unknown command: err ok unknown  (? = help)
+  14.1  err err unknown
+  14.1  unknown command: unknown command: unknown command: mrr?????????standing stil  (? = help)
+  14.1  err unknown unknown
+  14.1  unknown command: err unknown unknown  (? = help)
+  14.1  err err unknown
+  14.1  unknown command: unknown command: err mrr?????????standing unknown  (? = hel  (? = help)
+  14.1  err unknown unknown
+  14.1  unknown command: err err unknown  (? = help)
+  14.1  err err unknown
+  14.1  unknown command: unknown command: unknown command: ok s  (? = help)  (? = hel  (? = help)
+  14.1  err unknown unknown
+  14.1  unknown command: err unknown unknown  (? = help)
+  14.1  err err unknown
+  14.1  unknown command: unknown command: err ok unknown  (? = help)  (? = help)
+  14.1  err unknown unknown
+  14.1  unknown command: err err unknown  (? = help)
+  14.1  err err unknown
+  14.1  unknown command: unknown command: unknown command: unknown command: mrr??????  (? = help)
+  14.1  err unknown unknown
+  14.1  unknown command: err unknown unknown  (? = help)
+  14.2  err err unknown
+  14.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  14.2  err unknown unknown
+  14.2  unknown command: err err und: err mrr?????????snown unknown  (? = help)
+  14.2  err err unknown
+  14.2  unknown command: unknown command: err err unknownknown command: u = help)  (? = help)
+  14.2  err unknown unknown
+  14.2  unknown command: err unknown unknown  (? = help)
+  14.2  err err unknown
+  14.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  14.2  err unknown unknown
+  14.2  unknown command: err err und: unknown command: enown unknown  (? = help)
+  14.2  err err unknown
+  14.2  unknown command: unknown command: err err unknown  (?n command: unknown comma  (? = help)
+  14.2  err unknown unknown
+  14.2  unknown command: err err unwn unknown  (? = helpmmand: err err und: err mrr??  (? = help)
+  14.2  err err unknown
+  14.2  unknown command: err err unknown  (? = help)
+  14.2  err err unknown
+  14.2  unknown command: unknown command: unknown command: err unknown unknown  (? =  (? = help)
+  14.2  err unknown unknown
+  14.2  unknown command: unknown command: err err und: unknown command: enown unknown  (? = help)
+  14.2  err unknown unknown
+  14.2  unknown command: err err unknown  (? = help)
+  14.2  err err unknown
+  14.3  unknown command: unknown command: unknown command: err err unknown  (?n comma  (? = help)
+  14.3  err unknown unknown
+  14.3  unknown command: unknown command: err err unwn unknown  (? = helpmmand: err e  (? = help)
+  14.3  err unknown unknown
+  14.3  unknown command: err err unknown  (? = help)
+  14.3  err err unknown
+  14.3  unknown command: unknown command: err err unk?? h???command: unknown command:  (? = help)
+  14.3  err unknown unknown
+  14.3  unknown command: err unknown unknown  (? = help)
+  14.3  err err unknown
+  14.3  unknown command: unknown command: unknown cod: err err und: ??-??  (? = help)
+  14.3  err unknown unknown
+  14.3  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  14.3  err unknown unknown
+  14.3  unknown command: err err unknown  (? = help)
+  14.3  err err unknown
+  14.3  unknown command: unknown command: unknod: unknown command: err err u?, unknow  (? = help)
+  14.3  err unknown unknown
+  14.3  unknown command: err unknown unknown  (? = help)
+  14.3  err err unknown
+  14.3  unknown command: unknown command: err err ?*??err unk?? h???command: unknown  (? = help)
+  14.3  err unknown unknown
+  14.3  unknown command: err unk command: err unkrr err und: ??-??  (? = help)  (? = help)
+  14.3  err err unknown
+  14.3  unknown command: err unknown unknown  (? = help)
+  14.4  err err unknown
+  14.4  unknown command: unknown commanl: unknown command: err err unknown  (? = help  (? = help)
+  14.4  err unknown unknown
+  14.4  unknown command: unknown command: unknown command: unknod: unknown command: e  (? = help)
+  14.4  err unknown unknown
+  14.4  unknown command: ???-??command: unknon command: err err ?*??err unk?? h???co  (? = help)
+  14.4  err ???-??command: unknown
+  14.4  unknown command: err unknown ??? unknown  (? = help)
+  14.4  err err unknown
+  14.4  unknown command: unknown command: err unknown unkn?? (? = help)  (? = help)
+  14.4  err unknown unknown
+  14.4  unknown command: err err unknown  (? = help)
+  14.4  err err unknown
+  14.4  unknown command: unknown com????? u?o??z?????????????????? unkno?n  (? = help)
+  14.4  err unknown unknown
+  14.4  unknown command: ?Hk???  (? = help)
+  14.4  err ?hk??? unknown
+  14.4  unknown command: unknon*??unkn?wn  (? = help)
+  14.4  err unknon*??unkn?wn unknown
+  14.4  unknown command: unH~k?????????  (? = help)
+  14.4  err unh~k????????? unknown
+  15.1 >> x
+  15.1  servos LIMP, LOCKED. r = reset
+  15.1  ok x
+  15.1  unknown command: }nknow~ cmmand???*?????servos LIMP, LOCKED. r = reset  (? = help)
+  15.1  err }nknow~ unknown
+  15.1  unknown command: ok x  (? = help)
+  15.1  err ok unknown
+  15.1  unknown command: unknown command: }nknow~ cmmand???*?????servos LIMP, LOCKED  (? = help)
+  15.1  err unknown unknown
+  15.1  unknown command: err }nknow~ unknown  (? = help)
+  15.1  err err unknown
+  15.1  unknown command: unknown command: ok x  (? = help)  (? = help)
+  15.1  err unknown unknown
+  15.1  unknown command: err ok unknown  (? = help)
+  15.1  err err unknown
+  15.1  unknown command: unknown command: unknown command: }nknow~ cmmand???*?????se  (? = help)
+  15.1  err unknown unknown
+  15.1  unknown command: err unknown unknown  (? = help)
+  15.1  err err unknown
+  15.1  unknown command: unknown command: err }nknow~ unknown  (? = help)  (? = help)
+  15.1  err unknown unknown
+  15.1  unknown command: err err unknown  (? = help)
+  15.1  err err unknown
+  15.1  unknown command: unknown command: unknown command: ok x  (? = help)  (? = hel  (? = help)
+  15.1  err unknown unknown
+  15.2  unknown command: err unknown unknown  (? = help)
+  15.2  err err unknown
+  15.2  unknown command: unknown command: err ok unknown  (? = help)  (? = help)
+  15.2  err unknown unknown
+  15.2  unknown command: err err unknown  (? = help)
+  15.2  err err unknown
+  15.2  unknown command: unknown command: unknown command: unknown command: }nknow~ c  (? = help)
+  15.2  err unknown unknown
+  15.2  unknown command: err unknown unknown  (? = help)
+  15.2  err err unknown
+  15.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  15.2  err unknown unknown
+  15.2  unknown command: err err unknown command: err }nnown unknown  (? = help)
+  15.2  err err unknown
+  15.2  unknown command: unknown command: err err unknownknown command: u = help)  (? = help)
+  15.2  err unknown unknown
+  15.2  unknown command: err unknown unknown  (? = help)
+  15.2  err err unknown
+  15.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  15.2  err unknown unknown
+  15.2  unknown command: err err und: unknown command: enown unknown  (? = help)
+  15.2  err err unknown
+  15.2  unknown command: unknown command: err err unknown  (?n command: unknown comma  (? = help)
+  15.2  err unknown unknown
+  15.2  unknown command: err err unwn unknown  (? = helpmmand: err err unknown comman  (? = help)
+  15.3  err err unknown
+  15.3  unknown command: err err unknown  (? = help)
+  15.3  err err unknown
+  15.3  unknown command: unknown command: unknown command: err unknown unknown  (? =  (? = help)
+  15.3  err unknown unknown
+  15.3  unknown command: err unknown unknown  (? = help)
+  15.3  err err unknown
+  15.3  unknown command: unknown command: err err und: unknown command: enown unknown  (? = help)
+  15.3  err unknown unknown
+  15.3  unknown command: err err unknown  (? = help)
+  15.3  err err unknown
+  15.3  unknown command: unknown command: unknown command: err err unknown  (?n comma  (? = help)
+  15.3  err unknown unknown
+  15.3  unknown command: unknown command: err err unwn unknown  (? = helpmmand: err e  (? = help)
+  15.3  err unknown unknown
+  15.3  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  15.3  err unknown unknown
+  15.3  unknown command: ??????? unknown command: err unown unknown  (? = help)
+  15.3  err ??????? unknown
+  15.3  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  15.3  err unknown unknown
+  15.3  unknown command: e?????????? und: unknown command: enown unknown  (? = help)  (? = help)
+  15.3  err e?????????? unknown
+  15.3  unknown command: err unknown unknown  (? = help)
+  15.3  err err unknown
+  15.4  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  15.4  err unknown unknown
+  15.4  unknown command: err err unknown  (? = help)
+  15.4  err err unknown
+  15.4  unknown command: unk??? (?n comma  (? = help)  (? = help)
+  15.4  err unk??? unknown
+  15.4  unknown command: err unknown unknown  (? = help)
+  15.4  err err unknown
+  15.4  unknown command: unknown cnknown  (? = helpmmand: err e  h?.*??unknown  (? =  (? = help)
+  15.4  err unknown unknown
+  15.4  unknown command: err unknown unknown  (? = help)
+  15.4  err err unknown
+  15.4  unknown command: unknown command: ??known  ????????unknown  (? = help)  (? =  (? = help)
+  15.4  err unknown unknown
+  15.4  unknown command: err unknown unknown?????? und: unknoerr unknown unknown  (?  (? = help)
+  15.4  err err unknown
+  15.4  unknown command: err err unknown  (? = help)
+  15.4  err err unknown
+  15.4  unknown command: unk  (? = help)  ?*??unknown  (? = help)
+  15.4  err unk unknown
+  15.4  unknown command: }nknown command: unk??? (?n comma  (? = help)  (? = help)  (? = help)
+  15.4  err }nknown unknown
+  15.4  unknown command: err unk??? unknown  (? = help)
+  15.4  err err unknown
+  15.4  unknown command: unknown comman??????? err e  h?.*??unknow?  (? =  (? = help)  (? = help)
+  15.4  err unknown unknown
+  15.4  unknown command: err unknown unknown  (? = help)
+  15.5  err err unknown
+  15.5  unknown command: unknown command: err u??nown  (? = help)  (? =  (? = help)  (? = help)
+  15.5  err unknown unknown
+  15.5  unknown command: err unkno????????  (? = help)
+  15.5  err err unknown
+  15.5  unknown command: unknown command: err unknown unk??n?n?????`????nown  (? = help)
+  15.5  err unknown unknown
+  15.5  unknown command: u~knwn co?kn?  (? = help)
+  15.5  err u~knwn unknown
+  15.5  unknown command: }nknown c??err unkn?wn  (? = help)
+  15.5  err }nknown unknown
+  16.0 >> i
+  16.0  state LIMP, gait standing (tau 0.000 s, speed 0.00), walk request 0, pitch 7.3 deg, roll -0.3 deg, balance  0%, overruns 10, max loop 4543 us
+  16.0  IMU orientation NOT calibrated
+  16.0  LOCKED, Bluetooth advertising, battery 0.00 V
+  16.0  unknown command: ???o????????n??????B???r??n???state LIMP, gait standing (ta  (? = help)
+  16.0  err ???o????????n??????b???r??n???state unknown
+  16.0  unknown command: IMU orientation NOT calibrated  (? = help)
+  16.0  err imu unknown
+  16.0  unknown command: LOCKED, Bluetooth advertising, battery 0.00 V  (? = help)
+  16.0  err locked, unknown
+  16.1  unknown command: unknown command: ???o????????n??????B???r??n???state LIMP,  (? = help)
+  16.1  err unknown unknown
+  16.1  unknown command: err ???o????????n??????b???r??n???state unknown  (? = help)
+  16.1  err err unknown
+  16.1  unknown command: unknown command: IMU orientation NOT calibrated  (? = help)  (? = help)
+  16.1  err unknown unknown
+  16.1  unknown command: err imu unknown  (? = help)
+  16.1  err err unknown
+  16.1  unknown command: unknown command: LOCKED, Bluetooth advertising, battery 0.00  (? = help)
+  16.1  err unknown unknown
+  16.1  unknown command: err locked, unknown  (? = help)
+  16.1  err err unknown
+  16.1  unknown command: unknown command: unknown command: ???o????????n??????B???r?  (? = help)
+  16.1  err unknown unknown
+  16.1  unknown command: err unknown unknown  (? = help)
+  16.1  err err unknown
+  16.1  unknown command: unknown command: err ???o????????n??????b???r??n???state un  (? = help)
+  16.1  err unknown unknown
+  16.1  unknown command: err err unknown  (? = help)
+  16.1  err err unknown
+  16.1  unknown command: unknown command: unknown cond: IMU orientation Nnown unknown  (? = help)
+  16.1  err unknown unknown
+  16.1  unknown command: unknown command: err imu unknown  (? = help)  (? = help)
+  16.1  err unknown unknown
+  16.1  unknown command: err err unknown  (? = help)
+  16.2  err err unknown
+  16.2  unknown command: unknown commaOCKED, Bluetooth adve unknown  (? = help)
+  16.2  err unknown unknown
+  16.2  unknown command: unknown command: err locked, unknown  (? = help)  (? = help)
+  16.2  err unknown unknown
+  16.2  unknown command: err err unknown  (? = help)
+  16.2  err err unknown
+  16.2  unknown command: unnknown command: ?nown unknown  (? = help)
+  16.2  err unnknown unknown
+  16.2  unknown command: unknown command: err unknown unknown  (? = help)d: err ???o?  (? = help)
+  16.2  err unknown unknown
+  16.2  unknown command: unknown command: unknown command: err imu unknonknown comman  (? = help)
+  16.2  err unknown unknown
+  16.2  unknown command: err unknown unknown  (? = help)
+  16.2  err err unknown
+  16.2  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  16.2  err unknown unknown
+  16.2  unknown command: err err unk?wn unknown  (? = help)  (? = help)
+  16.2  err err unknown
+  16.2  unknown command: err unnknown unknown  (? = help)
+  16.2  err err unknown
+  16.2  unknown command: unknown command: unknown command: err unknown unknown  (? =  (? = help)
+  16.2  err unknown unknown
+  16.2  unknown command: err u???????command: err imu unknonknown comman  (? = help)  (? = help)
+  16.2  err err unknown
+  16.2  unknown command: err unknown unknown  (? = help)
+  16.3  err err unknown
+  16.3  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  16.3  err unknown unknown
+  16.3  unknown command: err erv unkn?HB???  (? = help)  (? = help)
+  16.3  err err unknown
+  16.3  unknown command: err unknown unknown  (? = help)
+  16.3  err err unknown
+  16.3  unknown command: unknown command: err err unk?wn unknown  (? = help)  (? = he  (? = help)
+  16.3  err unknown unknown
+  16.3  unknown command: err err unknown  (? = help)
+  16.3  err err unknown
+  16.3  unknown command: u?:???????????????command: unknown command: unknown command:  (? = help)
+  16.3  err u?:???????????????command: unknown
+  16.3  unknown command: err unknown unknown  (? = help)
+  16.3  err err unknown
+  16.3  unknown command: H??err unknown  (? = help)
+  16.3  err h??err unknown
+  16.3  unknown command: unknown command: err unknown unknown r unknown  (? = help)
+  16.3  err unknown unknown
+  16.3  unknown command: unknown command: unknown comman??????? err erv unkn?HB???  (  (? = help)
+  16.3  err unknown unknown
+  16.3  unknown command: unknown command: err unknown unknown  (? = ???B???  (? = h  (? = help)
+  16.3  err unknown unknown
+  16.3  unknown command: err unknown unknown  (? = help)
+  16.3  err err unknown
+  16.3  unknown command: unknown command: err err u?B???  (? = help)
+  16.4  err unknown unknown
+  16.4  unknown command: err u?:????????????command: unknown  (? = help)
+  16.4  err err unknown
+  16.4  unknown command: unknown command: err unknown unknown  (? = hel?unknown cmma  (? = help)
+  16.4  err unknown unknown
+  16.4  unknown command: err unknown unknown  (? = help)
+  16.4  err err unknown
+  16.4  unknown command: unkn??????????n u??? err u?>???????known  (? = hel? unkn?wn  (? = help)
+  16.4  err unkn??????????n unknown
+  17.0 >> r
+  17.6  reset: holding the standing pose, LOCKED. Stand the robot up, then u (unlock)
+  17.6  ok r
+  17.7  unknown command: unk?ow???>???????ono?om???????n unknoreset: holding the stan  (? = help)
+  17.7  err unk?ow???>???????ono?om???????n unknown
+  17.7  unknown command: ok r  (? = help)
+  17.7  err ok unknown
+  17.7  unknown command: unknown command: unk?ow???>???????ono?om???????n unknoreset:  (? = help)
+  17.7  err unknown unknown
+  17.7  unknown command: err unk?ow???>???????ono?om???????n unknown  (? = help)
+  17.7  err err unknown
+  17.7  unknown command: unknown command: ok r  (? = help)  (? = help)
+  17.7  err unknown unknown
+  17.7  unknown command: err ok unknown  (? = help)
+  17.7  err err unknown
+  17.7  unknown command: unknown command: unknown command: unk?ow???>???????ono?om???  (? = help)
+  17.7  err unknown unknown
+  17.7  unknown command: err unknown unknown  (? = help)
+  17.7  err err unknown
+  17.7  unknown command: unknown command: err unk?ow???>???????ono?om???????n unknown  (? = help)
+  17.7  err unknown unknown
+  17.7  unknown command: err err unknown  (? = help)
+  17.7  err err unknown
+  17.7  unknown command: unknown command: unknown command: ok r  (? = help)  (? = hel  (? = help)
+  17.7  err unknown unknown
+  17.7  unknown command: err unknown unknown  (? = help)
+  17.7  err err unknown
+  17.7  unknown command: unknown command: err ok unknown  (? = help)  (? = help)
+  17.7  err unknown unknown
+  17.7  unknown command: err err unknown  (? = help)
+  17.7  err err unknown
+  17.7  unknown command: unknown command: unknown command: unknown command: unk?ow???  (? = help)
+  17.7  err unknown unknown
+  17.7  unknown command: err unknown unknown  (? = help)
+  17.7  err err unknown
+  17.8  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  17.8  err unknown unknown
+  17.8  unknown command: err err und: err unk?ow???>????nown unknown  (? = help)
+  17.8  err err unknown
+  17.8  unknown command: unknown command: err err unknownknown command: u = help)  (? = help)
+  17.8  err unknown unknown
+  17.8  unknown command: err unknown unknown  (? = help)
+  17.8  err err unknown
+  17.8  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  17.8  err unknown unknown
+  17.8  unknown command: err err und: unknown command: enown unknown  (? = help)
+  17.8  err err unknown
+  17.8  unknown command: unknown command: err err unknown  (?n command: unknown comma  (? = help)
+  17.8  err unknown unknown
+  17.8  unknown command: err err unwn unknown  (? = helpmmand: err err und: err unk?o  (? = help)
+  17.8  err err unknown
+  17.8  unknown command: err err unknown  (? = help)
+  17.8  err err unknown
+  17.8  unknown command: unknown command: unknown command: err unknown unknown  (? =  (? = help)
+  17.8  err unknown unknown
+  17.8  unknown command: err unknown unknown  (? = help)
+  17.8  err err unknown
+  17.8  unknown command: unknown command: err err und: unknown command: enown unknown  (? = help)
+  17.8  err unknown unknown
+  17.8  unknown command: err err unknown  (? = help)
+  17.9  err err unknown
+  17.9  unknown command: unknown command: unknown command: err err unknown  (?n comma  (? = help)
+  17.9  err unknown unknown
+  17.9  unknown command: err unknown unknown  (? = help)
+  17.9  err err unknown
+  17.9  unknown command: unknown command: err err }nwn unknown  (? = helpmmanr err un  (? = help)
+  17.9  err unknown unknown
+  17.9  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  17.9  err unknown unknown
+  17.9  unknown command: err err unknounknown command: nown unknown  (? = help)
+  17.9  err err unknown
+  17.9  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  17.9  err unknown unknown
+  17.9  unknown command: err err unknown  (? = help)
+  17.9  err err unknown
+  17.9  unknown command: unknown cod: err err und: unkn?nown unknown  (? = help)
+  17.9  err unknown unknown
+  17.9  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  17.9  err unknown unknown
+  17.9  unknown command: err errnknown command: ????  (? = help)
+  17.9  err err unknown
+  17.9  unknown command: err unknown unknown  (? = help)
+  17.9  err err unknown
+  17.9  unknown command: unkr unknown unknown  (? = help)  (? = help)
+  17.9  err unkr unknown
+  17.9  unknown command: err err unkno}nwn unknown  (? = ??nown  (? = help)
+  18.0  err err unknown
+  18.0  unknown command: unknown command: unknownd: err err unknon  (? = help)
+  18.0  err unknown unknown
+  18.0  unknown command: unknown command: err err unknounknown c???command: unknown c  (? = help)
+  18.0  err unknown unknown
+  18.0  unknown command: unknown command: err err un??und: unkn?nown unkn unknown unk  (? = help)
+  18.0  err unknown unknown
+  18.0  unknown command: unknown command:(? = ?????  (? = help)  (? = help)
+  18.0  err unknown unknown
+  18.0  unknown command: err err unknown  (? = help)
+  18.0  err err unknown
+  18.0  unknown command: unknown command: err unknown unknown  (? =own command: un???  (? = help)
+  18.0  err unknown unknown
+  18.0 >> zz
+  18.0  unknown command: err err unknown  (? = help)
+  18.0  err err unknown
+  18.0  unknown command: unknown command: unknown command: unknown?mmand: err err unk  (? = help)
+  18.0  err unknown unknown
+  18.0  unknown command: err unknown unknowommand: unknown co??nknown command: unknow  (? = help)
+  18.0  err err unknown
+  18.0  unknown command: erv unknown unknown  (? = help)
+  18.0  err erv unknown
+  18.0  unknown command: unknown comman???unknown  (? =own command: un???  (? = help)  (? = help)
+  18.0  err unknown unknown
+  18.0  unknown command: err unknown unknown  (? = help)
+  18.0  err err unknown
+  18.1  unknown command: zz  (? = help)
+  18.1  err zz unknown
+  18.1  unknown command: unknown command: err err ???*??err unk  hmma???????k???????  (? = help)
+  18.1  err unknown unknown
+  18.1  unknown command: unknow? co???.???????  (? = help)
+  18.1  err unknow? unknown
+  18.1  unknown command: unkn??  (? = help)
+  18.1  err unkn?? unknown
+  19.1 >> t
+  19.1  ms,state,gait,tau,speed,pitch_deg,pitchrate_dps,roll_deg,qLh,qLk,qRh,qRk,duLh,duLk,duRh,duRk
+  19.1  20999,HOLD,standing,0.000,0.00,7.26,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.1  unknown command: ?nkno?n co????????????unknow? ?nknow??????ms,state,gait,tau  (? = help)
+  19.1  err ?nkno?n unknown
+  19.1  unknown command: 20999,HOLD,standing,0.000,0.00,7.26,-0.0,-0.28,14.5,0.0,-4.6  (? = help)
+  19.1  err 20999,hold,standing,0.000,0.00,7.26,-0.0,-0.28,14.5,0.0,-4.6 unknown
+  19.1  unknown command: unknown command: ?nkno?n co????????????unknow? ?nknow??????  (? = help)
+  19.1  err unknown unknown
+  19.1  unknown command: err ?nkno?n unknown  (? = help)
+  19.1  err err unknown
+  19.1  unknown command: unknown command: 20999,HOLD,standing,0.000,0.00,7.26,-0.0,-0  (? = help)
+  19.1  err unknown unknown
+  19.1  unknown command: err 20999,hold,standing,0.000,0.00,7.26,-0.0,-0.28,14.5,0.0,  (? = help)
+  19.1  err err unknown
+  19.1  unknown command: unknown command: unknown command: ?nkno?n co????????????unk  (? = help)
+  19.1  err unknown unknown
+  19.1  unknown command: err unknown unknown  (? = help)
+  19.1  err err unknown
+  19.1  unknown command: unknown command: err ?nkno?n unknown  (? = help)  (? = help)
+  19.1  err unknown unknown
+  19.1  unknown command: err err unknown  (? = help)
+  19.1  err err unknown
+  19.1  unknown command: unknown command: unknown command: 20999,HOLD,standing,0.000,  (? = help)
+  19.1  err unknown unknown
+  19.2  unknown command: err unknown unknown  (? = help)
+  19.2  err err unknown
+  19.2  unknown command: unknown command: err 20999,hold,standing,0.000,0.00,7.26,-0.  (? = help)
+  19.2  err unknown unknown
+  19.2  unknown command: err err unknown  (? = help)
+  19.2  err err unknown
+  19.2  unknown command: unknown command: un command: unknowlp)  (? = help)
+  19.2  err unknown unknown
+  19.2  unknown command: err unknown unknown  (? = help)
+  19.2  err err unknown
+  19.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  19.2  err unknown unknown
+  19.2  unknown command: err err unknownknown command: err ?nnown unknown  (? = help)
+  19.2  err err unknown
+  19.2  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  19.2  err unknown unknown
+  19.2  unknown command: err err unknown  (? = help)
+  19.2  err err unknown
+  19.2  unknown command: unknown commannknown command: 2nown unknown  (? = help)
+  19.2  err unknown unknown
+  19.2  unknown command: unknown command: err unknoommand: unknown comma.  (? = help)  (? = help)
+  19.2  err unknown unknown
+  19.2  unknown command: err unknown unknown  (? = help)
+  19.2  err err unknown
+  19.2  unknown command: unknown commannknown command: unknown command: un command: u  (? = help)
+  19.2  err unknown unknown
+  19.2  unknown command: errr unknown unknown  (? = help)
+  19.3  err errr unknown
+  19.3  unknown command: unknown command: err err unknownknown comman  (? = help)
+  19.3  err unknown unknown
+  19.3  unknown command: unknown command: unknown command: err err unknown  (? = help  (? = help)
+  19.3  err unknown unknown
+  19.3  unknown command: err unknown unknown  (? = help)
+  19.3  err err unknown
+  19.3  unknown command: unknown command: unknown c?????unknoommand: unknown nknown  (? = help)
+  19.3  err unknown unknown
+  19.3  unknown command: unknown command: err unknown unknown own comma?????command:  (? = help)
+  19.3  err unknown unknown
+  19.3  unknown command: err unknown unknown  (? = help)
+  19.3  err err unknown
+  19.3  unknown command: unknown command: errr unknown unknown  (? = help)  (? = help)
+  19.3  err unknown unknown
+  19.3  unknown command: err errr unknown  (? = help)
+  19.3  err err unknown
+  19.3  unknown command: unknown command: unknown command: errnknown unknown  (? = help)
+  19.3  err unknown unknown
+  19.3  unknown command: unknown command: unknown command: unknown command: err err u  (? = help)
+  19.3  err unknown unknown
+  19.3  unknown command: err unknown unknown  (? = help)
+  19.3  err err unknown
+  19.3  unknown command: wn command: unknown c: unknown c?????unknoommand: unknown nk  (? = help)
+  19.3  err wn unknown
+  19.4  unknown command: unknown command: err unknown unknown  (? = heand: unknown co  (? = help)
+  19.4  err unknown unknown
+  19.4  unknown command: err err unknown  (? = help)
+  19.4  err err unknown
+  19.4  unknown command: unknown command: unknown command: unknown command: errnknown  (? = help)
+  19.4  err unknown unknown
+  19.4  unknown command: err unknown unknown  (? = help)
+  19.4  err err unknown
+  19.4  unknown command: unknown command: err unknown }nknown ?n c?????unknoommand: u  (? = help)
+  19.4  err unknown unknown
+  19.4  unknown command: err wn unknown  (? = help)
+  19.4  err err unknown
+  19.4  unknown command: unknown command: unknown command: err unknown unknown??r unk  (? = help)
+  19.4  err unknown unknown
+  19.4  unknown command: err err unknown  (? = help)
+  19.4  err err unknown
+  19.4  unknown command: unknown command: unknown command: }nknown command: unknown c  (? = help)
+  19.4  err unknown unknown
+  19.4  unknown command: err err unknown  (? = help)
+  19.4  err err unknown
+  19.4  unknown command: unknown command: unknown command: err unknown }nknown ?n c??  (? = help)
+  19.4  err unknown unknown
+  19.4  21377,HOLD,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.5  21432,HOLD,standing,0.000,0.00,7.26,0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.5  unknown command: ????????commc~d: }????????? ???c?mman?> ?rr ??un{?ow? un{?  (? = help)
+  19.5  err ????????commc~d: unknown
+  19.5  21482,HOLD,standing,0.000,0.00,7.26,0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.6  unknown command: unknown c?mm?n?????????commc~d: }??????????????g,0.000,r??  (? = help)
+  19.6  err unknown unknown
+  19.6  21532,HOLD,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.6  unknown command: unknown com[,: unknown c?mm?n?????????commc~d:???n?????????  (? = help)
+  19.6  err unknown unknown
+  19.6  21582,HOLD,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.7  unknown command: unknown command: unknown com[,: unknown c?mm?n?????????n???  (? = help)
+  19.7  err unknown unknown
+  19.7  21632,HOLD,standing,0.000,0.00,7.26,-0.1,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.7  unknown command: unknown command: unknown command: unknown com[,: u?mm???????  (? = help)
+  19.7  err unknown unknown
+  19.8  21687,HOLD,standing,0.000,0.00,7.26,0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.8  unknown command: unknown command: unknown command: unknown command: unknown c  (? = help)
+  19.8  err unknown unknown
+  19.8  unknown command: unknown ???????????command????????? unknown c  (? = help)  (? = help)
+  19.8  err unknown unknown
+  19.8  unknown command: err unknown unknown  (? = help)
+  19.8  err err unknown
+  19.8  unknown command: unknown command: unknown ???????????command????????? unknown  (? = help)
+  19.8  err unknown unknown
+  19.8  unknown command: ??err wnknown`unknown  (? = help)  (? = help)
+  19.8  err ??err unknown
+  19.8  unknown command: err err unknown  (? = help)
+  19.8  err err unknown
+  19.8  unknown command: unknown command: unknown command: unknown ???????????command  (? = help)
+  19.8  err unknown unknown
+  19.8  21737,HOLD,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.8  unknown command: err unkn?????.????  (? = help)  (? = help)
+  19.8  err err unknown
+  19.8  unknown command: err ??err unknown  (? = help)
+  19.8  err err unknown
+  19.8  unknown command: unknown command: err err unknown  (? = help)  (? = help)
+  19.8  err unknown unknown
+  19.8  unknown command: err err unknown  (? = help)
+  19.8  err err unknown
+  19.8  unknown command: unknown command: unknown comma????????unknown  (? = help)
+  19.8  err unknown unknown
+  19.8  unknown command: 21737,HOLD,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,-4.6  (? = help)
+  19.8  err 21737,hold,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,-4.6 unknown
+  19.9  unknown command: unknown command: er????? err ??err unknown  (? = help)  (? = help)
+  19.9  err unknown unknown
+  19.9  unknown command: err err unknown  (? = help)
+  19.9  err err unknown
+  19.9  unknown command: unknown command: unknown command: err err unknown  (? = help  (? = help)
+  19.9  err unknown unknown
+  19.9  unknown command: unknon command: unknown command: unknown comma????????unkno  (? = help)
+  19.9  err unknon unknown
+  19.9  unknown command: err unknown unknown?help)  (? = help)
+  19.9  err err unknown
+  19.9  unknown command: err 21737,hold,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,  (? = help)
+  19.9  err err unknown
+  19.9  unknown command: unknown command: unk????d: err err unkn??B??B???  (? = help)
+  19.9  err unknown unknown
+  19.9  unknown command: err err unknown  (? = help)
+  19.9  err err unknown
+  19.9  21858,HOLD,standing,0.000,0.00,7.26,-0.1,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  19.9  unknown command: unknown command: unknown command: unkno????c?mmd: ??????[???  (? = help)
+  19.9  err unknown unknown
+  20.0  21908,HOLD,standing,0.000,0.00,7.26,0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.0  21963,HOLD,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.0  unknown command: 618?D,standing?.0,?4?????[???  (? = xel????????0.000??b?r?bj  (? = help)
+  20.0  err 618?d,standing?.0,?4?????[??? unknown
+  20.1  22013,HOLD,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.1  22063,HOLD,standing,0.000,0.00,7.26,0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.1  unknown command: unknown co[?? 618?D,standing?.0,?4?????[???  (? = xel???????  (? = help)
+  20.1  err unknown unknown
+  20.2  22113,HOLD,standing,0.000,0.00,7.26,0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.2  unknown command: unknown command: unknown co[?? 618?D,standing?.0,?4?????[???  (? = help)
+  20.2  err unknown unknown
+  20.2  unknown command: unknown command: unknown command: unknown co[?? 618?D,standi  (? = help)
+  20.2  err unknown unknown
+  20.2  unknown command: er?, unkno?n comm-??command: unknown co[?? 618?D,standi  (?  (? = help)
+  20.2  err er?, unknown
+  20.2  unknown command: err unknown unknown  (? = help)
+  20.2  err err unknown
+  20.2  unknown command: unknown command: er?, unkno?n comm-??command: unknown c?di  (? = help)
+  20.2  err unknown unknown
+  20.2  unknown command: err err unknown  (? = help)
+  20.2  err err unknown
+  20.2  22164,HOLD,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.2  unknown command: unknown command: unknown command: er?, unkno?n comm-??comman  (? = help)
+  20.2  err unknown unknown
+  20.2  unknown command: err err unknown  (? = help)
+  20.2  err err unknown
+  20.3  unknown command: 22164,HOLD,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,-4.6  (? = help)
+  20.3  err 22164,hold,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,-4.6 unknown
+  20.3  unknown command: err unknown unknown  (? = help)
+  20.3  err err unknown
+  20.3  unknown command: unknown command: err err unknown  (? = helpJH??err unknown  (? = help)
+  20.3  err unknown unknown
+  20.3  unknown command: unknown comm???22164,hold,standing,0.000,0.00,7.26,m0.0,-0.2  (? = help)
+  20.3  err unknown unknown
+  20.3  22217,HOLD,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.3  unknown command: unknown command: err unknown un?????B??????????)!%?err unkn  (? = help)
+  20.3  err unknown unknown
+  20.3  unknown command: err unknown unknown  (? = help)
+  20.3  err err unknown
+  20.3  unknown command: unknown command: unknown comm???22164,hold,???????b?r??b?r??  (? = help)
+  20.3  err unknown unknown
+  20.3  unknown command: unknown commandz unk??n co?m|????0???p??????err unknwn  (? = help)
+  20.3  err unknown unknown
+  20.3  22271,HOLD,standing,0.000,0.00,7.26,0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.3  unknown command: u?[[xr&??b?????? (? = ?elp)  (? = help)
+  20.3  err u?[[xr&??b?????? unknown
+  20.4  22321,HOLD,standing,0.000,0.00,7.26,0.1,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.4  22371,HOLD,standing,0.000,0.00,7.26,-0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.5  22421,HOLD,standing,0.000,0.00,7.26,0.0,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.5  unknown command: ?rr?g,p.000,0.00,?&????F?= ???`?? u????wn?22321?=????????0  (? = help)
+  20.5  err ?rr?g,p.000,0.00,?&????f?= unknown
+  20.5  unknown command: ??.0?0???21?=????????0  (? = help)  (? = help)
+  20.5  err ??.0?0???21?=????????0 unknown
+  20.5  unknown command: err ?rr?g,p.000,0.00,?&????f?= unknown  (? = help)
+  20.5  err err unknown
+  20.5  unknown command: unknown command: ??.0?0???21?=????????0  (? = h?l?B??B??  (? = help)
+  20.5  err unknown unknown
+  20.5  unknown command: e??????? err ?rr?g,p.000,0.00,?&????f???????? (? = help)  (? = help)
+  20.5  err e??????? unknown
+  20.5  unknown command: err err unknown  (? = help)
+  20.5  err err unknown
+  20.5  22471,HOLD,standing,0.000,0.00,7.26,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.5  unknown command: unknown command: unknown command: ??.0?0????????????0  (? =  (? = help)
+  20.5  err unknown unknown
+  20.5  unknown command: err e??????? unknown  (? = help)
+  20.5  err err unknown
+  20.6  unknown command: unknown command: e??b?r??b????bj?r?bj?r??b??r?b?r?bj?r?b?r?0  (? = help)
+  20.6  err unknown unknown
+  20.6  unknown command: unknown command: unknown command: unknown com}and: ?0???????  (? = help)
+  20.6  err unknown unknown
+  20.6  unknown command: err err unknown  (? = help)
+  20.6  err err unknown
+  20.6  22525,HOLD,standing,0.000,0.00,7.26,-0.1,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.6  unknown command: unknown command: unknown command: ?>,0.00,7>v6,-0.p,-?b??r?b  (? = help)
+  20.6  err unknown unknown
+  20.6  unknown command: err unknow? unk?o?  (? = help)
+  20.6  err err unknown
+  20.6  unknown command: u???~ c?[d: er??????bn?r??  (? = help)
+  20.6  err u???~ unknown
+  20.6  unknown command: unknownand: ?>,0.00,7>v??err ?nknown  (? = help)
+  20.6  err unknownand: unknown
+  20.6  unknown command: 0.0B??B???  (? = help)
+  20.6  err 0.0b??b??? unknown
+  20.6  22578,HOLD,standing,0.000,0.00,7.26,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.7  22628,HOLD,standing,0.000,0.00,7.26,-0.1,-0.29,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.8  22683,HOLD,standing,0.000,0.00,7.26,-0.1,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.8  unknown command: ???.?v?f??b??? ?ta?????????????0.000,0.00,7.26,-0.1,-0.28,  (? = help)
+  20.8  err ???.?v?f??b??? unknown
+  20.8  unknown command: unknown command: ???.?v?f??b??? ?ta????????0????????  (? = help)
+  20.8  err unknown unknown
+  20.8  unknown command: ?unknown command: unknown command: ???.?v?f??b??? ?ta?????  (? = help)
+  20.8  err ?unknown unknown
+  20.8  unknown command: ????????????command: unknown command: ???.?v?f?? ?????  (?  (? = help)
+  20.8  err ????????????command: unknown
+  20.8  unknown command: err ?unknown unknown  (? = help)
+  20.8  err err unknown
+  20.8  22734,HOLD,standing,0.000,0.00,7.26,0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.8  unknown command: unknown command: ?????????n?????? ?n???????? unknown  (? = help)
+  20.8  err unknown unknown
+  20.8  unknown command: unknown command: err ?unknown unknown  ??B???  (? = help)
+  20.8  err unknown unknown
+  20.8  unknown command: err err unknown  (? = help)
+  20.8  err err unknown
+  20.8  unknown command: 22734,HOLD,standing,0.000,?R?k?????????? ?????????n?????? ?  (? = help)
+  20.8  err 22734,hold,standing,0.000,?r?k?????????? unknown
+  20.8  unknown command: err unknown unknown  (? = help)
+  20.8  err err unknown
+  20.8  unknown command: unknown command: unkn???H??????? (? = help)  (? = help)
+  20.8  err unknown unknown
+  20.8  unknown command: err err unknown  (? = help)
+  20.8  err err unknown
+  20.9  22790,HOLD,standing,0.000,0.00,7.26,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  20.9  unknown command: unknown command~ 22734,HOLD,standing,0.000,?R???????????????  (? = help)
+  20.9  err unknown unknown
+  20.9  unknown command: unkno?n go?????j????unkn?sta~?in?,0.000???b?0.0?00<0.??????  (? = help)
+  20.9  err unkno?n unknown
+  20.9  22842,HOLD,standing,0.000,0.00,7.26,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  21.0  22892,HOLD,standing,0.000,0.00,7.26,-0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  21.0  22942,HOLD,standing,0.000,0.00,7.26,0.0,-0.28,14.5,0.0,-4.6,0.0,0.00,0.00,-0.00,-0.00
+  21.0 >> t
+  22.1 >> i
+  22.1  state HOLD, gait standing (tau 0.000 s, speed 0.00), walk request 0, pitch 7.3 deg, roll -0.3 deg, balance  0%, overruns 25, max loop 7687 us
+  22.1  IMU orientation NOT calibrated
+  22.1  LOCKED, Bluetooth advertising, battery 0.02 V
+  22.1  unknown command: k???n go?????n?????????0.000,22892,??standing,0.000,0.p??22  (? = help)
+  22.1  err k???n unknown
+  22.1  unknown command: IMU orientation NOT calibrated  (? = help)
+  22.1  err imu unknown
+  22.1  unknown command: LOCKED, Bluetooth advertising, battery 0.02 V  (? = help)
+  22.1  err locked, unknown
+  22.1  unknown command: unknown command: k???n go?????n?????????0.000,22892,??stand  (? = help)
+  22.1  err unknown unknown
+  22.1  unknown command: err k???n unknown  (? = help)
+  22.1  err err unknown
+  22.1  unknown command: unknown command: IMU orientation NOT calibrated  (? = help)  (? = help)
+  22.1  err unknown unknown
+  22.1  unknown command: err imu unknown  (? = help)
+  22.1  err err unknown
+  22.1  unknown command: unknown command: LOCKED, Bluetooth advertising, battery 0.02  (? = help)
+  22.1  err unknown unknown
+  22.1  unknown command: err locked, unknown  (? = help)
+  22.1  err err unknown
+  22.1  unknown command: unknown command: unknown command: k???n go?????n?????????0.  (? = help)
+  22.1  err unknown unknown
+  22.2  unknown command: err unknown unknown  (? = help)
+  22.2  err err unknown
+  22.2  unknown command: unknown command: err k???n unknown  (? = help)  (? = help)
+  22.2  err unknown unknown
+  22.2  unknown command: err err unknown  (? = help)
+  22.2  err err unknown
+  22.2  unknown command: unknown command: unknown command: IMU orientation NOT calibr  (? = help)
+  22.2  err unknown unknown
+  22.2  unknown command: unknown command: err imu unknown  (? = help)  (? = help)
+  22.2  err unknown unknown
+  22.2  unknown command: err err unknown  (? = help)
+  22.2  err err unknown
+  22.2  unknown command: unknown commanOCKED, Bluetooth adve unknown  (? = help)
+  22.2  err unknown unknown
+  22.2  unknown command: unknown command: err locked, unknown  own command: unknhelp)  (? = help)
+  22.2  err unknown unknown
+  22.2  unknown command: err unknown unknown  (? = help)
+  22.2  err err unknown
+  22.2  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  22.2  err unknown unknown
+  22.2  unknown command: err err unknowunknown command: err k???n unknown  (? = help)  (? = help)
+  22.2  err err unknown
+  22.2  unknown command: unknown command: unknown command: err imu unknown  (? = help  (? = help)
+  22.2  err unknown unknown
+  22.2  unknown command: err unknown unknown  (? = help)
+  22.2  err err unknown
+  22.3  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  22.3  err unknown unknown
+  22.3  unknown command: err err unknown  (? = help)
+  22.3  err err unknown
+  22.3  unknown command: unknown command: unknown command: err unknown unknown  (? =  (? = help)
+  22.3  err unknown unknown
+  22.3  unknown command: err unknown unknown  (? = help)
+  22.3  err err unknown
+  22.3  unknown command: unknown command: err err unknowunknown command: err k???n un  (? = help)
+  22.3  err unknown unknown
+  22.3  unknown command: err err unknown  (? = help)
+  22.3  err err unknown
+  22.3  unknown command: unknown command: unknown command: unknown comma?  (? = help)
+  22.3  err unknown unknown
+  22.3  unknown command: err unknown u~known  (? = help)
+  22.3  err err unknown
+  22.3  unknown command: unknown command: err unknown unknown  (? = help)  (? = help)
+  22.3  err unknown unknown
+  22.3  unknown command: err enknown command: err uknown un??-?? (? = help)  (? = help)
+  22.3  err err unknown
+  22.3  unknown command: err err unknown  (? = help)
+  22.3  err err unknown
+  22.3  unknown command: unknown command: unknown command: unknown command: err unkno  (? = help)
+  22.3  err unknown unknown
+  22.3  unknown command: unknown ??*??unknown  (? = help)
+  22.3  err unknown unknown
+  22.3  unknown command: unknown commanknown command: err erlp)  (? = help)
+  22.4  err unknown unknown
+  22.4  unknown command: err unknown unknown  (? = help)
+  22.4  err err unknown
+  22.4  unknown command: unknown command: ???command: unknown command: unknown comman  (? = help)
+  22.4  err unknown unknown
+  22.4  unknown command: err unknown unknown  (? = help)
+  22.4  err err unknown
+  22.4  unknown command: unknown commaerr enknown command: e??? (? = help)  (? = help)
+  22.4  err unknown unknown
+  22.4  unknown command: err err unknown  (? = help)
+  22.4  err err unknown
+  22.4  unknown command: unknownnknown command: unknoelp)  (? = help)
+  22.4  err unknownnknown unknown
+  22.4  unknown command: ?*??unknown unknown  (? = help)
+  22.4  err ?*??unknown unknown
+  22.4  unknown command: unknown command: unknown commanknown command: err erlp)  (?  (? = help)
+  22.4  err unknown unknown
+  22.4  unknown command: err unknown unknown  (? = help)
+  22.4  err err unknown
+  22.4  unknown command: unknown`???????command: ???command: unknown command: unknown  (? = help)
+  22.4  err unknown`???????command: unknown
+  22.4  unknown command: err unknown unknown  (? = help)
+  22.4  err err unknown
+  22.4  unknown command: unknown command: e?*??????command: e??? (? = help)  (? = hel  (? = help)
+  22.4  err unknown unknown
+  22.4  unknown command: err unknown unknown  (? = help)
+  22.5  err err unknown
+  22.5  unknown command: unknown command: err err unknown  (? = ??????????????unkn??  (? = help)
+  22.5  err unknown unknown
+  22.5  unknown command: unknown command: ?*??unknown unknown  (? = help)  (? = help)
+  22.5  err unknown unknown
+  22.5  unknown command: err ?*??unknown unknow????unknown  (? = help)
+  22.5  err err unknown
+  22.5  unknown command: unkn???????? err unknown unknown  (? = help)  (? = help)
+  22.5  err unkn???????? unknown
+  22.5  unknown command: err err unknown  (? = help)
+  22.5  err err unknown
+  22.5  unknown command: unknown ??nd???R?k????k???com?,?}nknown un?no?? k???  (? = help)
+  22.5  err unknown unknown

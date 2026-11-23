@@ -1,0 +1,38 @@
+Team ABC biped - 3D physics tip-over check (2026-11-18 16:58)
+Gait: results_bg_d80_t8 (step 50 mm, single-support roll +-8 mm, tab covers +-21 mm)
+
+Part              mass g  vol cm3   COM in assembly frame [mm]
+chassis rev E       53.8    68.97   (688.0, 894.7, 1303.5)
+hip servo L         13.0     7.52   (727.5, 910.6, 1298.1)
+hip servo R         13.0     7.52   (648.2, 910.6, 1298.1)
+Motor Carrier       35.0    23.55   (686.0, 891.8, 1302.9)
+Nano 33 IoT          5.0     2.50   (689.0, 903.1, 1303.2)
+18650 + holder      48.0    20.10   (687.9, 831.0, 1303.2)
+thigh L             13.0    14.63   (745.9, 873.8, 1301.8)
+knee servo L        13.0     5.64   (749.2, 902.6, 1300.5)
+thigh R             13.0    14.63   (629.8, 873.8, 1301.8)
+knee servo R        13.0     5.64   (626.5, 902.6, 1300.5)
+shin/foot L         22.5    45.95   (726.0, 778.4, 1299.7)
+shin/foot R         22.5    45.95   (649.8, 778.4, 1299.7)
+regulator etc.      31.5            (687.9, 893.0, 1303.2)
+drop bracket v4     12.3            v4 (100% infill, 11.86 cm3), struts 31 mm, battery centre 80 mm below the hip; + 4 M3 screws/nuts 4.8 g
+Pendulum strength (mass x depth below hip): torso 6.8 g m, both legs 7.1 g m (straight)
+Body masses [g]: torso 216.4, thighs 26.0, shins 22.5; total 313.4 g
+Foot L: centre line 43.2 mm from the midline, tab tip 19.4 mm past the midline
+Foot L: 906 contact points (845 on the rocker arc), sole radius 150.0 mm (STL facets deviate 0.09 mm rms), centre -0.0 mm above / -1.9 mm ahead of the hip
+Foot R: centre line 43.6 mm from the midline, tab tip 19.1 mm past the midline
+Foot R: 927 contact points (849 on the rocker arc), sole radius 150.0 mm (STL facets deviate 0.09 mm rms), centre -0.0 mm above / -1.9 mm ahead of the hip
+
+Torso tilt needed for static balance (legs at their planned angles to the floor): -21.5 to 12.7 deg (double support -8.2 to 5.3 deg)
+
+LQR (gain-scheduled over 64 gait phases): closed-loop slowest pole 4.52 1/s (open loop fastest unstable 0.44 1/s); |K| range 0.71..1.51
+
+Start/stop on command (ctrl 200 Hz, servo refresh 50 Hz, resolution 0.1 deg, stand phase 0.00 of double support, decel 0.40 s of gait, ramp 1.0 s)
+  commands: [0 0;2 1;10 0;16 1;23 0]
+  FELL at t = 5.85 s (torso past 80 deg). Max torso tilt: sideways 78.7 deg, fore-aft 71.8 deg. Walked 74 mm, heading drift 126.6 deg, foot slip 69.0 mm.
+  Servo torque the motion needed: hip 1.103 N m, knee 0.638 N m peak (allowable 0.120).
+  Battery-to-leg clearance: Inf mm (negative = the legs hit the battery).
+  Side clearance (3 mm grid): leg to leg -35.9 mm, leg to battery 20.5 mm (negative = they overlap; the sim does not stop them).
+  (sim 6 s in 210 s)
+  standing  0.00- 2.00 s: moved     0 mm, pitch   2.3..  2.6 deg, roll  -0.0..  0.0 deg
+  walking   2.00- 5.85 s: moved   199 mm, pitch  -7.8.. 71.8 deg, roll -12.9.. 78.7 deg

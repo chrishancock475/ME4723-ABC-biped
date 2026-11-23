@@ -1,0 +1,12 @@
+W = 2.91 N, sideways moment W*e = 144 N mm, knee torque walk 51 / brisk 63 / stall x1.5 514 N mm
+
+Shin bar: 11.5 mm sideways x 6.0 mm fore-aft (69 mm2; CN's bar 5.4 x 10.2-15.2 = 55-82 mm2)
+  sideways tilt 1.35 deg (+ thigh 0.10 = 1.45, limit 1.5) | FoS footfall 13.7, stall 4.0, fall 4.3
+
+Sole plate: 5.0 mm thick (footfall FoS 11.5, fall FoS 7.7, tip deflection 0.41 mm at 2W; limit 0.5 mm)
+  plus two 3 mm gusset ribs from the socket to the sole (stiffness of the rocker profile)
+
+Tab: 3.5 mm thick, 42 x 57.3 mm (weight on the tip: FoS 15.4, footfall FoS 7.7, tip deflection 0.68 mm; limit 1 mm)
+
+Thigh strap rib: 3 mm wide x 3.0 mm deep along s = 40..84 mm (knee fore-aft flex at brisk torque 0.72 mm, was 1.50; limit 1.0)
+  stall stress in the strap 18.1 MPa (FoS 1.7)

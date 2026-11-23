@@ -1,0 +1,1482 @@
+﻿> lt
+loop worst-case [us]: | poll (serial, button, BLE, ota) 4887 | imu 855 | battery read 300 | BLE telemetry 0 | control + servo frame 1359 | carrier ping 213 | serial telemetry 0 | tick start late by 374 | overruns 0, max tick 2532
+ok lt
+
+> center lk
+CENTER left knee on C2 (SERVO2): 1500 us. Powered: left knee; the others are limp. h leaves.
+ok center
+
+> sa lk 1
+ok sa
+
+> sa lk 2
+ok sa
+
+> sa lk 3
+ok sa
+
+> sa lk 4
+ok sa
+
+> sa lk 5
+ok sa
+
+> sa lk 6
+ok sa
+
+> sa lk 7
+ok sa
+
+> sa lk 8
+ok sa
+
+> sa lk 9
+ok sa
+
+> sa lk 10
+ok sa
+
+> sa lk 11
+ok sa
+
+> sa lk 12
+ok sa
+
+> sa lk 13
+ok sa
+
+> sa lk 14
+ok sa
+
+> sa lk 15
+ok sa
+
+> sa lk 16
+ok sa
+
+> sa lk 17
+ok sa
+
+> sa lk 18
+ok sa
+
+> sa lk 19
+ok sa
+
+> sa lk 20
+ok sa
+
+> sa lk 19
+ok sa
+
+> sa lk 18
+ok sa
+
+> sa lk 17
+ok sa
+
+> sa lk 16
+ok sa
+
+> sa lk 15
+ok sa
+
+> sa lk 14
+ok sa
+
+> sa lk 13
+ok sa
+
+> sa lk 12
+ok sa
+
+> sa lk 11
+ok sa
+
+> sa lk 10
+ok sa
+
+> sa lk 9
+ok sa
+
+> sa lk 8
+ok sa
+
+> sa lk 7
+ok sa
+
+> sa lk 6
+ok sa
+
+> sa lk 5
+ok sa
+
+> sa lk 4
+ok sa
+
+> sa lk 3
+ok sa
+
+> sa lk 2
+ok sa
+
+> sa lk 1
+ok sa
+
+> sa lk 0
+ok sa
+
+> sa lk -1
+ok sa
+
+> sa lk -2
+ok sa
+
+> sa lk -3
+ok sa
+
+> sa lk -4
+ok sa
+
+> sa lk -5
+ok sa
+
+> sa lk -6
+ok sa
+
+> sa lk -7
+ok sa
+
+> sa lk -8
+ok sa
+
+> sa lk -9
+ok sa
+
+> sa lk -10
+ok sa
+
+> sa lk -11
+ok sa
+
+> sa lk -12
+ok sa
+
+> sa lk -13
+ok sa
+
+> sa lk -14
+ok sa
+
+> sa lk -15
+ok sa
+
+> sa lk -16
+ok sa
+
+> sa lk -17
+ok sa
+
+> sa lk -18
+ok sa
+
+> sa lk -19
+ok sa
+
+> sa lk -20
+ok sa
+
+> sa lk -19
+ok sa
+
+> sa lk -18
+ok sa
+
+> sa lk -17
+ok sa
+
+> sa lk -16
+ok sa
+
+> sa lk -15
+ok sa
+
+> sa lk -14
+ok sa
+
+> sa lk -13
+ok sa
+
+> sa lk -12
+ok sa
+
+> sa lk -11
+ok sa
+
+> sa lk -10
+ok sa
+
+> sa lk -9
+ok sa
+
+> sa lk -8
+ok sa
+
+> sa lk -7
+ok sa
+
+> sa lk -6
+ok sa
+
+> sa lk -5
+ok sa
+
+> sa lk -4
+ok sa
+
+> sa lk -3
+ok sa
+
+> sa lk -2
+ok sa
+
+> sa lk -1
+ok sa
+
+> sa lk 0
+ok sa
+
+> center rk
+CENTER right knee on C4 (SERVO4): 1500 us. Powered: left knee, right knee; the others are limp. h leaves.
+ok center
+
+> sa rk 1
+ok sa
+
+> sa rk 2
+ok sa
+
+> sa rk 3
+ok sa
+
+> sa rk 4
+ok sa
+
+> sa rk 5
+ok sa
+
+> sa rk 6
+ok sa
+
+> sa rk 7
+ok sa
+
+> sa rk 8
+ok sa
+
+> sa rk 9
+ok sa
+
+> sa rk 10
+ok sa
+
+> sa rk 11
+ok sa
+
+> sa rk 12
+ok sa
+
+> sa rk 13
+ok sa
+
+> sa rk 14
+ok sa
+
+> sa rk 15
+ok sa
+
+> sa rk 16
+ok sa
+
+> sa rk 17
+ok sa
+
+> sa rk 18
+ok sa
+
+> sa rk 19
+ok sa
+
+> sa rk 20
+ok sa
+
+> sa rk 19
+ok sa
+
+> sa rk 18
+ok sa
+
+> sa rk 17
+ok sa
+
+> sa rk 16
+ok sa
+
+> sa rk 15
+ok sa
+
+> sa rk 14
+ok sa
+
+> sa rk 13
+ok sa
+
+> sa rk 12
+ok sa
+
+> sa rk 11
+ok sa
+
+> sa rk 10
+ok sa
+
+> sa rk 9
+ok sa
+
+> sa rk 8
+ok sa
+
+> sa rk 7
+ok sa
+
+> sa rk 6
+ok sa
+
+> sa rk 5
+ok sa
+
+> sa rk 4
+ok sa
+
+> sa rk 3
+ok sa
+
+> sa rk 2
+ok sa
+
+> sa rk 1
+ok sa
+
+> sa rk 0
+ok sa
+
+> sa rk -1
+ok sa
+
+> sa rk -2
+ok sa
+
+> sa rk -3
+ok sa
+
+> sa rk -4
+ok sa
+
+> sa rk -5
+ok sa
+
+> sa rk -6
+ok sa
+
+> sa rk -7
+ok sa
+
+> sa rk -8
+ok sa
+
+> sa rk -9
+ok sa
+
+> sa rk -10
+ok sa
+
+> sa rk -11
+ok sa
+
+> sa rk -12
+ok sa
+
+> sa rk -13
+ok sa
+
+> sa rk -14
+ok sa
+
+> sa rk -15
+ok sa
+
+> sa rk -16
+ok sa
+
+> sa rk -17
+ok sa
+
+> sa rk -18
+ok sa
+
+> sa rk -19
+ok sa
+
+> sa rk -20
+ok sa
+
+> sa rk -19
+ok sa
+
+> sa rk -18
+ok sa
+
+> sa rk -17
+ok sa
+
+> sa rk -16
+ok sa
+
+> sa rk -15
+ok sa
+
+> sa rk -14
+ok sa
+
+> sa rk -13
+ok sa
+
+> sa rk -12
+ok sa
+
+> sa rk -11
+ok sa
+
+> sa rk -10
+ok sa
+
+> sa rk -9
+ok sa
+
+> sa rk -8
+ok sa
+
+> sa rk -7
+ok sa
+
+> sa rk -6
+ok sa
+
+> sa rk -5
+ok sa
+
+> sa rk -4
+ok sa
+
+> sa rk -3
+ok sa
+
+> sa rk -2
+ok sa
+
+> sa rk -1
+ok sa
+
+> sa rk 0
+ok sa
+
+> center lk
+CENTER left knee on C2 (SERVO2): 1500 us. Powered: left knee, right knee; the others are limp. h leaves.
+ok center
+
+> sa lk 1
+ok sa
+
+> sa lk 2
+ok sa
+
+> sa lk 3
+ok sa
+
+> sa lk 4
+ok sa
+
+> sa lk 5
+ok sa
+
+> sa lk 6
+ok sa
+
+> sa lk 7
+ok sa
+
+> sa lk 8
+ok sa
+
+> sa lk 9
+ok sa
+
+> sa lk 10
+ok sa
+
+> sa lk 11
+ok sa
+
+> sa lk 12
+ok sa
+
+> sa lk 13
+ok sa
+
+> sa lk 14
+ok sa
+
+> sa lk 15
+ok sa
+
+> sa lk 16
+ok sa
+
+> sa lk 17
+ok sa
+
+> sa lk 18
+ok sa
+
+> sa lk 19
+ok sa
+
+> sa lk 20
+ok sa
+
+> sa lk 19
+ok sa
+
+> sa lk 18
+ok sa
+
+> sa lk 17
+ok sa
+
+> sa lk 16
+ok sa
+
+> sa lk 15
+ok sa
+
+> sa lk 14
+ok sa
+
+> sa lk 13
+ok sa
+
+> sa lk 12
+ok sa
+
+> sa lk 11
+ok sa
+
+> sa lk 10
+ok sa
+
+> sa lk 9
+ok sa
+
+> sa lk 8
+ok sa
+
+> sa lk 7
+ok sa
+
+> sa lk 6
+ok sa
+
+> sa lk 5
+ok sa
+
+> sa lk 4
+ok sa
+
+> sa lk 3
+ok sa
+
+> sa lk 2
+ok sa
+
+> sa lk 1
+ok sa
+
+> sa lk 0
+ok sa
+
+> sa lk -1
+ok sa
+
+> sa lk -2
+ok sa
+
+> sa lk -3
+ok sa
+
+> sa lk -4
+ok sa
+
+> sa lk -5
+ok sa
+
+> sa lk -6
+ok sa
+
+> sa lk -7
+ok sa
+
+> sa lk -8
+ok sa
+
+> sa lk -9
+ok sa
+
+> sa lk -10
+ok sa
+
+> sa lk -11
+ok sa
+
+> sa lk -12
+ok sa
+
+> sa lk -13
+ok sa
+
+> sa lk -14
+ok sa
+
+> sa lk -15
+ok sa
+
+> sa lk -16
+ok sa
+
+> sa lk -17
+ok sa
+
+> sa lk -18
+ok sa
+
+> sa lk -19
+ok sa
+
+> sa lk -20
+ok sa
+
+> sa lk -19
+ok sa
+
+> sa lk -18
+ok sa
+
+> sa lk -17
+ok sa
+
+> sa lk -16
+ok sa
+
+> sa lk -15
+ok sa
+
+> sa lk -14
+ok sa
+
+> sa lk -13
+ok sa
+
+> sa lk -12
+ok sa
+
+> sa lk -11
+ok sa
+
+> sa lk -10
+ok sa
+
+> sa lk -9
+ok sa
+
+> sa lk -8
+ok sa
+
+> sa lk -7
+ok sa
+
+> sa lk -6
+ok sa
+
+> sa lk -5
+ok sa
+
+> sa lk -4
+ok sa
+
+> sa lk -3
+ok sa
+
+> sa lk -2
+ok sa
+
+> sa lk -1
+ok sa
+
+> sa lk 0
+ok sa
+
+> center rk
+CENTER right knee on C4 (SERVO4): 1500 us. Powered: left knee, right knee; the others are limp. h leaves.
+ok center
+
+> sa rk 1
+ok sa
+
+> sa rk 2
+ok sa
+
+> sa rk 3
+ok sa
+
+> sa rk 4
+ok sa
+
+> sa rk 5
+ok sa
+
+> sa rk 6
+ok sa
+
+> sa rk 7
+ok sa
+
+> sa rk 8
+ok sa
+
+> sa rk 9
+ok sa
+
+> sa rk 10
+ok sa
+
+> sa rk 11
+ok sa
+
+> sa rk 12
+ok sa
+
+> sa rk 13
+ok sa
+
+> sa rk 14
+ok sa
+
+> sa rk 15
+ok sa
+
+> sa rk 16
+ok sa
+
+> sa rk 17
+ok sa
+
+> sa rk 18
+ok sa
+
+> sa rk 19
+ok sa
+
+> sa rk 20
+ok sa
+
+> sa rk 19
+ok sa
+
+> sa rk 18
+ok sa
+
+> sa rk 17
+ok sa
+
+> sa rk 16
+ok sa
+
+> sa rk 15
+ok sa
+
+> sa rk 14
+ok sa
+
+> sa rk 13
+ok sa
+
+> sa rk 12
+ok sa
+
+> sa rk 11
+ok sa
+
+> sa rk 10
+ok sa
+
+> sa rk 9
+ok sa
+
+> sa rk 8
+ok sa
+
+> sa rk 7
+ok sa
+
+> sa rk 6
+ok sa
+
+> sa rk 5
+ok sa
+
+> sa rk 4
+ok sa
+
+> sa rk 3
+ok sa
+
+> sa rk 2
+ok sa
+
+> sa rk 1
+ok sa
+
+> sa rk 0
+ok sa
+
+> sa rk -1
+ok sa
+
+> sa rk -2
+ok sa
+
+> sa rk -3
+ok sa
+
+> sa rk -4
+ok sa
+
+> sa rk -5
+ok sa
+
+> sa rk -6
+ok sa
+
+> sa rk -7
+ok sa
+
+> sa rk -8
+ok sa
+
+> sa rk -9
+ok sa
+
+> sa rk -10
+ok sa
+
+> sa rk -11
+ok sa
+
+> sa rk -12
+ok sa
+
+> sa rk -13
+ok sa
+
+> sa rk -14
+ok sa
+
+> sa rk -15
+ok sa
+
+> sa rk -16
+ok sa
+
+> sa rk -17
+ok sa
+
+> sa rk -18
+ok sa
+
+> sa rk -19
+ok sa
+
+> sa rk -20
+ok sa
+
+> sa rk -19
+ok sa
+
+> sa rk -18
+ok sa
+
+> sa rk -17
+ok sa
+
+> sa rk -16
+ok sa
+
+> sa rk -15
+ok sa
+
+> sa rk -14
+ok sa
+
+> sa rk -13
+ok sa
+
+> sa rk -12
+ok sa
+
+> sa rk -11
+ok sa
+
+> sa rk -10
+ok sa
+
+> sa rk -9
+ok sa
+
+> sa rk -8
+ok sa
+
+> sa rk -7
+ok sa
+
+> sa rk -6
+ok sa
+
+> sa rk -5
+ok sa
+
+> sa rk -4
+ok sa
+
+> sa rk -3
+ok sa
+
+> sa rk -2
+ok sa
+
+> sa rk -1
+ok sa
+
+> sa rk 0
+ok sa
+
+> center lk
+CENTER left knee on C2 (SERVO2): 1500 us. Powered: left knee, right knee; the others are limp. h leaves.
+ok center
+
+> sa lk 1
+ok sa
+
+> sa lk 2
+ok sa
+
+> sa lk 3
+ok sa
+
+> sa lk 4
+ok sa
+
+> sa lk 5
+ok sa
+
+> sa lk 6
+ok sa
+
+> sa lk 7
+ok sa
+
+> sa lk 8
+ok sa
+
+> sa lk 9
+ok sa
+
+> sa lk 10
+ok sa
+
+> sa lk 11
+ok sa
+
+> sa lk 12
+ok sa
+
+> sa lk 13
+ok sa
+
+> sa lk 14
+ok sa
+
+> sa lk 15
+ok sa
+
+> sa lk 16
+ok sa
+
+> sa lk 17
+ok sa
+
+> sa lk 18
+ok sa
+
+> sa lk 19
+ok sa
+
+> sa lk 20
+ok sa
+
+> sa lk 19
+ok sa
+
+> sa lk 18
+ok sa
+
+> sa lk 17
+ok sa
+
+> sa lk 16
+ok sa
+
+> sa lk 15
+ok sa
+
+> sa lk 14
+ok sa
+
+> sa lk 13
+ok sa
+
+> sa lk 12
+ok sa
+
+> sa lk 11
+ok sa
+
+> sa lk 10
+ok sa
+
+> sa lk 9
+ok sa
+
+> sa lk 8
+ok sa
+
+> sa lk 7
+ok sa
+
+> sa lk 6
+ok sa
+
+> sa lk 5
+ok sa
+
+> sa lk 4
+ok sa
+
+> sa lk 3
+ok sa
+
+> sa lk 2
+ok sa
+
+> sa lk 1
+ok sa
+
+> sa lk 0
+ok sa
+
+> sa lk -1
+ok sa
+
+> sa lk -2
+ok sa
+
+> sa lk -3
+ok sa
+
+> sa lk -4
+ok sa
+
+> sa lk -5
+ok sa
+
+> sa lk -6
+ok sa
+
+> sa lk -7
+ok sa
+
+> sa lk -8
+ok sa
+
+> sa lk -9
+ok sa
+
+> sa lk -10
+ok sa
+
+> sa lk -11
+ok sa
+
+> sa lk -12
+ok sa
+
+> sa lk -13
+ok sa
+
+> sa lk -14
+ok sa
+
+> sa lk -15
+ok sa
+
+> sa lk -16
+ok sa
+
+> sa lk -17
+ok sa
+
+> sa lk -18
+ok sa
+
+> sa lk -19
+ok sa
+
+> sa lk -20
+ok sa
+
+> sa lk -19
+ok sa
+
+> sa lk -18
+ok sa
+
+> sa lk -17
+ok sa
+
+> sa lk -16
+ok sa
+
+> sa lk -15
+ok sa
+
+> sa lk -14
+ok sa
+
+> sa lk -13
+ok sa
+
+> sa lk -12
+ok sa
+
+> sa lk -11
+ok sa
+
+> sa lk -10
+ok sa
+
+> sa lk -9
+ok sa
+
+> sa lk -8
+ok sa
+
+> sa lk -7
+ok sa
+
+> sa lk -6
+ok sa
+
+> sa lk -5
+ok sa
+
+> sa lk -4
+ok sa
+
+> sa lk -3
+ok sa
+
+> sa lk -2
+ok sa
+
+> sa lk -1
+ok sa
+
+> sa lk 0
+ok sa
+
+> center rk
+CENTER right knee on C4 (SERVO4): 1500 us. Powered: left knee, right knee; the others are limp. h leaves.
+ok center
+
+> sa rk 1
+ok sa
+
+> sa rk 2
+ok sa
+
+> sa rk 3
+ok sa
+
+> sa rk 4
+ok sa
+
+> sa rk 5
+ok sa
+
+> sa rk 6
+ok sa
+
+> sa rk 7
+ok sa
+
+> sa rk 8
+ok sa
+
+> sa rk 9
+ok sa
+
+> sa rk 10
+ok sa
+
+> sa rk 11
+ok sa
+
+> sa rk 12
+ok sa
+
+> sa rk 13
+ok sa
+
+> sa rk 14
+ok sa
+
+> sa rk 15
+ok sa
+
+> sa rk 16
+ok sa
+
+> sa rk 17
+ok sa
+
+> sa rk 18
+ok sa
+
+> sa rk 19
+ok sa
+
+> sa rk 20
+ok sa
+
+> sa rk 19
+ok sa
+
+> sa rk 18
+ok sa
+
+> sa rk 17
+ok sa
+
+> sa rk 16
+ok sa
+
+> sa rk 15
+ok sa
+
+> sa rk 14
+ok sa
+
+> sa rk 13
+ok sa
+
+> sa rk 12
+ok sa
+
+> sa rk 11
+ok sa
+
+> sa rk 10
+ok sa
+
+> sa rk 9
+ok sa
+
+> sa rk 8
+ok sa
+
+> sa rk 7
+ok sa
+
+> sa rk 6
+ok sa
+
+> sa rk 5
+ok sa
+
+> sa rk 4
+ok sa
+
+> sa rk 3
+ok sa
+
+> sa rk 2
+ok sa
+
+> sa rk 1
+ok sa
+
+> sa rk 0
+ok sa
+
+> sa rk -1
+ok sa
+
+> sa rk -2
+ok sa
+
+> sa rk -3
+ok sa
+
+> sa rk -4
+ok sa
+
+> sa rk -5
+ok sa
+
+> sa rk -6
+ok sa
+
+> sa rk -7
+ok sa
+
+> sa rk -8
+ok sa
+
+> sa rk -9
+ok sa
+
+> sa rk -10
+ok sa
+
+> sa rk -11
+ok sa
+
+> sa rk -12
+ok sa
+
+> sa rk -13
+ok sa
+
+> sa rk -14
+ok sa
+
+> sa rk -15
+ok sa
+
+> sa rk -16
+ok sa
+
+> sa rk -17
+ok sa
+
+> sa rk -18
+ok sa
+
+> sa rk -19
+ok sa
+
+> sa rk -20
+ok sa
+
+> sa rk -19
+ok sa
+
+> sa rk -18
+ok sa
+
+> sa rk -17
+ok sa
+
+> sa rk -16
+ok sa
+
+> sa rk -15
+ok sa
+
+> sa rk -14
+ok sa
+
+> sa rk -13
+ok sa
+
+> sa rk -12
+ok sa
+
+> sa rk -11
+ok sa
+
+> sa rk -10
+ok sa
+
+> sa rk -9
+ok sa
+
+> sa rk -8
+ok sa
+
+> sa rk -7
+ok sa
+
+> sa rk -6
+ok sa
+
+> sa rk -5
+ok sa
+
+> sa rk -4
+ok sa
+
+> sa rk -3
+ok sa
+
+> sa rk -2
+ok sa
+
+> sa rk -1
+ok sa
+
+> sa rk 0
+ok sa
+
+> h
+holding the standing pose, balance off
+ok h
+
+> lt
+loop worst-case [us]: | poll (serial, button, BLE, ota) 3740 | imu 838 | battery read 300 | BLE telemetry 0 | control + servo frame 1355 | carrier ping 218 | serial telemetry 0 | tick start late by 1471 | overruns 0, max tick 2535
+ok lt
+
+> i
+state HOLD, gait standing (tau 0.000 s, speed 0.00), walk request 0, pitch 0.5 deg, roll -1.2 deg, balance  0%, overruns 0, max loop 2523 us
+IMU orientation NOT calibrated
+LOCKED, Bluetooth advertising, battery 0.00 V
+ok i
+

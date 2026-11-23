@@ -1,0 +1,234 @@
+connected in 12.2 s (RSSI -41 dBm)
+< TC1,3,780,394
+< TC1,3,780,394
+< TC1,3,780,394
+< TC1,3,780,394
+< TC1,3,780,394
+< TC1,3,780,394
+< TC1,3,780,394
+< TC1,3,780,394
+< TC1,3,780,399
+< TC1,3,780,399
+> map
+< TC1,3,780,399
+< TC1,3,780,399
+< map: left hip C1 (D2), left knee C2 (D3), right hip C3 (D4), right knee C4 (D5)
+< ok map
+< TC1,3,780,399
+< TC1,3,780,399
+< TC1,3,780,399
+< TC1,3,780,398
+< TC1,3,780,398
+< TC1,3,780,398
+> i
+< TC1,3,780,398
+< ok i
+< TC1,3,780,398
+< TC1,2,780,398
+< TC1,2,780,398
+< TC1,2,780,398
+< TC1,2,780,398
+< TC1,2,780,398
+< TC1,2,780,393
+< TC1,2,780,393
+< TC1,2,780,393
+> center lk
+< TC1,2,780,393
+< TC1,3,780,393
+< CENTER left knee on C2 (D3): 1500 us. Powered: left hip, left knee, right hip, right knee; the others are limp. h leaves.
+< ok center
+< TC1,3,780,399
+> sa lk 0
+< TC1,3,780,399
+< ok sa
+< TC1,3,780,399
+> sa lk 5
+< TC1,3,780,399
+< TC1,3,780,399
+> sa lk 10
+< ok sa
+< TC1,3,780,399
+> sa lk 15
+< ok sa
+< ok sa
+> sa lk 20
+< TC1,3,780,399
+> sa lk 25
+< ok sa
+< TC1,3,780,395
+< TC1,3,780,395
+> sa lk 30
+< ok sa
+< TC1,3,780,395
+> sa lk 25
+< ok sa
+< TC1,3,780,395
+> sa lk 20
+< ok sa
+< TC1,3,780,395
+< ok sa
+> sa lk 15
+< TC1,3,780,395
+> sa lk 10
+< ok sa
+< TC1,3,780,395
+< ok sa
+> sa lk 5
+< TC1,3,780,395
+< ok sa
+> sa lk 0
+< TC1,3,780,397
+< TC1,3,780,397
+> sa lk -5
+< ok sa
+< TC1,3,780,397
+> sa lk -10
+< ok sa
+< TC1,3,780,397
+< TC1,3,780,397
+> sa lk -15
+< ok sa
+< TC1,3,780,397
+> sa lk -20
+< ok sa
+< TC1,3,780,397
+< ok sa
+> sa lk -25
+< TC1,3,780,397
+< ok sa
+> sa lk -30
+< TC1,3,780,398
+< ok sa
+> sa lk -25
+< TC1,3,780,398
+< TC1,3,780,398
+> sa lk -20
+< ok sa
+< TC1,3,780,398
+> sa lk -15
+< ok sa
+< TC1,3,780,398
+< ok sa
+> sa lk -10
+< TC1,3,780,398
+> sa lk -5
+< ok sa
+< TC1,3,781,398
+< TC1,3,781,395
+> sa lk 0
+< ok sa
+< TC1,3,781,395
+< ok sa
+< TC1,3,781,395
+< TC1,3,781,395
+< TC1,3,781,395
+< TC1,3,781,395
+< TC1,3,781,395
+< TC1,3,781,395
+lk: home true, 25 of 25 angle steps confirmed (ok sa), 0 refused; ended at mid travel
+> center rk
+< TC1,3,781,395
+< CENTER right knee on C4 (D5): 1500 us. Powered: left hip, left knee, right hip, right knee; the others are limp. h leaves.
+< ok center
+< TC1,3,781,400
+< TC1,3,781,400
+> sa rk 0
+< TC1,3,781,400
+< ok sa
+> sa rk 5
+< TC1,3,781,400
+< ok sa
+> sa rk 10
+< TC1,3,781,400
+< TC1,3,781,397
+< ok sa
+> sa rk 15
+< TC1,3,780,397
+> sa rk 20
+< ok sa
+< TC1,3,780,397
+< TC1,3,780,397
+> sa rk 25
+< ok sa
+< TC1,3,780,397
+> sa rk 30
+< ok sa
+< TC1,3,780,397
+< ok sa
+> sa rk 25
+< TC1,3,780,397
+> sa rk 20
+< ok sa
+< TC1,3,780,397
+> sa rk 15
+< ok sa
+< TC1,3,780,395
+< TC1,3,780,395
+> sa rk 10
+< ok sa
+< TC1,3,780,395
+> sa rk 5
+< ok sa
+< TC1,3,780,395
+< TC1,3,780,395
+> sa rk 0
+< ok sa
+< TC1,3,780,395
+> sa rk -5
+< ok sa
+< TC1,3,780,395
+> sa rk -10
+< ok sa
+< TC1,3,780,395
+> sa rk -15
+< ok sa
+< TC1,3,780,397
+> sa rk -20
+< ok sa
+< TC1,3,780,397
+< TC1,3,780,397
+> sa rk -25
+< ok sa
+< TC1,3,780,397
+> sa rk -30
+< ok sa
+< TC1,3,780,397
+> sa rk -25
+< ok sa
+< TC1,3,780,397
+> sa rk -20
+< ok sa
+< TC1,3,780,397
+< TC1,3,780,394
+> sa rk -15
+< ok sa
+< TC1,3,779,394
+> sa rk -10
+< ok sa
+< TC1,3,779,394
+> sa rk -5
+< ok sa
+< TC1,5,786,394
+> sa rk 0
+< ok sa
+< TC1,37,776,394
+< ok sa
+< TC1,44,793,394
+< TC1,63,803,394
+< TC1,53,791,394
+< TC1,16,820,396
+< TC1,-38,819,396
+< TC1,-87,795,396
+rk: home true, 25 of 25 angle steps confirmed (ok sa), 0 refused; ended at mid travel
+> i
+< TC1,-126,771,396
+< ok i
+< TC1,-160,758,396
+< TC1,-216,760,396
+< TC1,-275,764,396
+< TC1,-324,763,396
+< TC1,-372,770,396
+< TC1,-418,777,396
+< TC1,-464,784,393
+< TC1,-518,796,393
+< TC1,-609,812,393

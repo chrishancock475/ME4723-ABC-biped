@@ -1,0 +1,14 @@
+﻿rev H 2026-11-20T14:50:09: USB hole -X -> +X, Y 10.6..20.1, Z +-6.25
+rev G: volume 78.47 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-12.0,42.0] z[-31.0,31.0] mm
+USB access hole: deleted True
+after removing the -X hole: volume 79.05 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-12.0,42.0] z[-31.0,31.0] mm (volume +0.580, expected +0.577)
+USB access hole +X: ok (faces X 41.00..46.00 Y 10.60..20.10 Z -6.25..6.25 mm)
++X hole: volume -0.580 cm3 (expected -0.577)
+material: ABS
+CHASSIS revH: volume 78.47 cm3, COM (-0.17, 8.04, 0.26) mm | volume 78.47 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-12.0,42.0] z[-31.0,31.0] mm
+saved: True (err 0)
+  image chassis_revH_isometric.png ok
+  image chassis_revH_bottom.png ok
+  image chassis_revH_front.png ok
+  image chassis_revH_right.png ok
+

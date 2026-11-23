@@ -1,0 +1,389 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Biped Project Plan</title>
+<style>
+body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.35; color: #1a1a1a; background: #ffffff; max-width: 900px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 20pt; color: #003057; margin-bottom: 2px; }
+h2 { font-size: 15pt; color: #003057; border-bottom: 1px solid #b3a369; padding-bottom: 2px; margin-top: 22px; }
+h3 { font-size: 12pt; color: #003057; margin-top: 14px; }
+table { border-collapse: collapse; margin: 6px 0 10px 0; width: 100%; }
+th, td { border: 1px solid #999; padding: 3px 6px; font-size: 9.5pt; vertical-align: top; }
+th { background: #e8e2cf; text-align: left; }
+td.n { text-align: right; }
+.key { background: #f4f1e6; border-left: 4px solid #b3a369; padding: 6px 10px; margin: 8px 0; }
+.warn { background: #fdecea; border-left: 4px solid #c0392b; padding: 6px 10px; margin: 8px 0; }
+img { max-width: 100%; display: block; margin: 6px 0 2px 0; }
+.cap { font-size: 9pt; font-style: italic; color: #444; margin-bottom: 10px; }
+code { font-family: Consolas, monospace; font-size: 9.5pt; }
+</style></head>
+<body>
+
+<h1>4-DOF Educational Biped: Engineering Analysis and Project Plan</h1>
+<p><b>Team ABC (Autonomous Biped Controls), ME 4723</b>: Daniel Andre, Chris Hancock, Chijindum Nwagwu, Marino Serna<br>
+Advisor: Dr. Carl Hoover. Prepared 5 November 2026 (draft for team review).</p>
+
+<div class="key"><b>How to use this document.</b> Sections 3 to 7 give first-pass numbers, calculated by
+<code>biped_analysis.m</code> (MATLAB R2024a, about 10 s to run). Every input the script had to assume is listed in
+Section 2 and kept in one parameter block at the top of the script. Once you have real SolidWorks mass properties and
+measured servo data, change those values, re-run, and the figures and tables in <code>results/</code> update.
+Section 8 is the FEA plan, Section 9 the disturbance-rejection stretch goal, and Section 10 the schedule.</div>
+
+<h2>1. Summary of results</h2>
+<table>
+<tr><th>Item</th><th>First-pass result</th><th>What it means for the team</th></tr>
+<tr><td>Robot mass (4 standard servos, 2S battery)</td><td>0.60 kg, COM 0.21 m above the floor, height about 0.32 m</td><td>Inside the 0.5 to 1.5 kg and 300 to 450 mm spec. The report's 0.120 kg leaves out a battery that can drive 4 servos.</td></tr>
+<tr><td>Gait</td><td>Quasi-static, 50 mm steps, 1.0 s per step (5 cm/s), 30 mm foot lift, hip 210 mm above the ankle (88% of leg reach)</td><td>A slow gait where the robot can stop at any time, as Gate C requires.</td></tr>
+<tr><td><b>Side-to-side balance</b></td><td>With the current narrow feet, the ZMP is <b>25 mm outside</b> the stance foot in single support. With inward foot "tabs" the worst-case margin is <b>+9.9 mm</b> (fore-aft) and 15 mm sideways.</td><td><b>Critical.</b> Hip and knee pitch joints cannot move the body sideways, so a 4-DOF pitch-only biped tips sideways in single support unless each foot reaches past the body midline. Add the tabs (Section 3.4).</td></tr>
+<tr><td>Kit-class micro servos (2.8 kg&middot;cm)</td><td>Fail at the knee (needs 0.20 N&middot;m motor-side against 0.12 N&middot;m allowed) and at the hip during the fast walk</td><td>Micro servos cannot carry the knees.</td></tr>
+<tr><td><b>Servo to buy</b></td><td>MG996R-class standard servo (about 11 kg&middot;cm at 6 V) at all 4 joints, knee pulley changed from <b>2:1 to 1.5:1</b></td><td>Lightest option that passes peak torque (with FoS 2.28), RMS (thermal) and speed checks in all 3 load cases. Buy 4. The kit servo moves to the lateral-ballast or bench role (Section 4.4).</td></tr>
+<tr><td>Peak servo torque (worst case)</td><td>Hip 0.21 N&middot;m. Knee 0.39 N&middot;m at the motor (0.49 N&middot;m at the joint). Allowable 0.47 N&middot;m.</td><td>Knee speed margin is tight in the fast walk (1.12). Do not walk faster than 0.6 s per step.</td></tr>
+<tr><td>Current (nominal walk, 6 V rail)</td><td>Hip 0.08 A mean, knee 0.31 A mean. Total 0.80 A mean, 0.96 A peak. All 4 stalled: 10 A.</td><td>Use a 6 V BEC rated at least 5 A continuous and 10 A peak, plus a firmware stall cut-out.</td></tr>
+<tr><td>Battery</td><td>6.4 W drawn while walking, 5.7 W while standing. 2S 18650 pack (18 Wh): about <b>135 min</b> walking. Kit 1S cell: about 68 min (needs a boost converter).</td><td>Use a 2S 18650 pack on a separate servo rail. This matches the report's brown-out mitigation.</td></tr>
+<tr><td>Push recovery (sagittal)</td><td>In place: up to 0.24 m/s. With one step: up to 0.30 m/s. Released from 8&deg; tilt: recovers. 10&deg;: needs a step. 15&deg;: cannot recover.</td><td>The current spec (15&deg; tilt, 0.6 BW pulse) is beyond what a robot this size can physically do. Propose revised numbers (Section 9.5).</td></tr>
+<tr><td>Knee cable</td><td>12.6 N while walking, 58 N if the knee servo stalls</td><td>Replace the nylon thread with braided UHMWPE line rated at least 130 N (30 lb).</td></tr>
+<tr><td>Printed link hand calc</td><td>Peak single-support foot force is 6.0 N (the report used 2.36 N)</td><td>The report's link Ns of 3.7 at 10&deg; drops to about 1.5. Widen the neck to 14 mm and confirm with FEA.</td></tr>
+</table>
+
+<h2>2. Inputs and assumptions</h2>
+<p>The Oct 25 STL exports were superseded by the Oct 26 to 27 SolidWorks parts (<code>arduino walker robot assembly.SLDASM</code>,
+<code>thigh linkage</code>, <code>shin and foot linkage ch2</code>, <code>35kg servo motor</code>), which are binary and could not be read here.
+Geometry therefore comes from Progress Report 2 where possible. Everything else is an assumption below.
+<b>The first task for the mechanical leads is to replace A3 to A8 with SolidWorks Mass Properties values (Tools &gt; Evaluate &gt; Mass Properties) and re-run the script.</b></p>
+<table>
+<tr><th>#</th><th>Quantity</th><th>Value used</th><th>Source / status</th></tr>
+<tr><td>A1</td><td>Thigh length L1 / shin length L2</td><td>130.3 mm / 112.5 mm</td><td>Report Appendix 5</td></tr>
+<tr><td>A2</td><td>Knee pulley ratio, efficiency, pulley radius</td><td>2:1 (re-optimised to 1.5:1), 0.85, 28 mm</td><td>Report; knee_pulley.STL (56 mm OD)</td></tr>
+<tr><td>A3</td><td>Torso without servos (chassis 45 g, Nano 5 g, Motor Carrier 20 g, 2S 18650 pack 106 g, BEC 12 g, kill switch 10 g, misc. 20 g)</td><td>218 g</td><td>ASSUMED, component estimates</td></tr>
+<tr><td>A4</td><td>Printed thigh / shin / knee pulley / foot (each)</td><td>20 / 12 / 12 / 35 g</td><td>ASSUMED, PLA at about 40% infill</td></tr>
+<tr><td>A5</td><td>Torso COM above the hip axis</td><td>35 mm</td><td>ASSUMED</td></tr>
+<tr><td>A6</td><td>Hip joint spacing (left to right)</td><td>90 mm</td><td>ASSUMED from the chassis width</td></tr>
+<tr><td>A7</td><td>Foot length x width; ankle height above sole</td><td>80 x 40 mm; 20 mm</td><td>ASSUMED</td></tr>
+<tr><td>A8</td><td>Knee servo mounted on the thigh, 25 mm below the hip ("motor at hip, cable to knee"); hip servos in the torso</td><td>-</td><td>Report Section 7.2 concept</td></tr>
+<tr><td>A9</td><td>Foot held parallel to the torso by the thigh/shin/foot linkage, so the servos carry the ground <i>force</i> and the linkage carries the ground <i>moment</i></td><td>-</td><td><b>Confirm in CAD.</b> If the foot is instead rigidly fixed to the shin, the knee and hip each carry up to an extra W x foot half-length, about 0.23 N&middot;m.</td></tr>
+<tr><td>A10</td><td>Servo data (stall torque, speed, stall current)</td><td>Table 4.2</td><td>Typical published values. <b>Verify against the seller's datasheet and measure (Section 11).</b></td></tr>
+<tr><td>A11</td><td>Servo current model: I = I<sub>idle</sub> + (I<sub>stall</sub> - I<sub>idle</sub>) x |&tau;|/&tau;<sub>stall</sub></td><td>-</td><td>Standard DC-motor approximation; ignores PWM dither</td></tr>
+<tr><td>A12</td><td>Allowable servo torque: peak &le; stall/2.28 (team Pugsley Ns); RMS &le; 0.30 x stall</td><td>-</td><td>Team FoS; RMS limit ASSUMED (thermal rule of thumb)</td></tr>
+<tr><td>A13</td><td>Logic power 0.74 W, BEC efficiency 85%, usable battery capacity 80%</td><td>-</td><td>Report Table 5; ASSUMED</td></tr>
+<tr><td>A14</td><td>Kit battery: one 18650 Li-ion cell (1S), about 3.6 V, 2.5 Ah</td><td>-</td><td>Kit listings say "18650 Li-ion"; capacity ASSUMED</td></tr>
+<tr><td>A15</td><td>Planar (sagittal) dynamics with point masses and rod inertias; the lateral plane is checked statically</td><td>-</td><td>Modelling simplification</td></tr>
+</table>
+
+<h2>3. Motion analysis of the gait cycle</h2>
+<h3>3.1 Kinematics</h3>
+<p>Each leg is a planar 2R chain. The angles follow the report: &theta;<sub>1</sub> (hip) is measured from the downward vertical, and &theta;<sub>2</sub> (knee) is relative to the thigh.</p>
+<p>Forward kinematics: x<sub>f</sub> = L1 sin&theta;<sub>1</sub> + L2 sin(&theta;<sub>1</sub>+&theta;<sub>2</sub>), z<sub>f</sub> = -L1 cos&theta;<sub>1</sub> - L2 cos(&theta;<sub>1</sub>+&theta;<sub>2</sub>).<br>
+Inverse kinematics (knee-forward branch, &theta;<sub>2</sub> &lt; 0): cos&theta;<sub>2</sub> = (d&sup2; - L1&sup2; - L2&sup2;)/(2 L1 L2), &theta;<sub>1</sub> = atan2(x<sub>f</sub>, -z<sub>f</sub>) - atan2(L2 sin&theta;<sub>2</sub>, L1 + L2 cos&theta;<sub>2</sub>).<br>
+The gait never uses more than 88% of the full reach (L1+L2 = 242.8 mm), which keeps it away from the straight-knee singularity, where det J = L1 L2 sin&theta;<sub>2</sub> goes to 0.</p>
+
+<h3>3.2 Gait design (quasi-static)</h3>
+<ul>
+<li><b>Double support (0.4 s):</b> the hip moves from over the old foot to over the new foot along a cubic profile.</li>
+<li><b>Single support (0.6 s):</b> the hip creeps only &plusmn;8 mm over the stance foot. Meanwhile the swing foot follows the team's cycloid from 50 mm behind to 50 mm ahead (100 mm of travel), lifting 30 mm.</li>
+<li>One cycle is 2 steps in 2.0 s, or 5 cm/s. Both legs follow the same pattern, half a cycle apart.</li>
+<li>The robot can stop in double support at any time (Gate C's "freezable" requirement).</li>
+</ul>
+<img src="results/fig1_gait_stick_figure.png" alt="stick figure">
+<div class="cap">Figure 1. One gait cycle. Dotted lines are the ankle paths; dots are the whole-body COM.</div>
+<img src="results/fig2_joint_angles.png" alt="joint angles">
+<div class="cap">Figure 2. Joint trajectories for the 4 servos. Hand these to the firmware as keyframes, or export them from <code>results/time_history_nominal.csv</code>.</div>
+
+<h3>3.3 COM / ZMP check</h3>
+<p>The ZMP is computed from all point masses: x<sub>ZMP</sub> = &Sigma;m<sub>i</sub>[(z&uml;<sub>i</sub>+g)x<sub>i</sub> - x&uml;<sub>i</sub>z<sub>i</sub>] / &Sigma;m<sub>i</sub>(z&uml;<sub>i</sub>+g).
+It is then checked against the support polygon, which is the stance foot in single support and the convex hull of both feet in double support.
+The COM stays on the body midline (y = 0) because the legs are left/right symmetric.</p>
+<img src="results/fig3_com_zmp_stability.png" alt="ZMP">
+<div class="cap">Figure 3. Top: COM and ZMP against the fore-aft extent of support at the midline. Bottom: signed ZMP margin with and without inward tabs.</div>
+
+<h3>3.4 The lateral (frontal-plane) problem and the fix</h3>
+<div class="warn">With hip and knee <i>pitch</i> joints only, nothing can shift the body sideways. In single support the COM stays on the midline, 45 mm from the stance foot's centre and 25 mm outside its inner edge, so the robot falls toward the swing foot every step.
+The report's keyframe gait would only work by luck or rocking.</div>
+<p><b>Recommended fix (keeps 4 DOF, print-only change): inward foot tabs.</b> Each foot gets a 4 mm thick tab, 40 mm long, that reaches 20 mm past the midline.
+Then the stance foot alone covers the COM line.</p>
+<p>The two feet never collide:</p>
+<ul>
+<li>In double support the feet are 50 mm apart fore-aft, more than the 40 mm tab length.</li>
+<li>The swing foot only passes over the other tab while it is lifted. The worst-case clearance is 11.9 mm over a 4 mm tab.</li>
+</ul>
+<p>With tabs the ZMP stays inside the polygon for 100% of the cycle (minimum margin 9.9 mm). Alternatives considered:</p>
+<ul>
+<li>A rocking gait on curved soles: open-loop, timing-sensitive, and hard to teach.</li>
+<li>A 5th actuator (the kit servo) swinging the battery sideways: adds about 7 mm of lateral COM travel, which is useful for disturbance rejection (Section 9).</li>
+<li>Hip-roll servos: 6 DOF, which breaks the 4-DOF scope.</li>
+</ul>
+<img src="results/fig4_footprints_top_view.png" alt="footprints">
+<div class="cap">Figure 4. Top view of four footprints with tabs. The COM travels along y = 0.</div>
+
+<h2>4. Joint torque and servo selection</h2>
+<h3>4.1 Method</h3>
+<p>Inverse dynamics run on each leg. The joint torque is the moment about that joint of all distal inertial and gravity forces, plus the ground reaction force at the ankle:
+&tau;<sub>j</sub> = &Sigma;(r<sub>i</sub>-r<sub>j</sub>) x m<sub>i</sub>(a<sub>i</sub>-g) + &Sigma;I<sub>i</sub>&alpha;<sub>i</sub> - (r<sub>ankle</sub>-r<sub>j</sub>) x R.</p>
+<ul>
+<li>In double support the ground reaction is split between the feet by the ZMP position (lever rule).</li>
+<li>Hip servo torque equals hip joint torque (direct drive).</li>
+<li>Knee servo torque is &tau;<sub>knee</sub>/(N&eta;), and knee servo speed is N x knee speed.</li>
+</ul>
+<p>Three load cases were run:</p>
+<ol>
+<li>Nominal walk (1.0 s per step).</li>
+<li>Fast walk (0.6 s per step).</li>
+<li>Crouched walk (hip 170 mm above the ankle).</li>
+</ol>
+<p>A servo passes when, in every case, it meets all three checks:</p>
+<ul>
+<li>Peak torque &le; stall/2.28.</li>
+<li>RMS torque &le; 0.3 x stall.</li>
+<li>Required speed &le; the speed available at that torque on the linear torque-speed line.</li>
+</ul>
+
+<h3>4.2 Results by servo</h3>
+<table>
+<tr><th>Servo (6 V unless noted)</th><th>Stall N&middot;m</th><th>Allowable peak</th><th>Best knee ratio</th><th>Peak hip</th><th>Peak knee (motor)</th><th>RMS knee</th><th>Speed margin knee</th><th>Hip</th><th>Knee</th><th>Mass kg</th></tr>
+<tr><td>Kit-class micro (GS-D9025MG, 2.8 kg&middot;cm)</td><td class="n">0.27</td><td class="n">0.12</td><td class="n">2</td><td class="n">0.139</td><td class="n">0.204</td><td class="n">0.126</td><td class="n">1.23</td><td>FAIL</td><td>FAIL</td><td class="n">0.43</td></tr>
+<tr><td>MG92B micro (3.5 kg&middot;cm)</td><td class="n">0.34</td><td class="n">0.15</td><td class="n">2</td><td class="n">0.140</td><td class="n">0.206</td><td class="n">0.127</td><td class="n">1.13</td><td>pass</td><td>FAIL</td><td class="n">0.43</td></tr>
+<tr><td><b>MG996R standard (11 kg&middot;cm)</b></td><td class="n">1.08</td><td class="n">0.47</td><td class="n"><b>1.5</b></td><td class="n">0.208</td><td class="n">0.388</td><td class="n">0.241</td><td class="n">1.12</td><td>pass</td><td>pass</td><td class="n">0.60</td></tr>
+<tr><td>DS3218 (20 kg&middot;cm)</td><td class="n">1.96</td><td class="n">0.86</td><td class="n">1</td><td class="n">0.216</td><td class="n">0.602</td><td class="n">0.375</td><td class="n">1.58</td><td>pass</td><td>pass</td><td class="n">0.62</td></tr>
+<tr><td>Feetech STS3215 bus servo (7.4 V)</td><td class="n">1.91</td><td class="n">0.84</td><td class="n">1</td><td class="n">0.208</td><td class="n">0.582</td><td class="n">0.362</td><td class="n">1.08</td><td>pass</td><td>pass</td><td class="n">0.60</td></tr>
+<tr><td>DS3235 (35 kg&middot;cm, in the team's newest CAD)</td><td class="n">3.43</td><td class="n">1.51</td><td class="n">1</td><td class="n">0.229</td><td class="n">0.636</td><td class="n">0.396</td><td class="n">1.84</td><td>pass</td><td>pass</td><td class="n">0.65</td></tr>
+</table>
+<p>Values are the worst of the 3 load cases, with the same servo at all 4 joints. Torques are in N&middot;m. The full hip-by-knee pass matrix is in <code>results/servo_pair_pass_matrix.csv</code>.</p>
+<p>Joint-side peak torques by load case:</p>
+<ul>
+<li>Nominal walk: hip 0.05 N&middot;m, knee 0.25 N&middot;m.</li>
+<li>Fast walk: hip 0.14 N&middot;m, knee 0.29 N&middot;m. Swing-leg inertia drives the hip.</li>
+<li>Crouched walk: hip 0.06 N&middot;m, knee 0.35 N&middot;m. The knee is <b>governed by holding body weight on a bent knee</b>.</li>
+</ul>
+<img src="results/fig8_servo_comparison.png" alt="servo comparison">
+<div class="cap">Figure 5. Required peak torque compared with the allowable torque (stall/2.28) for each candidate.</div>
+
+<h3>4.3 Recommendation</h3>
+<ul>
+<li><b>Buy 4 MG996R-class metal-gear standard servos</b> (about 11 kg&middot;cm at 6 V, about 55 g, roughly $8 to $12 each).</li>
+<li><b>Change the knee reduction from 2:1 to 1.5:1.</b> Keep the 56 mm knee pulley and use a 37 mm servo pulley. At 2:1 the MG996R cannot reach the knee speed the fast walk needs. At 1:1 it lacks torque margin.</li>
+<li><b>Do not use the 35 kg&middot;cm servo.</b> It passes, but it adds 52 g. Its 3.4 N&middot;m stall torque also becomes the governing FEA load on the printed links (LC4).</li>
+<li><b>Upgrade option for the educational version: Feetech STS3215.</b> It reports position, load, current and temperature, so students can measure joint torque directly. It costs more and needs a UART bus adapter, and its knee speed margin is thin (1.08).</li>
+</ul>
+<img src="results/fig5_motor_torques.png" alt="torques">
+<div class="cap">Figure 6. Servo output torque at the 4 motors over the nominal gait cycle, with the allowable limit.</div>
+<img src="results/fig6_torque_speed.png" alt="torque-speed">
+<div class="cap">Figure 7. Operating points inside the servo torque-speed envelope.</div>
+<img src="results/fig9_stand_crouch.png" alt="stand">
+<div class="cap">Figure 8. Static standing torque against crouch depth. Standing nearly straight (about 230 mm) halves the knee holding torque and the standing current.</div>
+
+<h3>4.4 Role of the kit's servo</h3>
+<p>The kit servo is a micro-class servo. Check its exact model and measure it (Section 11).</p>
+<p><b>As a hip servo at nominal speed it passes:</b> peak 0.063 N&middot;m against 0.120 allowed, RMS 0.034 against 0.082, speed margin 5.0. It fails in the fast walk, and it can never drive a knee.</p>
+<p>Because one micro servo on one hip and a standard servo on the other gives an asymmetric robot, we recommend these uses instead:</p>
+<ol>
+<li>The Gate A single-leg bench hip.</li>
+<li>The stretch-goal lateral ballast actuator (Section 9).</li>
+</ol>
+<p>Student groups using the design then buy 4 matched standard servos.</p>
+
+<h2>5. Current draw</h2>
+<table>
+<tr><th>Motor</th><th>Peak joint torque N&middot;m</th><th>Peak servo torque N&middot;m</th><th>RMS servo torque N&middot;m</th><th>Peak speed rad/s</th><th>Mean current A</th><th>Peak current A</th></tr>
+<tr><td>L hip</td><td class="n">0.066</td><td class="n">0.066</td><td class="n">0.038</td><td class="n">2.1</td><td class="n">0.085</td><td class="n">0.163</td></tr>
+<tr><td>L knee</td><td class="n">0.352</td><td class="n">0.276</td><td class="n">0.171</td><td class="n">3.9</td><td class="n">0.314</td><td class="n">0.648</td></tr>
+<tr><td>R hip</td><td class="n">0.066</td><td class="n">0.066</td><td class="n">0.038</td><td class="n">2.1</td><td class="n">0.085</td><td class="n">0.163</td></tr>
+<tr><td>R knee</td><td class="n">0.352</td><td class="n">0.276</td><td class="n">0.171</td><td class="n">3.9</td><td class="n">0.314</td><td class="n">0.648</td></tr>
+<tr><th>Total (6 V rail)</th><th></th><th></th><th></th><th></th><th class="n">0.80</th><th class="n">0.96</th></tr>
+</table>
+<p>The table is for the nominal gait with MG996R servos and a 1.5:1 knee ratio. Most of the current goes to the knee that holds the body up.
+A servo that is stalled or fighting a mechanical stop draws about 2.5 A, and all four together draw 10 A.</p>
+<p>Firmware protection:</p>
+<ul>
+<li>Cut servo power through the kill-switch relay or MOSFET if the rail current stays above 4 A for more than 0.5 s.</li>
+<li>Add a 6 V BEC rated at least 5 A continuous and 10 A peak.</li>
+<li>Put at least 1000 &micro;F of bulk capacitance at the servo connector to ride through step loads.</li>
+</ul>
+<img src="results/fig7_currents.png" alt="currents">
+<div class="cap">Figure 9. Current for each motor and in total over the gait cycle.</div>
+
+<h2>6. Battery sizing and life</h2>
+<p>Battery power is P = V<sub>servo</sub> x I<sub>mean</sub> / &eta;<sub>BEC</sub> + P<sub>logic</sub>. That gives 6.37 W walking and 5.66 W standing.
+Life is 0.8 x E / P.</p>
+<table>
+<tr><th>Battery</th><th>Energy Wh</th><th>Walking life</th><th>Standing life</th><th>Peak battery current</th><th>Verdict</th></tr>
+<tr><td>Kit: 1 x 18650, 1S 3.6 V, 2.5 Ah (assumed)</td><td class="n">9.0</td><td class="n">68 min</td><td class="n">76 min</td><td class="n">2.1 A (walking), about 20 A at all-stall</td><td>Usable only through a 5 V/6 V boost converter. Peaks risk brown-outs on the Nano. Keep it for logic only.</td></tr>
+<tr><td><b>2S 18650 pack (7.2 V, 2.5 Ah) + 6 V BEC</b></td><td class="n">18</td><td class="n"><b>136 min</b></td><td class="n">153 min</td><td class="n">1.0 A</td><td><b>Recommended.</b> Fits the report's 7.4 V plan and adds 106 g (already in the mass budget).</td></tr>
+<tr><td>2S LiPo (7.4 V, 1.0 Ah)</td><td class="n">7.4</td><td class="n">56 min</td><td class="n">63 min</td><td class="n">1.0 A</td><td>Lighter (about 60 g) but needs a LiPo charger and bag. Not ideal for ages 12+.</td></tr>
+</table>
+<p>A 50-minute class period plus set-up fits on one 2S charge with margin.
+Use protected cells or a 2S BMS, and follow UN 38.3 handling as the report notes.</p>
+
+<h2>7. Electrical architecture (summary)</h2>
+<ul>
+<li>2S 18650 pack with BMS feeds the kill switch (latching e-stop that breaks the servo rail).</li>
+<li>From there, the 6 V / 5 A BEC drives the 4 servo signal headers on the Nano Motor Carrier, with servo power wired from the BEC rail rather than the carrier's regulator.</li>
+<li>The Nano 33 IoT and Motor Carrier run from the carrier's own 1S cell, or from a separate 5 V regulator off the pack. The grounds are common.</li>
+<li>This keeps servo current spikes off the logic rail (Report risk: "battery sag brown-outs the Nano").</li>
+</ul>
+
+<h2>8. FEA plan for the 3D-printed structural parts</h2>
+<h3>8.1 Parts to analyse (in priority order)</h3>
+<ol>
+<li>Thigh link (hip boss, pin-hole neck, knee boss).</li>
+<li>Shin link: bending plus Euler buckling (the report's 14.9 is based on a 2.36 N load and must be redone with these loads).</li>
+<li>Knee pulley and servo pulley: thread tension, hub torque, and set-screw or horn bolt bearing.</li>
+<li>Foot with the new tab: bending of the 4 mm tab under the full body weight at the tab tip.</li>
+<li>Hip and servo mounts in the chassis.</li>
+<li>Electronics bay (30 N impact spec from the report).</li>
+</ol>
+
+<h3>8.2 Material properties</h3>
+<p>These are typical FDM values. Use the filament maker's datasheet if you have it, or test 3 printed dog-bones per orientation. Design to the <b>Z (layer-to-layer) strength</b> wherever stress crosses the layers.</p>
+<table>
+<tr><th>Material</th><th>Density g/cm&sup3;</th><th>E (XY) GPa</th><th>Tensile XY MPa</th><th>Tensile Z (inter-layer) MPa</th><th>Poisson</th><th>HDT &deg;C</th><th>Use</th></tr>
+<tr><td>PLA</td><td class="n">1.24</td><td class="n">2.0 (conservative; 2.3 to 3.5 typical)</td><td class="n">40 (40 to 55)</td><td class="n">20 (15 to 30)</td><td class="n">0.36</td><td class="n">55</td><td>Links, feet (default)</td></tr>
+<tr><td>PETG</td><td class="n">1.27</td><td class="n">1.9</td><td class="n">45</td><td class="n">25</td><td class="n">0.38</td><td class="n">70</td><td>Pulleys (tougher, less brittle)</td></tr>
+<tr><td>ABS</td><td class="n">1.04</td><td class="n">1.9</td><td class="n">33</td><td class="n">12</td><td class="n">0.35</td><td class="n">95</td><td>Chassis (as in the report)</td></tr>
+<tr><td>TPU 95A</td><td class="n">1.21</td><td class="n">about 0.03</td><td class="n">-</td><td class="n">-</td><td class="n">0.48</td><td class="n">-</td><td>Foot pads only (not structural)</td></tr>
+<tr><td>Steel pins (A2-70)</td><td class="n">7.9</td><td class="n">193</td><td class="n">Sy 450</td><td class="n">-</td><td class="n">0.29</td><td class="n">-</td><td>Axles, fasteners</td></tr>
+</table>
+<p>Model the print as linear-elastic and isotropic with the XY modulus. Judge failure in two ways:</p>
+<ul>
+<li>Von Mises against the XY strength, for in-plane stress.</li>
+<li><b>Maximum principal stress against the Z strength</b> in any region where the principal direction crosses the layers. Von Mises alone is unconservative for layer splitting.</li>
+</ul>
+<p>Record the print orientation of each part in the drawing and print links lying flat, so bending stress runs along the layers.</p>
+
+<h3>8.3 Load cases (from the gait analysis; <code>results/fea_load_cases.csv</code>)</h3>
+<table>
+<tr><th>LC</th><th>Description</th><th>Load</th><th>Applied to</th><th>Target FoS</th></tr>
+<tr><td>LC1</td><td>Quiet stand, both feet</td><td>2.9 N per foot (W/2, W = 5.85 N)</td><td>Thigh, shin, foot</td><td>3.3 (yield), checks creep</td></tr>
+<tr><td>LC2</td><td>Peak single support during the gait, plus the joint torques at that instant</td><td>6.0 N foot force; knee 0.35 N&middot;m; thread 12.6 N</td><td>Thigh, shin, foot tab, pulleys</td><td>3.3 (team Pugsley value)</td></tr>
+<tr><td>LC3</td><td>Footfall / impact (dynamic factor 2)</td><td>11.9 N foot force; thread 25 N</td><td>Shin, foot, tab</td><td>2.0</td></tr>
+<tr><td>LC4</td><td>Hip servo stalls against a stop or obstacle</td><td>1.08 N&middot;m at the hip boss (MG996R stall)</td><td>Thigh hip boss, horn screws</td><td>1.5</td></tr>
+<tr><td>LC5</td><td>Knee servo stalls through the pulley</td><td>1.38 N&middot;m at the knee; thread 58 N</td><td>Knee pulley, shin top, thread anchor</td><td>1.5</td></tr>
+<tr><td>LC6</td><td>Falls onto one foot (3 x W)</td><td>17.5 N, axial plus 10&deg; off-axis</td><td>Shin buckling, foot</td><td>1.2 (sacrificial OK, buckling factor &ge; 3)</td></tr>
+</table>
+
+<h3>8.4 Boundary conditions (SolidWorks Simulation)</h3>
+<ul>
+<li><b>Thigh:</b> a fixed hinge at the hip bore, with servo-horn bolt holes fixed for torque cases. Apply the knee pin force as a bearing load on the knee bore. For LC4, apply the hip torque as a remote moment on the horn pattern and fix the knee bore.</li>
+<li><b>Shin:</b> a fixed hinge at the knee bore. Apply the ankle force as a bearing load. For buckling, use pinned-pinned ends (K = 1) and run a linear buckling study.</li>
+<li><b>Foot and tab:</b> fix the ankle bore. Apply the foot force as a distributed load over the worst 10 x 10 mm patch (the tab tip in single support, the heel at footfall).</li>
+<li><b>Pulleys:</b> fix the hub bore or set-screw flat. Apply thread tension as a bearing load over the wrap angle.</li>
+<li>Use pin connectors with steel pins rather than bonded contact wherever pins pass through printed holes, so bearing stress is captured.</li>
+</ul>
+
+<h3>8.5 Mesh and checks</h3>
+<ul>
+<li>Use a curvature-based solid mesh with at least 3 elements through the 3 mm thickness. Refine to 0.3 mm at pin holes and fillets.</li>
+<li>Run a convergence study on 3 mesh sizes and accept when peak stress changes by less than 5%.</li>
+<li><b>Stiffness criterion:</b> foot-tip deflection under LC2 below 1.0 mm, about 10% of the 9.9 mm ZMP margin.</li>
+<li><b>Fatigue:</b> about 3,600 steps per hour, so 200 h of class use is 7 x 10<sup>5</sup> cycles. Keep the alternating stress (including Kt = 2.5 at holes) below about 0.2 x the Z strength, about 4 MPa for PLA.</li>
+<li><b>Creep:</b> the LC1 sustained stress must stay below 20% of yield.</li>
+<li><b>Validate one part physically:</b> hang weights on a printed thigh clamped as in the FEA, measure tip deflection with calipers, and compare. Agreement within 20% validates the material model.</li>
+</ul>
+
+<h2>9. Stretch goal: disturbance rejection</h2>
+<h3>9.1 What is physically possible</h3>
+<p>The model is the linear inverted pendulum, &omega;<sub>0</sub> = &radic;(g/z<sub>c</sub>) = 6.89 rad/s with z<sub>c</sub> = 0.207 m, and capture point x<sub>cp</sub> = x + v/&omega;<sub>0</sub>.
+The usable half-foot is 35 mm. The fastest recovery step is 70 mm (reach limit), taken in 0.30 s.</p>
+<table>
+<tr><th>Disturbance</th><th>COM &Delta;v m/s</th><th>Capture offset mm</th><th>Recover in place?</th><th>Recover with one step?</th></tr>
+<tr><td>0.30 BW for 50 ms</td><td class="n">0.15</td><td class="n">21</td><td>yes</td><td>yes</td></tr>
+<tr><td>0.30 BW for 100 ms</td><td class="n">0.29</td><td class="n">43</td><td>no</td><td>yes</td></tr>
+<tr><td>0.45 BW for 50 ms</td><td class="n">0.22</td><td class="n">32</td><td>yes</td><td>yes</td></tr>
+<tr><td>0.45 BW for 100 ms</td><td class="n">0.44</td><td class="n">64</td><td>no</td><td>no</td></tr>
+<tr><td>0.60 BW for 50 ms</td><td class="n">0.29</td><td class="n">43</td><td>no</td><td>yes</td></tr>
+<tr><td>0.60 BW for 100 ms</td><td class="n">0.59</td><td class="n">85</td><td>no</td><td>no</td></tr>
+<tr><td>Released from 8&deg; tilt</td><td class="n">0</td><td class="n">29</td><td>yes</td><td>yes</td></tr>
+<tr><td>Released from 10&deg; tilt</td><td class="n">0</td><td class="n">36</td><td>no</td><td>yes</td></tr>
+<tr><td>Released from 15&deg; tilt</td><td class="n">0</td><td class="n">55</td><td>no</td><td>no</td></tr>
+</table>
+<p>The table covers the sagittal plane (front/back pushes).</p>
+<p><b>Sideways:</b> there is no lateral actuator, so the only margin is passive: 15 mm of tab overhang in single support, about 0.10 m/s of lateral &Delta;v.
+In double support the margin is the full stance width, about 65 mm.</p>
+<p>The kit-servo lateral ballast (the 106 g battery slid &plusmn;40 mm) shifts the COM by about 7 mm. That raises single-support lateral tolerance by about 50%. Treat it as an optional add-on.</p>
+
+<h3>9.2 Sensing</h3>
+<ul>
+<li><b>IMU:</b> the Nano 33 IoT's onboard 6-axis IMU (or the Motor Carrier's 9-axis IMU), sampled at 200 Hz. A complementary filter (&alpha; &asymp; 0.98) gives torso pitch, roll and their rates. Calibrate the gyro bias at power-up while standing.</li>
+<li><b>COM state estimate:</b>
+  <ul>
+  <li>Position: x<sub>COM</sub> from the commanded joint angles through forward kinematics, plus z<sub>c</sub> sin(pitch).</li>
+  <li>Velocity: from the gyro rate x z<sub>c</sub> plus the kinematic rate.</li>
+  <li>Optionally fuse both with the team's LIPM state-space model (Report Eq. 9 to 10) in a 2-state Kalman filter.</li>
+  </ul></li>
+<li><b>Foot contact:</b> the existing <code>contact_switch_mount_half_TPU_footpad</code> design takes a microswitch under each heel and toe. Use it to confirm touchdown before shifting weight.</li>
+<li><b>Optional:</b> servo current (STS3215 read-back, or an INA219 on the servo rail) as a load and stall detector.</li>
+</ul>
+
+<h3>9.3 Control approach (layered; runs on the Nano at 100 Hz)</h3>
+<ol>
+<li><b>Joint level:</b> the servo's internal position loop. The team PID only trims the commanded angles.</li>
+<li><b>Balance (in place):</b> capture-point feedback. The ZMP command is p = x<sub>cp</sub> + k(x<sub>cp</sub> - x<sub>cp,ref</sub>) with k &asymp; 1, clamped to the foot. It is realised by shifting the hips fore-aft through the IK. Because the foot linkage holds the foot flat, moving the body over the foot moves the ZMP, an "ankle-like" strategy with no ankle motor.</li>
+<li><b>Stepping:</b> if |x<sub>cp</sub> - foot| exceeds the 35 mm half-foot, place the swing foot at the predicted capture point, limited to 70 mm, within 0.3 s, then return to the nominal gait.</li>
+<li><b>Safe fall:</b> if the tilt exceeds 25&deg; or the rail current stays above 4 A, crouch and cut servo power (the kill-switch path).</li>
+</ol>
+<img src="results/fig10_push_recovery.png" alt="push">
+<div class="cap">Figure 10. Simulated sagittal push response. Left: 0.15 m/s, absorbed by moving the ZMP within the foot. Right: 0.30 m/s, the capture point leaves the foot and a 70 mm recovery step catches it.</div>
+
+<h3>9.4 How to test it</h3>
+<ol>
+<li><b>Calibrated push:</b> use a pendulum impactor (a known mass m on a string of length l, released from angle &phi;) striking the torso at COM height. Impulse &asymp; m&radic;(2gl(1-cos&phi;))(1+e). Calibrate e and the pulse duration once with a handheld force gauge or a phone-accelerometer log on the impactor. Sweep the impulse upward in steps of 0.02 N&middot;s.</li>
+<li><b>Tilt release:</b> hold the robot at 5, 8, 10 and 12&deg; on a hinged jig (measured by the IMU) and release.</li>
+<li><b>Data:</b> log IMU pitch and rate, commanded ZMP and capture point, step events and rail current over serial at 100 Hz. Film at 120 fps or more with a scale in view.</li>
+<li><b>Pass criterion:</b> at least 8 of 10 trials recover without a hand catch. Overlay the measured threshold on the predicted table above and explain the difference (backlash, latency, foot compliance).</li>
+<li><b>Safety:</b> use an overhead tether with slack (the report already asks staff about this) and a hand on the e-stop.</li>
+</ol>
+
+<h3>9.5 Proposed spec revision</h3>
+<p>The current requirement ("recover from an 8 to 15&deg; tilt or a 0.3 to 0.6 body-weight pulse") does not state the pulse duration. As written, its upper half is physically out of reach for a 0.2 m COM height and 80 mm feet.</p>
+<p><b>Proposed wording:</b> "Recover without falling from (a) release at an 8&deg; sagittal tilt, and (b) a sagittal impulse of 0.3 BW x 100 ms (&Delta;v &asymp; 0.29 m/s) using at most one recovery step."</p>
+<p>Raise this with Dr. Hoover before the next gate.</p>
+
+<h2>10. Schedule and owners</h2>
+<p>Owners follow the roles in the report. Week numbers count from Monday 9 November 2026. Shift them to your actual Expo date.</p>
+<table>
+<tr><th>Week</th><th>Task</th><th>Owner</th><th>Done when</th></tr>
+<tr><td>1 (Nov 9)</td><td>Replace assumptions A3 to A8 with SolidWorks mass properties and re-run <code>biped_analysis.m</code>. Order 4 MG996R-class servos, a 6 V 5 A BEC, a 2S 18650 holder with BMS, and UHMWPE line.</td><td>Hancock / Nwagwu (CAD), Andre (parts)</td><td>Updated <code>results/</code>; order placed</td></tr>
+<tr><td>1</td><td>Add the foot tabs and the 1.5:1 servo pulley in CAD. Widen the thigh neck to 14 mm.</td><td>Hancock</td><td>Parts printed</td></tr>
+<tr><td>1 to 2</td><td>Servo bench test: stall torque, stall current, no-load speed (Section 11)</td><td>Andre</td><td>Measured values in the script</td></tr>
+<tr><td>2</td><td>FEA LC1 to LC6 on the thigh, shin, foot and pulleys, with a convergence study and one physical deflection check</td><td>Nwagwu / Hancock</td><td>All parts meet their FoS targets or are redesigned</td></tr>
+<tr><td>2 (Gate A)</td><td>Single-leg bench: track the Fig. 2 trajectories and measure backlash and current</td><td>Serna / Andre</td><td>RMS tracking error &lt; 3&deg;; current within 30% of Fig. 9</td></tr>
+<tr><td>3 (Gate B)</td><td>Unassisted standing at least 30 s with the IMU hold; kill switch tested</td><td>Serna</td><td>IMU log, video</td></tr>
+<tr><td>3 to 4 (Gate C)</td><td>Keyframe walk using the generated trajectories; freeze in double support</td><td>Serna / all</td><td>Several body lengths on tile; measured battery draw against Section 6</td></tr>
+<tr><td>4 (Gate D)</td><td>LIPM/ZMP preview: COM estimate from the IMU follows the planned ZMP</td><td>Serna</td><td>Logged COM vs. plan</td></tr>
+<tr><td>5 (Gate E, stretch)</td><td>Capture-point push recovery; push and tilt tests (Section 9.4)</td><td>Serna / Andre</td><td>Measured threshold table</td></tr>
+<tr><td>5 to 6 (Gate F)</td><td>Demo package: video, BOM, measured specs against predictions, final report</td><td>All</td><td>Submitted</td></tr>
+</table>
+
+<h2>11. Measurements that replace assumptions</h2>
+<ul>
+<li><b>Masses:</b> weigh every printed part, servo and the battery pack on a 0.1 g scale. Compare with CAD mass properties to calibrate the infill density factor.</li>
+<li><b>Servo stall torque:</b> clamp the servo, fit a 50 mm arm to the horn, and press the arm tip on a kitchen scale while commanding 30&deg; past contact. Torque = scale reading x g x 0.05. Repeat at 5.0 and 6.0 V.</li>
+<li><b>Stall and running current:</b> a USB or inline power meter, or an INA219, on the servo rail during the same test and during the Gate C walk.</li>
+<li><b>No-load speed:</b> film a 60&deg; command at 120 fps.</li>
+<li><b>Kit servo:</b> identify the model printed on the label and run the same three tests.</li>
+<li><b>Battery:</b> run a full walk-to-cutoff test once. Compare with the predicted 136 min.</li>
+</ul>
+
+<h2>12. Updated risks</h2>
+<table>
+<tr><th>Risk</th><th>Likelihood / impact</th><th>Mitigation</th></tr>
+<tr><td>Robot tips sideways in single support (no lateral DOF)</td><td>High / high</td><td>Foot tabs (Section 3.4); verify in CAD before printing; kit-servo ballast as a backup</td></tr>
+<tr><td>Knee servo overloads in a deep crouch or a fast walk</td><td>Medium / high</td><td>Limit the crouch to a hip height of at least 170 mm and steps to at least 0.6 s; use the 1.5:1 ratio</td></tr>
+<tr><td>Knee cable snaps when the servo stalls</td><td>Medium / medium</td><td>UHMWPE line at least 130 N; firmware current cut-out</td></tr>
+<tr><td>Foot linkage absent, so ankle moment loads the servos (A9)</td><td>Medium / medium</td><td>Confirm in CAD; MG996R has about 0.1 to 0.2 N&middot;m spare at the hip and knee</td></tr>
+<tr><td>Real masses above the estimates</td><td>Medium / medium</td><td>Re-run the script after weighing; DS3218 is the next size up (passes with margin)</td></tr>
+<tr><td>Brown-out from servo current spikes</td><td>Medium / high</td><td>Separate BEC servo rail, bulk capacitor, common ground</td></tr>
+</table>
+
+<h2>13. Files</h2>
+<ul>
+<li><code>biped_analysis.m</code>: the full calculation, commented. Edit Section 1 and run.</li>
+<li><code>results/results_summary.txt</code>: every number quoted in this document.</li>
+<li><code>results/*.csv</code>: servo comparison, pass matrix, per-motor torque and current, battery life, disturbance limits, FEA load cases, and the full time history (1 ms steps) for keyframes.</li>
+<li><code>results/fig*.png</code>: Figures 1 to 10.</li>
+</ul>
+<p><b>Sources:</b></p>
+<ul>
+<li>Team ABC Progress Report 2 (28 Oct 2026) and Progress Presentation 2.</li>
+<li>Arduino Engineering Kit Rev 2 retailer listings (Mouser, SparkFun) for kit contents.</li>
+<li>docs.arduino.cc Nano Motor Carrier page (single-cell Li-ion, onboard IMU and charger).</li>
+<li>Servo values are typical published figures and must be verified (A10).</li>
+</ul>
+</body></html>

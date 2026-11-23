@@ -1,0 +1,17 @@
+#line 1 "C:\\Users\\drago\\Documents\\ME4723 Biped Analysis\\firmware\\carrier_d11\\D11-Firmware\\src\\Encoder\\library.json"
+{
+  "name": "Encoder",
+  "keywords": "encoder, signal, pulse",
+  "description": "Encoder counts pulses from quadrature encoded signals, which are commonly available from rotary knobs, motor or shaft sensors and other position sensors",
+  "repository":
+  {
+    "type": "git",
+    "url": "https://github.com/PaulStoffregen/Encoder.git"
+  },
+  "frameworks": "arduino",
+  "platforms":
+  [
+    "atmelavr",
+    "teensy"
+  ]
+}

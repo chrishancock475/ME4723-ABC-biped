@@ -1,0 +1,44 @@
+﻿
+   1.1 >> q
+   1.1  
+   1.1  
+   1.1  IMU test (Nano 33 IoT on-board LSM6DS3). Send one letter:
+   1.1    a  automatic tests (ID, self-test, still check)   s  self-test   r  still check
+   1.1    f  six-face accelerometer test   t  gyro vs accelerometer tilt test   p  plotter stream   ?  help
+   1.1    c  GYRO CALIBRATION: bias (10 s still) + scale per axis (90-degree turns)
+   4.0 >> c
+   4.0  
+   4.0    PASS  chip ID 0x6c (LSM6DSOX)
+   4.1  GYRO CALIBRATION  (send q at any time to stop)
+   4.1  Step 1 of 2: put the board down flat and do not touch it (10 s)...
+  15.1    bias  X 0.601  Y -0.184  Z 0.229 dps   (noise 0.022 / 0.028 / 0.018 dps RMS, 1075 samples, 28.6 degC)
+  15.1    PASS  gyro bias within +-10 dps
+  15.1  
+  15.1  Step 2 of 2: scale. Do 90-degree turns, each about a HORIZONTAL axis, holding still about 1 s before and after.
+  15.1    X and Y: start flat (component side up) and tip the board onto one of its edges - try both its long and short edge.
+  15.1    Z      : first stand the board on an edge and hold it, then roll it in its own plane onto a neighbouring edge.
+  15.1    Each axis needs 2 good turns. Progress is shown after every turn.
+  62.0    turn about Y: gyro 90.8 deg, gravity 89.6 deg  -> scale 0.9871   [X 0/2, Y 1/2, Z 0/2]
+  66.4    turn about Y: gyro 90.9 deg, gravity 89.6 deg  -> scale 0.9857   [X 0/2, Y 2/2, Z 0/2]
+  73.1    turn about X: gyro 89.4 deg, gravity 91.1 deg  -> scale 1.0190   [X 1/2, Y 2/2, Z 0/2]
+  78.4    turn about X: gyro 89.7 deg, gravity 91.0 deg  -> scale 1.0146   [X 2/2, Y 2/2, Z 0/2]
+  87.2    turn about Z: gyro 90.6 deg, gravity 0.3 deg  -> ignored: turn about 90 deg
+  94.6    turn about Z: gyro 0.6 deg, gravity 0.9 deg  -> ignored: turn about 90 deg
+ 100.7    turn about Z: gyro 3.7 deg, gravity 1.9 deg  -> ignored: turn about 90 deg
+ 105.6    turn about Z: gyro 90.9 deg, gravity 47.8 deg  -> ignored: Z was too close to vertical at the start (for Z: stand the board on an edge first)
+ 110.0    turn about Z: gyro 90.6 deg, gravity 47.3 deg  -> ignored: Z was too close to vertical at the start (for Z: stand the board on an edge first)
+ 118.4    turn about Y: gyro 91.0 deg, gravity 0.0 deg  -> ignored: turn about 90 deg
+ 122.9    turn about X: gyro 89.4 deg, gravity 35.7 deg  -> ignored: turn about 90 deg
+ 126.8    turn about X: gyro 89.0 deg, gravity 35.8 deg  -> ignored: turn about 90 deg
+ 130.8    turn about Y: gyro 90.9 deg, gravity 89.5 deg  -> Y already done; turn about another axis
+ 142.0    turn about Y: gyro 91.1 deg, gravity 48.3 deg  -> ignored: Y was too close to vertical at the start
+ 145.0    turn about Y: gyro 91.4 deg, gravity 50.2 deg  -> ignored: Y was too close to vertical at the start
+ 148.5    turn about Z: gyro 90.9 deg, gravity 91.0 deg  -> scale 1.0013   [X 2/2, Y 2/2, Z 1/2]
+ 154.2    turn about Z: gyro 90.8 deg, gravity 91.2 deg  -> scale 1.0040   [X 2/2, Y 2/2, Z 2/2]
+ 154.2  
+ 154.2    PASS  gyro scale X = 1.0168 (2 turns; 0.95..1.05)
+ 154.2    PASS  gyro scale Y = 0.9864 (2 turns; 0.95..1.05)
+ 154.2    PASS  gyro scale Z = 1.0027 (2 turns; 0.95..1.05)
+ 154.2  Lines for config.h (the bias is re-measured at every start-up anyway; the scale is applied to the gyro):
+ 154.2  const float GYRO_BIAS_DPS[3] = {0.601f, -0.184f, 0.229f};   // 28.8 degC
+ 154.2  const float GYRO_SCALE[3] = {1.0168f, 0.9864f, 1.0027f};

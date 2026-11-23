@@ -1,0 +1,11 @@
+Push,dV_m_s,Recovers_passively,With_one_step
+"0.30 BW, 50 ms",0.14715,fwd/back/side,fwd/back/side
+"0.30 BW, 100 ms",0.2943,fwd/side,fwd/side
+"0.45 BW, 50 ms",0.220725,fwd/side,fwd/back/side
+"0.45 BW, 100 ms",0.44145,side,side
+"0.60 BW, 50 ms",0.2943,fwd/side,fwd/side
+"0.60 BW, 100 ms",0.5886,,
+"Released from 8 deg tilt",0,fwd/back/side,fwd/back/side
+"Released from 10 deg tilt",0,fwd/side,fwd/back/side
+"Released from 13 deg tilt",0,fwd/side,fwd/side
+"Released from 15 deg tilt",0,side,fwd/side

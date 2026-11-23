@@ -1,0 +1,1 @@
+nominal   fell=0 at   NaN s | steps 12 | hip x  683 mm | pitch -28.5..27.5 deg | |yaw| max 57.8 | |roll| max  0.6

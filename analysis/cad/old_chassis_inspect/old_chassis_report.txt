@@ -1,0 +1,109 @@
+﻿Comments <CommentsFolder>
+Favorites <FavoriteFolder>
+History <HistoryFolder>
+Selection Sets <SelectionSetFolder>
+Sensors <SensorFolder>
+Design Binder <DocsFolder>
+Annotations <DetailCabinet>
+Surface Bodies <SurfaceBodyFolder>
+Solid Bodies <SolidBodyFolder>
+Lights and Cameras <EnvFolder>
+Markups <InkMarkupFolder>
+Equations <EqnFolder>
+Material <not specified> <MaterialFolder>
+Front Plane <RefPlane>
+Top Plane <RefPlane>
+Right Plane <RefPlane>
+Origin <OriginProfileFeature>
+[Sketch1]
+  line (-41.00,-26.00)-(41.00,-26.00)
+  line (-41.00,-26.00)-(-41.00,26.00)
+  line (-41.00,26.00)-(41.00,26.00)
+  line (41.00,-26.00)-(41.00,26.00)
+  line (-41.00,-26.00)-(41.00,26.00)
+  line (-41.00,26.00)-(41.00,-26.00)
+  line (-46.00,-31.00)-(46.00,-31.00)
+  line (-46.00,-31.00)-(-46.00,31.00)
+  line (-46.00,31.00)-(46.00,31.00)
+  line (46.00,-31.00)-(46.00,31.00)
+  line (-46.00,-31.00)-(46.00,31.00)
+  line (-46.00,31.00)-(46.00,-31.00)
+Boss-Extrude1 <Extrusion>
+[Sketch2]
+  line (-46.00,-31.00)-(46.00,-31.00)
+  line (-46.00,-31.00)-(-46.00,31.00)
+  line (-46.00,31.00)-(46.00,31.00)
+  line (46.00,-31.00)-(46.00,31.00)
+  line (-46.00,-31.00)-(46.00,31.00)
+  line (-46.00,31.00)-(46.00,-31.00)
+Boss-Extrude2 <ICE>
+[Sketch3]
+  arc c(-37.30,22.30) r 1.25
+  arc c(37.30,22.30) r 1.25
+  arc c(37.30,-22.30) r 1.25
+  arc c(-37.30,-22.30) r 1.25
+  line (-37.30,-22.30)-(37.30,-22.30)
+  line (-37.30,-22.30)-(-37.30,22.30)
+  line (-37.30,22.30)-(37.30,22.30)
+  line (37.30,-22.30)-(37.30,22.30)
+  line (-37.30,-22.30)-(37.30,22.30)
+  line (-37.30,22.30)-(37.30,-22.30)
+Cut-Extrude1 <ICE>
+[Sketch4]
+  arc c(-37.30,22.30) r 1.25
+  arc c(-37.30,-22.30) r 1.25
+  arc c(37.30,-22.30) r 1.25
+  arc c(37.30,22.30) r 1.25
+  line (-41.00,26.00)-(-33.60,26.00)
+  line (-41.00,26.00)-(-41.00,18.60)
+  line (-41.00,18.60)-(-33.60,18.60)
+  line (-33.60,26.00)-(-33.60,18.60)
+  line (41.00,26.00)-(33.60,26.00)
+  line (41.00,26.00)-(41.00,18.60)
+  line (41.00,18.60)-(33.60,18.60)
+  line (33.60,26.00)-(33.60,18.60)
+  line (41.00,-26.00)-(33.60,-26.00)
+  line (41.00,-26.00)-(41.00,-18.60)
+  line (41.00,-18.60)-(33.60,-18.60)
+  line (33.60,-26.00)-(33.60,-18.60)
+  line (-41.00,-26.00)-(-33.60,-26.00)
+  line (-41.00,-26.00)-(-41.00,-18.60)
+  line (-41.00,-18.60)-(-33.60,-18.60)
+  line (-33.60,-26.00)-(-33.60,-18.60)
+Boss-Extrude3 <ICE>
+[Sketch5]
+  arc c(5.00,19.15) r 1.65
+  arc c(-5.00,19.15) r 1.65
+Cut-Extrude2 <Cut>
+[Sketch7]
+  arc c(-9.00,28.10) r 0.80
+  arc c(20.00,28.10) r 0.80
+  line (31.00,22.00)-(17.30,22.00)
+  line (17.30,22.00)-(17.30,34.50)
+  line (-31.00,22.00)-(-6.30,22.00)
+  line (-6.30,22.00)-(-6.30,34.50)
+  line (-6.30,34.50)-(17.30,34.50)
+  line (-31.00,22.00)-(-31.00,42.00)
+  line (31.00,22.00)-(31.00,42.00)
+  line (31.00,42.00)-(-31.00,42.00)
+Boss-Extrude4 <ICE>
+Plane1 <RefPlane>
+Mirror1 <MirrorPattern>
+[Sketch8]
+  line (-41.00,-31.00)-(41.00,-31.00)
+  line (-41.00,-31.00)-(-41.00,-26.00)
+  line (-41.00,-26.00)-(41.00,-26.00)
+  line (41.00,-31.00)-(41.00,-26.00)
+  line (-41.00,31.00)-(41.00,31.00)
+  line (-41.00,31.00)-(-41.00,26.00)
+  line (-41.00,26.00)-(41.00,26.00)
+  line (41.00,31.00)-(41.00,26.00)
+Boss-Extrude5 <ICE>
+
+  image old_chassis_isometric.png ok
+  image old_chassis_bottom.png ok
+  image old_chassis_front.png ok
+  image old_chassis_right.png ok
+
+  stl old_chassis.stl ok
+

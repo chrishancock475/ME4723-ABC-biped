@@ -1,0 +1,39 @@
+﻿   0.0  Team ABC biped walker - PID balance, walk/stand on command
+   0.0  Board: Nano 33 IoT
+   0.0  Charging enabled....
+   0.0  Motor Carrier connected, firmware 0.20
+   1.0  warning: could not enable PMIC boost mode
+   2.2  Bluetooth LE: advertising as ABC-Biped (b0:b2:1c:4a:6d:56)
+   2.8  keep the robot still: calibrating the gyro...
+   4.8  IMU orientation not calibrated yet: run o (see README) before b / w
+   4.8  w walk | s stand | b balance standing | h hold pose (balance off) | x limp | r reset | t telemetry | i status
+   4.8  cal: calibration pose (q = 0) | j <joint> <us>: nudge zero | q <joint> <deg>: move one joint | p: print zeros
+   4.8  o: IMU orientation (torso level), then o again with the torso tipped forward 20-40 deg | g: gyro bias
+   4.8  joints: 0 left hip, 1 left knee, 2 right hip, 3 right knee
+   4.8  PC link: u unlock | l lock | home | k keep-alive. The robot starts LOCKED; w / b / home need u first.
+   4.8  PID: kp <hip> <knee> | ki <hip> <knee> | kd <hip> <knee> | k: print gains | legs stance|floor
+   4.8  const float PID_KP[2] = {-0.11205f, 0.00054f};
+   4.8  const float PID_KI[2] = {-0.00360f, -0.00340f};
+   4.8  const float PID_KD[2] = {-0.10350f, 0.18830f};
+   4.8  #define PID_LEGS_FLOOR 0   // correction on the stance leg only
+   4.8  state HOLD, gait standing (tau 0.000 s, speed 0.00), walk request 0, pitch 7.3 deg, roll -0.3 deg, balance  0%, overruns 0, max loop 0 us
+   4.8  IMU orientation NOT calibrated
+   4.8  LOCKED, Bluetooth advertising, battery ?
+   4.8  LOCKED: send u (or Unlock in the PC app) to allow motion
+   7.1 >> w
+   7.1  err w locked
+   8.0 >> u
+   8.0  refused: the IMU orientation is not calibrated (command o, see README) - a wrong sign pushes the robot over
+   8.0  err u imu_not_calibrated
+   9.1 >> k
+   9.1  ok k
+  10.1 >> x
+  10.1  servos LIMP, LOCKED. r = reset
+  10.1  ok x
+  11.1 >> r
+  11.7  reset: holding the standing pose, LOCKED. Stand the robot up, then u (unlock)
+  11.7  ok r
+  12.1 >> i
+  12.1  state HOLD, gait standing (tau 0.000 s, speed 0.00), walk request 0, pitch 7.4 deg, roll -0.1 deg, balance  0%, overruns 1, max loop 4097 us
+  12.1  IMU orientation NOT calibrated
+  12.1  LOCKED, Bluetooth advertising, battery 0.00 V

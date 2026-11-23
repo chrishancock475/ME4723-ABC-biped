@@ -1,0 +1,6 @@
+﻿   0.0  Bluetooth LE test - Nano 33 IoT built-in NINA module
+   0.0  IMU: found
+   1.9  The initialization of the Bluetooth?? Low Energy module failed.
+   1.9  Please ensure your NINA firmware is version 3.0.0 or higher.
+   1.9  FAIL: BLE.begin() failed. The NINA module did not start: update its firmware
+   1.9        (Arduino IDE: Tools > Firmware Updater, or 'arduino-fwuploader') and try again.

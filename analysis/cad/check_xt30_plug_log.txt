@@ -1,0 +1,16 @@
+﻿plug envelope 11 x 6 x 16.7 mm; mated top at chassis Y -1.6; opening X -40.60..-33.45 (7.15), Z -18.30..-6.02 (12.28)
+clearance per side to the opening: along Z 0.64 mm, along X 0.58 mm (opening centre X -37.03 Z -12.16)
+saved XT30 male plug envelope.SLDPRT: True (err 0)
+Plug envelope: ok
+PLUG: volume 1.10 cm3, solid mass 0.0 g | box x[-3.0,3.0] y[-16.7,0.0] z[-5.5,5.5] mm
+saved: True (err 0)
+added XT30 male plug envelope-1
+placed XT30 male plug envelope-1
+interferences: 4
+  shin and foot ch5 opt fillets-1 <-> shin and foot ch5 opt fillets-2  volume 6.617 cm3  bbox mm X 667.7..708.0 Y 710.6..716.0 Z 1278.4..1320.7
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> XT30 male plug envelope-1  volume 0.276 cm3  bbox mm X 648.1..653.4 Y 875.9..880.9 Z 1285.8..1296.2
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 901.9..902.3 Z 1307.8..1309.6
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 901.9..902.3 Z 1305.2..1307.1
+
+(the plug overlapping the board's own XT30 is expected: the male housing slides over the female's front)
+saved: True (err 0)

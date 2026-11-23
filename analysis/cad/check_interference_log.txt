@@ -1,0 +1,22 @@
+﻿interferences: 20
+  shin and foot ch5 opt fillets-1 <-> shin and foot ch5 opt fillets-2  volume 6.617 cm3  bbox mm X 667.7..708.0 Y 710.6..716.0 Z 1278.4..1320.7
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.021 cm3  bbox mm X 714.7..722.7 Y 881.9..884.5 Z 1321.2..1328.2
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.020 cm3  bbox mm X 714.6..722.6 Y 881.9..884.5 Z 1278.2..1285.2
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.003 cm3  bbox mm X 654.1..661.7 Y 882.1..884.5 Z 1278.5..1284.6
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.003 cm3  bbox mm X 654.1..661.7 Y 882.1..884.5 Z 1321.8..1327.9
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.002 cm3  bbox mm X 693.6..701.6 Y 881.9..882.5 Z 1278.2..1278.7
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.002 cm3  bbox mm X 700.6..708.6 Y 881.9..882.5 Z 1278.2..1278.7
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.002 cm3  bbox mm X 707.6..715.6 Y 881.9..882.5 Z 1278.2..1278.7
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.002 cm3  bbox mm X 707.7..715.7 Y 881.9..882.5 Z 1327.7..1328.2
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.002 cm3  bbox mm X 700.7..708.7 Y 881.9..882.5 Z 1327.7..1328.2
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.002 cm3  bbox mm X 693.7..701.7 Y 881.9..882.5 Z 1327.7..1328.2
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.001 cm3  bbox mm X 648.1..648.4 Y 881.9..882.5 Z 1299.6..1307.6
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.1 Y 897.9..898.3 Z 1307.7..1309.6
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.1 Y 897.9..898.3 Z 1305.2..1307.0
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.001 cm3  bbox mm X 684.1..691.7 Y 882.1..882.5 Z 1278.5..1278.7
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.001 cm3  bbox mm X 674.1..681.7 Y 882.1..882.5 Z 1278.5..1278.7
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.001 cm3  bbox mm X 664.1..671.7 Y 882.1..882.5 Z 1278.5..1278.7
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.001 cm3  bbox mm X 664.1..671.7 Y 882.1..882.5 Z 1327.7..1328.0
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.001 cm3  bbox mm X 684.1..691.7 Y 882.1..882.5 Z 1327.7..1327.9
+  arduino chassis revB board inside-1 <-> Arduino Nano Motor Carrier ABX00041-1  volume 0.001 cm3  bbox mm X 674.1..681.7 Y 882.1..882.5 Z 1327.7..1327.9
+

@@ -1,0 +1,24 @@
+﻿moved Arduino Nano Motor Carrier ABX00041-1
+moved Arduino Nano 33 IoT ABX00027-1
+carrier component face Y = 870.9 mm, Nano origin Y = 857.5 mm
+component files:
+  C:\Users\drago\Documents\capstone 3d printed parts\arduino chassis.SLDPRT
+  C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\new_parts\thigh linkage opt.SLDPRT
+  C:\Users\drago\Downloads\ABC_ASSEMBLY_V6_1022_CN (1)\ABC_ASSEMBLY_V6_1022_CN\ServoMotor 2.SLDPRT
+  C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\new_parts\shin and foot ch4 opt.SLDPRT
+  C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\new_parts\Arduino Nano 33 IoT ABX00027.SLDPRT
+  C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\new_parts\Arduino Nano Motor Carrier ABX00041.SLDPRT
+  C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\new_parts\kit 18650 in holder (simplified).SLDPRT
+mate errors/warnings: 0
+
+interferences: 3
+  shin and foot ch4 opt-1 <-> shin and foot ch4 opt-2  volume 6.648 cm3
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3
+
+  image assembly_opt_abs_isometric.png ok
+  image assembly_opt_abs_bottom.png ok
+  image assembly_opt_abs_front.png ok
+  image assembly_opt_abs_right.png ok
+
+saved walker assy opt ABS.SLDASM: True (err 0)

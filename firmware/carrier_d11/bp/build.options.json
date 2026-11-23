@@ -1,0 +1,9 @@
+{
+  "additionalFiles": "..\\..,..\\..,..\\..,..\\..,..\\..,..\\..,..\\..,..\\..,..\\..,..\\..,..\\..,..\\..,..\\..,..\\..,..\\..,..\\..\\..\\..,..\\..\\..\\..,..\\..\\..\\..,..\\..\\..\\..,..\\..\\..\\..\\..,..\\..\\..\\..\\..,..\\..\\..\\..\\..,..\\..\\..,..\\..\\..,..\\..\\..\\..,..\\..\\..\\..,..\\..\\..\\..",
+  "compiler.optimization_flags": "",
+  "customBuildProperties": "runtime.tools.CMSIS-Atmel-1.0.0-mattairtech-1.path=C:/Users/drago/AppData/Local/Arduino15/packages/arduino/tools/CMSIS-Atmel/1.2.0,build.extra_flags=-D__SAMD11D14AS__ -DSAMD=1 -DSAMD11=1 -DSAMD11D=1 {build.usb_flags} {build.pinmap} {build.lto},compiler.ar.cmd=arm-none-eabi-gcc-ar,compiler.c.elf.extra_flags=-flto -mcpu=cortex-m0plus -mthumb -Os -Wl,--noinhibit-exec,compiler.arm.cmsis.ldflags=\"-LC:/Users/drago/AppData/Local/Arduino15/packages/arduino/tools/CMSIS/4.5.0/CMSIS/Lib/GCC/\" -larm_cortexM0l_math -lgcc -lc",
+  "fqbn": "arduino-mc:samd:mkrmotorshield:bootloader=4kb,pinmap=complete,lto=enabled",
+  "hardwareFolders": "C:\\Users\\drago\\Documents\\Arduino\\hardware\\arduino-mc\\samd,C:\\Users\\drago\\Documents\\Arduino\\hardware\\arduino-mc\\samd",
+  "otherLibrariesFolders": "C:\\Users\\drago\\Documents\\Arduino\\libraries",
+  "sketchLocation": "C:\\Users\\drago\\Documents\\ME4723 Biped Analysis\\firmware\\carrier_d11\\D11-Firmware"
+}

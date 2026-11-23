@@ -1,0 +1,25 @@
+CN design voxel FEA (ABS E = 1800 MPa, strength 30 MPa along layers). W = 2.83 N, lateral lever e = 49.6 mm
+
+Thigh (plates only): 101501 voxels of 0.55 mm = 16.9 cm3 (CAD printed shells 17.0 cm3)
+  A sideways bending, moment W*e           von Mises 99.5%:   3.73 MPa  max  11.78 | max disp 3.957 mm | knee lateral disp 0.049 mm | FoS 8.0
+  B knee servo stall x1.5 (0.515 N m)      von Mises 99.5%:  11.81 MPa  max  28.18 | max disp 15.244 mm | knee lateral disp 0.100 mm | FoS 2.5
+  sideways tilt from thigh flex under W*e: 0.10 deg (rotation of the knee end)
+  fore-aft knee deflection: 12.24 mm at 1.5x stall -> 2.54 mm at the gait peak knee torque 0.107 N m
+
+Shin + foot: 137623 voxels of 0.6 mm = 29.7 cm3 (CAD 29.9 cm3)
+  A sideways bending, moment W*e           von Mises 99.5%:   4.05 MPa  max   5.56 | max disp 6.206 mm | sole lateral disp 5.217 mm | FoS 7.4
+  B knee servo stall x1.5 (0.515 N m)      von Mises 99.5%:   5.23 MPa  max   8.98 | max disp 5.353 mm | sole lateral disp 1.350 mm | FoS 5.7
+  C fall onto the toe (3W)                 von Mises 99.5%:   4.85 MPa  max   7.96 | max disp 4.916 mm | sole lateral disp 1.145 mm | FoS 6.2
+  sideways tilt from shin flex under W*e: 3.06 deg (rotation of the ankle/foot)
+  hand check: shin bar 5.4 x 10.2 mm over 112 mm -> 3.73 deg
+
+=== Safety factors vs plan targets (linear scaling of case A) ===
+  Thigh        LC2 gait (1.05 W e): FoS 7.7 (3.3) | LC3 footfall (2 W e): FoS 4.0 (2.0) | LC6 fall (3 W e): FoS 2.7 (1.2)
+  Shin + foot  LC2 gait (1.05 W e): FoS 7.0 (3.3) | LC3 footfall (2 W e): FoS 3.7 (2.0) | LC6 fall (3 W e): FoS 2.5 (1.2)
+  Thigh knee stall x1.5: FoS 2.5 (1.5) | Shin knee stall x1.5: FoS 5.7 (1.5) | Shin fall on toe: FoS 6.2 (1.2)
+  Total sideways tilt from link flex under body weight: 3.17 deg (Chris's design: 2.5 original, 1.5 optimized)
+
+=== Hand checks ===
+  Knee pin d = 3 mm, footfall 2W with ~5 mm lever: bending 10.7 MPa (ABS pin FoS 2.8; use a steel M3 pin/shoulder bolt)
+  Knee pin in torsion if it carries the knee stall torque: 65 MPa -> must NOT transmit torque (printed or steel)
+  Thigh lower strap 15 x 3.3 mm, gait knee torque 0.107 N m: 3.9 MPa (FoS 7.6 vs 3.3)

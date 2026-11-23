@@ -1,0 +1,173 @@
+﻿boot: 
+> ver
+ver biped_walker 125680 b2c431f0 Nov 20 2026 15:06:21
+ok ver
+
+> map
+map: left hip C1 (SERVO1), left knee C2 (SERVO2), right hip C3 (SERVO3), right knee C4 (SERVO4)
+ok map
+
+> center lk
+CENTER left knee on C2 (SERVO2): 1500 us. Powered: left knee; the others are limp. h leaves.
+ok center
+
+> sa lk 0
+ok sa
+
+> sa lk 5
+ok sa
+
+> sa lk 10
+ok sa
+
+> sa lk 15
+ok sa
+
+> sa lk 20
+ok sa
+
+> sa lk 25
+ok sa
+
+> sa lk 30
+ok sa
+
+> sa lk 25
+ok sa
+
+> sa lk 20
+ok sa
+
+> sa lk 15
+ok sa
+
+> sa lk 10
+ok sa
+
+> sa lk 5
+ok sa
+
+> sa lk 0
+ok sa
+
+> sa lk -5
+ok sa
+
+> sa lk -10
+ok sa
+
+> sa lk -15
+ok sa
+
+> sa lk -20
+ok sa
+
+> sa lk -25
+ok sa
+
+> sa lk -30
+ok sa
+
+> sa lk -25
+ok sa
+
+> sa lk -20
+ok sa
+
+> sa lk -15
+ok sa
+
+> sa lk -10
+ok sa
+
+> sa lk -5
+ok sa
+
+> sa lk 0
+ok sa
+
+> center rk
+CENTER right knee on C4 (SERVO4): 1500 us. Powered: left knee, right knee; the others are limp. h leaves.
+ok center
+
+> sa rk 0
+ok sa
+
+> sa rk 5
+ok sa
+
+> sa rk 10
+ok sa
+
+> sa rk 15
+ok sa
+
+> sa rk 20
+ok sa
+
+> sa rk 25
+ok sa
+
+> sa rk 30
+ok sa
+
+> sa rk 25
+ok sa
+
+> sa rk 20
+ok sa
+
+> sa rk 15
+ok sa
+
+> sa rk 10
+ok sa
+
+> sa rk 5
+ok sa
+
+> sa rk 0
+ok sa
+
+> sa rk -5
+ok sa
+
+> sa rk -10
+ok sa
+
+> sa rk -15
+ok sa
+
+> sa rk -20
+ok sa
+
+> sa rk -25
+ok sa
+
+> sa rk -30
+ok sa
+
+> sa rk -25
+ok sa
+
+> sa rk -20
+ok sa
+
+> sa rk -15
+ok sa
+
+> sa rk -10
+ok sa
+
+> sa rk -5
+ok sa
+
+> sa rk 0
+ok sa
+
+> i
+state CAL, gait standing (tau 0.000 s, speed 0.00), walk request 0, pitch 0.9 deg, roll 84.3 deg, balance  0%, overruns 2, max loop 7309 us
+IMU orientation NOT calibrated
+LOCKED, Bluetooth advertising, battery 3.98 V
+ok i
+

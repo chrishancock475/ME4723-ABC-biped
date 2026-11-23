@@ -1,0 +1,113 @@
+﻿rev G: Arduino stack and floor 7 mm lower (new floor Y -12..-7 mm); battery 70 mm below the hip; bracket struts 14 mm; USB axis Y 15.35
+saved revG_conv_scratch.SLDPRT: True (err 0)
+convention: probe: ok
+chassis before: volume 68.97 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-5.0,42.0] z[-31.0,31.0] mm
+Walls and floor extended down: ok
+Old floor removed: ok (closed end at Y -7.00 mm)
+after new floor: volume 83.37 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-12.0,42.0] z[-31.0,31.0] mm
+Standoff pad 1 1: ok (merged)
+Standoff raised 1 1: ok (merged)
+Standoff pad 1 -1: ok (merged)
+Standoff raised 1 -1: ok (merged)
+Standoff pad -1 1: ok (merged)
+Standoff raised -1 1: ok (merged)
+Standoff pad -1 -1: ok (merged)
+Standoff raised -1 -1: ok (merged)
+after standoffs: volume 84.48 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-12.0,42.0] z[-31.0,31.0] mm
+Standoff holes M2.5: ok
+Centre hole M3: ok
+Bracket screw holes M3: ok
+M3 nut pocket 1: ok (closed end at Y -9.50 mm)
+M3 nut pocket -1: ok (closed end at Y -9.50 mm)
+Floor pocket 1 1: ok (closed end at Y -9.50 mm)
+Floor pocket 1 -1: ok (closed end at Y -9.50 mm)
+Floor pocket -1 1: ok (closed end at Y -9.50 mm)
+Floor pocket -1 -1: ok (closed end at Y -9.50 mm)
+XT30 floor opening: ok
+no shin relief (drop 7 <= 10)
+USB access hole: ok (faces X -46.00..-41.00 Y 10.60..20.10 Z -6.25..6.25 mm)
+USB hole Y 10.60..20.10, Z +-6.25: volume -0.580 cm3 (expected -0.577)
+material: ABS
+CHASSIS revG: volume 78.47 cm3, COM (0.47, 8.04, 0.26) mm | volume 78.47 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-12.0,42.0] z[-31.0,31.0] mm
+saved: True (err 0)
+  image chassis_revG_isometric.png ok
+  image chassis_revG_bottom.png ok
+  image chassis_revG_front.png ok
+  image chassis_revG_right.png ok
+
+  stl chassis_revG.stl ok
+
+saved battery drop bracket v6 70mm.SLDPRT: True (err 0)
+Small plate (battery): ok
+Long plate (chassis): ok
+Struts: ok
+Gussets: ok (1 solid body)
+gusset check: volume +1.04 cm3 (expected +1.04), bounding box unchanged: True
+Chassis M3 holes: ok
+Battery M3 holes: ok
+material: ABS
+BRACKET v6: volume 9.36 cm3, COM (0.00, -8.41, 0.00) mm | volume 9.36 cm3, solid mass 0.0 g | box x[-32.0,32.0] y[-20.0,0.1] z[-22.5,22.5] mm
+saved: True (err 0)
+  image drop_bracket_v6_isometric.png ok
+  image drop_bracket_v6_bottom.png ok
+  image drop_bracket_v6_front.png ok
+  image drop_bracket_v6_right.png ok
+
+  stl drop_bracket_v6.stl ok
+
+components: arduino chassis revC light-1, Arduino Nano 33 IoT ABX00027-1, Arduino Nano Motor Carrier ABX00041 XT30 under-1, battery drop bracket v5 70mm-1, kit 18650 holder screw mount v3-1, M3 hex nut-11, M3 hex nut-12, M3 hex nut-13, M3 hex nut-14, M3x10 flat head screw-6, M3x10 flat head screw-7, M3x8 socket head screw-5, M3x8 socket head screw-6, ServoMotor 2-2, ServoMotor 2-3, ServoMotor 2-5, ServoMotor 2-6, shin and foot ch5 opt fillets-1, shin and foot ch5 opt fillets-2, thigh linkage opt-1, thigh linkage opt-2, XT30 male plug envelope-1
+replace arduino chassis revC light-1 -> arduino chassis revG usb.SLDPRT: True
+replace battery drop bracket v5 70mm-1 -> battery drop bracket v6 70mm.SLDPRT: True
+placed Arduino Nano Motor Carrier ABX00041 XT30 under-1 : Y 890.07 -> 883.07 mm
+placed Arduino Nano 33 IoT ABX00027-1 : Y 903.47 -> 896.47 mm
+placed XT30 male plug envelope-1 : Y 880.87 -> 873.87 mm
+placed battery drop bracket v6 70mm-1 : Y 877.47 -> 870.47 mm
+placed M3 hex nut-11 : Y 879.97 -> 872.97 mm
+placed M3 hex nut-12 : Y 879.97 -> 872.97 mm
+kept M3 hex nut-13 at Y 853.47
+kept M3 hex nut-14 at Y 853.47
+kept M3x10 flat head screw-6 at Y 848.97
+kept M3x10 flat head screw-7 at Y 848.97
+placed M3x8 socket head screw-5 : Y 874.47 -> 867.47 mm
+placed M3x8 socket head screw-6 : Y 874.47 -> 867.47 mm
+mate errors/warnings: 0
+
+interferences: 4
+  shin and foot ch5 opt fillets-1 <-> shin and foot ch5 opt fillets-2  volume 6.617 cm3  bbox mm X 667.7..708.0 Y 710.6..716.0 Z 1278.4..1320.7
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> XT30 male plug envelope-1  volume 0.276 cm3  bbox mm X 648.1..653.4 Y 868.9..873.9 Z 1285.8..1296.2
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1307.8..1309.6
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1305.2..1307.1
+
+  box arduino chassis revG usb-1: X 641.9..733.9  Y 870.5..924.5  Z 1272.2..1334.2
+  box Arduino Nano 33 IoT ABX00027-1: X 663.8..709.4  Y 892.4..900.3  Z 1294.3..1312.1
+  box Arduino Nano Motor Carrier ABX00041 XT30 under-1: X 647.9..727.9  Y 868.9..895.3  Z 1278.2..1328.3
+  box battery drop bracket v6 70mm-1: X 655.9..719.9  Y 850.5..870.6  Z 1280.7..1325.7
+  box kit 18650 holder screw mount v3-1: X 677.4..698.4  Y 830.7..850.5  Z 1269.2..1337.2
+  box M3 hex nut-11: X 704.7..711.0  Y 872.9..875.4  Z 1300.5..1306.0
+  box M3 hex nut-12: X 664.7..671.0  Y 872.9..875.4  Z 1300.5..1306.0
+  box M3 hex nut-13: X 684.7..691.0  Y 853.4..855.9  Z 1318.5..1324.0
+  box M3 hex nut-14: X 684.7..691.0  Y 853.4..855.9  Z 1282.5..1288.0
+  box M3x10 flat head screw-6: X 684.9..690.9  Y 849.0..859.0  Z 1318.2..1324.2
+  box M3x10 flat head screw-7: X 684.9..690.9  Y 849.0..859.0  Z 1282.2..1288.2
+  box M3x8 socket head screw-5: X 705.1..710.6  Y 864.5..875.5  Z 1300.5..1306.0
+  box M3x8 socket head screw-6: X 665.1..670.6  Y 864.5..875.5  Z 1300.5..1306.0
+  box ServoMotor 2-2: X 621.8..671.5  Y 903.5..917.7  Z 1273.1..1322.0
+  box ServoMotor 2-3: X 603.2..652.9  Y 791.5..840.8  Z 1292.7..1308.3
+  box ServoMotor 2-5: X 722.8..772.5  Y 791.5..840.8  Z 1292.7..1308.3
+  box ServoMotor 2-6: X 704.2..753.9  Y 903.5..917.7  Z 1273.1..1322.0
+  box shin and foot ch5 opt fillets-1: X 629.8..708.0  Y 710.2..831.0  Z 1252.7..1347.3
+  box shin and foot ch5 opt fillets-2: X 667.7..745.9  Y 710.2..831.0  Z 1252.7..1347.3
+  box thigh linkage opt-1: X 619.9..632.9  Y 790.1..931.1  Z 1279.8..1323.7
+  box thigh linkage opt-2: X 742.9..755.9  Y 790.1..931.1  Z 1279.8..1323.7
+  box XT30 male plug envelope-1: X 647.8..653.8  Y 857.2..873.9  Z 1285.5..1296.5
+chassis origin Y 882.472 mm: new floor top 875.47, bottom 870.47
+  image assembly_revG_isometric.png ok
+  image assembly_revG_bottom.png ok
+  image assembly_revG_front.png ok
+  image assembly_revG_right.png ok
+
+saved: True (err 0)
+  stl arduino chassis revG usb (print 1).stl ok
+
+  stl battery drop bracket v6 70mm (print 1).stl ok
+

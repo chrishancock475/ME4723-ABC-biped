@@ -1,0 +1,10 @@
+PID balance controller design on the saved LQR linear models (2026-11-10 23:44)
+Model: 64 phases, gait cycle 3.20 s; forced LTV response over 3 cycles; ctrl 200 Hz, servo refresh 50 Hz, IMU filter 10 ms
+
+Gains tuned for the mean cost over servo speeds [4.5 6 8] Hz (the controller has no model of the servos)
+Reference, same model and cost:
+  open loop (plan only): cost 842, pitch peak 36.3 deg, contact travel peak 96.3 mm, correction peak 0.0 deg
+  gain-scheduled LQR:    cost 94.1, pitch peak 14.6 deg, contact travel peak 39.1 mm, correction peak 17.5 deg
+
+  legs floor  start 1 -> Kp [+2.087 -0.312] Ki [+2.396 +0.385] Kd [-0.394 +0.876]: cost 81.1, pitch peak 2.5 deg, contact travel peak 29.8 mm, correction peak 11.6 deg
+  legs floor  start 2 -> Kp [-0.233 +0.010] Ki [-0.000 +0.000] Kd [-0.136 +0.170]: DIVERGES at 3.32 s (cost 1.65e+06)

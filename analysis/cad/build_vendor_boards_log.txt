@@ -1,0 +1,28 @@
+﻿saved Arduino Nano Motor Carrier ABX00041.SLDPRT: True (err 0)
+PCB: ok
+Mounting holes (74.6 x 44.6 pattern): ok
+carrier bodies built: 182, failed: 0; Nano socket height: 9 mm
+CARRIER: volume 23.55 cm3, solid mass 0.0 g | box x[-40.0,40.0] y[-12.6,6.0] z[-25.0,25.0] mm
+saved: True (err 0)
+  image arduino_motor_carrier_isometric.png ok
+  image arduino_motor_carrier_bottom.png ok
+  image arduino_motor_carrier_front.png ok
+  image arduino_motor_carrier_right.png ok
+
+  stl arduino_motor_carrier.stl ok
+
+saved Arduino Nano 33 IoT ABX00027.SLDPRT: True (err 0)
+PCB: ok
+Corner holes: ok
+Header row y=1.27: ok
+Header row y=16.51: ok
+NANO: volume 2.50 cm3, solid mass 0.0 g | box x[-23.5,22.0] y[-3.8,4.1] z[-8.9,8.9] mm
+saved: True (err 0)
+  image arduino_nano33iot_isometric.png ok
+  image arduino_nano33iot_bottom.png ok
+  image arduino_nano33iot_front.png ok
+  image arduino_nano33iot_right.png ok
+
+  stl arduino_nano33iot.stl ok
+
+ERROR: PARTS_ONLY_DONE

@@ -1,0 +1,117 @@
+﻿ORIGINAL (read-only): mate errors/warnings: 4
+  mate issue: Coincident11 code 48
+  mate issue: Coincident16 code 48
+  mate issue: Coincident17 code 48
+  mate issue: Concentric6 code 48
+
+references:
+  Foot-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\Foot.SLDASM
+  Foot-1/ROBOT_FOOT_1-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\ROBOT_FOOT_1.SLDPRT
+  Foot-1/Ankle-Connector-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\Ankle-Connector.SLDPRT
+  Foot-1/Foot stabby fixer-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\Foot stabby fixer.SLDPRT
+  Arduino_Motor_Carrier_and_Nano-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\Arduino_Motor_Carrier_and_Nano.SLDPRT
+  Chassis-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\Chassis.SLDPRT
+  Thigh-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\Thigh.SLDPRT
+  Shin Axle-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\Shin Axle.SLDPRT
+  ServoMotor 2-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\ServoMotor 2.SLDPRT
+  MotorSideChassis-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\MotorSideChassis.SLDPRT
+  ServO2_Stabilizer-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\ServO2_Stabilizer.SLDPRT
+  ServoMotor 2-2 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\ServoMotor 2.SLDPRT
+  Thigh-2 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\Thigh.SLDPRT
+  ServO2_Stabilizer-2 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\ServO2_Stabilizer.SLDPRT
+  MirrorMotorSideChassis-3 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\MirrorMotorSideChassis.SLDPRT
+  Foot-3 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\Foot.SLDASM
+  Foot-3/ROBOT_FOOT_1-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\ROBOT_FOOT_1.SLDPRT
+  Foot-3/Ankle-Connector-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\Ankle-Connector.SLDPRT
+  Foot-3/Foot stabby fixer-1 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\Foot stabby fixer.SLDPRT
+  Shin Axle-2 -> C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN\cad_copy\Shin Axle.SLDPRT
+
+suppressed Arduino_Motor_Carrier_and_Nano-1: True
+added Arduino Nano Motor Carrier ABX00041-1
+added Arduino Nano 33 IoT ABX00027-1
+added kit 18650 in holder (simplified)-1
+placed kit 18650 in holder (simplified)-1: box x[-10.5,10.5] y[966.8,986.7] z[1330.6,1396.6] mm
+placed Arduino Nano Motor Carrier ABX00041-1: box x[-25.0,25.0] y[987.0,1005.6] z[1323.6,1403.6] mm
+placed Arduino Nano 33 IoT ABX00027-1: box x[-8.9,8.9] y[1002.3,1010.2] z[1339.6,1385.1] mm
+mate errors/warnings: 4
+  mate issue: Coincident11 code 48
+  mate issue: Coincident16 code 48
+  mate issue: Coincident17 code 48
+  mate issue: Concentric6 code 48
+
+interferences: 68
+  Foot-1/ROBOT_FOOT_1-1 <-> Foot-1/Ankle-Connector-1  volume 0.116 cm3
+  Foot-3/ROBOT_FOOT_1-1 <-> Foot-3/Ankle-Connector-1  volume 0.116 cm3
+  Thigh-2 <-> Foot-3/Ankle-Connector-1  volume 0.080 cm3
+  Thigh-1 <-> Foot-1/Ankle-Connector-1  volume 0.077 cm3
+  ServoMotor 2-1 <-> ServO2_Stabilizer-1  volume 0.035 cm3
+  ServoMotor 2-2 <-> ServO2_Stabilizer-2  volume 0.035 cm3
+  Chassis-1 <-> MirrorMotorSideChassis-3  volume 0.033 cm3
+  Chassis-1 <-> MotorSideChassis-1  volume 0.033 cm3
+  ServO2_Stabilizer-1 <-> Thigh-2  volume 0.028 cm3
+  ServO2_Stabilizer-2 <-> Thigh-1  volume 0.028 cm3
+  ServO2_Stabilizer-2 <-> Thigh-1  volume 0.028 cm3
+  ServO2_Stabilizer-1 <-> Thigh-2  volume 0.027 cm3
+  Chassis-1 <-> MotorSideChassis-1  volume 0.018 cm3
+  Chassis-1 <-> MirrorMotorSideChassis-3  volume 0.018 cm3
+  Foot-3/ROBOT_FOOT_1-1 <-> Foot-3/Foot stabby fixer-1  volume 0.013 cm3
+  Foot-1/ROBOT_FOOT_1-1 <-> Foot-1/Foot stabby fixer-1  volume 0.013 cm3
+  ServoMotor 2-1 <-> Thigh-2  volume 0.012 cm3
+  ServoMotor 2-2 <-> Thigh-1  volume 0.012 cm3
+  ServO2_Stabilizer-1 <-> Thigh-2  volume 0.007 cm3
+  ServO2_Stabilizer-2 <-> Thigh-1  volume 0.007 cm3
+  ServO2_Stabilizer-2 <-> Thigh-1  volume 0.007 cm3
+  ServO2_Stabilizer-1 <-> Thigh-2  volume 0.006 cm3
+  ServO2_Stabilizer-1 <-> Thigh-2  volume 0.006 cm3
+  ServO2_Stabilizer-2 <-> Thigh-1  volume 0.006 cm3
+  ServO2_Stabilizer-2 <-> Thigh-1  volume 0.006 cm3
+  ServO2_Stabilizer-1 <-> Thigh-2  volume 0.006 cm3
+  Thigh-2 <-> Shin Axle-2  volume 0.004 cm3
+  Thigh-2 <-> Shin Axle-2  volume 0.004 cm3
+  Shin Axle-2 <-> Foot-3/Ankle-Connector-1  volume 0.002 cm3
+  Shin Axle-1 <-> Foot-1/Ankle-Connector-1  volume 0.002 cm3
+  Thigh-1 <-> Shin Axle-1  volume 0.002 cm3
+  Thigh-1 <-> Shin Axle-1  volume 0.002 cm3
+  MotorSideChassis-1 <-> Thigh-2  volume 0.002 cm3
+  MirrorMotorSideChassis-3 <-> Thigh-1  volume 0.002 cm3
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3
+  Arduino Nano Motor Carrier ABX00041-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3
+  Shin Axle-2 <-> Foot-3/Ankle-Connector-1  volume 0.001 cm3
+  Shin Axle-1 <-> Foot-1/Ankle-Connector-1  volume 0.001 cm3
+  ServoMotor 2-1 <-> Thigh-2  volume 0.000 cm3
+  ServoMotor 2-2 <-> Thigh-1  volume 0.000 cm3
+  ServoMotor 2-2 <-> Thigh-1  volume 0.000 cm3
+  ServoMotor 2-1 <-> Thigh-2  volume 0.000 cm3
+  Foot-3/ROBOT_FOOT_1-1 <-> Foot-3/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-1/ROBOT_FOOT_1-1 <-> Foot-1/Foot stabby fixer-1  volume 0.000 cm3
+  Shin Axle-1 <-> Foot-1/Ankle-Connector-1  volume 0.000 cm3
+  Shin Axle-2 <-> Foot-3/Ankle-Connector-1  volume 0.000 cm3
+  Shin Axle-1 <-> Foot-1/Ankle-Connector-1  volume 0.000 cm3
+  Shin Axle-2 <-> Foot-3/Ankle-Connector-1  volume 0.000 cm3
+  Foot-1/ROBOT_FOOT_1-1 <-> Foot-1/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-3/ROBOT_FOOT_1-1 <-> Foot-3/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-3/ROBOT_FOOT_1-1 <-> Foot-3/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-1/ROBOT_FOOT_1-1 <-> Foot-1/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-3/ROBOT_FOOT_1-1 <-> Foot-3/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-1/ROBOT_FOOT_1-1 <-> Foot-1/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-3/ROBOT_FOOT_1-1 <-> Foot-3/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-1/ROBOT_FOOT_1-1 <-> Foot-1/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-3/ROBOT_FOOT_1-1 <-> Foot-3/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-1/ROBOT_FOOT_1-1 <-> Foot-1/Foot stabby fixer-1  volume 0.000 cm3
+  Shin Axle-1 <-> Foot-1/Ankle-Connector-1  volume 0.000 cm3
+  Shin Axle-2 <-> Foot-3/Ankle-Connector-1  volume 0.000 cm3
+  Foot-1/ROBOT_FOOT_1-1 <-> Foot-1/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-3/ROBOT_FOOT_1-1 <-> Foot-3/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-1/ROBOT_FOOT_1-1 <-> Foot-1/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-3/ROBOT_FOOT_1-1 <-> Foot-3/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-3/ROBOT_FOOT_1-1 <-> Foot-3/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-1/ROBOT_FOOT_1-1 <-> Foot-1/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-1/ROBOT_FOOT_1-1 <-> Foot-1/Foot stabby fixer-1  volume 0.000 cm3
+  Foot-3/ROBOT_FOOT_1-1 <-> Foot-3/Foot stabby fixer-1  volume 0.000 cm3
+
+  image cn_kit_electronics_isometric.png ok
+  image cn_kit_electronics_bottom.png ok
+  image cn_kit_electronics_front.png ok
+  image cn_kit_electronics_right.png ok
+
+saved BIPED ASSEMBLY CN kit electronics.SLDASM: True (err 0)

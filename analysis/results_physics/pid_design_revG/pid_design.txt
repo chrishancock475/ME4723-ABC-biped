@@ -1,0 +1,35 @@
+PID balance controller design on the saved LQR linear models (2026-11-20 19:29)
+Model: 64 phases, gait cycle 3.20 s; forced LTV response over 3 cycles; ctrl 200 Hz, servo refresh 50 Hz, IMU filter 10 ms
+
+Gains tuned for the mean cost over servo speeds [4.5 6 8] Hz (the controller has no model of the servos)
+Reference, same model and cost:
+  open loop (plan only): cost 735, pitch peak 37.4 deg, contact travel peak 99.2 mm, correction peak 0.0 deg
+  gain-scheduled LQR:    cost 79.4, pitch peak 9.7 deg, contact travel peak 28.7 mm, correction peak 14.2 deg
+
+  legs floor  start 1 -> Kp [-0.145 -0.012] Ki [+0.305 -0.136] Kd [-0.078 +0.119]: cost 115, pitch peak 10.4 deg, contact travel peak 29.6 mm, correction peak 7.3 deg
+  legs floor  start 2 -> Kp [-0.227 +0.011] Ki [+0.000 -0.000] Kd [-0.141 +0.169]: DIVERGES at 3.29 s (cost 1.66e+06)
+  legs floor  start 3 -> Kp [-0.444 +0.021] Ki [+0.000 +0.000] Kd [-0.278 +0.354]: cost 5.94e+03, pitch peak 30.5 deg, contact travel peak 81.4 mm, correction peak 25.0 deg
+  legs floor  start 4 -> Kp [-0.370 +0.183] Ki [+0.220 -0.061] Kd [-0.075 +0.115]: cost 88, pitch peak 10.1 deg, contact travel peak 29.4 mm, correction peak 9.5 deg
+  legs stance start 1 -> Kp [+0.796 +1.332] Ki [+0.096 -0.640] Kd [-0.454 +0.964]: cost 65.3, pitch peak 2.2 deg, contact travel peak 27.2 mm, correction peak 25.0 deg
+  legs stance start 2 -> Kp [-0.237 +0.010] Ki [+0.000 -0.000] Kd [-0.145 +0.168]: cost 1.74e+03, pitch peak 45.1 deg, contact travel peak 113.8 mm, correction peak 25.0 deg
+  legs stance start 3 -> Kp [-0.435 +0.020] Ki [+0.000 +0.000] Kd [-0.282 +0.353]: cost 1.83e+03, pitch peak 35.4 deg, contact travel peak 93.9 mm, correction peak 25.0 deg
+  legs stance start 4 -> Kp [+1.496 +0.005] Ki [-0.027 -0.091] Kd [-0.448 +0.966]: cost 62.8, pitch peak 2.1 deg, contact travel peak 25.7 mm, correction peak 25.0 deg
+
+BEST: legs stance, Kp [+1.4962 +0.0051]  Ki [-0.0266 -0.0909]  Kd [-0.4481 +0.9660]  (hip, knee; rad per rad, rad per rad s, rad per rad/s)
+  cost 62.8, pitch peak 2.1 deg, contact travel peak 25.7 mm, correction peak 25.0 deg
+  cost vs LQR: 0.79 x
+
+Robustness of the best PID vs the LQR (same LTV model):
+  servo 4.5 Hz: PID cost 84.5, pitch peak 2.6 deg, contact travel peak 31.9 mm, correction peak 25.0 deg
+                LQR cost 107, pitch peak 11.3 deg, contact travel peak 32.0 mm, correction peak 13.0 deg
+  servo 6.0 Hz: PID cost 62.8, pitch peak 2.1 deg, contact travel peak 25.7 mm, correction peak 25.0 deg
+                LQR cost 79.4, pitch peak 9.7 deg, contact travel peak 28.7 mm, correction peak 14.2 deg
+  servo 8.0 Hz: PID cost 40.1, pitch peak 1.8 deg, contact travel peak 20.2 mm, correction peak 16.5 deg
+                LQR cost 59.7, pitch peak 8.8 deg, contact travel peak 29.8 mm, correction peak 19.3 deg
+  pitch-rate kick 0.5 rad/s at t = 4.0 s: PID cost 63.9, pitch peak 2.2 deg, contact travel peak 26.1 mm, correction peak 25.0 deg
+                                       LQR cost 78.8, pitch peak 9.7 deg, contact travel peak 28.7 mm, correction peak 14.2 deg
+  pitch-rate kick 1.0 rad/s at t = 4.0 s: PID DIVERGES at 4.83 s (cost 1.5e+06)
+                                       LQR cost 80.7, pitch peak 9.7 deg, contact travel peak 28.7 mm, correction peak 14.4 deg
+  frozen-phase closed-loop poles: largest real part 0.12 1/s (negative = every phase stable when frozen)
+
+Saved pid_gains.mat and pid_vs_lqr_ltv.png in C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\results_physics\pid_design_revG

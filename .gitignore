@@ -1,0 +1,24 @@
+# MATLAB / editors / OS
+*.asv
+*.autosave
+__pycache__/
+.DS_Store
+Thumbs.db
+# SolidWorks lock/temp files
+~$*
+*.SLDPRT.bak
+# build outputs (rebuild with arduino-cli / build.sh)
+*.elf
+*.map
+*.o
+*.a
+*.hex
+# session logs written by the app and the tests (telemetry, per PC)
+pc_controller/logs/
+pc_controller/tests/logs_hw/
+pc_controller/tests/logs_test/
+# share zips (duplicates of folders in the repo)
+pc_controller_share_*.zip
+ABC_biped_revE_SolidWorks_*.zip
+# local Claude settings
+.claude/settings.local.json

@@ -1,0 +1,99 @@
+Team ABC biped - CN design (BIPED ASSEMBLY V8, flat feet) - analysis (2026-11-07 01:29)
+
+Gait: quasi-static flat-foot walk. Swing shape: early thigh -15 deg, early knee fold +20 deg, mid knee fold +90 deg, late reach +20 deg
+Step length 50 mm, 1.60 s per step (single support 1.25 s + stationary double support 0.35 s), 3.1 cm/s
+Stance: shin vertical, hip travels 50 mm over the stance foot (thigh +/-15.7 deg), hip bobs 3.5 mm; height with straight legs 244 mm
+Knee: bends forward (normal) when the hip is behind the stance foot and backward ("bird knee") when ahead; straight at mid-stance
+Swing foot: lowest point -1.6 mm (>= -2.0 allowed), mid-swing floor clearance 6.5 mm, clearance over the other foot's tab 36.5 mm
+Servo demand: peak joint speed 346 deg/s, peak acceleration 2909 deg/s^2
+
+Margin = worst of (allowable/peak torque, speed available/needed); >= 1 passes
+  2.4 s/step:  Kit-class micro (GS-D9025MG) hip 3.17 knee 1.19 |  MG92B micro hip 2.89 knee 1.47 |  MG996R standard hip 2.12 knee 1.83 |
+  2.0 s/step:  Kit-class micro (GS-D9025MG) hip 2.65 knee 1.17 |  MG92B micro hip 2.41 knee 1.45 |  MG996R standard hip 1.77 knee 1.53 |
+  1.6 s/step:  Kit-class micro (GS-D9025MG) hip 2.12 knee 1.14 |  MG92B micro hip 1.93 knee 1.42 |  MG996R standard hip 1.42 knee 1.22 |
+  1.3 s/step:  Kit-class micro (GS-D9025MG) hip 1.73 knee 1.11 |  MG92B micro hip 1.57 knee 1.35 |  MG996R standard hip 1.15 knee 0.99 |
+  1.0 s/step:  Kit-class micro (GS-D9025MG) hip 1.34 knee 1.04 |  MG92B micro hip 1.21 knee 1.05 |  MG996R standard hip 0.89 knee 0.77 |
+Peak joint torque per load case (kit-class micro servos):
+  Nominal (1.6 s/step, 50 mm)    hip 0.044 N m   knee 0.105 N m
+  Brisk (1.3 s/step)             hip 0.049 N m   knee 0.109 N m
+  Long steps (60 mm)             hip 0.045 N m   knee 0.120 N m
+
+=== Servo comparison (same servo at all 4 joints, worst of 3 cases) ===
+                <strong>Servo</strong>                 <strong>Stall_Nm</strong>    <strong>Allowable_peak_Nm</strong>    <strong>Peak_hip_Nm</strong>    <strong>Peak_knee_Nm</strong>    <strong>RMS_hip_Nm</strong>    <strong>RMS_knee_Nm</strong>    <strong>Speed_margin_hip</strong>    <strong>Speed_margin_knee</strong>    <strong>Hip_pass</strong>    <strong>Knee_pass</strong>    <strong>Robot_mass_kg</strong>
+    <strong>______________________________</strong>    <strong>________</strong>    <strong>_________________</strong>    <strong>___________</strong>    <strong>____________</strong>    <strong>__________</strong>    <strong>___________</strong>    <strong>________________</strong>    <strong>_________________</strong>    <strong>________</strong>    <strong>_________</strong>    <strong>_____________</strong>
+
+    "Kit-class micro (GS-D9025MG)"    0.27468          0.12047          0.048915        0.11966        0.019993      0.052466           1.7299                1.485          true         true          0.28811   
+    "MG92B micro"                     0.34335          0.15059          0.048952        0.12096         0.02002      0.053087           1.5727               1.3519          true         true          0.29211   
+    "MG996R standard"                  1.0791          0.47329          0.053145        0.17528        0.021776      0.079053           1.1521              0.99401          true         false         0.45611   
+    "DS3218 20 kg"                      1.962          0.86053          0.054486        0.18197        0.022068      0.082262            1.082              0.93302          true         false         0.47611   
+    "STS3215 bus servo"                 1.913          0.83901          0.053145        0.17528        0.021776      0.079053           0.7377              0.63604          false        false         0.45611   
+    "DS3235 35 kg"                     3.4335           1.5059          0.056632        0.19268        0.022567      0.087409           1.2526               1.0797          true         true          0.50811   
+
+
+Recommended: Kit-class micro (GS-D9025MG) at all 4 joints (lightest that passes).
+
+Robot mass 0.288 kg; COM 188 mm above floor, 53 mm below the hip; torso COM 14 mm ahead of the hip axis
+=== Per-motor (nominal gait, Kit-class micro (GS-D9025MG)) ===
+     <strong>Motor</strong>      <strong>Peak_torque_Nm</strong>    <strong>RMS_torque_Nm</strong>    <strong>Peak_speed_rad_s</strong>    <strong>Mean_current_A</strong>    <strong>Peak_current_A</strong>
+    <strong>________</strong>    <strong>______________</strong>    <strong>_____________</strong>    <strong>________________</strong>    <strong>______________</strong>    <strong>______________</strong>
+
+    "L hip"        0.043635         0.018764            5.2017            0.054237           0.1355    
+    "L knee"        0.10525          0.04537            6.0386             0.10379           0.3127    
+    "R hip"        0.043635         0.018764            5.2017            0.054237           0.1355    
+    "R knee"        0.10525          0.04537            6.0386             0.10379           0.3127    
+
+
+Total current: mean 0.32 A, peak 0.54 A at 6.0 V; all 4 stalled 3.2 A
+
+=== Balance (ZMP vs support polygon; margin = distance inside, negative = outside) ===
+Sagittal, single support: ZMP from -22.1 to 39.6 mm relative to the stance shin line (foot spans -17.6 .. +55.0)
+  fore-aft margin -4.5 mm (heel side -4.5, toe side 15.4)
+Frontal (sideways), single support, bare feet: margin -38.6 mm -> the robot CANNOT stand on one foot
+  (pitch-only joints cannot move the COM sideways; it stays on the midline, 38.1 mm beyond the foot's inner edge)
+With the proposed inward tab (42 mm long, sole positions -17.6 .. +24.4 mm, reaching 25 mm past the midline):
+  single-support margin -4.5 mm (worst point of the stance), double support 45.8 mm; tab gap with both feet down 8 mm
+  Limitation: with flat feet the hip cannot move in double support, so the COM sweeps the full step (50 mm) over the
+  stance foot, but each tab must be shorter than the step (50 mm) or the two tabs collide when both feet are down.
+
+=== Battery === walking 3.11 W, standing 2.15 W from the battery (standing current 0.19 A)
+                   <strong>Battery</strong>                    <strong>Energy_Wh</strong>    <strong>Walk_life_min</strong>    <strong>Stand_life_min</strong>    <strong>Peak_batt_current_A</strong>
+    <strong>______________________________________</strong>    <strong>_________</strong>    <strong>_____________</strong>    <strong>______________</strong>    <strong>___________________</strong>
+
+    "Kit 18650 (1S, 3.6 V, ~10 Wh)"            10.008         154.45            223.37               1.3362      
+    "2S 18650 pack (7.2 V, 2.5 Ah) option"         18         277.78            401.75               0.6681      
+    "2S LiPo (7.4 V, 1.0 Ah) option"              7.4          114.2            165.16              0.65004      
+
+
+=== Disturbance (standing straight, COM 189 mm high, 11 mm ahead of the shin line) ===
+Tips over when tilted beyond: forward 13.2 deg (toe), backward 8.5 deg (heel), sideways 18.4 deg (outer edge)
+Passive push capacity (COM speed): forward 0.32, backward 0.20, sideways 0.45 m/s; with one 60 mm step: 0.37 / 0.25 / 0.45 (no side step)
+               <strong>Push</strong>                <strong>dV_m_s</strong>     <strong>Recovers_passively</strong>     <strong>With_one_step</strong> 
+    <strong>___________________________</strong>    <strong>_______</strong>    <strong>__________________</strong>    <strong>_______________</strong>
+
+    "0.30 BW, 50 ms"               0.14715     "fwd/back/side"      "fwd/back/side"
+    "0.30 BW, 100 ms"               0.2943     "fwd/side"           "fwd/side"     
+    "0.45 BW, 50 ms"               0.22073     "fwd/side"           "fwd/back/side"
+    "0.45 BW, 100 ms"              0.44145     "side"               "side"         
+    "0.60 BW, 50 ms"                0.2943     "fwd/side"           "fwd/side"     
+    "0.60 BW, 100 ms"               0.5886     ""                   ""             
+    "Released from 8 deg tilt"           0     "fwd/back/side"      "fwd/back/side"
+    "Released from 10 deg tilt"          0     "fwd/side"           "fwd/back/side"
+    "Released from 13 deg tilt"          0     "fwd/side"           "fwd/side"     
+    "Released from 15 deg tilt"          0     "side"               "fwd/side"     
+
+
+Sideways in single support: bare feet already outside (-39 mm); with the tab margin -5 mm -> about 0.00 m/s
+
+=== FEA load cases (W = 2.83 N) ===
+                <strong>LoadCase</strong>                <strong>Force_N</strong>    <strong>Joint_torque_Nm</strong>    <strong>Target_FoS</strong>
+    <strong>________________________________</strong>    <strong>_______</strong>    <strong>_______________</strong>    <strong>__________</strong>
+
+    "LC1 Quiet stand"                   1.4132             NaN          "3.3"   
+    "LC2 Single support (gait peak)"     2.857         0.10525          "3.3"   
+    "LC3 Footfall x2"                   5.7139             NaN          "2.0"   
+    "LC4 Servo stall into link"            NaN         0.27468          "1.5"   
+    "LC5 Weight on tab tip"             2.8263             NaN          "3.3"   
+    "LC6 Fall onto foot x3"              8.479             NaN          "1.2"   
+
+
+Done.

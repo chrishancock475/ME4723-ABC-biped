@@ -1,0 +1,18 @@
+
+Thigh original: 45424 voxels of 0.8 mm (23.3 cm3 vs CAD)
+  A sideways bending (2W footfall, 57.5 mm lever)   von Mises 99.5%:   3.48 MPa  max:   8.09 MPa  | max displacement 3.535 mm | FoS 8.6
+  B knee servo stall x1.5 (0.41 N m)                von Mises 99.5%:   0.64 MPa  max:   1.20 MPa  | max displacement 0.099 mm | FoS 46.9
+
+Thigh optimized: 36728 voxels of 0.8 mm (18.8 cm3 vs CAD)
+  A sideways bending (2W footfall, 57.5 mm lever)   von Mises 99.5%:   3.52 MPa  max:   5.49 MPa  | max displacement 1.599 mm | FoS 8.5
+  B knee servo stall x1.5 (0.41 N m)                von Mises 99.5%:   1.76 MPa  max:   2.58 MPa  | max displacement 0.592 mm | FoS 17.1
+
+Shin+foot original (ch3): 65454 voxels of 1.0 mm (65.5 cm3 vs CAD)
+  A footfall on the tab (2W, moment-matched)        von Mises 99.5%:   1.61 MPa  max:   3.51 MPa  | max displacement 2.795 mm | FoS 18.7
+  B fall through the sole (3W)                      von Mises 99.5%:   0.09 MPa  max:   0.14 MPa  | max displacement 0.003 mm | FoS 348.5
+
+Shin+foot optimized (ch4): 61688 voxels of 1.0 mm (61.7 cm3 vs CAD)
+  A footfall on the tab (2W, moment-matched)        von Mises 99.5%:   2.39 MPa  max:   5.64 MPa  | max displacement 2.283 mm | FoS 12.6
+  B fall through the sole (3W)                      von Mises 99.5%:   0.18 MPa  max:   0.24 MPa  | max displacement 0.037 mm | FoS 167.1
+
+Check: plate theory tip deflection of the original thigh in case A = 2.986 mm (F L^3 / 3 E I)

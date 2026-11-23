@@ -1,0 +1,16 @@
+﻿label_revG 2026-11-20T14:50:32
+101-H before: volume 78.47 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-12.0,42.0] z[-31.0,31.0] mm
+Part number 101-H: ok '101 H' 28.61 mm3 removed, faces X -10.5..10.5 Y -8.0..-2.0 Z 30.4..31.0 mm, off-centre 0.00/0.00 mm (c0:-28.6 mm3 | recentre c0:-28.6 mm3)
+101-H after: volume 78.44 cm3, solid mass 0.1 g | box x[-46.0,46.0] y[-12.0,42.0] z[-31.0,31.0] mm
+saved: True (err 0)
+  image label_101-H_isometric.png ok
+  image label_101-H_bottom.png ok
+  image label_101-H_front.png ok
+  image label_101-H_right.png ok
+
+replace 101-G arduino chassis revG usb-1 -> 101-H arduino chassis revH usb.SLDPRT: True
+mate errors/warnings: 0
+
+saved: True (err 0)
+  stl 101-H arduino chassis revH usb (print 1).stl ok
+

@@ -1,0 +1,12 @@
+﻿rG7w7_l350_mu03:   FELL at t = 21.08 s (body dropped 30 mm, falling fore-aft). Max torso tilt: sideways 60.8 deg, fore-aft 76.6 deg. Walked 328 mm, heading drift 96.7 deg, foot slip 218.2 mm.
+rG7w7_l350_nom:   FELL at t = 19.84 s (torso past 80 deg). Max torso tilt: sideways 51.0 deg, fore-aft 79.9 deg. Walked 153 mm, heading drift -100.8 deg, foot slip 82.9 mm.
+rG7w7_l350_s15:   FELL at t = 21.38 s (torso past 80 deg). Max torso tilt: sideways 18.2 deg, fore-aft 80.4 deg. Walked 326 mm, heading drift 85.1 deg, foot slip 99.5 mm.
+rG7w7_l350_s17:   FELL at t = 8.82 s (body dropped 30 mm, falling sideways). Max torso tilt: sideways 68.3 deg, fore-aft 28.7 deg. Walked 158 mm, heading drift -179.1 deg, foot slip 42.9 mm.
+rG7w7_l350_wn45:   stayed up. Max torso tilt: sideways 15.5 deg, fore-aft 14.6 deg. Walked 661 mm, heading drift -14.4 deg, foot slip 140.5 mm.
+rG7w7_l350_wn8:   FELL at t = 5.62 s (body dropped 30 mm, falling fore-aft). Max torso tilt: sideways 53.3 deg, fore-aft 68.3 deg. Walked -36 mm, heading drift 106.5 deg, foot slip 15.4 mm.
+rG7w7_l400_mu03:   FELL at t = 21.08 s (body dropped 30 mm, falling fore-aft). Max torso tilt: sideways 50.3 deg, fore-aft 76.3 deg. Walked 326 mm, heading drift 88.5 deg, foot slip 190.9 mm.
+rG7w7_l400_nom:   FELL at t = 22.90 s (body dropped 30 mm, falling fore-aft). Max torso tilt: sideways 72.6 deg, fore-aft 74.4 deg. Walked 412 mm, heading drift -130.9 deg, foot slip 109.1 mm.
+rG7w7_l400_s15:   FELL at t = 24.21 s (body dropped 30 mm, falling sideways). Max torso tilt: sideways 72.6 deg, fore-aft 64.8 deg. Walked 435 mm, heading drift 157.9 deg, foot slip 132.1 mm.
+rG7w7_l400_s17:   stayed up. Max torso tilt: sideways 14.7 deg, fore-aft 21.9 deg. Walked 697 mm, heading drift -39.3 deg, foot slip 126.1 mm.
+rG7w7_l400_wn45:   stayed up. Max torso tilt: sideways 15.9 deg, fore-aft 18.8 deg. Walked 647 mm, heading drift -7.6 deg, foot slip 130.9 mm.
+rG7w7_l400_wn8:   FELL at t = 5.79 s (body dropped 30 mm, falling sideways). Max torso tilt: sideways 67.4 deg, fore-aft 15.1 deg. Walked 115 mm, heading drift -45.1 deg, foot slip 26.3 mm.

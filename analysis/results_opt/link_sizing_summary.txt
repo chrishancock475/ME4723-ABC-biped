@@ -1,0 +1,7 @@
+ORIGINAL shin : tilt 0.86 deg | FoS 29.7 15.6 10.4  | stall FoS 145.5 | buckling x67
+ORIGINAL thigh: tilt 1.62 deg | FoS 22.5 11.8 7.9  | stall FoS 145.5 | buckling x67
+Original total sideways tilt from link flex: 2.47 deg (limit used here: 1.5 deg)
+
+OPTIMIZED shin : web 14 mm, ribs 1.6 x 8.0 mm | tilt 0.50 deg | FoS 21.9 11.5 7.7  | stall FoS 33.2 | buckling x173 | mass change -3.2 g each
+OPTIMIZED thigh: web 14 mm, ribs 1.6 x 8.0 mm | tilt 0.99 deg | FoS 16.6 8.7 5.8  | stall FoS 33.2 | buckling x173 | mass change -3.2 g each
+Total sideways tilt: 1.49 deg (was 2.47). Mass change for 2 thighs + 2 shins: -12.7 g

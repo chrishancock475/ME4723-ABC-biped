@@ -1,0 +1,10 @@
+Disturbance,dV_m_s,Capture_offset_mm,Recover_in_place,Recover_one_step
+"0.30 BW pulse, 50 ms",0.14715,21.361407957911,1,1
+"0.30 BW pulse, 100 ms",0.2943,42.7228159158219,0,1
+"0.45 BW pulse, 50 ms",0.220725,32.0421119368664,1,1
+"0.45 BW pulse, 100 ms",0.44145,64.0842238737329,0,0
+"0.60 BW pulse, 50 ms",0.2943,42.7228159158219,0,1
+"0.60 BW pulse, 100 ms",0.5886,85.4456318316438,0,0
+"Released from 8 deg tilt",0,29.0543224102443,1,1
+"Released from 10 deg tilt",0,36.4524727491282,0,1
+"Released from 15 deg tilt",0,55.3937383604137,0,0

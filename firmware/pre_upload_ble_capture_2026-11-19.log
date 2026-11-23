@@ -1,0 +1,15 @@
+    <strong>Index</strong>         <strong>Name</strong>             <strong>Address</strong>        <strong>RSSI</strong>    <strong>Advertisement</strong>
+    <strong>_____</strong>    <strong>_______________</strong>    <strong>______________</strong>    <strong>____</strong>    <strong>_____________</strong>
+
+      1      "LE_WH-1000XM3"    "CC988B1B8714"    -39      1x1 struct  
+      2      ""                 "285B87CB6797"    -45      1x1 struct  
+      3      "65" OLED"         "F4DD064C9567"    -55      1x1 struct  
+      4      ""                 "E56839AAC3ED"    -88      1x1 struct  
+      5      ""                 "66ED97ABB090"    -89      1x1 struct  
+      6      "LH-FG6A"          "94C960F7B51F"    -94      1x1 struct  
+
+
+connect try 1: Robot "ABC-Biped" not found. Is it powered, and is the PC's Bluetooth on?
+connect try 2: Robot "ABC-Biped" not found. Is it powered, and is the PC's Bluetooth on?
+connect try 3: Robot "ABC-Biped" not found. Is it powered, and is the PC's Bluetooth on?
+could not connect

@@ -1,0 +1,167 @@
+﻿Connected: SOLIDWORKS 34.4.1
+=== arduino walker robot assembly.SLDASM
+  mass 333.8 g | volume 333.84 cm3 | density 1000 kg/m3 | COM (666.9, 852.0, 1307.5) mm
+  top-level components: 8
+   - 35kg servo motor-3 | origin at (721.9, 946.8, 1303.2) mm | box 44.2 x 57.3 x 20.4 mm  [min (701.9,897.0,1293.0) max (746.1,954.3,1313.4)]
+       file: 35kg servo motor.SLDPRT | mass 35.3 g | volume 35.31 cm3 | density 1000 kg/m3 | COM (-0.3, 21.2, 0.0) mm | material: none
+   - chassis servo motor mount arduino-1 | origin at (733.9, 946.8, 1303.2) mm | box 92.0 x 15.5 x 20.4 mm  [min (641.9,938.8,1293.0) max (733.9,954.3,1313.4)]
+       file: chassis servo motor mount arduino.SLDPRT | mass 17.1 g | volume 17.07 cm3 | density 1000 kg/m3 | COM (0.0, -1.8, 46.0) mm | material: none
+   - arduino chassis-1 | origin at (687.9, 882.5, 1303.2) mm | box 92.0 x 47.0 x 62.0 mm  [min (641.9,877.5,1272.2) max (733.9,924.5,1334.2)]
+       file: arduino chassis.SLDPRT | mass 86.1 g | volume 86.14 cm3 | density 1000 kg/m3 | COM (0.0, 12.9, 0.2) mm | material: none
+   - 35kg servo motor-1 | origin at (653.9, 946.8, 1303.2) mm | box 44.2 x 57.3 x 20.4 mm  [min (629.7,897.0,1293.0) max (673.9,954.3,1313.4)]
+       file: 35kg servo motor.SLDPRT | mass 35.3 g | volume 35.31 cm3 | density 1000 kg/m3 | COM (-0.3, 21.2, 0.0) mm | material: none
+   - thigh linkage-1 | origin at (628.9, 814.5, 1306.5) mm | box 5.0 x 141.2 x 44.5 mm  [min (628.9,793.9,1282.6) max (633.9,935.1,1327.1)]
+       file: thigh linkage.SLDPRT | mass 24.3 g | volume 24.34 cm3 | density 1000 kg/m3 | COM (0.0, 2.5, 51.4) mm | material: none
+   - ServoMotor 2-1 | origin at (782.7, 926.7, 1286.8) mm | box 49.7 x 14.2 x 49.0 mm  [min (688.1,917.8,1352.5) max (737.8,932.0,1401.4)]
+       file: ServoMotor 2.SLDPRT | mass 7.5 g | volume 7.52 cm3 | density 1000 kg/m3 | COM (-44.5, 1.8, 104.4) mm | material: none
+   - 35kg servo motor-4 | origin at (621.9, 846.8, 1305.4) mm | box 44.2 x 57.9 x 22.3 mm  [min (601.9,796.7,1295.0) max (646.1,854.6,1317.2)]
+       file: 35kg servo motor.SLDPRT | mass 35.3 g | volume 35.31 cm3 | density 1000 kg/m3 | COM (-0.3, 21.2, 0.0) mm | material: none
+   - shin linkage-1 | origin at (641.9, 714.7, 1312.4) mm | box 40.0 x 125.4 x 101.0 mm  [min (631.9,711.9,1258.4) max (671.9,837.3,1359.4)]
+       file: shin linkage.SLDPRT | mass 92.8 g | volume 92.84 cm3 | density 1000 kg/m3 | COM (0.0, 8.4, 23.8) mm | material: none
+
+=== arduino walker smaller motor robot assembly.SLDASM
+  mass 286.1 g | volume 286.09 cm3 | density 1000 kg/m3 | COM (664.6, 820.0, 1294.4) mm
+  top-level components: 10
+   - ServoMotor 2-3 | origin at (558.3, 906.4, 1301.2) mm | box 49.7 x 49.3 x 15.5 mm  [min (603.2,791.5,1292.7) max (652.9,840.8,1308.3)]
+       file: ServoMotor 2.SLDPRT | mass 7.5 g | volume 7.52 cm3 | density 1000 kg/m3 | COM (-44.5, 1.8, 104.4) mm | material: none
+   - ServoMotor 2-4 | origin at (-267.1, 721.9, 950.1) mm | box 49.7 x 14.2 x 49.0 mm  [min (-222.3,716.6,1015.8) max (-172.6,730.8,1064.8)]
+       file: ServoMotor 2.SLDPRT | mass 7.5 g | volume 7.52 cm3 | density 1000 kg/m3 | COM (-44.5, 1.8, 104.4) mm | material: none
+   - shin and foot linkage ch2-1 | origin at (646.9, 710.6, 1299.5) mm | box 29.0 x 120.8 x 94.6 mm  [min (629.8,710.2,1252.7) max (658.9,831.0,1347.3)]
+       file: shin and foot linkage ch2.SLDPRT | mass 56.8 g | volume 56.84 cm3 | density 1000 kg/m3 | COM (0.0, 2.5, 29.3) mm | material: none
+   - arduino chassis-1 | origin at (687.9, 882.5, 1303.2) mm | box 92.0 x 47.0 x 62.0 mm  [min (641.9,877.5,1272.2) max (733.9,924.5,1334.2)]
+       file: arduino chassis.SLDPRT | mass 86.1 g | volume 86.14 cm3 | density 1000 kg/m3 | COM (0.0, 12.9, 0.2) mm | material: none
+   - thigh linkage-1 | origin at (627.9, 810.6, 1300.4) mm | box 5.0 x 141.1 x 43.9 mm  [min (627.9,790.1,1279.8) max (632.9,931.1,1323.7)]
+       file: thigh linkage.SLDPRT | mass 24.3 g | volume 24.34 cm3 | density 1000 kg/m3 | COM (0.0, 2.5, 51.4) mm | material: none
+   - ServoMotor 2-2 | origin at (716.4, 912.4, 1207.4) mm | box 49.7 x 14.2 x 49.0 mm  [min (621.8,903.5,1273.1) max (671.5,917.7,1322.0)]
+       file: ServoMotor 2.SLDPRT | mass 7.5 g | volume 7.52 cm3 | density 1000 kg/m3 | COM (-44.5, 1.8, 104.4) mm | material: none
+   - ServoMotor 2-5 | origin at (817.4, 906.3, 1304.8) mm | box 49.7 x 49.3 x 15.5 mm  [min (722.8,791.5,1292.7) max (772.5,840.8,1308.3)]
+       file: ServoMotor 2.SLDPRT | mass 7.5 g | volume 7.52 cm3 | density 1000 kg/m3 | COM (-44.5, 1.8, 104.4) mm | material: none
+   - thigh linkage-2 | origin at (747.9, 810.6, 1300.4) mm | box 5.0 x 141.1 x 43.9 mm  [min (742.9,790.1,1279.8) max (747.9,931.1,1323.7)]
+       file: thigh linkage.SLDPRT | mass 24.3 g | volume 24.34 cm3 | density 1000 kg/m3 | COM (0.0, 2.5, 51.4) mm | material: none
+   - shin and foot linkage ch2-2 | origin at (728.9, 710.6, 1299.5) mm | box 29.0 x 120.8 x 94.6 mm  [min (716.8,710.2,1252.7) max (745.9,831.0,1347.3)]
+       file: shin and foot linkage ch2.SLDPRT | mass 56.8 g | volume 56.84 cm3 | density 1000 kg/m3 | COM (0.0, 2.5, 29.3) mm | material: none
+   - ServoMotor 2-6 | origin at (659.3, 908.8, 1207.4) mm | box 49.7 x 14.2 x 49.0 mm  [min (704.2,903.5,1273.1) max (753.9,917.7,1322.0)]
+       file: ServoMotor 2.SLDPRT | mass 7.5 g | volume 7.52 cm3 | density 1000 kg/m3 | COM (-44.5, 1.8, 104.4) mm | material: none
+
+=== chassis assembly.SLDASM
+  mass 242.9 g | volume 242.86 cm3 | density 1000 kg/m3 | COM (681.9, 901.5, 1328.4) mm
+  top-level components: 3
+   - 35kg servo motor-2 | origin at (689.6, 911.2, 1231.1) mm | box 44.2 x 57.3 x 20.4 mm  [min (665.4,903.7,1220.9) max (709.6,961.0,1241.3)]
+       file: 35kg servo motor.SLDPRT | mass 35.3 g | volume 35.31 cm3 | density 1000 kg/m3 | COM (-0.3, 21.2, 0.0) mm | material: none
+   - 35kg servo motor-1 | origin at (657.1, 876.1, 1386.4) mm | box 57.3 x 20.4 x 44.2 mm  [min (649.6,865.9,1366.4) max (706.9,886.3,1410.6)]
+       file: 35kg servo motor.SLDPRT | mass 35.3 g | volume 35.31 cm3 | density 1000 kg/m3 | COM (-0.3, 21.2, 0.0) mm | material: none
+   - 0000001 controller board mount bottom chassis-1 | origin at (619.0, 886.3, 1391.4) mm | box 130.0 x 41.0 x 114.0 mm  [min (617.0,886.3,1279.4) max (747.0,927.3,1393.4)]
+       file: 0000001 controller board mount bottom chassis.SLDPRT | mass 172.2 g | volume 172.24 cm3 | density 1000 kg/m3 | COM (62.1, 14.1, -55.0) mm | material: none
+
+=== 0000001 controller board mount bottom chassis.SLDPRT
+  mass 172.2 g | volume 172.24 cm3 | density 1000 kg/m3 | COM (62.1, 14.1, -55.0) mm
+  material: (none assigned - mass uses default density)
+  box 130.0 x 41.0 x 114.0 mm  [min (-2.0,0.0,-112.0) max (128.0,41.0,2.0)]
+    [Sketch1] D1=110.00  D2=126.00  
+    [Boss-Extrude1] D1=5.00  D1=110.00  D2=126.00  
+    [Sketch2] D1=4.90  D2=4.90  D3=4.90  D5=4.90  
+    [Boss-Extrude2] D1=6.00  D1=4.90  D2=4.90  D3=4.90  D5=4.90  
+    [Sketch3] D1=0.10  D2=0.10  D3=0.10  D4=0.10  
+    [Cut-Extrude1] D1=0.10  D1=0.10  D2=0.10  D3=0.10  D4=0.10  
+    [Sketch4] D1=6.70  D2=0.00  D3=3.25  
+    [Boss-Extrude3] D1=6.10  D1=6.70  D2=0.00  D3=3.25  
+    [Sketch5] D1=0.00  D2=0.00  D3=0.00  D4=0.00  
+    [Boss-Extrude4] D1=30.00  D1=0.00  D2=0.00  D3=0.00  D4=0.00  
+    [Sketch8] D1=2.00  D2=2.00  D3=2.00  D4=2.00  
+    [Boss-Extrude5] D1=41.00  D1=2.00  D2=2.00  D3=2.00  D4=2.00  
+    [Cut-Extrude2] D1=15.00  
+    [Cut-Extrude3] D1=15.00  
+    [Fillet1] D1=3.00  
+    [Sketch13] D1=1.00  D2=1.00  D3=1.00  D4=1.00  D5=4.00  
+    [Cut-Extrude4] D1=32.00  D1=1.00  D2=1.00  D3=1.00  D4=1.00  D5=4.00  
+    [Cut-Extrude5] D1=10.00  
+    [Chamfer1] D1=0.50  D2=45.00deg  
+    [Cut-Extrude6] D1=53.00  
+    [Cut-Extrude7] D1=4.00  
+
+=== 35kg servo motor.SLDPRT
+  mass 35.3 g | volume 35.31 cm3 | density 1000 kg/m3 | COM (-0.3, 21.2, 0.0) mm
+  material: (none assigned - mass uses default density)
+  box 44.2 x 57.3 x 20.4 mm  [min (-24.2,-7.5,-10.2) max (20.0,49.8,10.2)]
+    [Boss-Extrude1] D1=42.30  
+    [Boss-Extrude2] D1=7.50  
+    [Sketch3] D1=32.00  D2=0.00  D3=0.00  D4=2.65  
+    [Boss-Extrude3] D1=7.50  D1=32.00  D2=0.00  D3=0.00  D4=2.65  
+    [Cut-Extrude1] D1=7.50  
+    [Boss-Extrude4] D1=4.20  
+
+=== arduino chassis.SLDPRT
+  mass 86.1 g | volume 86.14 cm3 | density 1000 kg/m3 | COM (0.0, 12.9, 0.2) mm
+  material: (none assigned - mass uses default density)
+  box 92.0 x 47.0 x 62.0 mm  [min (-46.0,-5.0,-31.0) max (46.0,42.0,31.0)]
+    [Sketch1] D1=82.00  D2=52.00  D3=5.00  D4=5.00  
+    [Boss-Extrude1] D1=22.00  D1=82.00  D2=52.00  D3=5.00  D4=5.00  
+    [Boss-Extrude2] D1=5.00  
+    [Sketch3] D1=74.60  D2=44.60  
+    [Cut-Extrude1] D1=5.00  D1=74.60  D2=44.60  
+    [Boss-Extrude3] D1=2.00  
+    [Boss-Extrude4] D1=5.00  
+    [Plane1] D1=46.00  
+    [Boss-Extrude5] D1=20.00  
+
+=== chassis servo motor mount arduino.SLDPRT
+  mass 17.1 g | volume 17.07 cm3 | density 1000 kg/m3 | COM (0.0, -1.8, 46.0) mm
+  material: (none assigned - mass uses default density)
+  box 20.4 x 15.5 x 92.0 mm  [min (-10.2,-7.5,0.0) max (10.2,8.0,92.0)]
+    [Boss-Extrude1] D1=92.00  
+    [Boss-Extrude2] D1=8.00  
+
+=== shin and foot linkage ch2.SLDPRT
+  mass 56.8 g | volume 56.84 cm3 | density 1000 kg/m3 | COM (0.0, 2.5, 29.3) mm
+  material: (none assigned - mass uses default density)
+  box 93.6 x 29.0 x 120.0 mm  [min (-46.8,-12.0,0.0) max (46.8,17.0,120.0)]
+    [Sketch1] D1=20.00  D2=100.00  
+    [Boss-Extrude1] D1=5.00  D1=20.00  D2=100.00  
+    [Cut-Extrude1] D1=8.00  
+    [Cut-Extrude2] D1=8.00  
+    [Sketch4] D1=0.00  D2=0.30  D3=0.30  D4=0.30  D5=0.30  
+    [Cut-Extrude3] D1=5.00  D1=0.00  D2=0.30  D3=0.30  D4=0.30  D5=0.30  
+    [Sketch5] D1=0.00  
+    [Cut-Extrude4] D1=7.10  D1=0.00  
+    [Cut-Extrude5] D1=2.00  
+    [Sketch7] D1=0.00  
+    [Cut-Extrude6] D1=1.00  D1=0.00  
+    [Cut-Extrude7] D1=10.00  
+    [Boss-Extrude2] D1=10.00  D2=15.00  
+    [Cut-Extrude8] D1=10.00  
+    [Fillet1] D1=10.00  
+    [Fillet2] D1=2.00  
+    [Fillet3] D1=30.00  
+
+=== shin linkage.SLDPRT
+  mass 92.8 g | volume 92.84 cm3 | density 1000 kg/m3 | COM (0.0, 8.4, 23.8) mm
+  material: (none assigned - mass uses default density)
+  box 94.1 x 40.0 x 120.0 mm  [min (-47.0,-10.0,0.0) max (47.0,30.0,120.0)]
+    [Sketch1] D1=20.00  D2=100.00  
+    [Boss-Extrude1] D1=5.00  D1=20.00  D2=100.00  
+    [Cut-Extrude1] D1=8.00  
+    [Cut-Extrude2] D1=8.00  
+    [Sketch4] D1=0.50  D2=0.50  D3=0.50  D4=0.50  
+    [Cut-Extrude3] D1=8.00  D1=0.50  D2=0.50  D3=0.50  D4=0.50  
+    [Cut-Extrude4] D1=10.00  
+    [Boss-Extrude2] D1=10.00  D2=30.00  
+    [Fillet1] D1=10.00  
+    [Fillet2] D1=3.00  
+
+=== thigh linkage.SLDPRT
+  mass 24.3 g | volume 24.34 cm3 | density 1000 kg/m3 | COM (0.0, 2.5, 51.4) mm
+  material: (none assigned - mass uses default density)
+  box 40.0 x 5.0 x 140.0 mm  [min (-20.0,0.0,-20.0) max (20.0,5.0,120.0)]
+    [Sketch1] D1=20.00  D2=100.00  
+    [Boss-Extrude1] D1=5.00  D1=20.00  D2=100.00  
+    [Cut-Extrude1] D1=8.00  
+    [Cut-Extrude2] D1=8.00  
+    [Sketch4] D1=0.00  D2=0.30  D3=0.30  D4=0.30  D5=0.30  
+    [Cut-Extrude3] D1=5.00  D1=0.00  D2=0.30  D3=0.30  D4=0.30  D5=0.30  
+    [Sketch5] D1=0.00  
+    [Cut-Extrude4] D1=7.10  D1=0.00  
+    [Cut-Extrude5] D1=2.00  
+    [Sketch7] D1=0.00  
+    [Cut-Extrude6] D1=1.00  D1=0.00  
+    [Cut-Extrude7] D1=10.00  
+

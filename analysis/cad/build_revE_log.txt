@@ -1,0 +1,34 @@
+﻿v3: volume 11.82 cm3, solid mass 0.0 g | box x[-32.0,32.0] y[-67.0,0.1] z[-22.5,22.5] mm
+saved battery drop bracket v4.SLDPRT: True (err 0)
+Small plate (battery): ok
+Long plate (chassis): ok
+Struts: ok
+after struts: volume 12.19 cm3, solid mass 0.0 g | box x[-32.0,32.0] y[-67.0,0.0] z[-22.5,22.5] mm
+Gussets: ok (1 solid body)
+after gussets: volume 13.23 cm3, solid mass 0.0 g | box x[-32.0,32.0] y[-67.0,0.0] z[-22.5,22.5] mm
+gusset check: volume +1.04 cm3 (expected +1.04), bounding box unchanged: True
+Strut windows: ok, cut faces X -5.0..5.0  Y -50.0..-17.0  Z -10.0..10.0 mm
+Chassis M3 holes: ok
+Battery M3 holes: ok
+material: ABS
+BRACKET v4: volume 11.86 cm3, COM (0.00, -28.94, 0.00) mm | volume 11.86 cm3, solid mass 0.0 g | box x[-32.0,32.0] y[-67.0,0.1] z[-22.5,22.5] mm
+saved: True (err 0)
+  image drop_bracket_v4_isometric.png ok
+  image drop_bracket_v4_bottom.png ok
+  image drop_bracket_v4_front.png ok
+  image drop_bracket_v4_right.png ok
+
+  stl drop_bracket_v4.stl ok
+
+replace battery drop bracket v3-1 -> battery drop bracket v4.SLDPRT: True
+mate errors/warnings: 0
+
+interferences: 4
+  shin and foot ch5 opt fillets-1 <-> shin and foot ch5 opt fillets-2  volume 6.617 cm3  bbox mm X 667.7..708.0 Y 710.6..716.0 Z 1278.4..1320.7
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> XT30 male plug envelope-1  volume 0.276 cm3  bbox mm X 648.1..653.4 Y 875.9..880.9 Z 1285.8..1296.2
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 901.9..902.3 Z 1305.2..1307.1
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 901.9..902.3 Z 1307.8..1309.6
+
+saved: True (err 0)
+  stl battery drop bracket v4 (print 1).stl ok
+

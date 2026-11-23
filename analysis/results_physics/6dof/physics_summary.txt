@@ -1,0 +1,44 @@
+Team ABC biped, 6-DOF (hip roll) - 3D physics check (2026-11-07 20:34)
+Gait: results_6dof (step 50 mm, single-support roll +-15 mm, double support 40% of each step)
+Hip-roll axes at x = +-43.5 mm (over the feet), at hip-pitch height. Weight shift: both legs roll +-20.3 deg.
+Feet: no tabs; soles widened to 36 mm and roof-shaped (two faces at 20.3 deg meeting on the centre line).
+
+Part                    mass g   COM relative to the hip axis [mm]
+chassis rev B             51.7   (-0.0, -10.6, 0.3)
+Motor Carrier             35.0   (-1.9, -22.8, -0.2)
+Nano 33 IoT                5.0   (1.1, -11.6, 0.1)
+18650 + holder            48.0   (0.0, -44.8, 0.1)
+hip-roll servo L          13.0   (40.7, 0.0, 36.2)
+hip-roll servo R          13.0   (-46.2, 0.0, 36.2)
+hip-pitch servo L         13.0   (39.6, -0.0, -5.0)
+hip-pitch servo R         13.0   (-39.7, -0.0, -5.0)
+thigh L                   17.3   (58.0, -49.1, -1.4)
+knee servo L              13.0   (61.3, -95.0, -2.6)
+thigh R                   17.3   (-58.1, -49.1, -1.4)
+knee servo R              13.0   (-61.4, -95.0, -2.6)
+shin/foot L (no tab)      46.3   (38.1, -176.3, -3.4)
+shin/foot R (no tab)      46.3   (-38.1, -176.3, -3.4)
+regulator etc.            30.0   (0.0, -17.6, 0.1)
+roll bracket L             8.0   (51.5, -4.0, 0.0)
+roll bracket R             8.0   (-51.5, -4.0, 0.0)
+Body masses [g]: torso 195.7, roll brackets 21.0, thighs 30.3, shins 46.3 each; total 390.8 g
+Foot L: 320 contact points on the sole (tab removed)
+Foot R: 335 contact points on the sole (tab removed)
+
+Static check at mid single support (left foot): COM 9.0 mm outboard of the stance-foot ridge (its flat outer face spans 0..18 mm)
+Torso tilt needed for fore-aft static balance: -60.0 to 60.0 deg
+
+=== Open loop (servos play the gait, no sensor feedback), 2.0 s/step, 8 steps ===
+  FELL at t = 2.43 s (torso past 80 deg). Max torso tilt: sideways 75.3 deg, fore-aft 77.2 deg. Walked -123 mm, heading drift -42.5 deg, foot slip 2.1 mm.
+  Servo torque needed (walking part, before any fall): hip pitch 0.064, knee 0.098, hip roll 0.218 N m peak; RMS 0.027 / 0.060 / 0.184 N m.
+
+=== IMU pitch correction on the swing leg, 2.0 s/step, 8 steps ===
+  FELL at t = 2.01 s (torso past 80 deg). Max torso tilt: sideways 77.2 deg, fore-aft 75.8 deg. Walked 19 mm, heading drift -21.4 deg, foot slip 1.8 mm.
+  Servo torque needed (walking part, before any fall): hip pitch 0.019, knee 0.059, hip roll 0.194 N m peak; RMS 0.018 / 0.056 / 0.186 N m.
+
+=== Feedforward torso pitch + IMU swing correction, 2.0 s/step, 8 steps ===
+  FELL at t = 2.02 s (torso past 80 deg). Max torso tilt: sideways 83.9 deg, fore-aft 84.3 deg. Walked 81 mm, heading drift 38.2 deg, foot slip 11.8 mm.
+  Servo torque needed (walking part, before any fall): hip pitch 0.015, knee 0.083, hip roll 0.198 N m peak; RMS 0.011 / 0.076 / 0.182 N m.
+
+Controller used for the remaining tests: none
+

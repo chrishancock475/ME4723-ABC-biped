@@ -1,0 +1,64 @@
+﻿Atmel SMART device 0x10010005 found
+Device       : ATSAMD21G18A
+Chip ID      : 10010005
+Version      : v2.0 [Arduino:XYZ] Apr 19 2019 14:38:48
+Address      : 8192
+Pages        : 3968
+Page Size    : 64 bytes
+Total Size   : 248KB
+Planes       : 1
+Lock Regions : 16
+Locked       : none
+Security     : false
+Boot Flash   : true
+BOD          : true
+BOR          : true
+Arduino      : FAST_CHIP_ERASE
+Arduino      : FAST_MULTI_PAGE_WRITE
+Arduino      : CAN_CHECKSUM_MEMORY_BUFFER
+Erase flash
+done in 0.797 seconds
+
+Write 137792 bytes to flash (2153 pages)
+
+[                              ] 2% (64/2153 pages)
+[=                             ] 5% (128/2153 pages)
+[==                            ] 8% (192/2153 pages)
+[===                           ] 11% (256/2153 pages)
+[====                          ] 14% (320/2153 pages)
+[=====                         ] 17% (384/2153 pages)
+[======                        ] 20% (448/2153 pages)
+[=======                       ] 23% (512/2153 pages)
+[========                      ] 26% (576/2153 pages)
+[========                      ] 29% (640/2153 pages)
+[=========                     ] 32% (704/2153 pages)
+[==========                    ] 35% (768/2153 pages)
+[===========                   ] 38% (832/2153 pages)
+[============                  ] 41% (896/2153 pages)
+[=============                 ] 44% (960/2153 pages)
+[==============                ] 47% (1024/2153 pages)
+[===============               ] 50% (1088/2153 pages)
+[================              ] 53% (1152/2153 pages)
+[================              ] 56% (1216/2153 pages)
+[=================             ] 59% (1280/2153 pages)
+[==================            ] 62% (1344/2153 pages)
+[===================           ] 65% (1408/2153 pages)
+[====================          ] 68% (1472/2153 pages)
+[=====================         ] 71% (1536/2153 pages)
+[======================        ] 74% (1600/2153 pages)
+[=======================       ] 77% (1664/2153 pages)
+[========================      ] 80% (1728/2153 pages)
+[========================      ] 83% (1792/2153 pages)
+[=========================     ] 86% (1856/2153 pages)
+[==========================    ] 89% (1920/2153 pages)
+[===========================   ] 92% (1984/2153 pages)
+[============================  ] 95% (2048/2153 pages)
+[============================= ] 98% (2112/2153 pages)
+[==============================] 100% (2153/2153 pages)
+done in 1.067 seconds
+
+Verify 137792 bytes of flash with checksum.
+Verify successful
+done in 0.123 seconds
+CPU reset.
+New upload port: COM3 (serial)

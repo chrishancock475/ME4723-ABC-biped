@@ -1,0 +1,62 @@
+﻿Sketch uses 126248 bytes (48%) of program storage space. Maximum is 262144 bytes.
+Global variables use 9940 bytes (30%) of dynamic memory, leaving 22828 bytes for local variables. Maximum is 32768 bytes.
+Atmel SMART device 0x10010005 found
+Device       : ATSAMD21G18A
+Chip ID      : 10010005
+Version      : v2.0 [Arduino:XYZ] Apr 19 2019 14:38:48
+Address      : 8192
+Pages        : 3968
+Page Size    : 64 bytes
+Total Size   : 248KB
+Planes       : 1
+Lock Regions : 16
+Locked       : none
+Security     : false
+Boot Flash   : true
+BOD          : true
+BOR          : true
+Arduino      : FAST_CHIP_ERASE
+Arduino      : FAST_MULTI_PAGE_WRITE
+Arduino      : CAN_CHECKSUM_MEMORY_BUFFER
+Erase flash
+done in 0.791 seconds
+
+Write 126248 bytes to flash (1973 pages)
+
+[                              ] 3% (64/1973 pages)
+[=                             ] 6% (128/1973 pages)
+[==                            ] 9% (192/1973 pages)
+[===                           ] 12% (256/1973 pages)
+[====                          ] 16% (320/1973 pages)
+[=====                         ] 19% (384/1973 pages)
+[======                        ] 22% (448/1973 pages)
+[=======                       ] 25% (512/1973 pages)
+[========                      ] 29% (576/1973 pages)
+[=========                     ] 32% (640/1973 pages)
+[==========                    ] 35% (704/1973 pages)
+[===========                   ] 38% (768/1973 pages)
+[============                  ] 42% (832/1973 pages)
+[=============                 ] 45% (896/1973 pages)
+[==============                ] 48% (960/1973 pages)
+[===============               ] 51% (1024/1973 pages)
+[================              ] 55% (1088/1973 pages)
+[=================             ] 58% (1152/1973 pages)
+[==================            ] 61% (1216/1973 pages)
+[===================           ] 64% (1280/1973 pages)
+[====================          ] 68% (1344/1973 pages)
+[=====================         ] 71% (1408/1973 pages)
+[======================        ] 74% (1472/1973 pages)
+[=======================       ] 77% (1536/1973 pages)
+[========================      ] 81% (1600/1973 pages)
+[=========================     ] 84% (1664/1973 pages)
+[==========================    ] 87% (1728/1973 pages)
+[===========================   ] 90% (1792/1973 pages)
+[============================  ] 94% (1856/1973 pages)
+[============================= ] 97% (1920/1973 pages)
+[==============================] 100% (1973/1973 pages)
+done in 0.954 seconds
+
+Verify 126248 bytes of flash with checksum.
+Verify successful
+done in 0.107 seconds
+CPU reset.

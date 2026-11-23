@@ -1,0 +1,122 @@
+﻿> center lk
+CENTER left knee on C2 (SERVO2): 1500 us. Powered: left knee, right knee; the others are limp. h leaves.
+ok center
+
+> sa lk 15
+ok sa
+
+> sa lk 30
+ok sa
+
+> sa lk 45
+ok sa
+
+> sa lk 30
+ok sa
+
+> sa lk 15
+ok sa
+
+> sa lk 0
+ok sa
+
+> sa lk -15
+ok sa
+
+> sa lk -30
+ok sa
+
+> sa lk -45
+ok sa
+
+> sa lk -30
+ok sa
+
+> sa lk -15
+ok sa
+
+> sa lk 0
+ok sa
+
+> sa lk 45
+ok sa
+
+> sa lk -45
+ok sa
+
+> sa lk 45
+ok sa
+
+> sa lk -45
+ok sa
+
+> sa lk 45
+ok sa
+
+> sa lk -45
+ok sa
+
+> sa lk 0
+ok sa
+
+> center rk
+CENTER right knee on C4 (SERVO4): 1500 us. Powered: left knee, right knee; the others are limp. h leaves.
+ok center
+
+> sa rk 15
+ok sa
+
+> sa rk 30
+ok sa
+
+> sa rk 45
+ok sa
+
+> sa rk 30
+ok sa
+
+> sa rk 15
+ok sa
+
+> sa rk 0
+ok sa
+
+> sa rk -15
+ok sa
+
+> sa rk -30
+ok sa
+
+> sa rk -45
+ok sa
+
+> sa rk -30
+ok sa
+
+> sa rk -15
+ok sa
+
+> sa rk 0
+ok sa
+
+> sa rk 45
+ok sa
+
+> sa rk -45
+ok sa
+
+> sa rk 45
+ok sa
+
+> sa rk -45
+ok sa
+
+> sa rk 45
+ok sa
+
+> sa rk -45
+ok sa
+
+> sa rk 0
+ok sa
+

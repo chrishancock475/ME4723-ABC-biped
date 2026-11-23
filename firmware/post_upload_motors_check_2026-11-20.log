@@ -1,0 +1,16 @@
+﻿> ver
+ver biped_walker 126248 6b24150e Nov 20 2026 14:39:50
+ok ver
+
+> sa elbow 10
+usage: sa <lh|lk|rh|rk> <deg from mid travel, -85..85>
+err sa usage
+
+> sa lh
+usage: sa <lh|lk|rh|rk> <deg from mid travel, -85..85>
+err sa usage
+
+> map
+map: left hip C1 (D2), left knee C2 (D3), right hip C3 (D4), right knee C4 (D5)
+ok map
+

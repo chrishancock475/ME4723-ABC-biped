@@ -1,0 +1,226 @@
+function ok = test_controller()
+% TEST_CONTROLLER  Acceptance checks of the PC controller (SPEC.md section 9) against the simulated robot
+% (biped.SimLink, same protocol and rules as the walker firmware), headless. Also checks that the real
+% Bluetooth link fails cleanly when the robot / radio is not there. Results -> tests/test_results.txt
+here = fileparts(mfilename('fullpath')); root = fileparts(here); addpath(root);
+logDir = fullfile(here, 'logs_test');
+res = strings(0); nFail = 0;
+    function check(cond, what)
+        if cond, res(end+1) = "PASS  " + what; else, res(end+1) = "FAIL  " + what; nFail = nFail + 1; end
+        fprintf('%s\n', res(end));
+    end
+    function tf = waitFor(f, tmax)
+        % tmax is the nominal time; SLACK is added because MATLAB's timers (the simulated robot and the
+        % app's paced writes) sometimes stall for 1-2 s under -batch, which made these checks fail at
+        % random. Waits return as soon as the condition holds, so passing runs are no slower. Checks that
+        % are about speed (E-STOP) measure the time themselves.
+        t = tic; tf = false;
+        while toc(t) < tmax + SLACK, if f(), tf = true; return, end, pause(0.05); end
+    end
+SLACK = 4;
+
+sim = biped.SimLink();
+app = biped.ControllerApp(sim, logDir, 'Visible', false);
+cleanup = onCleanup(@() delete(app));
+app.connect();
+check(waitFor(@() app.Connected && app.RobotState == "LOCKED", 3), "1  connects and shows the robot LOCKED after power-up");
+
+check(~app.Btn.Walk.Enable && ~app.Btn.Home.Enable && app.Btn.Unlock.Enable, "2a locked: Walk and Home greyed out, Unlock available");
+app.send('w');
+check(waitFor(@() app.LastReply == "err w locked", 1), "2b Walk while locked is refused by the robot: 'err w locked'");
+
+app.send('u');
+check(waitFor(@() app.RobotState == "STANDING" && ~app.Locked, 1.5), "3a Unlock -> STANDING, unlocked");
+check(app.Btn.Walk.Enable && app.Btn.Home.Enable && ~app.Btn.Unlock.Enable, "3b unlocked: Walk / Home available, Unlock greyed");
+app.send('w');
+check(waitFor(@() app.RobotState == "WALKING", 2.5), "3c Walk -> STARTING then WALKING");
+check(waitFor(@() app.LastReply == "ok w", 0.5), "3d Walk confirmed with 'ok w' (last reply: " + app.LastReply + ")");
+app.send('s');
+check(waitFor(@() app.RobotState == "STANDING", 4), "3e Stop -> finishes the step and STANDING");
+
+sim.setAtHome(false);
+app.send('home');
+sawHoming = waitFor(@() app.RobotState == "HOMING", 2);
+check(sawHoming && waitFor(@() app.RobotState == "STANDING" && app.LastEvent == "home_done", 6), "3f Home -> HOMING, then STANDING with 'ev home_done'");
+app.send('home');
+check(waitFor(@() app.LastEvent == "home_done" && app.RobotState == "STANDING", 1), "3g Home when already home: confirmed at once");
+
+app.send('back');
+check(waitFor(@() app.LastReply == "err back not_available", 1) && ~app.Btn.Back.Visible, "3h Back up is hidden and refused (stretch goal)");
+
+tE = tic; app.estop();
+check(waitFor(@() app.RobotState == "LIMP" && app.Locked, 1) && toc(tE) < 0.5, sprintf("4a E-STOP -> LIMP and LOCKED (shown after %.2f s; the robot acts on receipt)", toc(tE)));
+check(app.Btn.Reset.Enable && ~app.Btn.Walk.Enable, "4b after E-STOP only Reset / Stop / E-STOP are available");
+app.send('r');
+check(waitFor(@() app.RobotState == "LOCKED", 1), "4c Reset -> LOCKED in the home pose");
+
+app.send('u'); waitFor(@() app.RobotState == "STANDING", 1.5);
+app.send('w'); waitFor(@() app.RobotState == "WALKING", 2.5);
+sim.dropLink();
+check(waitFor(@() ~app.Connected, 1) && sim.Locked, "5a link lost while walking: app shows NOT CONNECTED, robot stops and locks");
+check(waitFor(@() app.Connected && app.RobotState == "LOCKED", 6), "5b app reconnects by itself and shows the robot LOCKED");
+
+% keep-alive rule on the robot side (no app sending): unlocked, then silence -> locks after 3 s
+sim2 = biped.SimLink(); c2 = onCleanup(@() delete(sim2)); sim2.connect(); sim2.send('u');
+check(waitFor(@() ~sim2.Locked, 0.3), "5c (robot rule) unlocked by the PC");
+pause(2.0); un2 = ~sim2.Locked; pause(1.5);
+check(un2 && sim2.Locked, "5d (robot rule) no keep-alive for 3 s -> locks itself (still unlocked at 2.3 s, locked at 3.8 s)");
+% and the app's keep-alive keeps an idle unlocked robot unlocked
+app.send('u'); waitFor(@() ~app.Locked, 1.5); pause(4.0);
+check(~app.Locked && ~sim.Locked, "5e the app's 1 s keep-alive keeps an idle unlocked robot unlocked for 4 s");
+
+sim.Batt = 3.40; waitFor(@() app.Batt < 3.5, 1); pause(0.4);
+check(isequal(app.Lbl.Batt.FontColor, [0.85 0 0]) && app.Lbl.Batt.FontWeight == "bold", "8a battery 3.40 V shown in the warning colour");
+sim.Batt = 3.90; waitFor(@() app.Batt > 3.5, 1); pause(0.4);
+check(isequal(app.Lbl.Batt.FontColor, [0 0 0]), "8b battery 3.90 V shown normally");
+
+sim.Mute = true; app.send('w');
+check(waitFor(@() startsWith(app.LastReply, "no reply"), 1.5), "no reply within 0.5 s is shown as 'no reply'");
+sim.Mute = false;
+
+app.send('w'); waitFor(@() app.RobotState == "WALKING", 2.5);
+sim.fall();
+check(waitFor(@() app.RobotState == "FALLEN" && app.Locked && app.Btn.Reset.Enable, 1), "6  a fall shows FALLEN, LOCKED, Reset available");
+app.send('r');
+check(waitFor(@() app.RobotState == "LOCKED", 1), "6b Reset after the fall -> LOCKED");
+
+% ---- tuning over Bluetooth (control constants, firmware Params.h)
+app.openTuning();
+okT1 = waitFor(@() numel(app.ParamNames) == 25 && any(app.ParamsStatus == ["saved" "unsaved"]) && size(app.Tune.Table.Data, 1) == 25, 3);
+check(okT1 && size(app.Tune.Table.Data, 1) == 25, sprintf("T1 Tuning window reads every control constant from the robot (%d values, %d table rows, status '%s')", ...
+      numel(app.ParamNames), size(app.Tune.Table.Data, 1), app.ParamsStatus));
+check(abs(app.Params('kp_h') - (-0.100845)) < 1e-6, "T2 values arrive exactly (kp_h -0.100845)");
+app.send('l'); waitFor(@() app.Locked, 1);
+app.editParam('kp_h', -0.125); app.editParam('fall_p', 50);
+check(app.Tune.Send.Enable && contains(app.Tune.Status.Text, "2 edit(s) not sent"), "T3 edits are marked 'not sent' until the robot confirms them");
+app.sendChanges();
+check(waitFor(@() isempty(app.Edited) && app.Params('kp_h') == -0.125 && app.Params('fall_p') == 50, 3) && sim.param("kp_h") == -0.125, ...
+      sprintf("T4 Send changes -> the robot takes both values and confirms them (edited left: %d, kp_h %g, fall_p %g, robot kp_h %g)", numel(app.Edited), app.Params('kp_h'), app.Params('fall_p'), sim.param("kp_h")));
+check(app.ParamsStatus == "unsaved" && contains(app.Tune.Status.Text, "CHANGED"), "T5 shown as changed-but-not-saved");
+app.editParam('fall_p', 500); app.sendChanges();
+check(waitFor(@() app.LastReply == "err pset out_of_range", 3) && sim.param("fall_p") == 50, "T6 out-of-range value refused by the robot, old value kept");
+app.send('u'); waitFor(@() ~app.Locked, 1.5);
+app.send('psave');
+check(waitFor(@() app.LastReply == "err psave lock_first", 3), "T7 Save refused while unlocked ('lock first')");
+app.send('l'); waitFor(@() app.Locked, 1);
+app.send('psave');
+check(waitFor(@() app.LastReply == "ok psave", 3) && app.ParamsStatus == "saved", "T8 Save on robot while locked -> 'ok psave', shown as saved");
+sim.restart(); app.send('plist'); pause(0.5);
+check(waitFor(@() app.Params('kp_h') == -0.125 && app.ParamsStatus == "saved", 3), "T9 after a power cycle the robot starts with the saved values");
+app.send('pdef');
+check(waitFor(@() app.Params('kp_h') == -0.100845 && app.ParamsStatus == "unsaved", 3), "T10 config.h values -> the robot's defaults, not saved");
+app.send('pload');
+check(waitFor(@() app.Params('kp_h') == -0.125 && app.ParamsStatus == "saved", 3), "T11 Undo to saved -> back to the saved values");
+xf = fullfile(tempdir, 'biped_config_test.txt'); L = app.exportConfig(xf); txt = string(fileread(xf));
+check(contains(txt, "const float PID_KP[2] = {-0.125f, 0.000486f};") && contains(txt, "const float FALL_PITCH_DEG = 50f;") && ...
+      contains(txt, "const float SERVO_ZERO_US[4] = {1361, 2000, 1639, 1000};"), sprintf("T12 Export writes the config.h lines (%d lines)", numel(L)));
+app.Tune.Cmd.Value = 'cal'; feval(app.Tune.CmdBtn.ButtonPushedFcn, app.Tune.CmdBtn, []);
+check(waitFor(@() ~startsWith(app.LastReply, "no reply"), 1) && any(contains(string(app.Tune.Log.Value), "> cal")), "T13 calibration command box sends the command, no false 'no reply'");
+% ---- wiring (which connector each joint is on) and servo centring
+app.send('h'); pause(0.3); app.send('plist'); pause(0.5);
+check(waitFor(@() isequal(string({app.Tune.Conn.Value}), ["C1" "C2" "C3" "C4"]), 3), "W1 wiring drop-downs show the robot's map (C1-C4)");
+app.applyWiring([3 2 1 4]);
+check(waitFor(@() sim.param("con_lh") == 3 && sim.param("con_rh") == 1 && isequal(string({app.Tune.Conn.Value}), ["C3" "C2" "C1" "C4"]), 3), ...
+      "W2 Apply wiring: left hip -> C3, right hip -> C1 on the robot, read back into the drop-downs");
+check(waitFor(@() any(contains(string(app.Tune.Log.Value), "map: left hip C3")), 2), "W3 the robot's new map is printed in the log");
+check(~app.applyWiring([1 1 2 3]) && sim.param("con_lk") == 2, "W4 two joints on one connector: refused in the app, nothing sent");
+app.send('pset con_lh 2');
+check(waitFor(@() app.LastReply == "err pset use_map_command", 3), "W5 pset of a connector is refused (map keeps the wiring valid)");
+app.send('u'); waitFor(@() ~app.Locked, 1.5);
+feval(app.Tune.Center.ButtonPushedFcn, app.Tune.Center, []);
+check(waitFor(@() app.RobotState == "CAL" && app.Locked && app.LastReply == "ok center", 3), "W6 Center servos -> CAL (servos at mid travel), robot locked");
+feval(app.Tune.Leave.ButtonPushedFcn, app.Tune.Leave, []);
+check(waitFor(@() app.RobotState == "LOCKED", 2), "W7 Leave -> back to the standing pose, LOCKED");
+% ---- Motors window: one servo at a time (firmware center <joint> / sa <joint> <deg>)
+app.openMotors();
+check(isfield(app.Mot, 'Fig') && isvalid(app.Mot.Fig) && ~isfield(app.Tune, 'CenterJ') && waitFor(@() app.Mot.Conn(3).Text == "C1", 3), ...
+      "M1 Motors window opens with one row per joint showing its connector (right hip on C1); no Center buttons left in Tuning");
+feval(app.Mot.Home(3).ButtonPushedFcn, app.Mot.Home(3), []);
+check(waitFor(@() app.RobotState == "CAL" && app.LastReply == "ok center" && isequal(sim.Powered, [false false true false]), 3) && ...
+      waitFor(@() any(contains(string(app.Tune.Log.Value), "CENTER right hip on C1")), 2), ...
+      "M2 Home Right hip -> only that servo powered at mid travel (on its mapped connector C1), the others limp");
+feval(app.Mot.Home(2).ButtonPushedFcn, app.Mot.Home(2), []);
+check(waitFor(@() isequal(sim.Powered, [false true true false]), 3), "M3 Home Left knee next -> right hip stays, left knee joins it");
+app.setMotor(1, 30);
+check(waitFor(@() sim.Powered(1) && sim.MotorDeg(1) == 30 && app.LastReply == "ok sa", 3) && app.Mot.Slider(1).Value == 30 && ...
+      app.Mot.State(1).Text == "+30 deg", "M4 slider Left hip to +30 deg -> robot servo at +30, powered, shown in the row");
+for d = -10:-5:-60, app.setMotor(3, d); pause(0.03); end      % a fast drag: only the newest value matters
+check(waitFor(@() sim.MotorDeg(3) == -60, 2) && sim.MotorDeg(1) == 30, "M5 a fast slider drag ends at its last value (-60); other motors unchanged");
+app.setMotor(4, 200);
+check(waitFor(@() sim.MotorDeg(4) == 85, 2) && app.Mot.Edit(4).Value == 85, "M6 values past the travel are clamped to 85 deg");
+app.send('center elbow');
+check(waitFor(@() app.LastReply == "err center usage", 3), "M7 center with an unknown joint is refused");
+feval(app.Mot.HomeAll.ButtonPushedFcn, app.Mot.HomeAll, []);
+check(waitFor(@() all(sim.Powered) && all(sim.MotorDeg == 0), 3) && all([app.Mot.Slider.Value] == 0), "M8 Home all -> every servo at mid travel, sliders at 0");
+feval(app.Mot.Leave.ButtonPushedFcn, app.Mot.Leave, []);
+check(waitFor(@() app.RobotState == "LOCKED" && all(sim.Powered), 2), "M9 Leave -> every servo powered in the standing pose, LOCKED");
+L = string(app.exportConfig());
+check(any(L == "const uint8_t JOINT_CONNECTOR[4] = {3, 2, 1, 4};"), "W8 Export includes the wiring (JOINT_CONNECTOR)");
+
+% ---- firmware update over Bluetooth (firmware Ota.h, simulated robot)
+binOk = fakeProgram(110000, fullfile(tempdir, 'biped_fw_ok.bin'), hex2dec('20008000'), hex2dec('2000') + hex2dec('1a5'));
+app.send('ver');
+check(waitFor(@() startsWith(app.FwVersion, "ver biped_walker_pid 116996 12345678"), 2), "F1 ver: the robot reports its program (name, size, CRC, build)");
+app.send('u'); waitFor(@() ~app.Locked, 1.5);
+check(app.otaCmd('ota begin 100 1000 0 0', 2) == "err ota lock_first", "F2 an update is refused while the robot is unlocked");
+app.send('l'); waitFor(@() app.Locked, 1);
+info = app.updateFirmware(binOk);
+fw = split(app.FwVersion);
+check(info.ok && sim.Updates == 1 && sim.FwSize == 110000 && numel(fw) >= 4 && fw(3) == "110000", ...
+      sprintf("F3 update installs the program, the robot restarts and reports it (%s; %.0f s, %d -> %d bytes)", app.FwVersion, info.seconds, info.bytes, info.packed));
+check(app.Connected && app.Locked && sim.param("kp_h") == -0.125, "F4 after the update: reconnected, LOCKED, saved control constants kept");
+% refusals: the robot keeps its program
+raw = readBytes(binOk); pk = biped.lzssPack(raw); cc = biped.crc32(pk); rc = biped.crc32(raw);
+beginLine = @(p, r) sprintf('ota begin %x %x %08x %08x', numel(p), numel(r), biped.crc32(p), biped.crc32(r));
+bad = pk; bad(500) = bitxor(bad(500), 1);
+check(otaTry(app, sim, bad, sprintf('ota begin %x %x %08x %08x', numel(pk), numel(raw), cc, rc)) == "err ota bad_crc" && sim.Updates == 1, ...
+      "F5 a corrupted transfer is rejected (bad_crc); the old program keeps running");
+check(otaTry(app, sim, pk, sprintf('ota begin %x %x %08x %08x', numel(pk), 230000, cc, rc)) == "err ota too_big", "F6 a program too big for the update area is refused (too_big)");
+r2 = readBytes(fakeProgram(20000, fullfile(tempdir, 'biped_fw_bad.bin'), 0, 0)); p2 = biped.lzssPack(r2);
+check(otaTry(app, sim, p2, beginLine(p2, r2)) == "err ota not_a_program", "F7 a file that is not a program (bad vector table) is rejected (not_a_program)");
+% piece 128..255 never arrives: the robot sees offset 256 when it expects 128
+r3 = otaTry(app, sim, [], sprintf('ota begin %x %x %08x %08x', numel(pk), numel(raw), cc, rc), {pk(1:128), 0; pk(257:384), 256});
+check(r3 == "err ota gap" && sim.Updates == 1, sprintf("F8 a missing piece is detected (%s); nothing is installed", r3));delete(app.Tune.Fig);
+
+% the E-STOP button must be fully on screen (inside the window)
+drawnow; pe = getpixelposition(app.Btn.Estop, true); pf = app.Fig.Position;
+check(pe(2) >= 0 && pe(2) + pe(4) <= pf(4) && pe(1) + pe(3) <= pf(3) && pe(4) >= 40, ...
+      sprintf("E-STOP button fully visible (%.0f x %.0f px at y %.0f in a %.0f px window)", pe(3), pe(4), pe(2), pf(4)));
+
+% key bindings
+app.send('u'); waitFor(@() app.RobotState == "STANDING", 1.5);
+feval(app.Fig.WindowKeyPressFcn, app.Fig, struct('Key', 'escape'));
+check(waitFor(@() app.RobotState == "LIMP", 1), "keys: Esc = E-STOP");
+
+logf = app.LogFile; delete(app); clear cleanup
+txt = fileread(logf); nl = numel(strfind(txt, newline));
+check(nl > 100 && contains(txt, ',tx,') && contains(txt, ',rx,') && ~isempty(regexp(txt, ',rx,"T[A-Z][01],', 'once')), sprintf("7  session log written (%d lines: commands, replies, telemetry)", nl));
+
+% real Bluetooth link without a robot / radio: must fail cleanly, not crash
+app3 = biped.ControllerApp(biped.BleLink(), logDir, 'Visible', false); c3 = onCleanup(@() delete(app3));
+app3.connect();
+check(~app3.Connected, "real BLE link with no robot / radio: reports 'not connected' cleanly");
+
+delete(sim2); clear c2 c3
+ok = nFail == 0;
+res(end+1) = sprintf("%d checks, %d failed", numel(res), nFail);
+fprintf('%s\n', res(end));
+fid = fopen(fullfile(here, 'test_results.txt'), 'w'); fprintf(fid, '%s\n', res); fclose(fid);
+end
+
+function f = fakeProgram(n, file, sp, rv)
+% a "compiled sketch" for the update tests: vector table (stack pointer, reset handler) + varied content
+b = uint8(mod(floor((0:n-1).^1.3), 251)); b(1:8) = typecast(uint32([sp rv]), 'uint8');
+fid = fopen(file, 'w'); fwrite(fid, b); fclose(fid); f = file;
+end
+function b = readBytes(file)
+fid = fopen(file, 'r'); b = fread(fid, inf, '*uint8')'; fclose(fid);
+end
+function r = otaTry(app, sim, bytes, beginLine, pieces)
+% begin, send the data (or the given {data, offset} pieces) straight to the simulated robot, end; returns the reply
+r = app.otaCmd(beginLine, 2);
+if r ~= "ok ota", return, end
+if nargin < 5, pieces = {}; for o = 0:128:numel(bytes)-1, pieces(end+1, :) = {bytes(o+1:min(end, o+128)), o}; end, end %#ok<AGROW>
+for k = 1:size(pieces, 1), sim.writeData([typecast(uint32(pieces{k, 2}), 'uint8') pieces{k, 1}]); end
+r = app.otaCmd('ota end', 3);
+end

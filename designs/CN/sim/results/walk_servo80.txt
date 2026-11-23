@@ -1,0 +1,1 @@
+servo80   fell=0 at   NaN s | steps 12 | hip x  839 mm | pitch -28.7..26.5 deg | |yaw| max 19.4 | |roll| max  0.5

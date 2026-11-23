@@ -1,0 +1,20 @@
+PASS  H1 plist: 28 values, all received before 'pend' (2.4 s)
+PASS  H2 values match config.h (k_scale 1, zero0 1361, gs_x 1.0168)
+PASS  H3 pset k_scale 0.9 -> confirmed 'pv k_scale 0.9'
+PASS  H4 pset fall_p 50 -> confirmed
+PASS  H5 pset zero0 1370 while holding -> confirmed
+PASS  H6 pset fall_p 500 -> 'err pset out_of_range'
+PASS  H7 unknown name -> 'err pset unknown_name'
+PASS  H8 pget fall_p -> 50 (the refused 500 did not change it); got: pv fall_p 50 | ok pget
+PASS  H9 unlock (ori 1) -> 'ok u'
+PASS  H10 psave while unlocked -> 'err psave lock_first'
+PASS  H11 servo zero while balancing -> refused
+PASS  H12 reboot while unlocked -> refused
+PASS  H13 psave while locked -> 'ok psave' + 'saved ...' printout
+PASS  H14 reboot while locked -> 'ok reboot'
+PASS  H15 after the reboot the robot starts with the SAVED values (k_scale 0.9, fall_p 50, zero0 1370, ori 1)
+PASS  H16 'cal' printout arrives over Bluetooth
+PASS  H17 'p' prints the zeros over Bluetooth (with the saved zero0 1370)
+PASS  H18 pdef -> 'ok pdef'
+PASS  H19 restored: config.h values saved again (board left as uploaded)
+19 checks, 0 failed  (15-Nov-2026 13:02:15)

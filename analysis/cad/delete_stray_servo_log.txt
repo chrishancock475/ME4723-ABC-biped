@@ -1,0 +1,31 @@
+﻿=== C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\new_parts\walker assy opt ABS.SLDASM
+before:
+  shin and foot ch5 opt fillets-2 at (729, 711, 1300) mm  <shin and foot ch5 opt fillets.SLDPRT>
+  thigh linkage opt-2 at (748, 811, 1300) mm  <thigh linkage opt.SLDPRT>
+  ServoMotor 2-5 at (817, 906, 1305) mm  <ServoMotor 2.SLDPRT>
+  ServoMotor 2-6 at (659, 909, 1207) mm  <ServoMotor 2.SLDPRT>
+  Arduino Nano 33 IoT ABX00027-1 at (687, 900, 1303) mm  <Arduino Nano 33 IoT ABX00027.SLDPRT>
+  ServoMotor 2-2 at (716, 912, 1207) mm  <ServoMotor 2.SLDPRT>
+  thigh linkage opt-1 at (628, 811, 1300) mm  <thigh linkage opt.SLDPRT>
+  ServoMotor 2-3 at (558, 906, 1301) mm  <ServoMotor 2.SLDPRT>
+  arduino chassis revB board inside-1 at (688, 882, 1303) mm  <arduino chassis revB board inside.SLDPRT>
+  Arduino Nano Motor Carrier ABX00041-1 at (688, 886, 1303) mm  <Arduino Nano Motor Carrier ABX00041.SLDPRT>
+  kit 18650 in holder (simplified)-1 at (688, 857, 1303) mm  <kit 18650 in holder (simplified).SLDPRT>
+  shin and foot ch5 opt fillets-1 at (647, 711, 1300) mm  <shin and foot ch5 opt fillets.SLDPRT>
+
+=== C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\4dof\walker assy 4dof.SLDASM
+before:
+  ServoMotor 2-3 at (558, 906, 1301) mm  <ServoMotor 2.SLDPRT>
+  thigh linkage opt-1 at (628, 811, 1300) mm  <thigh linkage opt.SLDPRT>
+  ServoMotor 2-2 at (716, 912, 1207) mm  <ServoMotor 2.SLDPRT>
+  shin and foot ch5 opt fillets-1 at (647, 711, 1300) mm  <shin and foot ch5 opt fillets.SLDPRT>
+  arduino chassis revB board inside-1 at (688, 882, 1303) mm  <arduino chassis revB board inside.SLDPRT>
+  kit 18650 in holder (simplified)-1 at (688, 857, 1303) mm  <kit 18650 in holder (simplified).SLDPRT>
+  Arduino Nano Motor Carrier ABX00041-1 at (688, 886, 1303) mm  <Arduino Nano Motor Carrier ABX00041.SLDPRT>
+  Arduino Nano 33 IoT ABX00027-1 at (687, 900, 1303) mm  <Arduino Nano 33 IoT ABX00027.SLDPRT>
+  ServoMotor 2-5 at (817, 906, 1305) mm  <ServoMotor 2.SLDPRT>
+  thigh linkage opt-2 at (748, 811, 1300) mm  <thigh linkage opt.SLDPRT>
+  shin and foot ch5 opt fillets-2 at (729, 711, 1300) mm  <shin and foot ch5 opt fillets.SLDPRT>
+  ServoMotor 2-6 at (659, 909, 1207) mm  <ServoMotor 2.SLDPRT>
+
+team folder newest file before: arduino walker smaller motor robot assembly.SLDASM 10/27/2026 22:33:04; after: arduino walker smaller motor robot assembly.SLDASM 10/27/2026 22:33:04

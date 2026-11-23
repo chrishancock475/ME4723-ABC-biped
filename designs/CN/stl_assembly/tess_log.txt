@@ -1,0 +1,28 @@
+﻿ServoMotor 2-1: 1 bodies, 858 triangles -> ServoMotor_2-1.stl
+Chassis-1: 1 bodies, 656 triangles -> Chassis-1.stl
+Arduino_Motor_Carrier_and_Nano-1: no solid bodies
+ServO2_Stabilizer-1: 1 bodies, 756 triangles -> ServO2_Stabilizer-1.stl
+Foot-1: no solid bodies
+Foot-1/Foot stabby fixer-1: 1 bodies, 1054 triangles -> Foot-1__Foot_stabby_fixer-1.stl
+Foot-1/Ankle-Connector-1: 1 bodies, 680 triangles -> Foot-1__Ankle-Connector-1.stl
+Foot-1/ROBOT_FOOT_1-1: 2 bodies, 9052 triangles -> Foot-1__ROBOT_FOOT_1-1.stl
+Thigh-1: 4 bodies, 2170 triangles -> Thigh-1.stl
+Shin Axle-1: 1 bodies, 52 triangles -> Shin_Axle-1.stl
+MotorSideChassis-1: 1 bodies, 476 triangles -> MotorSideChassis-1.stl
+ServO2_Stabilizer-2: 1 bodies, 756 triangles -> ServO2_Stabilizer-2.stl
+ServoMotor 2-2: 1 bodies, 858 triangles -> ServoMotor_2-2.stl
+Shin Axle-2: 1 bodies, 52 triangles -> Shin_Axle-2.stl
+Foot-3: no solid bodies
+Foot-3/Foot stabby fixer-1: 1 bodies, 1054 triangles -> Foot-3__Foot_stabby_fixer-1.stl
+Foot-3/Ankle-Connector-1: 1 bodies, 680 triangles -> Foot-3__Ankle-Connector-1.stl
+Foot-3/ROBOT_FOOT_1-1: 2 bodies, 9052 triangles -> Foot-3__ROBOT_FOOT_1-1.stl
+MirrorMotorSideChassis-3: 1 bodies, 656 triangles -> MirrorMotorSideChassis-3.stl
+Thigh-2: 4 bodies, 2170 triangles -> Thigh-2.stl
+
+Thigh.SLDPRT bodies:
+  body Stock-AEK-MC-CS-4 type 0 visible False
+  body Cut-Extrude6 type 0 visible False
+  body Stock-AEK-MC-CS-3 type 0 visible False
+  body Cut-Extrude4 type 0 visible False
+  triangles 2170
+

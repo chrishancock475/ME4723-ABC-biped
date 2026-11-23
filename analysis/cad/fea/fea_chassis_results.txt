@@ -1,0 +1,6 @@
+﻿ | ERROR Simulation add-in not available (LoadAddIn status 0)
+ | ERROR Simulation add-in not available (LoadAddIn status -1)
+ | ERROR Simulation add-in not available (LoadAddIn status 0)
+ | ERROR Simulation add-in not available (LoadAddIn status -1)
+ | ERROR Simulation add-in not available (LoadAddIn status 0)
+ | ERROR Simulation add-in not available (LoadAddIn status -1)

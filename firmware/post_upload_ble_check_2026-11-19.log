@@ -1,0 +1,50 @@
+    <strong>Index</strong>       <strong>Name</strong>           <strong>Address</strong>        <strong>RSSI</strong>    <strong>Advertisement</strong>
+    <strong>_____</strong>    <strong>___________</strong>    <strong>______________</strong>    <strong>____</strong>    <strong>_____________</strong>
+
+      1      ""             "2E515CF586E3"    -37      1x1 struct  
+      2      "ABC-Biped"    "B0B21C4A6D56"    -47      1x1 struct  
+      3      "65" OLED"     "F4DD064C9567"    -50      1x1 struct  
+      4      ""             "66ED97ABB090"    -90      1x1 struct  
+      5      "LH-FG6A"      "94C960F7B51F"    -97      1x1 struct  
+
+
+>> ver
+ver biped_walker 125184 a567d640 Nov 19 2026 22:25:32
+ok ver
+>> i
+ok i
+>> plist
+ok plist
+pv k_scale 1
+pv out_max 25
+pv srv_wn 37.6991
+pv srv_z 0.8
+pv fade 0.5
+pv fall_p 45
+pv fall_r 35
+pv fall_t 0.06
+pv acc_tau 1
+pv gs_x 1.0168
+pv gs_y 0.9864
+pv gs_z 1.0027
+pv zero0 1361
+pv zero1 2000
+pv zero2 1639
+pv zero3 1000
+pv ori 0
+pv ax_fx 1
+pv ax_fy 0
+pv ax_fz 0
+pv ax_ux 0
+pv ax_uy 0
+pv ax_uz 1
+pv ax_lx 0
+pv ax_ly -1
+pv ax_lz 0
+pv batt_k 236
+pv ka_ms 3000
+pv con_lh 1
+pv con_lk 2
+pv con_rh 3
+pv con_rk 4
+pend 32 saved

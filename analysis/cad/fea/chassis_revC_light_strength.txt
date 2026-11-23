@@ -1,0 +1,24 @@
+Chassis rev C light - strength check (2026-11-11)
+
+SolidWorks Simulation could not be driven: the add-in loads (LoadAddIn status 0) but returns no API object in the
+hidden SolidWorks session, and MATLAB's PDE Toolbox is not installed. So this is a HAND CALCULATION. The earlier
+run_fea.ps1 results file shows the same add-in error, so no chassis FEA exists yet.
+
+What the cuts do NOT touch: both side walls (the hip-servo windows, ear-screw holes and thickened upper walls), the
+4 board standoffs, the floor centre (battery screw / bracket boss) and the floor's bottom face.
+
+Load path affected: hip torque about the hip axis (X) carried between the two side walls by the front/back walls and
+the floor, i.e. torsion of an open-top U section. J = sum of (1/3) b t^3 (1 - 0.63 t/b) over the rectangles in a section.
+
+  section J [mm^4]           rev C 5,690    light: through a window 1,717 (30 %)    light: pillar zone 4,312
+  max shear stress, 0.41 N m (hip stall x 1.5):   rev C 0.36 MPa    light 1.19 MPa    (printed ABS shear ~15-20 MPa)
+  side wall to side wall twist, 0.41 N m:          rev C 0.42 deg    light 0.98 deg
+                               0.12 N m (stall):   rev C 0.12 deg    light 0.29 deg
+  battery on the drop bracket, 5 N at the floor centre: 0.88 MPa in the full-thickness floor ribs
+
+Conservative: the Motor Carrier PCB screwed to the 4 standoffs stiffens the box and is ignored.
+Not covered: stress concentration at the window corners (3 mm radius) and print-layer weakness; an FEA of the
+window corners is still worth doing before printing.
+
+Verdict: the stress stays more than 10x below printed-ABS strength. The box twists about 2.3x more under hip torque,
+but under 0.3 deg at the servo's stall torque.

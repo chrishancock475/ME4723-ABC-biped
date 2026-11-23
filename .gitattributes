@@ -1,0 +1,14 @@
+*.gif filter=lfs diff=lfs merge=lfs -text
+*.SLDPRT binary
+*.SLDASM binary
+*.SLDDRW binary
+*.STL binary
+*.stl binary
+*.stp binary
+*.mat binary
+*.PcbDoc binary
+*.SchDoc binary
+*.docx binary
+*.zip binary
+*.png binary
+*.bin binary
