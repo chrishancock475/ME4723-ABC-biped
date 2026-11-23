@@ -43,11 +43,13 @@ classdef SimLink < handle
         queue = strings(0)
         % control constants, as the PID firmware's Params.h table (subset of ranges)
         pNames = ["kp_h" "kp_k" "ki_h" "ki_k" "kd_h" "kd_k" "i_max" "out_max" "legs" "fade" "fall_p" "fall_r" "fall_t" ...
-                  "acc_tau" "zero0" "zero1" "zero2" "zero3" "ori" "batt_k" "ka_ms" "con_lh" "con_lk" "con_rh" "con_rk"]
-        pDef = [-0.100845 0.000486 -0.0036 -0.0034 -0.1035 0.1883 10 25 0 0.5 45 35 0.06 1 1361 2000 1639 1000 0 236 3000 1 2 3 4]
-        pLo  = [-5 -5 -5 -5 -5 -5 0 0 0 0.05 5 5 0.005 0.05 600 600 600 600 0 50 1000 1 1 1 1]
-        pHi  = [5 5 5 5 5 5 45 45 1 5 90 90 1 20 2400 2400 2400 2400 1 1000 30000 4 4 4 4]
-        pLive = [true(1, 14) false(1, 5) true true false(1, 4)]
+                  "acc_tau" "zero0" "zero1" "zero2" "zero3" "ori" "batt_k" "ka_ms" "con_lh" "con_lk" "con_rh" "con_rk" ...
+                  "rev_lh" "rev_lk" "rev_rh" "rev_rk" "rest" "rp_lh" "rp_lk" "rp_rh" "rp_rk" "rp_t"]
+        pDef = [-0.100845 0.000486 -0.0036 -0.0034 -0.1035 0.1883 10 25 0 0.5 45 35 0.06 1 1361 2000 1639 1000 0 236 3000 1 2 3 4 ...
+                0 0 0 0 1 7.5 0 -7.5 0 1]   % rev_* (servo direction), rest pose (config.h REST_*)
+        pLo  = [-5 -5 -5 -5 -5 -5 0 0 0 0.05 5 5 0.005 0.05 600 600 600 600 0 50 1000 1 1 1 1 0 0 0 0 0 -30 -60 -30 -60 0.3]
+        pHi  = [5 5 5 5 5 5 45 45 1 5 90 90 1 20 2400 2400 2400 2400 1 1000 30000 4 4 4 4 1 1 1 1 1 30 10 30 10 5]
+        pLive = [true(1, 14) false(1, 5) true true false(1, 4) false(1, 4) true false(1, 4) true]
         pVal
         pSaved = []          % [] = nothing saved in "flash"
         pDirty = false
@@ -185,7 +187,7 @@ classdef SimLink < handle
                     end
                 case "back"
                     obj.reply(false, "back", "not_available");
-                case "h"
+                case {"h", "hold", "rest"}
                     if any(obj.State == ["RUN" "CAL"]), obj.walkReq = false; obj.State = "HOLD"; obj.Mode = "STAND"; obj.Powered = true(1, 4); end
                     obj.reply(true, "h", "");
                 case {"x", "estop", "limp"}

@@ -1,0 +1,24 @@
+﻿=== walker assy revG.SLDASM
+  Coincident15 (MateCoincident) code 0: [101-H arduino chassis revH usb-1 type 2 params 687.9,904.5,1303.2,0.0,1000.0,0.0,0.0,0.0] [ServoMotor 2-2 type 2 params 661.6,904.5,1286.2,0.0,-1000.0,0.0,0.0,0.0]
+  Distance2 (MateDistanceDim) code 0: [101-H arduino chassis revH usb-1 type 2 params 646.9,904.5,1277.2,0.0,0.0,1000.0,0.0,0.0] [ServoMotor 2-2 type 2 params 661.6,916.7,1286.2,0.0,0.0,-1000.0,0.0,0.0]
+  Coincident18 (MateCoincident) code 0: [101-H arduino chassis revH usb-1 type 2 params 641.9,904.5,1334.2,-1000.0,0.0,0.0,0.0,0.0] [ServoMotor 2-2 type 2 params 641.9,918.2,1286.9,1000.0,0.0,0.0,0.0,0.0]
+  Coincident19 (MateCoincident) code 0: [104-B thigh linkage opt-1 type 2 params 632.9,810.6,1300.4,1000.0,0.0,0.0,0.0,0.0] [ServoMotor 2-3 type 2 params 632.9,804.9,1307.8,-1000.0,0.0,0.0,0.0,0.0]
+  Concentric2 (MateConcentric) code 0: [104-B thigh linkage opt-1 type 1 params 632.9,810.6,1300.4,1000.0,0.0,0.0,3.0,0.0] [ServoMotor 2-3 type 24 params 644.9,810.6,1300.4,1000.0,0.0,0.0,2.4,0.0]
+  Parallel1 (MateParallel) code 0: [104-B thigh linkage opt-1 type 2 params 632.9,811.2,1280.4,0.0,27.7,-999.6,0.0,0.0] [ServoMotor 2-3 type 2 params 613.2,804.7,1294.1,0.0,27.7,-999.6,0.0,0.0]
+  Concentric3 (MateConcentric) code 0: [104-B thigh linkage opt-1 type 1 params 627.9,910.6,1303.1,1000.0,0.0,0.0,3.0,0.0] [ServoMotor 2-2 type 24 params 629.9,910.6,1303.1,-1000.0,0.0,0.0,0.9,0.0]
+  Coincident21 (MateCoincident) code 0: [104-B thigh linkage opt-1 type 2 params 632.9,810.6,1300.4,1000.0,0.0,0.0,0.0,0.0] [ServoMotor 2-2 type 2 params 632.9,904.6,1309.1,-1000.0,0.0,0.0,0.0,0.0]
+  Coincident22 (MateCoincident) code 0: [ServoMotor 2-3 type 2 params 641.9,804.5,1306.1,1000.0,0.0,0.0,0.0,0.0] [105-B shin and foot ch5 opt fillets-1 type 2 params 641.9,710.6,1299.5,-1000.0,0.0,0.0,0.0,0.0]
+  Concentric9 (MateConcentric) code 0: [104-B thigh linkage opt-1 type 1 params 632.9,810.6,1300.4,1000.0,0.0,0.0,20.0,0.0] [105-B shin and foot ch5 opt fillets-1 type 1 params 641.9,810.6,1300.4,1000.0,0.0,0.0,20.0,0.0]
+
+=== walker assy revJ.SLDASM
+  Coincident15 (MateCoincident) code 0: [101-J arduino chassis revJ hardware-1 type 2 params 687.9,904.5,1303.2,0.0,1000.0,0.0,0.0,0.0] [ServoMotor 2-2 type 2 params 661.6,904.5,1286.2,0.0,-1000.0,0.0,0.0,0.0]
+  Distance2 (MateDistanceDim) code 0: [101-J arduino chassis revJ hardware-1 type 2 params 646.9,904.5,1277.2,0.0,0.0,1000.0,0.0,0.0] [ServoMotor 2-2 type 2 params 661.6,916.7,1286.2,0.0,0.0,-1000.0,0.0,0.0]
+  Coincident18 (MateCoincident) code 0: [101-J arduino chassis revJ hardware-1 type 2 params 641.9,904.5,1334.2,-1000.0,0.0,0.0,0.0,0.0] [ServoMotor 2-2 type 2 params 641.9,918.2,1286.9,1000.0,0.0,0.0,0.0,0.0]
+  Coincident19 (MateCoincident) code 0: [104-C thigh linkage M2 horn-1 type 2 params 632.9,810.6,1300.4,1000.0,0.0,0.0,0.0,0.0] [ServoMotor 2-3 type 2 params 632.9,804.9,1307.8,-1000.0,0.0,0.0,0.0,0.0]
+  Concentric2 (MateConcentric) code 48: [104-C thigh linkage M2 horn-1 type 1 params 632.9,810.6,1300.4,1000.0,0.0,0.0,3.0,0.0] [ServoMotor 2-3 type 24 params 644.9,810.6,1300.4,1000.0,0.0,0.0,2.4,0.0]
+  Parallel1 (MateParallel) code 0: [104-C thigh linkage M2 horn-1 type 2 params 632.9,811.2,1280.4,0.0,27.7,-999.6,0.0,0.0] [ServoMotor 2-3 type 2 params 613.2,804.7,1294.1,0.0,27.7,-999.6,0.0,0.0]
+  Concentric3 (MateConcentric) code 0: [104-C thigh linkage M2 horn-1 type 1 params 627.9,910.6,1303.1,1000.0,0.0,0.0,3.0,0.0] [ServoMotor 2-2 type 24 params 629.9,910.6,1303.1,-1000.0,0.0,0.0,0.9,0.0]
+  Coincident21 (MateCoincident) code 0: [104-C thigh linkage M2 horn-1 type 2 params 632.9,810.6,1300.4,1000.0,0.0,0.0,0.0,0.0] [ServoMotor 2-2 type 2 params 632.9,904.6,1309.1,-1000.0,0.0,0.0,0.0,0.0]
+  Coincident22 (MateCoincident) code 0: [ServoMotor 2-3 type 2 params 641.9,804.5,1306.1,1000.0,0.0,0.0,0.0,0.0] [105-C shin and foot M2 horn-1 type 2 params 641.9,710.6,1299.5,-1000.0,0.0,0.0,0.0,0.0]
+  Concentric9 (MateConcentric) code 0: [104-C thigh linkage M2 horn-1 type 1 params 632.9,810.6,1300.4,1000.0,0.0,0.0,20.0,0.0] [105-C shin and foot M2 horn-1 type 1 params 641.9,810.6,1300.4,1000.0,0.0,0.0,20.0,0.0]
+

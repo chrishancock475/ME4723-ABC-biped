@@ -18,6 +18,6 @@ Rule from the user (2026-11-20): assign a part number and rev to every SolidWork
 - Engrave the label on a face that stays visible after assembly and doesn't mate or carry load. Make it ≥ 4 mm tall and 0.6 mm deep so FDM prints it.
 - Every new rev bumps the rev letter, updates the label, and adds a row to the register. Never reuse a number.
 - Tooling: analysis/cad/label_revG.ps1 + SwBuild.EngraveText. Face-sketch text only runs along the face sketch's x axis (Escapement rotation is unreliable); mirroring and flipping are handled by the BackWards/UpsideDown flags. Always check the exported view image.
-- As of 2026-11-20, all five print parts are labelled: 101-H chassis (USB hole moved to the +X wall; 101-G superseded), 102-F bracket, 103-C holder, 104-B thigh, 105-B shin+foot (label_revG.ps1 -Only <nums> relabels).
+- As of 2026-11-23 the current print parts are 101-J chassis, 102-F bracket, 103-C holder, 104-C thigh, 105-C shin+foot (101-J/104-C/105-C labelled by build_revJ_hardware.ps1). Bought hardware is numbered 201-210 (rev A, not engraved), listed in PART_REGISTER.md with quantities.
 - TextFormat.UpsideDown is ignored on face sketches, so the text runs along the face's own +sketch x. Map the free flat area first (a scratch face-map probe), since labels can land on holes or edges.
 - Related: [[abc-biped-cad-state]]

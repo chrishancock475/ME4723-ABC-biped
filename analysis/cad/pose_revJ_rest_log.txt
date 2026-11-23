@@ -1,0 +1,70 @@
+﻿pose_revJ_rest 2026-11-23T18:29:01: legs +-7.5 deg about the hip axis
+mates suppressed in the copy: 10 (Coincident15:MateCoincident, Distance2:MateDistanceDim, Coincident18:MateCoincident, Coincident19:MateCoincident, Concentric2:MateConcentric, Parallel1:MateParallel, Concentric3:MateConcentric, Coincident21:MateCoincident, Coincident22:MateCoincident, Concentric9:MateConcentric)
+before: 104-C thigh linkage M2 horn-1 at (627.86, 810.61, 1300.36), link axis (Y,Z) = (0.9996, 0.0277)
+before: 104-C thigh linkage M2 horn-2 at (747.86, 810.61, 1300.36), link axis (Y,Z) = (0.9996, 0.0277)
+before: 105-C shin and foot M2 horn-1 at (646.86, 710.61, 1299.52), link axis (Y,Z) = (1.0000, 0.0084)
+before: 105-C shin and foot M2 horn-2 at (728.86, 710.61, 1299.52), link axis (Y,Z) = (1.0000, 0.0084)
+104-C thigh linkage M2 horn-2 is mirrored: replaced by 104-C thigh linkage M2 horn-3 turned -7.5 deg; suppressed 104-C thigh linkage M2 horn-2: True
+105-C shin and foot M2 horn-2 is mirrored: replaced by 105-C shin and foot M2 horn-3 turned -7.5 deg; suppressed 105-C shin and foot M2 horn-2: True
+ServoMotor 2-5 is mirrored: replaced by ServoMotor 2-7 turned -7.5 deg; suppressed ServoMotor 2-5: True
+204-A M2 hex nut-1: turned 7.5 deg (centre X 633.6)
+204-A M2 hex nut-10: turned 7.5 deg (centre X 635.6)
+204-A M2 hex nut-11: turned -7.5 deg (centre X 740.1)
+204-A M2 hex nut-12: turned -7.5 deg (centre X 740.1)
+204-A M2 hex nut-2: turned 7.5 deg (centre X 633.6)
+204-A M2 hex nut-3: turned -7.5 deg (centre X 742.1)
+204-A M2 hex nut-4: turned -7.5 deg (centre X 742.1)
+204-A M2 hex nut-5: turned 7.5 deg (centre X 641.1)
+204-A M2 hex nut-6: turned 7.5 deg (centre X 641.1)
+204-A M2 hex nut-7: turned -7.5 deg (centre X 734.6)
+204-A M2 hex nut-8: turned -7.5 deg (centre X 734.6)
+204-A M2 hex nut-9: turned 7.5 deg (centre X 635.6)
+205-A M2x8 pan head screw-1: turned 7.5 deg (centre X 631.1)
+205-A M2x8 pan head screw-2: turned 7.5 deg (centre X 631.1)
+205-A M2x8 pan head screw-3: turned -7.5 deg (centre X 744.7)
+205-A M2x8 pan head screw-4: turned -7.5 deg (centre X 744.7)
+205-A M2x8 pan head screw-5: turned 7.5 deg (centre X 643.7)
+205-A M2x8 pan head screw-6: turned 7.5 deg (centre X 643.7)
+205-A M2x8 pan head screw-7: turned -7.5 deg (centre X 732.1)
+205-A M2x8 pan head screw-8: turned -7.5 deg (centre X 732.1)
+206-A M2x10 pan head screw-1: turned 7.5 deg (centre X 632.1)
+206-A M2x10 pan head screw-2: turned 7.5 deg (centre X 632.1)
+206-A M2x10 pan head screw-3: turned -7.5 deg (centre X 743.7)
+206-A M2x10 pan head screw-4: turned -7.5 deg (centre X 743.7)
+209-A M2x4 servo horn screw-1: turned 7.5 deg (centre X 631.2)
+209-A M2x4 servo horn screw-2: turned -7.5 deg (centre X 744.5)
+209-A M2x4 servo horn screw-3: turned 7.5 deg (centre X 643.5)
+209-A M2x4 servo horn screw-4: turned -7.5 deg (centre X 732.2)
+210-A servo horn double arm drilled-1: turned 7.5 deg (centre X 631.4)
+210-A servo horn double arm drilled-2: turned -7.5 deg (centre X 744.3)
+210-A servo horn double arm drilled-3: turned 7.5 deg (centre X 643.3)
+210-A servo horn double arm drilled-4: turned -7.5 deg (centre X 732.4)
+ServoMotor 2-3: turned 7.5 deg (centre X 628.1)
+104-C thigh linkage M2 horn-1: turned 7.5 deg
+105-C shin and foot M2 horn-1: turned 7.5 deg
+components turned: 35 (expected 2 x 16 + 3 left thigh/shin/knee servo... = 35; the right thigh, shin and knee servo are the 3 added copies)
+mate errors/warnings: 0
+
+after rebuild: 104-C thigh linkage M2 horn-1 at (627.86, 811.83, 1287.33), link axis (Y,Z) = (0.9874, 0.1580)
+after rebuild: 104-C thigh linkage M2 horn-2 at (747.86, 810.61, 1300.36), link axis (Y,Z) = (0.9996, 0.0277)
+after rebuild: 105-C shin and foot M2 horn-1 at (646.86, 712.80, 1273.45), link axis (Y,Z) = (0.9903, 0.1388)
+after rebuild: 105-C shin and foot M2 horn-2 at (728.86, 710.61, 1299.52), link axis (Y,Z) = (1.0000, 0.0084)
+after rebuild: 104-C thigh linkage M2 horn-3 at (747.86, 811.10, 1313.43), link axis (Y,Z) = (0.9947, -0.1030)
+after rebuild: 105-C shin and foot M2 horn-3 at (728.86, 711.85, 1325.65), link axis (Y,Z) = (0.9925, -0.1222)
+after rebuild: ServoMotor 2-7 at (817.40, 906.53, 1305.34), link axis (Y,Z) = (-0.4973, 0.0515)
+interferences: 8
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> XT30 male plug envelope-1  volume 0.276 cm3  bbox mm X 648.1..653.4 Y 868.9..873.9 Z 1285.8..1296.2
+  ServoMotor 2-2 <-> 209-A M2x4 servo horn screw-1  volume 0.004 cm3  bbox mm X 629.9..633.9 Y 909.6..911.6 Z 1302.1..1304.1
+  ServoMotor 2-6 <-> 209-A M2x4 servo horn screw-2  volume 0.004 cm3  bbox mm X 741.9..745.9 Y 909.6..911.6 Z 1302.1..1304.1
+  ServoMotor 2-3 <-> 209-A M2x4 servo horn screw-3  volume 0.004 cm3  bbox mm X 640.9..644.9 Y 810.8..812.8 Z 1286.3..1288.3
+  209-A M2x4 servo horn screw-4 <-> ServoMotor 2-7  volume 0.004 cm3  bbox mm X 730.9..734.9 Y 810.1..812.1 Z 1312.4..1314.4
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1305.2..1307.1
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1307.8..1309.6
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> 207-A M2.5x16 pan head screw-2  volume 0.000 cm3  bbox mm X 722.7..722.7 Y 883.1..885.1 Z 1325.2..1325.8
+
+  image assembly_revJ_rest_isometric.png ok
+  image assembly_revJ_rest_bottom.png ok
+  image assembly_revJ_rest_front.png ok
+  image assembly_revJ_rest_right.png ok
+
+saved: True (err 0)

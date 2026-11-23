@@ -1,0 +1,11 @@
+﻿render_revJ 2026-11-23T18:36:22
+revJ_isometric.png ok
+revJ_front.png ok
+revJ_side.png ok
+revJ_left_hip_joint.png ok
+revJ_left_knee_joint.png ok
+revJ_boards_top.png ok
+revJ_chassis_bottom_nuts.png ok
+revJ_rest_pose_side.png ok
+revJ_rest_pose_front.png ok
+revJ_rest_pose_isometric.png ok

@@ -1,3 +1,5 @@
+**DONE 2026-11-23 18:40.** The mate warning is fixed (`fix_revJ_mate.ps1`, 0 mate errors) and the renders are in `renders_revJ/`. The old STLs are moved to `superseded/` and `PART_REGISTER.md` has the hardware table and quantities. Kept below as the record.
+
 # Resume note: full hardware assembly (rev J), 2026-11-23
 
 **Request:** complete the assembly with all screws and nuts. Each joint uses a servo horn in the link's horn pocket, a hole drilled through the horn, and a screw + nut.

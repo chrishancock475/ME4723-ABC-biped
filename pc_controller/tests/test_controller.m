@@ -86,8 +86,8 @@ check(waitFor(@() app.RobotState == "LOCKED", 1), "6b Reset after the fall -> LO
 
 % ---- tuning over Bluetooth (control constants, firmware Params.h)
 app.openTuning();
-okT1 = waitFor(@() numel(app.ParamNames) == 25 && any(app.ParamsStatus == ["saved" "unsaved"]) && size(app.Tune.Table.Data, 1) == 25, 3);
-check(okT1 && size(app.Tune.Table.Data, 1) == 25, sprintf("T1 Tuning window reads every control constant from the robot (%d values, %d table rows, status '%s')", ...
+okT1 = waitFor(@() numel(app.ParamNames) == 35 && any(app.ParamsStatus == ["saved" "unsaved"]) && size(app.Tune.Table.Data, 1) == 35, 3);
+check(okT1 && size(app.Tune.Table.Data, 1) == 35, sprintf("T1 Tuning window reads every control constant from the robot (%d values, %d table rows, status '%s')", ...
       numel(app.ParamNames), size(app.Tune.Table.Data, 1), app.ParamsStatus));
 check(abs(app.Params('kp_h') - (-0.100845)) < 1e-6, "T2 values arrive exactly (kp_h -0.100845)");
 app.send('l'); waitFor(@() app.Locked, 1);
@@ -156,6 +156,23 @@ feval(app.Mot.Leave.ButtonPushedFcn, app.Mot.Leave, []);
 check(waitFor(@() app.RobotState == "LOCKED" && all(sim.Powered), 2), "M9 Leave -> every servo powered in the standing pose, LOCKED");
 L = string(app.exportConfig());
 check(any(L == "const uint8_t JOINT_CONNECTOR[4] = {3, 2, 1, 4};"), "W8 Export includes the wiring (JOINT_CONNECTOR)");
+
+% ---- servo direction (Motors window: Reversed, firmware rev_* params) and the rest pose (Rest button: h + l)
+check(waitFor(@() strcmp(app.Mot.Rev(4).Enable, 'on') && ~app.Mot.Rev(4).Value, 3), "D1 Reversed boxes follow the robot's rev_* values (all off)");
+app.Mot.Rev(4).Value = true; feval(app.Mot.Rev(4).ValueChangedFcn, app.Mot.Rev(4), []);
+check(waitFor(@() sim.param("rev_rk") == 1 && app.Params('rev_rk') == 1 && app.Mot.Rev(4).Value, 3), "D2 tick Reversed (right knee) -> robot rev_rk = 1, box stays ticked");
+app.Mot.Rev(4).Value = false; feval(app.Mot.Rev(4).ValueChangedFcn, app.Mot.Rev(4), []);
+check(waitFor(@() sim.param("rev_rk") == 0 && ~app.Mot.Rev(4).Value, 3), "D3 untick -> rev_rk = 0");
+feval(app.Mot.Save.ButtonPushedFcn, app.Mot.Save, []);
+check(waitFor(@() app.LastReply == "ok psave", 3), "D4 Motors window Save on robot -> 'ok psave'");
+check(any(app.ParamNames == "rest") && any(app.ParamNames == "rp_t") && ~isempty(biped.paramInfo('rp_lh')), "D5 rest-pose values listed and described in Tuning");
+app.send('u'); waitFor(@() app.RobotState == "STANDING", 2);
+check(strcmp(app.Btn.Rest.Enable, 'on'), "R1 Rest is available while standing");
+feval(app.Btn.Rest.ButtonPushedFcn, app.Btn.Rest, []);
+check(waitFor(@() app.RobotState == "LOCKED" && app.Locked && sim.State == "HOLD", 3), "R2 Rest -> balance off, rest pose, LOCKED");
+feval(app.Btn.Unlock.ButtonPushedFcn, app.Btn.Unlock, []);
+check(waitFor(@() app.RobotState == "STANDING" && ~app.Locked, 3), "R3 Unlock after Rest -> standing (balancing) again");
+app.send('l'); waitFor(@() app.Locked, 2);
 
 % ---- firmware update over Bluetooth (firmware Ota.h, simulated robot)
 binOk = fakeProgram(110000, fullfile(tempdir, 'biped_fw_ok.bin'), hex2dec('20008000'), hex2dec('2000') + hex2dec('1a5'));

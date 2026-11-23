@@ -164,6 +164,56 @@ if strcmp(mode, 'pose')
   exportgraphics(f, fullfile(outDir, 'model_pose.png'), 'Resolution', 150); close(f);
   return
 end
+if strcmp(mode, 'standpose')
+  % static standing poses with the servos holding fixed angles and NO balance control (the firmware's LOCKED / HOLD state).
+  % base.poses: rows of team joint angles q [deg] = [left hip, left knee, right hip, right knee] (hip + = thigh forward,
+  % knee + = shin forward relative to the thigh). For each pose: kinematic clearances (leg-leg, leg-battery, leg-chassis
+  % bottom), then 3 runs of 4 s standing: no push, a fore-aft push and a sideways push of base.pushBW x body weight for 0.1 s.
+  % Holding torque = mean |servo torque| over the last second of the no-push run (servo current, so power, scales with it).
+  % Writes standpose.csv (one row per pose).
+  cad = [Mdl.q1cad Mdl.q2cad Mdl.q1cad Mdl.q2cad]; Mc = Mdl; Mc.battBox = Mdl.chBox;
+  if ~isfield(base, 'pushBW'), base.pushBW = 0.1; end
+  W = Mdl.M*9.81; rows = {};
+  for i = 1:size(base.poses, 1)
+    q = base.poses(i, :); th = cad - deg2rad(q);
+    [bl, lg] = legClearance(Mdl, th); cl = legClearance(Mc, th); bc = battClearance(Mdl, th);
+    if isfield(base, 'clearOnly') && base.clearOnly
+      % geometry only: smallest 3D distance between the left and right shin/foot surfaces (sampled points; feet tabs pass
+      % each other fore-aft), and the same for the thighs
+      Pl = rotX(th(1))*Mdl.K + rotX(th(1) + th(2))*(Mdl.legS{4} - Mdl.K); Pr = rotX(th(3))*Mdl.K + rotX(th(3) + th(4))*(Mdl.legS{5} - Mdl.K);
+      D2 = sum(Pl.^2, 1)' + sum(Pr.^2, 1) - 2*(Pl'*Pr);          % squared distances (no toolbox needed)
+      [d2, idx] = min(D2(:)); [ii, jj] = ind2sub(size(D2), idx); dmin = sqrt(max(d2, 0));
+      say('pose q [%g %g %g %g] deg: shin/foot L-R closest %.1f mm (L point %s, R point %s mm), leg-leg side gap %.1f mm, leg-battery %.1f mm, leg-chassis %.1f mm\n', ...
+          q, 1e3*dmin, mat2str(round(1e4*Pl(:, ii)')/10), mat2str(round(1e4*Pr(:, jj)')/10), 1e3*lg, 1e3*bl, 1e3*cl);
+      continue
+    end
+    o = base; o.poseTh = th; o.Tstep = inf; o.cycles = 0; o.lqrOn = false; o.pidOn = false; o.ctrlMode = 'none';
+    o.cmd = []; o.tStopAfter = 3.5;
+    pushes = {[0; 0; 0], [0; 0; base.pushBW*W], [base.pushBW*W; 0; 0]}; res = cell(1, 3);
+    for k = 1:3
+      o.push = struct('tau', 0, 'F', pushes{k}, 'dur', 0.1); res{k} = simulate(Mdl, gait, o);
+    end
+    if isfield(base, 'glideTo')     % glide rest pose -> base.glideTo (the walking start pose) and back, balance off
+      thB = cad - deg2rad(base.glideTo); g = base.glideT; og = o; og.push = struct('tau', 0, 'F', [0; 0; 0], 'dur', 0); og.tStopAfter = 1 + g + 1.5;
+      og.poseA = th; og.poseB = thB; og.poseRamp = [1.0 g]; rg1 = simulate(Mdl, gait, og);
+      og.poseA = thB; og.poseB = th; og.poseTh = thB; rg2 = simulate(Mdl, gait, og);
+      gl = @(rr) ternary(rr.fell, sprintf('FELL %.1f s', rr.tFall), sprintf('up, tilt %.1f/%.1f, slip %.1f mm, peak torque hip %.3f knee %.3f N m', rr.maxRoll, rr.maxPitch, 1e3*rr.slip, rr.pkHip, rr.pkKnee));
+      say('  glide %.1f s to [%g %g %g %g]: %s | and back: %s\n', g, base.glideTo, gl(rg1), gl(rg2));
+    end
+    r = res{1}; lgx = r.log; last = lgx.t > lgx.t(end) - 1;
+    holdT = [mean(abs(r.tqHip(last, :)), 1) mean(abs(r.tqKnee(last, :)), 1)];   % [hipL hipR kneeL kneeR] N m
+    up = squeeze(lgx.R(:, 2, :)); pit = rad2deg(atan2(up(3, :), up(2, :))); rol = rad2deg(atan2(up(1, :), up(2, :)));
+    st = @(rr) ternary(rr.fell, sprintf('FELL %.1f s', rr.tFall), sprintf('up, tilt %.1f/%.1f', rr.maxRoll, rr.maxPitch));
+    say('pose q [%g %g %g %g] deg: leg-leg gap %.1f mm, leg-battery %.1f mm (vertical %.1f), leg-chassis %.1f mm | settled pitch %.1f roll %.1f deg | hold torque hip %.3f/%.3f knee %.3f/%.3f N m (sum %.3f) | still: %s | fore-aft push: %s | side push: %s\n', ...
+        q, 1e3*lg, 1e3*bl, 1e3*bc, 1e3*cl, mean(pit(last)), mean(rol(last)), holdT, sum(holdT), st(res{1}), st(res{2}), st(res{3}));
+    rows(end+1, :) = {q(1), q(2), q(3), q(4), 1e3*lg, 1e3*bl, 1e3*bc, 1e3*cl, mean(pit(last)), mean(rol(last)), holdT(1), holdT(2), holdT(3), holdT(4), sum(holdT), ...
+                      res{1}.fell, res{2}.fell, res{3}.fell, res{2}.maxPitch, res{3}.maxRoll}; %#ok<AGROW>
+    T = cell2table(rows, 'VariableNames', {'qLH', 'qLK', 'qRH', 'qRK', 'legGap', 'legBatt', 'battVert', 'legChassis', 'pitch', 'roll', ...
+        'tHipL', 'tHipR', 'tKneeL', 'tKneeR', 'tSum', 'fellStill', 'fellFore', 'fellSide', 'pushPitch', 'pushRoll'});
+    writetable(T, fullfile(outDir, 'standpose.csv'));
+  end
+  return
+end
 if base.lqrOn
   [gait.K, gait.Ktau, info] = lqrTable(Mdl, gait, base); gait.K = fixGains(gait.K, gait.Ktau, gait, base);
   say('LQR (gain-scheduled over %d gait phases): closed-loop slowest pole %.2f 1/s (open loop fastest unstable %.2f 1/s); |K| range %.2f..%.2f\n\n', ...
@@ -883,6 +933,9 @@ end
 
 function [th, thd] = command(G, tau, s, o)
 % servo commands before IMU feedback: the plan, plus the feedforward torso tilt on both hips
+  if isfield(o, 'poseTh') && ~isempty(o.poseTh)                       % 'standpose': a fixed (or gliding) pose
+    th = o.poseTh; thd = 0*th; if isfield(o, 'poseThd'), thd = o.poseThd; end, return
+  end
   [th, thd] = gaitAt(G, tau); thd = thd*s;
   if any(strcmp(o.ctrlMode, {'ff', 'ff+swing'}))
     [p, pd] = ffAt(G, tau); th([1 3]) = th([1 3]) - p; thd([1 3]) = thd([1 3]) - pd*s;
@@ -957,6 +1010,11 @@ function S = simulate(Mdl, G, o)
       end
     elseif tick
       [tau, s] = tauOf(t);
+    end
+    if isfield(o, 'poseRamp') && ~isempty(o.poseRamp)   % 'standpose' glide: poseA -> poseB, min-jerk, from poseRamp(1) over poseRamp(2) s
+      u = min(1, max(0, (t - o.poseRamp(1))/o.poseRamp(2))); bj = 10*u^3 - 15*u^4 + 6*u^5;
+      dbj = (30*u^2 - 60*u^3 + 30*u^4)/o.poseRamp(2)*(u > 0 && u < 1);
+      o.poseTh = o.poseA + bj*(o.poseB - o.poseA); o.poseThd = dbj*(o.poseB - o.poseA);
     end
     [th, thd] = command(G, tau, s, o);
     if strcmp(o.ctrlMode, 'both') || swingFB

@@ -1,3 +1,4 @@
 - [ABC biped CAD state](abc-biped-cad-state.md) — chassis rev B with boards inside, analysis cfg, SolidWorks plane gotcha, viewer link
 - [CN design analysis](cn-design-analysis.md) — Chijindum's flat-foot design analysed in designs/CN; results, gotchas, report and viewer links
 - [Part numbering rule](part-numbering-rule.md) — every part/STL gets a number+rev engraved on it; register in analysis/cad/PART_REGISTER.md
+- [Team GitHub repo](team-github-repo.md) — private chrishancock475/ABC-biped; CLAUDE.md + notes + chat exports for teammates

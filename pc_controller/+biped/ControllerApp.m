@@ -17,6 +17,7 @@ classdef ControllerApp < handle
         JOINT_LABELS = ["Left hip" "Left knee" "Right hip" "Right knee"]
         JOINT_CODES = ["lh" "lk" "rh" "rk"]
         CONN_PARAMS = ["con_lh" "con_lk" "con_rh" "con_rk"]
+        REV_PARAMS = ["rev_lh" "rev_lk" "rev_rh" "rev_rk"]   % servo direction reversed (firmware Joints::rev)
     end
     properties
         Link                       % biped.BleLink or biped.SimLink
@@ -148,7 +149,9 @@ classdef ControllerApp < handle
             % the Motors window: a slider per servo (angle from the middle of its travel) and a Home button per servo
             if isfield(app.Mot, 'Fig') && isvalid(app.Mot.Fig), figure(app.Mot.Fig); return, end
             app.buildMotors();
-            if app.Connected && ~all(arrayfun(@(k) isKey(app.Params, char(app.CONN_PARAMS(k))), 1:4)), app.send('plist'); end
+            if app.Connected && ~all(arrayfun(@(k) isKey(app.Params, char(app.CONN_PARAMS(k))) && isKey(app.Params, char(app.REV_PARAMS(k))), 1:4))
+                app.send('plist');
+            end
             app.refreshMotors();
         end
         function setMotor(app, k, deg)
@@ -170,8 +173,19 @@ classdef ControllerApp < handle
             app.refreshMotors();
         end
         function leaveMotors(app)
-            % back to the standing pose with every servo powered (h)
+            % back to the rest pose with every servo powered (h)
             app.send('h'); app.motorWant(:) = NaN; app.MotorDeg(:) = NaN; app.refreshMotors();
+        end
+        function setReversed(app, k, tf)
+            % motor k turns the other way: + and - swap for that joint everywhere (walking, standing and the sliders).
+            % Firmware param rev_<joint>; Save on robot keeps it. A motor already at an angle is re-sent so it obeys at once.
+            app.send(sprintf('pset %s %d', app.REV_PARAMS(k), double(logical(tf))));
+            if ~isnan(app.MotorDeg(k)), app.motorWant(k) = app.MotorDeg(k); app.MotorDeg(k) = NaN; end
+            app.refreshMotors();
+        end
+        function rest(app)
+            % the low-power rest pose (firmware h: stop, balance off, glide into the rest pose), then lock
+            app.send('h'); app.send('l');
         end
     end
     methods (Access = private)
@@ -192,13 +206,14 @@ classdef ControllerApp < handle
         end
         function buildMotors(app)
             vis = 'on'; if ~isempty(app.Fig) && isvalid(app.Fig), vis = app.Fig.Visible; end
-            M.Fig = uifigure('Name', 'Motors - one servo at a time', 'Position', [200 120 760 360], 'Visible', vis);
-            g = uigridlayout(M.Fig, [7 6]); g.RowHeight = {40, 44, 44, 44, 44, 40, '1x'};
-            g.ColumnWidth = {90, 60, '1x', 70, 80, 90};
-            h = uilabel(g, 'Text', ['Angle of each servo from the middle of its travel (0 = 1500 us), -85 to +85 deg. Raw motor ' ...
-                'angle: the zeros and joint limits are NOT applied, so watch that a leg does not hit the chassis. A servo stays ' ...
-                'limp until you move or home it. The robot is locked while you do this; Leave goes back to the standing pose.'], ...
-                'WordWrap', 'on'); h.Layout.Column = [1 6];
+            M.Fig = uifigure('Name', 'Motors - one servo at a time', 'Position', [200 120 860 380], 'Visible', vis);
+            g = uigridlayout(M.Fig, [7 7]); g.RowHeight = {56, 44, 44, 44, 44, 40, '1x'};
+            g.ColumnWidth = {90, 60, '1x', 70, 80, 90, 90};
+            h = uilabel(g, 'Text', ['Angle of each servo from the middle of its travel (0 = 1500 us), -85 to +85 deg. + should swing ' ...
+                'the joint FORWARD (hip: thigh forward; knee: shin forward). If it goes the other way, tick Reversed for that servo, ' ...
+                'then Save on robot. The zeros and joint limits are NOT applied here, so watch that a leg does not hit the chassis. ' ...
+                'A servo stays limp until you move or home it. The robot is locked while you do this; Leave goes to the rest pose.'], ...
+                'WordWrap', 'on'); h.Layout.Column = [1 7];
             for k = 1:4
                 uilabel(g, 'Text', app.JOINT_LABELS(k), 'FontWeight', 'bold');
                 M.Conn(k) = uilabel(g, 'Text', '-', 'Tooltip', 'Connector this joint is on (change it in Tuning > Wiring)');
@@ -209,15 +224,22 @@ classdef ControllerApp < handle
                     'ValueDisplayFormat', '%.0f deg', 'ValueChangedFcn', @(s, ~) app.setMotor(k, s.Value));
                 M.Home(k) = uibutton(g, 'Text', 'Home', 'Tooltip', 'This servo to the middle of its travel (1500 us)', ...
                     'ButtonPushedFcn', @(~, ~) app.homeMotor(k));
+                M.Rev(k) = uicheckbox(g, 'Text', 'Reversed', 'Tooltip', ...
+                    'Swap + and - for this servo (walking, standing and this slider). Save on robot keeps it.', ...
+                    'ValueChangedFcn', @(s, ~) app.setReversed(k, s.Value));
                 M.State(k) = uilabel(g, 'Text', 'limp');
             end
             M.HomeAll = uibutton(g, 'Text', 'Home all', 'FontWeight', 'bold', 'Tooltip', 'Every servo to the middle of its travel', ...
                 'ButtonPushedFcn', @(~, ~) app.homeMotor(0));
             M.HomeAll.Layout.Row = 6; M.HomeAll.Layout.Column = [1 2];
-            M.Leave = uibutton(g, 'Text', 'Leave (standing pose)', 'Tooltip', 'Every servo powered, back to the standing pose (h)', ...
+            M.Leave = uibutton(g, 'Text', 'Leave (rest pose)', 'Tooltip', 'Every servo powered, into the rest pose (h)', ...
                 'ButtonPushedFcn', @(~, ~) app.leaveMotors());
             M.Leave.Layout.Row = 6; M.Leave.Layout.Column = 3;
-            M.Status = uilabel(g, 'Text', ''); M.Status.Layout.Row = 6; M.Status.Layout.Column = [4 6];
+            M.Save = uibutton(g, 'Text', 'Save on robot', 'Tooltip', ...
+                'Store the directions (and every other setting) in the robot''s flash, so they are kept after a restart', ...
+                'ButtonPushedFcn', @(~, ~) app.send('psave'));
+            M.Save.Layout.Row = 6; M.Save.Layout.Column = [4 5];
+            M.Status = uilabel(g, 'Text', ''); M.Status.Layout.Row = 6; M.Status.Layout.Column = [6 7];
             app.Mot = M;
         end
         function refreshMotors(app)
@@ -230,10 +252,12 @@ classdef ControllerApp < handle
                 M.Slider(k).Enable = en; M.Edit(k).Enable = en; M.Home(k).Enable = en;
                 c = char(app.CONN_PARAMS(k));
                 if isKey(app.Params, c), M.Conn(k).Text = sprintf('C%d', round(app.Params(c))); else, M.Conn(k).Text = '-'; end
+                r = char(app.REV_PARAMS(k)); M.Rev(k).Enable = matlab.lang.OnOffSwitchState(app.Connected && isKey(app.Params, r));
+                if isKey(app.Params, r), M.Rev(k).Value = app.Params(r) >= 0.5; end
                 if isnan(app.MotorDeg(k)), M.State(k).Text = ternary(manual, "limp", "-");
                 else, M.State(k).Text = sprintf('%+d deg', round(app.MotorDeg(k))); end
             end
-            M.HomeAll.Enable = en; M.Leave.Enable = en;
+            M.HomeAll.Enable = en; M.Leave.Enable = en; M.Save.Enable = en;
             if ~app.Connected, M.Status.Text = "not connected";
             elseif manual, M.Status.Text = "motor mode: robot locked";
             else, M.Status.Text = "robot " + app.RobotState + " (move or home a servo to start)"; end
@@ -600,12 +624,13 @@ classdef ControllerApp < handle
             standing = st == "STANDING";
             en = @(tf) matlab.lang.OnOffSwitchState(tf);
             app.Btn.Connect.Text = ternary(c, "Disconnect", "Connect");
-            app.Btn.Unlock.Enable = en(c && app.Locked && any(st == ["LOCKED" "HOLD"]));
+            app.Btn.Unlock.Enable = en(c && any(st == ["LOCKED" "HOLD"]) && (app.Locked || st == "HOLD"));
             app.Btn.Lock.Enable   = en(c && un);
             app.Btn.Walk.Enable   = en(c && un && standing);
             app.Btn.Stop.Enable   = en(c);
             app.Btn.Home.Enable   = en(c && un && standing);
             app.Btn.Reset.Enable  = en(c && any(st == ["FALLEN" "LIMP"]));
+            app.Btn.Rest.Enable   = en(c && ~any(st == ["FALLEN" "LIMP" "-"]));
             app.Btn.Estop.Enable  = en(c);
             app.refreshTuning();
             app.refreshMotors();
@@ -674,8 +699,8 @@ classdef ControllerApp < handle
                                       'ButtonPushedFcn', @(~, ~) app.openMotors());
             % left: state + buttons
             % rows: state, lock/tilt, Unlock/Lock, Walk/Stop, Home/Reset, E-STOP, (Back up: hidden stretch goal)
-            left = uigridlayout(g, [7 2]); left.Layout.Row = 2; left.Layout.Column = 1;
-            left.RowHeight = {40, 24, 44, 44, 44, 64, 0};
+            left = uigridlayout(g, [8 2]); left.Layout.Row = 2; left.Layout.Column = 1;
+            left.RowHeight = {40, 24, 44, 44, 44, 44, 64, 0};
             app.Lbl.State = uilabel(left, 'Text', '-', 'FontSize', 26, 'FontWeight', 'bold'); app.Lbl.State.Layout.Column = [1 2];
             app.Lbl.Lock = uilabel(left, 'Text', 'LOCKED', 'FontWeight', 'bold'); app.Lbl.Lock.Layout.Column = 1;
             app.Lbl.Tilt = uilabel(left, 'Text', ''); app.Lbl.Tilt.Layout.Column = 2;
@@ -685,12 +710,16 @@ classdef ControllerApp < handle
             app.Btn.Stop   = uibutton(left, 'Text', 'Stop  (S / Space)', 'FontWeight', 'bold', 'ButtonPushedFcn', @(~, ~) app.send('s'));
             app.Btn.Home   = uibutton(left, 'Text', 'Home  (H)',  'ButtonPushedFcn', @(~, ~) app.send('home'));
             app.Btn.Reset  = uibutton(left, 'Text', 'Reset  (R)', 'ButtonPushedFcn', @(~, ~) app.send('r'));
+            app.Btn.Rest   = uibutton(left, 'Text', 'Rest  (P)', 'Tooltip', ...
+                'Stop, balance off, glide into the low-power rest pose (servos still holding) and lock. Unlock stands it back up.', ...
+                'ButtonPushedFcn', @(~, ~) app.rest());
+            app.Btn.Rest.Layout.Row = 6; app.Btn.Rest.Layout.Column = [1 2];
             app.Btn.Back   = uibutton(left, 'Text', 'Back up  (B)', 'Visible', 'off', ...   % stretch goal (SPEC 7.1)
                                       'ButtonPushedFcn', @(~, ~) app.send('back'));
-            app.Btn.Back.Layout.Row = 7; app.Btn.Back.Layout.Column = 1;
+            app.Btn.Back.Layout.Row = 8; app.Btn.Back.Layout.Column = 1;
             app.Btn.Estop  = uibutton(left, 'Text', 'E-STOP  (Esc)', 'FontSize', 20, 'FontWeight', 'bold', ...
                                       'BackgroundColor', [0.85 0.1 0.1], 'FontColor', [1 1 1], 'ButtonPushedFcn', @(~, ~) app.estop());
-            app.Btn.Estop.Layout.Row = 6; app.Btn.Estop.Layout.Column = [1 2];
+            app.Btn.Estop.Layout.Row = 7; app.Btn.Estop.Layout.Column = [1 2];
             % right: tilt chart
             app.ax = uiaxes(g); app.ax.Layout.Row = 2; app.ax.Layout.Column = 2;
             hold(app.ax, 'on'); grid(app.ax, 'on');
@@ -711,6 +740,7 @@ classdef ControllerApp < handle
         function onKey(app, e)
             k = string(e.Key);
             if k == "escape", app.estop(); return, end
+            if k == "p", if app.Btn.Rest.Enable, app.rest(); end, return, end
             map = struct('u', 'u', 'l', 'l', 'w', 'w', 'uparrow', 'w', 's', 's', 'space', 's', 'h', 'home', 'r', 'r');
             if isfield(map, k)
                 b = struct('u', 'Unlock', 'l', 'Lock', 'w', 'Walk', 'uparrow', 'Walk', 's', 'Stop', 'space', 'Stop', 'h', 'Home', 'r', 'Reset');

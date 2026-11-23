@@ -46,6 +46,15 @@ const int8_t SERVO_DIR[4] = {+1, +1, -1, -1};      // the right-side servos are 
 const float SERVO_US_PER_DEG = 2000.0f / 180.0f;   // 500-2500 us = 180 deg (check: command +-45 deg)
 const float SERVO_MIN_US = 550, SERVO_MAX_US = 2450;
 
+// Rest pose: held whenever the robot holds still with balance off (LOCKED at start-up, after r, h / the app's Rest).
+// Team joint angles [deg] {left hip, left knee, right hip, right knee}: legs straight, split just enough that the feet's
+// inward tabs pass each other (chosen with physics_tipover_sim('standpose'), see analysis/results_physics/stand_pose.md).
+// Straight legs on the hip-centred rocker soles put each foot's contact under the hip, so the servos hold almost no load.
+// Unlock / b glide to the walking start pose in REST_MOVE_S before balancing. Params rest, rp_lh..rp_rk, rp_t.
+#define REST_ON 1
+const float REST_POSE_Q_DEG[4] = {7.5f, 0, -7.5f, 0};
+const float REST_MOVE_S = 1.0f;
+
 // Knee drive. 0: the knee servo turns WITH the thigh (servo on the knee, or on the thigh next to the hip
 // with a 1:1 push-rod) -> servo angle = knee angle. 1: the knee servo is fixed to the TORSO and drives
 // the shin through a parallelogram linkage -> servo angle = hip + knee (shin angle to the torso).

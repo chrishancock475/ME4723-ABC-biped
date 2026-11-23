@@ -41,6 +41,13 @@ if isempty(M)
     M('con_rh') = 'connector of the right hip servo';
     M('con_rk') = 'connector of the right knee servo';
     M('ka_ms') = 'keep-alive timeout: robot locks after this much PC silence [ms]';
+    jn = ["left hip" "left knee" "right hip" "right knee"]; jc = ["lh" "lk" "rh" "rk"];
+    for j = 1:4
+        M(char("rev_" + jc(j))) = char("1 = " + jn(j) + " servo turns the other way (+/- swapped; Motors window: Reversed)");
+        M(char("rp_" + jc(j))) = char("rest pose: " + jn(j) + " angle [deg] (hip + = thigh forward, knee + = shin forward)");
+    end
+    M('rest') = '1 = hold the low-power rest pose whenever balance is off (locked, Rest); 0 = hold the walking start pose';
+    M('rp_t') = 'time to glide between the rest pose and the walking start pose [s]';
 end
 if isKey(M, char(name)), s = M(char(name)); else, s = ''; end
 end

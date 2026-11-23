@@ -79,6 +79,13 @@ Ota ota;
 float fadeS = BALANCE_FADE_S, fallPitchDeg = FALL_PITCH_DEG, fallRollDeg = FALL_ROLL_DEG, fallTimeS = FALL_TIME_S;
 float outMaxDeg = LQR_MAX * RAD_TO_DEG, battRawPerV = BATT_RAW_PER_V;
 uint32_t keepaliveMs = KEEPALIVE_TIMEOUT_MS;
+// rest pose (2026-11-23): the low-power standing pose held whenever the robot holds still with balance off (LOCKED at
+// start-up, after r, h / Rest). Unlock / b glide back to the walking start pose (the gait's stand phase) in restT seconds
+// before the balance fades in; h glides from it into the rest pose. config.h has the start values (REST_*).
+bool restOn = REST_ON;
+float restQDeg[4] = {REST_POSE_Q_DEG[0], REST_POSE_Q_DEG[1], REST_POSE_Q_DEG[2], REST_POSE_Q_DEG[3]};
+float restT = REST_MOVE_S;
+float restBlend = 0;               // 0 = walking start pose, 1 = rest pose (min-jerk blend between them)
 ParamStore params;
 int dumpIdx = -1;                  // plist over Bluetooth: next value to send (paced by the radio queue)
 ParamDef PARAMS[] = {
@@ -116,6 +123,16 @@ ParamDef PARAMS[] = {
   {"con_lk",  &joints.conn[1],       'u', 1,       4,      false},
   {"con_rh",  &joints.conn[2],       'u', 1,       4,      false},
   {"con_rk",  &joints.conn[3],       'u', 1,       4,      false},
+  {"rev_lh",  &joints.rev[0],        'b', 0,       1,      false},   // servo direction reversed vs config.h SERVO_DIR (Motors window)
+  {"rev_lk",  &joints.rev[1],        'b', 0,       1,      false},
+  {"rev_rh",  &joints.rev[2],        'b', 0,       1,      false},
+  {"rev_rk",  &joints.rev[3],        'b', 0,       1,      false},
+  {"rest",    &restOn,               'b', 0,       1,      true},    // hold the low-power rest pose when balance is off
+  {"rp_lh",   &restQDeg[0],          'f', -30,     30,     false},   // rest pose, team joint angles [deg]
+  {"rp_lk",   &restQDeg[1],          'f', -60,     10,     false},
+  {"rp_rh",   &restQDeg[2],          'f', -30,     30,     false},
+  {"rp_rk",   &restQDeg[3],          'f', -60,     10,     false},
+  {"rp_t",    &restT,                'f', 0.3f,    5,      true},    // time to glide between the rest and walking poses [s]
 };
 // copy values that are stored in other units into the controller
 void applyParams() { bal.maxOut = outMaxDeg * DEG_TO_RAD; }
@@ -216,6 +233,11 @@ String teleState() {
 }
 
 void standPose(float th[4]) { float d[4]; planAt(clk.tau, th, d); }
+// pose while not balancing: the plan pose `plan` blended toward the rest pose by restBlend (min-jerk)
+void holdBlend(const float plan[4], float th[4]) {
+  float b = mjf(constrain(restBlend, 0.0f, 1.0f));
+  for (int j = 0; j < 4; j++) th[j] = plan[j] + b * ((TH_CAD[j] - restQDeg[j] * DEG_TO_RAD) - plan[j]);
+}
 
 void startCarrier() {
 #if USE_MOTOR_CARRIER
@@ -243,9 +265,12 @@ void startCarrier() {
   Wire.setClock(joints.carrierSync ? CARRIER_I2C_HZ : I2C_CLOCK);   // carrier 0.3s: 400 kHz for the 4-servo frames
 }
 
-void enterHoldPose() {
+// fromRun: coming from balancing / walking (the servos are at the walking pose): keep restBlend and glide from there.
+// Otherwise (start-up, reset, calibration) go straight to the rest pose.
+void enterHoldPose(bool fromRun = false) {
   clk.reset(); walkReq = false; pendingHold = false; gainNow = 0;
-  float th[4]; standPose(th);
+  if (!fromRun) restBlend = restOn ? 1 : 0;
+  float p[4], th[4]; standPose(p); holdBlend(p, th);
   joints.writeTh(th); bal.reset(joints.sentTh);
   if (!joints.attached) joints.attach();
   state = ST_HOLD;
@@ -260,7 +285,7 @@ bool balanceAllowed() {
 }
 
 void help() {
-  say("w walk | s stand | b balance standing | h hold pose (balance off) | x limp | r reset | t telemetry | i status");
+  say("w walk | s stand | b balance standing | h rest pose (balance off) | x limp | r reset | t telemetry | i status");
   say("cal: calibration pose (q = 0) | j <joint> <us>: nudge zero | q <joint> <deg>: move one joint | p: print zeros");
   say("o: IMU orientation (torso level), then o again with the torso tipped forward 20-40 deg | g: gyro bias");
   say("joints: 0 left hip, 1 left knee, 2 right hip, 3 right knee");
@@ -349,7 +374,7 @@ bool wiringCommand(const String& w, const String& c) {
     if (!inManual) for (int k = 0; k < 4; k++) manualUs[k] = 1500;
     uint8_t mask = j < 0 ? 0xF : (uint8_t)((inManual ? joints.onMask : 0) | (1 << j));
     if (j < 0) for (int k = 0; k < 4; k++) manualUs[k] = 1500;
-    else manualUs[j] = constrain(1500.0f + deg * SERVO_US_PER_DEG, SERVO_MIN_US, SERVO_MAX_US);
+    else manualUs[j] = constrain(1500.0f + joints.dir(j) * deg * SERVO_US_PER_DEG, SERVO_MIN_US, SERVO_MAX_US);   // + = the joint's + way
     joints.writeRawEach(manualUs);     // before powering, so a servo that is switched on starts at its pulse
     joints.setPowered(mask);
     state = ST_CAL; centering = true; walkReq = false;
@@ -419,9 +444,9 @@ void command2(const String& w, const String& c) {
     say("going home: one step into the home pose"); reply(true, "home", "");
   } else if (w == "back") {
     reply(false, "back", "not_available");    // stretch goal: needs a backward gait
-  } else if (w == "h" || w == "hold") {
-    if (state == ST_RUN && clk.moving()) { walkReq = false; pendingHold = true; say("stopping, then holding the pose with balance off"); }
-    else if (state == ST_RUN || state == ST_CAL) { enterHoldPose(); say("holding the standing pose, balance off"); }
+  } else if (w == "h" || w == "hold" || w == "rest") {
+    if (state == ST_RUN && clk.moving()) { walkReq = false; pendingHold = true; say("stopping, then holding the rest pose with balance off"); }
+    else if (state == ST_RUN || state == ST_CAL) { enterHoldPose(state == ST_RUN); say("holding the rest pose, balance off"); }
     reply(true, "h", "");
   } else if (w == "x" || w == "limp" || w == "estop") {
     joints.detach(); clk.reset(); walkReq = false; homing = false; state = ST_LIMP;
@@ -456,7 +481,7 @@ void command2(const String& w, const String& c) {
     int j; float d;
     if (twoArgs(c, j, d)) {
       calQ[j] = d * DEG_TO_RAD; centering = false;
-      say(String("joint ") + j + " -> " + d + " deg. A positive hip angle swings the thigh FORWARD; a positive knee angle swings the shin FORWARD. If it moves the other way, flip SERVO_DIR for that joint.");
+      say(String("joint ") + j + " -> " + d + " deg. A positive hip angle swings the thigh FORWARD; a positive knee angle swings the shin FORWARD. If it moves the other way, pset rev_<joint> (Motors window: Reversed).");
     }
   } else if (w == "p") {
     printZeros();
@@ -615,18 +640,27 @@ void controlTick() {
   uint32_t tc = micros();
   switch (state) {
     case ST_RUN:
+      if (restBlend > 0) {           // glide from the rest pose to the walking start pose first; balance and gait wait
+        restBlend = max(0.0f, restBlend - DT / restT); gainNow = 0;
+        bal.step(clk.tau, 0, pF, rF, 0);
+        { float th[4]; holdBlend(bal.u, th); joints.writeTh(th); }
+        bal.observe(DT, joints.sentTh);
+        if (pendingHold) { enterHoldPose(true); isrEv |= ISR_EV_HOLD; }
+        break;
+      }
       gainNow = min(1.0f, gainNow + DT / fadeS);
       clk.step(DT, walkReq || homeKick); homeKick = false;
       if (homing && clk.mode == CLK_STAND) { homing = false; clk.stopPeriod = GAIT_TS; isrEv |= ISR_EV_HOME; }
       bal.step(clk.tau, clk.s, pF, rF, gainNow);
       joints.writeTh(bal.u);
       bal.observe(DT, joints.sentTh);
-      if (pendingHold && clk.mode == CLK_STAND) { enterHoldPose(); isrEv |= ISR_EV_HOLD; }
+      if (pendingHold && clk.mode == CLK_STAND) { enterHoldPose(true); isrEv |= ISR_EV_HOLD; }
       break;
     case ST_HOLD:
       gainNow = 0;
+      restBlend = restOn ? min(1.0f, restBlend + DT / restT) : max(0.0f, restBlend - DT / restT);
       bal.step(clk.tau, 0, pF, rF, 0);
-      joints.writeTh(bal.u);
+      { float th[4]; holdBlend(bal.u, th); joints.writeTh(th); }
       bal.observe(DT, joints.sentTh);
       break;
     case ST_CAL:
@@ -679,7 +713,7 @@ void flushIsrEvents() {
   if (ev & ISR_EV_FALL) notify("ev fallen");
   if (ev & ISR_EV_LOCK_KEEPALIVE) { say("LOCKED: no keep-alive"); notify("ev locked no keep-alive"); }
   if (ev & ISR_EV_HOME) { say("home pose reached"); notify("ev home_done"); }
-  if (ev & ISR_EV_HOLD) say("holding the standing pose, balance off");
+  if (ev & ISR_EV_HOLD) say("holding the rest pose, balance off");
 }
 
 void loop() {

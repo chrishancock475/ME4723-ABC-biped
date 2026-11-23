@@ -1,0 +1,16 @@
+﻿fix_revJ_mate 2026-11-23T18:35:24 (backup in backup_before_revJ_mate)
+Concentric2 replaced: Concentric2 knee servo to knee axis (error 1; spline ref: SketchSegment; knee ref: Edge Entity)
+mate errors/warnings: 0
+
+interferences: 9
+  105-C shin and foot M2 horn-1 <-> 105-C shin and foot M2 horn-2  volume 6.617 cm3  bbox mm X 667.7..708.0 Y 710.6..716.0 Z 1278.4..1320.7
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> XT30 male plug envelope-1  volume 0.276 cm3  bbox mm X 648.1..653.4 Y 868.9..873.9 Z 1285.8..1296.2
+  ServoMotor 2-6 <-> 209-A M2x4 servo horn screw-2  volume 0.004 cm3  bbox mm X 741.9..745.9 Y 909.6..911.6 Z 1302.1..1304.1
+  ServoMotor 2-2 <-> 209-A M2x4 servo horn screw-1  volume 0.004 cm3  bbox mm X 629.9..633.9 Y 909.6..911.6 Z 1302.1..1304.1
+  ServoMotor 2-3 <-> 209-A M2x4 servo horn screw-3  volume 0.004 cm3  bbox mm X 640.9..644.9 Y 809.6..811.6 Z 1299.4..1301.4
+  ServoMotor 2-5 <-> 209-A M2x4 servo horn screw-4  volume 0.004 cm3  bbox mm X 730.9..734.9 Y 809.6..811.6 Z 1299.4..1301.4
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1305.2..1307.1
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1307.8..1309.6
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> 207-A M2.5x16 pan head screw-2  volume 0.000 cm3  bbox mm X 722.7..722.7 Y 883.1..885.1 Z 1325.2..1325.8
+
+saved: True (err 0)

@@ -21,6 +21,10 @@ class Joints {
   bool carrierUs = false;    // carrier backends: the carrier runs firmware 0.2u (microsecond pulses); set in startCarrier()
   bool carrierSync = false;  // carrier firmware 0.3s: all four servos in one I2C message per frame, which restarts the carrier's
                              // pulse frame (no wait for its own 21.8 ms frame); set in startCarrier()
+  // per-joint direction switch (params rev_lh .. rev_rk, the app's Motors window): true = the servo turns the other way
+  // from SERVO_DIR in config.h. The zero (the pulse at q = 0) stays where it is; only + and - swap.
+  bool rev[4] = {false, false, false, false};
+  float dir(int j) const { return rev[j] ? -(float)dir(j) : (float)dir(j); }
   float lastUs[4] = {1500, 1500, 1500, 1500};
   float sentTh[4];           // what was actually sent, back in simulation coordinates (after limits/rounding)
 
@@ -56,14 +60,14 @@ class Joints {
   // every servo to the same raw pulse (centre of travel = 1500 us), ignoring zeros / directions / joint limits
   void writeRawUs(float us) {
     for (int j = 0; j < 4; j++) lastUs[j] = output(j, constrain(us, SERVO_MIN_US, SERVO_MAX_US));
-    for (int j = 0; j < 4; j++) sentTh[j] = thFromQ(j, (lastUs[j] - zeroUs[j]) / (SERVO_DIR[j] * SERVO_US_PER_DEG) * DEG_TO_RAD);
+    for (int j = 0; j < 4; j++) sentTh[j] = thFromQ(j, (lastUs[j] - zeroUs[j]) / (dir(j) * SERVO_US_PER_DEG) * DEG_TO_RAD);
     sendFrame();
   }
 
   // each servo to its own raw pulse (us[j]), ignoring zeros / directions / joint limits (manual motor control)
   void writeRawEach(const float us[4]) {
     for (int j = 0; j < 4; j++) lastUs[j] = output(j, constrain(us[j], SERVO_MIN_US, SERVO_MAX_US));
-    for (int j = 0; j < 4; j++) sentTh[j] = thFromQ(j, (lastUs[j] - zeroUs[j]) / (SERVO_DIR[j] * SERVO_US_PER_DEG) * DEG_TO_RAD);
+    for (int j = 0; j < 4; j++) sentTh[j] = thFromQ(j, (lastUs[j] - zeroUs[j]) / (dir(j) * SERVO_US_PER_DEG) * DEG_TO_RAD);
     sendFrame();
   }
 
@@ -87,17 +91,17 @@ class Joints {
 #if KNEE_SERVO_ON_TORSO
       if (j == 1 || j == 3) servoDeg += q[j - 1] * RAD_TO_DEG;
 #endif
-      float us = zeroUs[j] + SERVO_DIR[j] * servoDeg * SERVO_US_PER_DEG;
+      float us = zeroUs[j] + dir(j) * servoDeg * SERVO_US_PER_DEG;
       us = constrain(us, SERVO_MIN_US, SERVO_MAX_US);
       us = output(j, us);
       lastUs[j] = us;
     }
     // convert the pulses actually sent back to joint angles, for the servo observer
     for (int j = 0; j < 4; j++) {
-      float servoDeg = (lastUs[j] - zeroUs[j]) / (SERVO_DIR[j] * SERVO_US_PER_DEG);
+      float servoDeg = (lastUs[j] - zeroUs[j]) / (dir(j) * SERVO_US_PER_DEG);
       float qj = servoDeg * DEG_TO_RAD;
 #if KNEE_SERVO_ON_TORSO
-      if (j == 1 || j == 3) qj -= (lastUs[j - 1] - zeroUs[j - 1]) / (SERVO_DIR[j - 1] * SERVO_US_PER_DEG) * DEG_TO_RAD;
+      if (j == 1 || j == 3) qj -= (lastUs[j - 1] - zeroUs[j - 1]) / (dir(j - 1) * SERVO_US_PER_DEG) * DEG_TO_RAD;
 #endif
       sentTh[j] = thFromQ(j, qj);
     }

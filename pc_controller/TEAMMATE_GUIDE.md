@@ -42,7 +42,8 @@ If it won't connect, pair "ABC-Biped" once in *Windows Settings > Bluetooth & de
 | **Home** | H | Takes one step if needed, ending in the home standing pose. |
 | **Lock** | L | Stops accepting motion commands. Do this when you're done. |
 | **E-STOP** | **Esc** | **Servos go limp instantly**, from any state. |
-| **Reset** | R | After an E-STOP or a fall: back to the locked standing pose. Then Unlock again. |
+| **Rest** | P | Stops, turns balance off and glides into the low-power **rest pose** (servos still holding), then locks. Use it whenever the robot stands around. **Unlock** stands it back up. |
+| **Reset** | R | After an E-STOP or a fall: back to the locked rest pose. Then Unlock again. |
 
 - **Greyed-out buttons** aren't allowed in the robot's current state.
 - **Refusals:** the robot also refuses with a reason, shown as *last reply*, for example `err w locked`.
@@ -61,7 +62,8 @@ Moves each servo by hand. Use it for checks and leg fitting, **not** while walki
 
 - **Each row:** one servo, with its connector, a **slider** and box for the angle (−85° to +85° from the middle of its travel), and a **Home** button that sends it to the middle (0°).
 - **Limp until touched:** a servo stays limp until you move or home it.
-- **Home all:** sends every servo to the middle. **Leave (standing pose)** powers every servo again and returns to the standing pose.
+- **Direction (Reversed):** + should swing the joint **forward** (hip: thigh forward; knee: shin forward). If a servo goes the other way, tick its **Reversed** box: + and − swap for that servo everywhere (walking, standing and the slider). Then press **Save on robot** in this window so it is kept after a restart.
+- **Home all:** sends every servo to the middle. **Leave (rest pose)** powers every servo again and goes to the rest pose.
 - **Locking:** the robot locks while you use this window. Press **Leave** before unlocking to walk.
 
 **The angles are raw motor angles. Joint limits are not applied**, so watch that a leg doesn't hit the chassis at large angles.
@@ -78,7 +80,7 @@ The robot's control settings, changed over Bluetooth.
 
   Change it only while the robot isn't balancing. If the robot wobbles or reacts badly on `k_set` 0, try 1.
 - **Wiring:** one drop-down per joint sets which servo header (C1–C4) it's plugged into. Press **Apply wiring**, then **Save on robot**. The Motors window is the easy way to see which motor is which.
-- **Center all / Leave:** every servo to the middle of its travel, and back to the standing pose.
+- **Center all / Leave:** every servo to the middle of its travel, and back to the rest pose.
 - **Calibration command** box: sends commands like `o`, `g`, `cal`. Their printout appears in the window's log.
 - **Update firmware...:** for the person who maintains the firmware. It needs `arduino-cli`, or a ready-built `.bin` file.
 

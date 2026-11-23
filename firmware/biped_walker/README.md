@@ -116,6 +116,10 @@ The firmware also listens on the Nano 33 IoT's built-in Bluetooth LE: it adverti
 
 The settings are in `config.h` under "PC controller link".
 
+## Rest pose (2026-11-23)
+
+When the robot holds still with balance off (LOCKED at start-up, after `r`, after `h` / the app's Rest button) it holds the **rest pose**: legs straight, one hip 7.5 deg forward and the other 7.5 deg back (`REST_POSE_Q_DEG` in `config.h`). The rocker soles are centred on the hip, so with straight legs each foot's contact is under the hip and the servos carry almost no load (simulation: 0.082 N m of holding torque in total, against 0.103 for the walking start pose). The split is the smallest that keeps the feet's inward tabs apart with margin: they touch at 6 deg and are 10 mm apart at 7.5 deg. With every screw and nut in the CAD (`walker assy revJ rest pose.SLDASM`) there is no interference. `u` / `b` glide from the rest pose to the walking start pose in `rp_t` seconds (1 s) before the balance fades in; `h` glides back. Details: `analysis/results_physics/stand_pose.md`.
+
 ## Commands
 
 | Command | What it does |
@@ -123,9 +127,9 @@ The settings are in `config.h` under "PC controller link".
 | `w` | Walk forward (starts balancing first if needed) |
 | `s` | Stop: finish the step and stand still, balancing |
 | `b` | Balance standing in place |
-| `h` | Hold the standing pose with balance off (if walking, it stops first) |
+| `h` (or `rest`) | Balance off and glide into the low-power **rest pose** (if walking, it stops first). The robot also holds the rest pose when it starts up LOCKED and after `r` |
 | `x` | **Limp now**: all servos off (emergency) |
-| `r` | Reset after a fall or limp: servos back on in the standing pose |
+| `r` | Reset after a fall or limp: servos back on in the rest pose |
 | `t` | Telemetry on/off: 20 Hz CSV (state, gait, tau, speed, pitch, rate, roll, 4 joint angles, 4 balance corrections), for logging and plotting |
 | `i` | Status; `?` shows help |
 | `cal`, `j`, `q`, `p`, `o`, `g` | Calibration (see above) |
@@ -134,6 +138,8 @@ The settings are in `config.h` under "PC controller link".
 | `reboot` | Restart the Nano (robot locked); the saved values load again |
 | `map` | Show which connector each joint's servo is on (C1 = D2 ... C4 = D5) |
 | `map <joint> <connector>` | Move a joint to another connector without re-wiring: joint `lh` / `lk` / `rh` / `rk` (or `left hip` ... `right knee`), connector 1-4, e.g. `map rh 1`. The joint that had that connector takes the old one (a swap), so every joint always has its own. Not while balancing. `psave` keeps it; `JOINT_CONNECTOR` in `config.h` is the default |
+| `pset rev_<joint> 1` | Reverse one servo's direction (`rev_lh` / `rev_lk` / `rev_rh` / `rev_rk`): + and - swap for that joint in walking, standing and `sa`; the zero stays. `psave` keeps it. The app's Motors window has a Reversed box per servo |
+| `pset rest 0/1`, `rp_lh` .. `rp_rk`, `rp_t` | Rest pose on/off, its joint angles [deg] and the glide time [s] (defaults `REST_*` in `config.h`) |
 | `center` | Every servo to the middle of its travel (1500 us), ignoring the zeros: the pose for fitting the legs fully extended, straight down. Locks the robot; `h` leaves |
 | `center <joint>` | One servo at a time: only that joint (`lh` / `lk` / `rh` / `rk`) goes to 1500 us, on whatever connector `map` gives it. Each call adds a joint; servos not centred yet stay limp, so you can see which motor is which joint. `h` powers them all again. App: Tuning > Center one |
 
