@@ -33,7 +33,7 @@ R = 'C. Hancock [TBD: confirm]';
 S = struct('no', {}, 'title', {}, 'part', {}, 'rev', {}, 'mat', {}, 'resp', {}, 'fn', {}, 'status', {});
 add('FAB-000', 'DRAWING INDEX, GENERAL NOTES, OPEN ITEMS', '-', 'A', '-', R, @shIndex, 'Complete');
 add('FAB-001', 'GENERAL ASSEMBLY, BIPED REV J', 'ASSY', 'J', 'SEE BOM', R, @shAssembly, 'Complete');
-add('FAB-002', 'BILL OF MATERIALS', 'ASSY', 'J', 'SEE BOM', R, @shBom, 'Partial: vendors / prices TBD');
+add('FAB-002', 'BILL OF MATERIALS', 'ASSY', 'J', 'SEE BOM', R, @shBom, 'Complete except item 21 (wiring)');
 add('FAB-003', 'EXPLODED VIEW, BIPED REV J', 'ASSY', 'J', 'SEE BOM', R, @shExploded, 'Complete');
 add('FAB-004', 'LEG AND JOINT ASSEMBLY (HIP, KNEE)', 'ASSY', 'J', 'SEE BOM', R, @shJoints, 'Partial: torque TBD');
 add('FAB-005', 'ELECTRONICS AND BATTERY MOUNT ASSEMBLY', 'ASSY', 'J', 'SEE BOM', R, @shElec, 'Partial: cable routing TBD');
@@ -51,29 +51,32 @@ end
 
 %% ================================================================ BOM data
 function B = bomTable()
-% item, part no, description, qty, material / spec, vendor, vendor P/N, unit price, drawing
+% item, part no, description, qty, material / spec, vendor, vendor P/N, unit price [USD], drawing
+% Prices checked 2026-11-23 (USD, before shipping and tax), unit price at the quantity bought (Accu: quantity break).
+% Printed parts: ABS filament only, solid (100% infill = upper bound): volume x 1.04 g/cm3 x $19.99/kg.
+fil = @(v) sprintf('%.2f', v*1.04*19.99/1000);
 B = {
- 1, '101-J', 'Chassis, Arduino (USB +X)',                 1, 'ABS, FDM (78.3 cm3)',            'In-house print', '-',        '[TBD]', 'FAB-101'
- 2, '102-F', 'Bracket, battery drop 70 mm (v6)',          1, 'ABS, FDM, 100% infill (9.4 cm3)','In-house print', '-',        '[TBD]', 'FAB-102'
- 3, '103-C', 'Holder, 18650 cell, screw mount (v3)',      1, 'ABS, FDM (20.2 cm3)',            'In-house print', '-',        '[TBD]', 'FAB-103'
- 4, '104-C', 'Thigh linkage (M2 horn)',                   2, 'ABS, FDM (19.3 cm3 ea.)',        'In-house print', '-',        '[TBD]', 'FAB-104'
- 5, '105-C', 'Shin and foot (M2 horn)',                   2, 'ABS, FDM (61.3 cm3 ea.)',        'In-house print', '-',        '[TBD]', 'FAB-105'
- 6, '-',     'Arduino Nano 33 IoT',                       1, 'Microcontroller board',          'Arduino',        'ABX00027', '[TBD]', 'FAB-005'
- 7, '-',     'Arduino Nano Motor Carrier',                1, 'Motor / servo carrier board',    'Arduino',        'ABX00041', '[TBD]', 'FAB-005'
- 8, '-',     'Micro servo (Engineering Kit Rev 2)',       4, 'Hobby micro servo',              'Arduino (kit)',  '[TBD]',    '[TBD]', 'FAB-004'
- 9, '210-A', 'Servo horn, double arm (drilled)',          4, 'Supplied with item 8',           'With item 8',    '-',        '0.00',  'FAB-210'
-10, '209-A', 'Screw, servo horn, M2 x 4',                 4, 'Supplied with item 8',           'With item 8',    '-',        '0.00',  'FAB-004'
-11, '205-A', 'Screw, pan head, M2 x 8',                   8, 'ISO 7045, steel',                '[TBD]',          '[TBD]',    '[TBD]', 'FAB-004'
-12, '206-A', 'Screw, pan head, M2 x 10',                  8, 'ISO 7045, steel',                '[TBD]',          '[TBD]',    '[TBD]', 'FAB-004'
-13, '204-A', 'Nut, hex, M2',                             16, 'ISO 4032, steel',                '[TBD]',          '[TBD]',    '[TBD]', 'FAB-004'
-14, '207-A', 'Screw, pan head, M2.5 x 16',                4, 'ISO 7045, steel',                '[TBD]',          '[TBD]',    '[TBD]', 'FAB-005'
-15, '208-A', 'Nut, hex, M2.5',                            4, 'ISO 4032, steel',                '[TBD]',          '[TBD]',    '[TBD]', 'FAB-005'
-16, '202-A', 'Screw, socket head, M3 x 8',                2, 'ISO 4762, steel',                '[TBD]',          '[TBD]',    '[TBD]', 'FAB-005'
-17, '203-A', 'Screw, flat (csk) head, M3 x 10',           2, 'ISO 10642, steel',               '[TBD]',          '[TBD]',    '[TBD]', 'FAB-005'
-18, '201-A', 'Nut, hex, M3',                              4, 'ISO 4032, steel',                '[TBD]',          '[TBD]',    '[TBD]', 'FAB-005'
-19, '-',     'Li-ion cell, 18650',                        1, '3.7 V nominal',                  '[TBD]',          '[TBD]',    '[TBD]', 'FAB-005'
-20, '-',     'Battery lead, XT30 male',                   1, 'XT30 plug + lead',               '[TBD]',          '[TBD]',    '[TBD]', 'FAB-006'
-21, '-',     'Wiring, servo extensions, misc.',           1, '[TBD]',                          '[TBD]',          '[TBD]',    '[TBD]', 'FAB-006'
+ 1, '101-J', 'Chassis, Arduino (USB +X)',                 1, 'ABS, FDM (78.3 cm3)',             'In-house print',    'MWVCRU99', fil(78.32), 'FAB-101'
+ 2, '102-F', 'Bracket, battery drop 70 mm (v6)',          1, 'ABS, FDM, 100% infill (9.4 cm3)', 'In-house print',    'MWVCRU99', fil(9.36),  'FAB-102'
+ 3, '103-C', 'Holder, 18650 cell, screw mount (v3)',      1, 'ABS, FDM (20.2 cm3)',             'In-house print',    'MWVCRU99', fil(20.17), 'FAB-103'
+ 4, '104-C', 'Thigh linkage (M2 horn)',                   2, 'ABS, FDM (19.3 cm3 ea.)',         'In-house print',    'MWVCRU99', fil(19.34), 'FAB-104'
+ 5, '105-C', 'Shin and foot (M2 horn)',                   2, 'ABS, FDM (61.3 cm3 ea.)',         'In-house print',    'MWVCRU99', fil(61.33), 'FAB-105'
+ 6, '-',     'Arduino Nano 33 IoT',                       1, 'Microcontroller board',           'Arduino (US store)','ABX00027',              '23.90', 'FAB-005'
+ 7, '-',     'Arduino Nano Motor Carrier',                1, 'Motor / servo carrier board',     'Arduino (US store)','ABX00041',              '80.10', 'FAB-005'
+ 8, '-',     'Micro servo 9025MG (= kit GS-9025MG)',      4, 'Metal gear, 2.3 kg cm at 4.8 V',  'DFRobot',           'SER0011',               '7.80',  'FAB-004'
+ 9, '210-A', 'Servo horn, double arm (drilled)',          4, 'Supplied with item 8',            'With item 8',       '-',                     '0.00',  'FAB-210'
+10, '209-A', 'Screw, servo horn, M2 x 4',                 4, 'Supplied with item 8',            'With item 8',       '-',                     '0.00',  'FAB-004'
+11, '205-A', 'Screw, pan head, M2 x 8',                   8, 'DIN 7985 / ISO 7045, A2 stainless','Accu-Components',  'SIP-M2-8-A2',           '0.32',  'FAB-004'
+12, '206-A', 'Screw, pan head, M2 x 10',                  8, 'DIN 7985 / ISO 7045, A2 stainless','Accu-Components',  'SIP-M2-10-A2',          '0.33',  'FAB-004'
+13, '204-A', 'Nut, hex, M2',                             16, 'DIN 934, A2 stainless',           'Accu-Components',   'HPN-M2-A2',             '0.25',  'FAB-004'
+14, '207-A', 'Screw, pan head, M2.5 x 16',                4, 'DIN 7985 / ISO 7045, A2 stainless','Accu-Components',  'SIP-M2.5-16-A2',        '0.53',  'FAB-005'
+15, '208-A', 'Nut, hex, M2.5',                            4, 'DIN 934, A2 stainless',           'Accu-Components',   'HPN-M2.5-A2',           '0.48',  'FAB-005'
+16, '202-A', 'Screw, socket head, M3 x 8',                2, 'DIN 912 / ISO 4762, A2 stainless','Accu-Components',   'SSCF-M3-8-A2',          '0.77',  'FAB-005'
+17, '203-A', 'Screw, flat (csk) socket, M3 x 10',         2, 'ISO 10642, A2 stainless',         'Accu-Components',   'SSK-M3-10-A2',          '0.74',  'FAB-005'
+18, '201-A', 'Nut, hex, M3',                              4, 'DIN 934, A2 stainless',           'Accu-Components',   'HPN-M3-A2',             '0.43',  'FAB-005'
+19, '-',     'Li-ion cell 18650, Samsung INR18650-25R',   1, '2500 mAh, flat top, 18.4 x 65.0', '18650BatteryStore', 'Samsung 25R',           '4.99',  'FAB-005'
+20, '-',     'Battery lead, XT30U male, 18 AWG pigtail',  1, 'Pack of 3 (one used)',            'GetFPV',            'SKU 16848 (male)',      '9.99',  'FAB-006'
+21, '-',     'Wiring, servo extensions, misc.',           1, '[TBD: only if the servo leads do not reach]', '[TBD]', '[TBD]',             '[TBD]', 'FAB-006'
 };
 end
 
@@ -98,14 +101,14 @@ N = {'1. Dimensions in millimetres. Third-angle projection. Interpret per ASME Y
      '8. Source CAD: analysis/cad/new_parts/walker assy revJ.SLDASM (repo ABC-biped).'};
 for i = 1:numel(N), txt(pa, 10.6, 9.9 - 0.26*(i - 1), N{i}, 8); end
 txt(pa, 10.6, 6.75, 'OPEN ITEMS (RED [TBD] PLACEHOLDERS)', 12, 'bold');
-O = {'Vendors, vendor part numbers, unit prices (FAB-002).', ...
+O = {'Item 21 wiring and the cell protection approach (FAB-002).', ...
      'Printer settings: layer height, walls, infill, orientation per part.', ...
      'Fastener torque / thread-locker (FAB-003, FAB-004).', ...
      'Wiring diagram and cable routing (FAB-005, FAB-006).', ...
      'Detail dims: thigh ribs / scallops (FAB-104), foot and tab', ...
      '    profile (FAB-105), holder clips (FAB-103), chassis section (FAB-101).', ...
      'Design-responsibility names, checker and approval.', ...
-     'Servo (item 8) vendor part number.'};
+     'Prices change: re-check FAB-002 before ordering.'};
 for i = 1:numel(O), ph(pa, 10.6, 6.45 - 0.26*(i - 1), O{i}, 8); end
 end
 
@@ -134,9 +137,16 @@ end
 rows = [rows(:, 1:8) ext rows(:, 9)];
 tbl(pa, 0.8, 9.95, [0.45 0.65 2.9 0.4 2.45 1.4 1.0 0.85 0.85 0.75], ...
     {'ITEM', 'PART NO', 'DESCRIPTION', 'QTY', 'MATERIAL / SPEC', 'VENDOR', 'VENDOR P/N', 'UNIT $', 'EXT $', 'DWG'}, rows, 0.29, 7.5);
-y = 9.95 - 0.29*(size(rows, 1) + 1) - 0.35;
-ph(pa, 0.8, y, 'TOTAL COST: [TBD - fill vendor prices; the report''s budget appendix must match to $0.01]', 9);
-txt(pa, 0.8, y - 0.35, 'Printed-part volumes from CAD (solid). Filament mass = volume x 1.04 g/cm3 x fill fraction. Items 9-10 come with the servos (item 8).', 8);
+y = 9.95 - 0.29*(size(rows, 1) + 1) - 0.3;
+tot = 0; for i = 1:size(D.bom, 1), p = str2double(D.bom{i, 8}); if ~isnan(p), tot = tot + p*D.bom{i, 4}; end, end
+txt(pa, 0.8, y, sprintf('TOTAL, items 1-20: $%.2f (USD, before shipping and tax; prices checked 2026-11-23)', tot), 10, 'bold');
+ph(pa, 9.6, y, 'Item 21 wiring: [TBD]', 9);
+N = {'Unit price = price per piece at the quantity bought (Accu-Components quantity breaks). Printed parts: ABS filament only, solid (upper bound): volume x 1.04 g/cm3 x $19.99/kg (MatterHackers MH Build ABS, 1 kg).', ...
+     'Item 6: Arduino US store list price $23.90 (a $16.73 sale price was shown but sold out). Item 8: the kit servo is the GS-9025MG; Arduino sells it only in the Engineering Kit Motors Backup (AKX00033, $46.10, one servo + 2 motors).', ...
+     'Item 19: the holder bore is 18.4 x 65 - use an unprotected 65 mm flat-top cell (protected button-top cells are ~69 mm and do not fit); the Motor Carrier handles charging.', ...
+     'Sources: store-usa.arduino.cc, dfrobot.com, accu-components.com/us, 18650batterystore.com, getfpv.com, matterhackers.com.'};
+yy = y - 0.3; for i = 1:numel(N), for ln = wrapText(N{i}, 150), txt(pa, 0.8, yy, ln{1}, 7.5); yy = yy - 0.19; end, end
+ph(pa, 0.8, yy - 0.05, '[TBD] confirm the cell protection approach (unprotected cell + carrier charger) with the team', 7.5);
 end
 
 function shExploded(f, D, ~)
