@@ -1,5 +1,5 @@
 # tess_stable.ps1 - STLs of the stable CN design: every component in assembly coordinates + new parts in part coordinates
-$root = "C:\Users\drago\Documents\ME4723 Biped Analysis"; $cp = "$root\designs\CN\cad_copy"
+$root = "C:\Users\drago\Documents\GitHub\ABC-biped"; $cp = "$root\designs\CN\cad_copy"
 $sa = "$root\designs\CN\stl_stable_assembly"; $sp = "$root\designs\CN\stl_print_stable"
 New-Item -ItemType Directory -Force $sa, $sp | Out-Null
 $swDir = "C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS"

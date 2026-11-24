@@ -5,7 +5,7 @@
 %   thigh frame origin = hip joint (0, +/-45.9, 0); shin frame origin = knee joint (0, +/-45.9, -L1).
 % Output: sim_model.mat (masses, COMs, inertias about the frame origins, joint positions)
 here = fileparts(mfilename('fullpath')); cn = fileparts(here); sa = fullfile(cn, 'stl_stable_assembly');
-np = 'C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\new_parts';
+np = 'C:\Users\drago\Documents\GitHub\ABC-biped\analysis\cad\new_parts';
 h = 1.0; rhoABS = 1040;                                          % kg/m3
 hip = [933.9 1379.2]; knee = [1001.1 1315.9]; uT = (knee - hip)/norm(knee - hip); uS = [0.96040 0.27860];
 L1 = norm(knee - hip); Yj = 45.9;

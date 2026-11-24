@@ -1,5 +1,5 @@
 # inspect_cn2.ps1 - read-only: full component tree, holes/shafts, mates, pictures and part STLs of CN's design
-$root = "C:\Users\drago\Documents\ME4723 Biped Analysis"
+$root = "C:\Users\drago\Documents\GitHub\ABC-biped"
 $src  = "$root\designs\CN\cad_original\ABC_ASSEMBLY_V8_1026_CN"
 $out  = "$root\designs\CN\inspection"
 $img  = "$root\designs\CN\inspection\images"

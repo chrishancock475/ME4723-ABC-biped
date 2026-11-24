@@ -1,5 +1,5 @@
 # pivots_cn.ps1 - read-only: holes/shafts in assembly coordinates, mates, top-level transforms
-$root = "C:\Users\drago\Documents\ME4723 Biped Analysis"
+$root = "C:\Users\drago\Documents\GitHub\ABC-biped"
 $src  = "$root\designs\CN\cad_original\ABC_ASSEMBLY_V8_1026_CN"
 $out  = "$root\designs\CN\inspection"
 $swDir = "C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS"

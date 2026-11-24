@@ -1,6 +1,6 @@
 % massprops_cn.m - volume and centroid of each component (assembly-placed STLs), expressed in
 % leg/torso frames: x forward, z up, lateral y (= assembly x). Forward = assembly -z, up = assembly -y.
-d = 'C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN'; sa = fullfile(d, 'stl_assembly');
+d = 'C:\Users\drago\Documents\GitHub\ABC-biped\designs\CN'; sa = fullfile(d, 'stl_assembly');
 hip = [933.9 1379.2]; knee = [1001.1 1315.9];   % (asm y, asm z)
 L1 = norm(knee - hip); uT = (knee - hip)/L1;     % down the thigh
 ank = mean([1110.8 1347.7; 1107.2 1346.7]); uS = (ank - knee)/norm(ank - knee);   % down the shin

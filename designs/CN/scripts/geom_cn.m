@@ -1,5 +1,5 @@
 % geom_cn.m - leg geometry of CN's design from the assembly-placed STLs (mm)
-d = 'C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN'; sa = fullfile(d, 'stl_assembly');
+d = 'C:\Users\drago\Documents\GitHub\ABC-biped\designs\CN'; sa = fullfile(d, 'stl_assembly');
 rd = @(n) stlread(fullfile(sa, [n '.stl']));
 hip  = [933.9 1379.2];            % (y, z) servo output shaft, axis along x  (from ServoMotor_2-1 mesh)
 knee = [1001.1 1315.9];           % (y, z) knee axle hole in Ankle-Connector (r 1.48)

@@ -3,7 +3,7 @@
 #   - CN's Foot-1 / Foot-3 subassemblies (Ankle-Connector + flat ROBOT_FOOT_1) suppressed, replaced by
 #     CN shin bar stable + CN rocker tab foot on each leg (one part for both legs, turned 180 deg for the -x leg)
 #   - electronics stack moved 28.2 mm rearward (+z) so the robot COM sits under the hip axis
-$root = "C:\Users\drago\Documents\ME4723 Biped Analysis"; $cp = "$root\designs\CN\cad_copy"
+$root = "C:\Users\drago\Documents\GitHub\ABC-biped"; $cp = "$root\designs\CN\cad_copy"
 $swDir = "C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS"
 $refs = @("$swDir\SolidWorks.Interop.sldworks.dll", "$swDir\SolidWorks.Interop.swconst.dll")
 Add-Type -Path $refs

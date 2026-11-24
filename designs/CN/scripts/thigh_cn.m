@@ -1,5 +1,5 @@
 % thigh_cn.m - Thigh-2 (assembly-placed) in the thigh frame: s along hip->knee, w across, x lateral
-d = 'C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN'; sa = fullfile(d, 'stl_assembly');
+d = 'C:\Users\drago\Documents\GitHub\ABC-biped\designs\CN'; sa = fullfile(d, 'stl_assembly');
 hip = [933.9 1379.2]; knee = [1001.1 1315.9]; L1 = norm(knee - hip); u = (knee - hip)/L1; n = [-u(2) u(1)];
 f = figure('Position', [50 50 1400 650], 'Color', 'w', 'Visible', 'off');
 items = {'Thigh-2', [.3 .6 .3]; 'ServoMotor_2-1', [.9 .6 .1]; 'ServO2_Stabilizer-1', [.6 .3 .7]; 'MotorSideChassis-1', [.8 .4 .3]; 'Shin_Axle-2', [.2 .6 .9]; 'Foot-3__Ankle-Connector-1', [.7 .1 .2]};

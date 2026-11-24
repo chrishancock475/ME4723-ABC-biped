@@ -1,5 +1,5 @@
 % thigh_bodies.m - split the Thigh-2 mesh into closed shells (one per solid body), report each in the thigh frame
-d = 'C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN';
+d = 'C:\Users\drago\Documents\GitHub\ABC-biped\designs\CN';
 TR = stlread(fullfile(d, 'stl_assembly', 'Thigh-2.stl'));
 hip = [933.9 1379.2]; knee = [1001.1 1315.9]; L1 = norm(knee - hip); u = (knee - hip)/L1; n = [-u(2) u(1)];
 [Pu, ~, ic] = uniquetol(TR.Points, 1e-6, 'ByRows', true, 'DataScale', 1); T = ic(TR.ConnectivityList);

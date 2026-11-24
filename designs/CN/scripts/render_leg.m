@@ -1,5 +1,5 @@
 % render_leg.m - side view (Y-Z) and front view (X-Y) of the +x leg, one colour per part
-d = 'C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN';
+d = 'C:\Users\drago\Documents\GitHub\ABC-biped\designs\CN';
 names = {'Chassis-1','MotorSideChassis-1','ServoMotor_2-1','ServO2_Stabilizer-1','Thigh-2','Shin_Axle-2', ...
          'Foot-3__Ankle-Connector-1','Foot-3__ROBOT_FOOT_1-1','Foot-3__Foot_stabby_fixer-1'};
 C = lines(numel(names));

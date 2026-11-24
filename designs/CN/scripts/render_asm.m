@@ -1,5 +1,5 @@
 % render_asm.m - draw CN's assembly from the per-component STLs (assembly coordinates, mm)
-d = 'C:\Users\drago\Documents\ME4723 Biped Analysis\designs\CN';
+d = 'C:\Users\drago\Documents\GitHub\ABC-biped\designs\CN';
 fs = dir(fullfile(d, 'stl_assembly', '*.stl'));
 cols = lines(numel(fs));
 f = figure('Position', [50 50 1500 600], 'Color', 'w', 'Visible', 'off');

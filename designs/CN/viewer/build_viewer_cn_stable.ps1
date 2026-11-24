@@ -2,7 +2,7 @@
 $here = $PSScriptRoot; $cn = Split-Path $here
 $t = Get-Content "$here\viewer_cn_stable_template.html" -Raw -Encoding UTF8
 $data = Get-Content "$cn\analysis\results_rocker\viewer_data.json" -Raw -Encoding UTF8
-$sa = "$cn\stl_stable_assembly"; $np = "C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\new_parts"
+$sa = "$cn\stl_stable_assembly"; $np = "C:\Users\drago\Documents\GitHub\ABC-biped\analysis\cad\new_parts"
 $stl = [ordered]@{
   chassis = "$sa\Chassis-1.stl"; sideA = "$sa\MotorSideChassis-1.stl"; sideB = "$sa\MirrorMotorSideChassis-3.stl"
   hipServoA = "$sa\ServoMotor_2-1.stl"; hipServoB = "$sa\ServoMotor_2-2.stl"

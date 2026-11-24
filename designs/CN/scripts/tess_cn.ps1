@@ -1,5 +1,5 @@
 # tess_cn.ps1 - read-only: per-component STLs in assembly coordinates + Thigh part bodies
-$root = "C:\Users\drago\Documents\ME4723 Biped Analysis"
+$root = "C:\Users\drago\Documents\GitHub\ABC-biped"
 $src  = "$root\designs\CN\cad_original\ABC_ASSEMBLY_V8_1026_CN"
 $out  = "$root\designs\CN\stl_assembly"
 New-Item -ItemType Directory -Force $out | Out-Null

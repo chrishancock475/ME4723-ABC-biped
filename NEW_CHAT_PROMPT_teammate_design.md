@@ -1,6 +1,6 @@
 # Prompt for a new chat: analyse a teammate's biped design
 
-How to use: start a new Claude Code session **in the folder `C:\Users\drago\Documents\ME4723 Biped Analysis`**
+How to use: start a new Claude Code session **in the folder `C:\Users\drago\Documents\GitHub\ABC-biped`**
 (so it can reuse the scripts), fill in the three <...> fields, and paste everything below the line.
 
 ---

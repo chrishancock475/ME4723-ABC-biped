@@ -1,6 +1,6 @@
 % render_electronics.m - torso + kit electronics as placed in cad_copy (assembly coordinates, up = -Y)
 d = fileparts(fileparts(mfilename('fullpath'))); sa = fullfile(d, 'stl_assembly');
-np = 'C:\Users\drago\Documents\ME4723 Biped Analysis\analysis\cad\new_parts';
+np = 'C:\Users\drago\Documents\GitHub\ABC-biped\analysis\cad\new_parts';
 R = [0 0 1; 0 -1 0; 1 0 0];
 items = {fullfile(sa, 'Chassis-1.stl'), [], [], [.15 .3 .55]; fullfile(sa, 'MotorSideChassis-1.stl'), [], [], [.15 .3 .55];
   fullfile(sa, 'MirrorMotorSideChassis-3.stl'), [], [], [.15 .3 .55]; fullfile(sa, 'ServoMotor_2-1.stl'), [], [], [.15 .15 .15];

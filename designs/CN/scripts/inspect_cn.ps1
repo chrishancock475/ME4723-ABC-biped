@@ -1,5 +1,5 @@
 # inspect_cn.ps1 - read-only inspection of CN's design (parts, assemblies, holes/shafts, transforms)
-$root = "C:\Users\drago\Documents\ME4723 Biped Analysis"
+$root = "C:\Users\drago\Documents\GitHub\ABC-biped"
 $src  = "$root\designs\CN\cad_original"
 $out  = "$root\designs\CN\inspection"
 New-Item -ItemType Directory -Force $out | Out-Null

@@ -7,7 +7,7 @@
 #                               frame: origin = knee axle, X outward (lateral), Y down the shin, Z backward
 #   Thigh stable.SLDPRT       : copy of CN's Thigh.SLDPRT + 3 x 3.3 mm rib under the lower strap (s = 40..84 mm)
 param([double]$ts = 0.005, [double]$tt = 0.0035, [double]$shinT = 0.0115, [double]$shinB = 0.006)
-$root = "C:\Users\drago\Documents\ME4723 Biped Analysis"; $cp = "$root\designs\CN\cad_copy"
+$root = "C:\Users\drago\Documents\GitHub\ABC-biped"; $cp = "$root\designs\CN\cad_copy"
 $swDir = "C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS"
 $refs = @("$swDir\SolidWorks.Interop.sldworks.dll", "$swDir\SolidWorks.Interop.swconst.dll")
 Add-Type -Path $refs

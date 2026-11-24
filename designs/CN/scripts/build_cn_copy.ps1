@@ -1,6 +1,6 @@
 # build_cn_copy.ps1 - COPY of CN's assembly with the kit electronics placed, then mate + interference check.
 # CN's originals (cad_original) are never opened for editing; this works only in designs\CN\cad_copy.
-$root = "C:\Users\drago\Documents\ME4723 Biped Analysis"
+$root = "C:\Users\drago\Documents\GitHub\ABC-biped"
 $orig = "$root\designs\CN\cad_original\ABC_ASSEMBLY_V8_1026_CN"
 $cp   = "$root\designs\CN\cad_copy"
 $np   = "$root\analysis\cad\new_parts"

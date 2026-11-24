@@ -12,5 +12,7 @@ On 2026-11-23 the whole project folder was put in git and pushed to the PRIVATE 
 - Context for teammates: CLAUDE.md (root guide), README.md, docs/claude_notes/ (copies of these memory files: re-copy after updating memory), docs/chat_history/*.md made by docs/chat_history/export_chats.py (user + Claude text only, emails stripped; rerun to refresh).
 - .gitignore leaves out app/test telemetry logs, build outputs and share zips.
 
+- 2026-11-24: the local repo MOVED to C:\Users\drago\Documents\GitHub\ABC-biped (user asked; robocopy copy, git verified; hard-coded paths in designs/CN scripts updated). The old folder C:\Users\drago\Documents\ME4723 Biped Analysis is a stale copy until deleted - work only in the new one.
+
 **Why:** the team works from one shared repo now; the local folder is the git working copy.
 **How to apply:** commit and push new work there when the user asks; keep docs/claude_notes and chat exports refreshed. Related: [[abc-biped-cad-state]]
