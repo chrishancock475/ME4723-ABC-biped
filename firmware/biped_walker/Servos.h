@@ -24,7 +24,7 @@ class Joints {
   // per-joint direction switch (params rev_lh .. rev_rk, the app's Motors window): true = the servo turns the other way
   // from SERVO_DIR in config.h. The zero (the pulse at q = 0) stays where it is; only + and - swap.
   bool rev[4] = {false, false, false, false};
-  float dir(int j) const { return rev[j] ? -(float)dir(j) : (float)dir(j); }
+  float dir(int j) const { return rev[j] ? -(float)SERVO_DIR[j] : (float)SERVO_DIR[j]; }
   float lastUs[4] = {1500, 1500, 1500, 1500};
   float sentTh[4];           // what was actually sent, back in simulation coordinates (after limits/rounding)
 

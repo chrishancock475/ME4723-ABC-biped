@@ -1,0 +1,24 @@
+﻿PASS  1a connects to the real robot (27.2 s incl. scan)
+FAIL  1b first connection within 10 s (spec): 27.2 s
+PASS  1c link stays up after connecting (no false 'link lost')
+PASS  telemetry arrives and parses (compact one-packet format)
+PASS  robot reports LOCKED after power-up (state LOCKED)
+   pitch 128.1 deg, roll -92.5 deg, battery 3.77 V
+PASS  telemetry rate 9.7 lines/s (spec 10 Hz)
+PASS  i -> 'ok i' (1 ms)
+PASS  2  Walk while locked refused: 'err w locked' (370 ms)
+PASS  Home while locked refused (165 ms)
+PASS  two-packet reply arrives whole: 'err back not_available' (296 ms)
+PASS  Unlock refused until the IMU orientation is calibrated: 'err u imu_not_calibrated' (284 ms)
+PASS  command round trip 225 ms median, 290 ms worst (reply timeout 500 ms)
+PASS  burst of 4 commands: 4/4 replies arrived whole and in order
+PASS  4  E-STOP acknowledged by the robot in 282 ms (spec: act within 0.2 s)
+PASS  robot reports LIMP after E-STOP
+PASS  app: Reset available, Unlock greyed while LIMP
+PASS  Reset -> LOCKED (194 ms)
+PASS  reconnects to the known robot (by itself if needed) in 5.0 s and telemetry resumes
+PASS  no send attempted on a half-closed link during disconnect
+   note: Windows dropped a fresh connection 2 time(s); the app reconnected by itself each time
+19 checks, 1 failed
+   0
+

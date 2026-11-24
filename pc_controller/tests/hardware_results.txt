@@ -1,20 +1,20 @@
-PASS  1a connects to the real robot (20.2 s incl. scan)
-FAIL  1b first connection within 10 s (spec): 20.2 s
+PASS  1a connects to the real robot (27.2 s incl. scan)
+FAIL  1b first connection within 10 s (spec): 27.2 s
 PASS  1c link stays up after connecting (no false 'link lost')
 PASS  telemetry arrives and parses (compact one-packet format)
 PASS  robot reports LOCKED after power-up (state LOCKED)
-PASS  telemetry rate 10.3 lines/s (spec 10 Hz)
+PASS  telemetry rate 9.7 lines/s (spec 10 Hz)
 PASS  i -> 'ok i' (1 ms)
-PASS  2  Walk while locked refused: 'err w locked' (246 ms)
-PASS  Home while locked refused (226 ms)
-PASS  two-packet reply arrives whole: 'err back not_available' (340 ms)
-PASS  Unlock refused until the IMU orientation is calibrated: 'err u imu_not_calibrated' (285 ms)
-PASS  command round trip 235 ms median, 248 ms worst (reply timeout 500 ms)
+PASS  2  Walk while locked refused: 'err w locked' (370 ms)
+PASS  Home while locked refused (165 ms)
+PASS  two-packet reply arrives whole: 'err back not_available' (296 ms)
+PASS  Unlock refused until the IMU orientation is calibrated: 'err u imu_not_calibrated' (284 ms)
+PASS  command round trip 225 ms median, 290 ms worst (reply timeout 500 ms)
 PASS  burst of 4 commands: 4/4 replies arrived whole and in order
-PASS  4  E-STOP acknowledged by the robot in 198 ms (spec: act within 0.2 s)
+PASS  4  E-STOP acknowledged by the robot in 282 ms (spec: act within 0.2 s)
 PASS  robot reports LIMP after E-STOP
 PASS  app: Reset available, Unlock greyed while LIMP
-PASS  Reset -> LOCKED (197 ms)
-PASS  reconnects to the known robot (by itself if needed) in 4.7 s and telemetry resumes
+PASS  Reset -> LOCKED (194 ms)
+PASS  reconnects to the known robot (by itself if needed) in 5.0 s and telemetry resumes
 PASS  no send attempted on a half-closed link during disconnect
 19 checks, 1 failed
