@@ -17,6 +17,7 @@ Thumbs.db
 pc_controller/logs/
 pc_controller/tests/logs_hw/
 pc_controller/tests/logs_test/
+pc_controller/tests/logs_cam/
 # share zips (duplicates of folders in the repo)
 pc_controller_share_*.zip
 ABC_biped_revE_SolidWorks_*.zip

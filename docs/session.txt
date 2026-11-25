@@ -1,0 +1,25 @@
+Goals:
+Run the walking gait on the real rev J robot while it hangs in the air (feet off the ground) and check by eye
+that the cycle moves correctly: each joint goes the right way, the legs alternate, the hips swing forward and back
+and the knees fold and straighten, with no binding, collisions or servo chatter.
+Balance off for this test: pset k_scale 0. A suspended torso gives the LQR meaningless feedback, so the joints
+play only the gait plan.
+
+Dont Break:
+- The safety behaviour: LOCKED boot, no Unlock before the IMU orientation is calibrated (o), the 3 s keep-alive
+  lock, and fall detection.
+- The saved robot parameters: no USB upload (bossac -e erases them). Change constants with pset only, and restore
+  k_scale 1 when done. Don't psave k_scale 0.
+- The firmware stays under ~139 KB (no firmware change is planned).
+- The team's original CAD and the part numbering.
+
+Done When:
+- The IMU orientation is calibrated (o, level then tipped forward) and saved (psave).
+- The robot is unlocked in the air with k_scale 0, walks (w) for at least 5 cycles and stops (s) back in the
+  standing pose. h returns it to the rest pose.
+- Visual checklist passed or failed per joint: direction, range (hip -28..+53 deg, knee -90..0 deg), left/right
+  alternation, 1.6 s per step, smooth start/stop ramps, no tab/foot collisions, no stalls or buzzing.
+- A video and the app session log are kept, and the findings (and any fixes, such as rev_* or zeros) are written here.
+- k_scale is back to 1 and the robot is locked.
+
+Next Session:

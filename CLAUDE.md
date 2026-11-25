@@ -19,6 +19,7 @@ Teammates use this file to ask Claude what parts of the project do, why they are
 | Parts, numbers and revs | `analysis/cad/PART_REGISTER.md` |
 | Firmware | `firmware/biped_walker/README.md` (main), `firmware/biped_walker_pid/README.md`, `firmware/TESTS_README.md` |
 | PC app | `pc_controller/README.md`, `SPEC.md`, `TEAMMATE_GUIDE.md` (user guide) |
+| Safety test of the motion, robot hung in the air, webcam | `docs/SPEC_suspended_motion_validation.md` (draft; run before any floor walk) |
 | Full hardware assembly, rest pose | `analysis/cad/PART_REGISTER.md` (hardware table and quantities), `analysis/results_physics/stand_pose.md` |
 
 The notes in `docs/claude_notes` were written as they happened. A dated line can be superseded by a later one, so the latest date wins. Check claims against the code before relying on them.
