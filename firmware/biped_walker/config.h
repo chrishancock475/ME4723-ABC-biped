@@ -47,8 +47,9 @@ const uint8_t JOINT_CONNECTOR[4] = {2, 4, 1, 3};
 // 45 deg bent (checked by sweeping each knee with sa and the webcam), so the knee zeros are 1500. Cost: the walk's
 // deepest knee bend (-90 deg) needs 500 us and is clipped at SERVO_MIN_US / MAX_US, i.e. about -85.5 deg.
 // Refitting each shin 3 spline teeth bent and going back to {.., 2000, .., 1000} restores the full range.
-// right hip zero 1361: its thigh was fitted straight at 1361 us (2026-11-25).
-const float SERVO_ZERO_US[4] = {1361, 1500, 1361, 1500};
+// Zeros = the pulses at which each leg hangs straight down: found 2026-11-25 by stepping each joint 1 deg at a time
+// until the webcam saw the thigh and shin vertical (pc_controller/tests/straighten_leg.py), both legs fitted.
+const float SERVO_ZERO_US[4] = {1478, 1533, 1328, 1511};   // right leg nudged 1 deg by eye after the camera
 const int8_t SERVO_DIR[4] = {-1, +1, -1, +1};      // measured 2026-11-25 with the webcam: left hip and right knee run the other way
 const float SERVO_US_PER_DEG = 2000.0f / 180.0f;   // 500-2500 us = 180 deg (check: command +-45 deg)
 const float SERVO_MIN_US = 550, SERVO_MAX_US = 2450;
