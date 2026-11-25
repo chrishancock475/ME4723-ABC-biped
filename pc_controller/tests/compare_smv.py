@@ -248,7 +248,8 @@ def main():
                             f"<= {LIM['estop'] * 1000:.0f} ms", d <= LIM["estop"])
                     else:
                         add("T6 E-STOP to limp", "leg did not move", "<= 200 ms", False)
-            lp = any("servos LIMP" in s for _, s in r.recv)
+            # USB prints "servos LIMP"; over Bluetooth the compact status reports state X (limp) and locked = 1
+            lp = any("servos LIMP" in s for _, s in r.recv) or any(s.startswith("TX1,") for _, s in r.recv)
             add("T6 state LIMP, LOCKED reported", "yes" if lp else "NO", "yes", lp)
 
         if test == "t7":

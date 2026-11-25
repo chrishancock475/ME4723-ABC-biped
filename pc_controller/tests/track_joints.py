@@ -111,6 +111,13 @@ def roundness(st):
     return float(min(bw, bh) / max(bw, bh, 1) * min(1.0, a / max(1, 0.75 * bw * bh)))
 
 
+_TRACK = {}     # last accepted K / F position (pixels) per video: the next frame takes the candidate nearest to it
+
+
+def reset_track():
+    _TRACK.clear()
+
+
 def choose_by_position(out, pos, shape):
     """Pick H, K, F from the color candidates by geometry (used when the stickers' colors are close to wires):
     H near where it was clicked (the hip axis does not move with the chassis clamped; if no blob is there the
@@ -131,14 +138,22 @@ def choose_by_position(out, pos, shape):
         c = float(v @ ref_vec) / max(1e-6, np.linalg.norm(v) * np.linalg.norm(ref_vec))
         return c > math.cos(math.radians(max_deg))
     ks = [b for b in out["K"] if abs(dist(b, H) - hk0) < 0.2 * hk0 and ang_ok(b, H, P["K"] - P["H"], 80)]   # gait hip -28..+53 deg
+    if ks:   # nearest to the last frame's K (or the clicked K), not the largest: a wire segment can be larger
+        ref = _TRACK.get("K", P["K"])
+        ks = [min(ks, key=lambda b: dist(b, ref))]
     out["K"] = ks[:1]
     if not ks:
         out["F"] = []
         return
     K = ks[0]
+    _TRACK["K"] = (K[0], K[1])
     # F: one shin length from K; with the knee folded to -90 deg H-F shrinks to ~0.71 of the straight leg
     fs = [b for b in out["F"] if abs(dist(b, K) - kf0) < 0.25 * kf0 and dist(b, H) > 0.55 * (hk0 + kf0)
           and ang_ok(b, K, P["F"] - P["K"], 160)]
+    if fs:
+        ref = _TRACK.get("F", P["F"])
+        fs = [min(fs, key=lambda b: dist(b, ref))]
+        _TRACK["F"] = (fs[0][0], fs[0][1])
     out["F"] = fs[:1]
 
 
@@ -260,6 +275,7 @@ def parse_tele(text):
 
 # ----------------------------------------------------------------------------- commands
 def cmd_record(a):
+    reset_track()
     M = load_markers()
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -331,6 +347,7 @@ def cmd_record(a):
 
 
 def analyse(base, show=False):
+    reset_track()
     base = Path(str(base).removesuffix(".mp4"))
     meta = json.loads(Path(str(base) + "_meta.json").read_text())
     M = meta.get("markers") or load_markers()

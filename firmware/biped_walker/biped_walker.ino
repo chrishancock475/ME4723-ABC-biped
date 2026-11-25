@@ -43,6 +43,7 @@ Balance bal;
 Joints joints;
 RobotState state = ST_HOLD;
 bool walkReq = false, pendingHold = false, telemetry = false;
+bool bleJoints = false;            // tq: also send the commanded joint angles over Bluetooth (Q lines, for the webcam tests)
 bool imuOriented = IMU_ORIENTATION_SET;
 bool carrierOk = false;
 float gainNow = 0;                 // balance correction fade 0..1
@@ -460,6 +461,8 @@ void command2(const String& w, const String& c) {
     String s = "loop worst-case [us]:";
     for (int k = 0; k < LT_N; k++) { s += String(" | ") + LT_NAME[k] + " " + ltMax[k]; ltMax[k] = 0; }
     say(s + " | overruns " + overruns + ", max tick " + maxLoopUs); overruns = 0; maxLoopUs = 0; reply(true, "lt", "");
+  } else if (w == "tq") {
+    bleJoints = !bleJoints; reply(true, "tq", bleJoints ? "on" : "off");
   } else if (w == "t") {
     telemetry = !telemetry;
     if (telemetry) say("ms,state,gait,tau,speed,pitch_deg,pitchrate_dps,roll_deg,qLh,qLk,qRh,qRk,duLh,duLk,duRh,duRk");
@@ -777,6 +780,13 @@ void loop() {
     String st = teleState(); char code = st == "STARTING" ? 'A' : st == "STOPPING" ? 'P' : st == "LIMP" ? 'X' : st == "HOLD" ? 'O' : st.charAt(0);
     remote.send(String("T") + code + (locked ? "1," : "0,") + String(lroundf(imu.pitch * RAD_TO_DEG * 10)) + "," +
                 String(lroundf(imu.roll * RAD_TO_DEG * 10)) + "," + (isnan(battV) ? String("-1") : String(lroundf(battV * 100))));
+    if (bleJoints) {   // Q<ms>,<qLh x10>,<qLk x10>,<qRh x10>,<qRk x10>,<gait S|A|W|P> (commanded angles, as USB telemetry)
+      String qs = String("Q") + millis();
+      for (int j = 0; j < 4; j++) qs += "," + String(lroundf(Joints::qFromTh(j, joints.sentTh[j]) * RAD_TO_DEG * 10));
+      const char gl[4] = {'S', 'A', 'W', 'P'};
+      qs += String(",") + gl[clk.mode & 3];
+      remote.send(qs);
+    }
     ltNote(LT_BLETELE, tb);
   }
 #endif

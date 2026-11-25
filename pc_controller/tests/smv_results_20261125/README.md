@@ -43,7 +43,7 @@ Not run: T0-T3 (manual), T10 keep-alive, T11 balance-on gait, T12 endurance, and
   image (`track_joints.py pick --no-torso`).
 - **The hip axis is hidden behind the hanger.** The hip point is fitted from the arcs of the knee and shin stickers
   during T5's hip steps (`hip_pivot_fit.json`, rms 0.74 px), and the thigh angle still reads 1.5x, so a **hip
-  measurement gain of 1/1.5** is applied (`hip_gain` in `smv_markers_used.json`). It was checked independently: the
+  measurement gain of 1/1.5** is applied (`hip_gain` in `smv_markers_right_leg.json`). It was checked independently: the
   shin line, which does not depend on the hip point, moved 28.9 deg for a 30 deg hip command. The absolute hip angle
   keeps a steady **+6..+10 deg offset**; hip *motion* is reliable, hip *absolute* is not. Two blue stickers on the
   chassis would remove both the gain and the offset.
@@ -65,6 +65,84 @@ Not run: T0-T3 (manual), T10 keep-alive, T11 balance-on gait, T12 endurance, and
 - New: `ramp_analyse.py`, `grab_frame.py`, `shake_check.py`, `joint_check.m`, `ble_console.m`, `ble_send.ps1`,
   `hips_to_zero.m`, `smv_right.ps1` (needs a terminal that allows scripts).
 - `smv_selftest.py` passes after all changes.
+
+
+## Left leg (afternoon, Bluetooth only)
+
+Robot flipped so the camera sees the left leg; **the USB port can't be reached with the left leg on**, so these runs
+use the new Bluetooth runner `smv_ble.py` (bleak). Robot forward = image **left** (as for the right leg). Over
+Bluetooth the robot does not report joint angles, so the commanded angles are rebuilt from the commands sent and
+confirmed; checked on the right-leg T5 data, this scores identically to the USB telemetry.
+
+| Test | Result | Key numbers | File |
+|---|---|---|---|
+| Probe (each channel 10 deg) | **PASS** | left hip +10 -> +9.3; left knee -10 -> -8.9; right channels 0.0-0.2 | `smv_probe_L_20261125_153546_serial.log` |
+| Ramp 1 deg/s | **PASS** | slope hip 0.950, knee 1.044; linearity max 0.54 / 1.28 deg; hysteresis max 0.88 / 1.34 deg; missed steps 0 of 50 / 2 of 89 | `smv_ramp_L_20261125_153738_*` |
+| T4 rest hold 60 s | Steadiness **PASS**, knee rest PASS, hip absolute FAIL (camera offset) | jitter 0.17 / 0.43 deg; knee rest -2.0 deg; hip reads +8.6 | `smv_t4_L_20261125_154118_*` |
+| T5 joint steps | Hip **PASS** (slope 0.97, worst step 1.0 deg); knee scored FAIL | in T5's knee phase the hip is 30 deg forward and the **foot leaves the camera picture** (`t5_left_foot_out_of_frame.jpg`), so those steps are unmeasured; the ramp measured the same knee 1:1 | `smv_t5_L_20261125_153636_*` |
+| T6 E-STOP | LIMP + LOCKED **PASS**; timing 229 ms vs 200 | includes ~100 ms camera latency and the Bluetooth link (~50 ms more than USB; the right leg on USB measured 181 ms) | `smv_t6_L_20261125_154254_*` |
+
+**Found and fixed on the left leg:**
+- Plugs: left hip on **C2**, left knee on **C4** -> `JOINT_CONNECTOR = {2, 4, 1, 3}` (uploaded over USB, firmware `85e4cc61`).
+- Directions: the **left hip** runs the other way, the left knee is normal -> `SERVO_DIR = {-1, +1, -1, +1}` in
+  `config.h`, **NOT uploaded yet** (needs USB = robot down). Set live for the tests with `pset rev_lh 1` (lost at
+  power-off). Before this fix the rest pose had both hips back (left reads "+7.5" while sitting 7.5 deg back).
+- An earlier left T5 that "passed" ran with forward set the wrong way (image right) and the hip reversed; it is void.
+- Left hip pivot fitted 64 px above the green sticker (`fit_hip_pivot.py`, rms 0.56 px); remaining hip gain 1/1.14
+  (`smv_markers_left_leg.json`). Left hip zero 1361 us is unverified (the absolute hip angle reads +8.6 deg, the same
+  camera-offset size as the right hip, so no clear zero error).
+
+**Left-leg next:** upload `config.h` (left hip reversed) the next time the robot is down; move the camera back (or
+lower) so the foot stays in view with the hip 30 deg forward, then rerun T5; measure the camera latency
+(`track_joints.py latency`) so T6 can be scored without it.
+
+
+### Left leg, gait tests (evening, Bluetooth, new firmware)
+
+Firmware `biped_walker 130052 29c3a75b` installed **over Bluetooth** (OTA, 378 s): adds the `tq` joint stream (the
+robot sends its commanded angles and gait phase over Bluetooth about 10 times a second, so T7-T11 can be scored
+without USB) and the left-hip direction (`SERVO_DIR {-1,+1,-1,+1}`). To fit an OTA next to the running program the
+backup LQR table (k_set 1, 10 KB) is left out (`USE_LQR_BACKUP 0` in config.h; the main table is unchanged).
+
+| Test | Result | Key numbers |
+|---|---|---|
+| T7 / T9 unlock and rest glides | **PASS** | 0.96 s / 0.94 s; overshoot 0.0 / 0.5 deg; final error -0.1 / -0.0 deg |
+| T8 gait, 6 cycles, balance off | follows the gait; scored FAIL on timing | stop to standing 0.94 s (PASS); at the best-fitting delay (0.44 s): hip RMS 7.3 deg, knee 11.0 deg (bias removed) |
+| T10 keep-alive lock | locks by itself | "locked: no keep-alive" 3.43 s after the PC's last message, measured end to end over Bluetooth (robot timer 3.0 s); limit 3.3 s - see below |
+| T11 gait with balance on, 3 cycles | follows the gait; scored FAIL on timing | stop to standing 1.32 s (PASS); at the best-fitting delay (0.33 s): hip RMS 4.9 deg, knee 6.6 deg (bias removed); no fall |
+| T12 endurance | not run (as asked) | |
+
+**Bluetooth timing limits these numbers.** The joint-stream lines queue behind the status lines in the robot's
+Bluetooth send buffer and reach the PC 0.42 s late on average (up to 1 s). Each carries the robot's own millisecond
+time, but aligning robot and PC clocks over that jitter leaves about 0.2 s of uncertainty, which at gait speeds
+(about 300 deg/s in the swing) is the main error source. The scorer's built-in RMS does not align for it, hence
+the FAIL rows; the aligned numbers above are the fair comparison (right leg, USB: about 3.5 / 4.5 deg). The same
+applies to T10: 3.43 s includes the link both ways. For tighter numbers: lower the robot's Bluetooth traffic
+during gait tests (status lines off while tq is on) or time-stamp the camera against the robot with a visible event.
+
+
+## Readiness for the floor (end of session, 2026-11-25)
+
+**Not formally ready**: the spec's exit criterion (T0-T12 pass on both legs in one session with no hardware or
+settings change afterwards) is not met - wiring, directions, knee zeros and firmware all changed during this
+session, which was its purpose. Solid: every joint moves the right way 1:1 (ramps, no missed steps), E-STOP works,
+glides OK, gait followed in the air, `s` stops within a step, keep-alive lock works.
+
+Open before a floor walk, most important first:
+1. **Balance sign not checked** (T11 in the air can't show it; the Bluetooth stream has no `du`). Hold the robot
+   upright balancing (`b`), tilt it forward by hand: the legs must correct against the tilt.
+2. **Hip zeros not verified**: both hips read 8-9 deg off on camera (mostly the hidden-axis camera offset, not
+   provably); the left hip reads 9 deg further forward since the OTA build. Check both with a protractor in the
+   rest pose (+7.5 / -7.5).
+3. **Knee range clipped** to about -85.5 deg (zeros 1500): less swing-foot clearance. Refit the shins 3 teeth or
+   watch toe clearance.
+4. **psave hangs**: settings live only in config.h.
+5. Not run: T12 endurance (servo heat), T0-T3 manual checks, left T5 knee phase (foot out of view).
+6. Backup LQR table (k_set 1) is out of the current build (USE_LQR_BACKUP 0).
+
+Firmware on the robot at the end: `biped_walker 130052 29c3a75b` (OTA), config.h = this commit's: wiring
+{lh C2, lk C4, rh C1, rk C3}, SERVO_DIR {-1,+1,-1,+1}, zeros {1361, 1500, 1361, 1500}, IMU orientation built in.
+**Keep the servo plugs where they are when reassembling** - the wiring map depends on it.
 
 ## Next
 

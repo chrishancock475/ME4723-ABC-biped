@@ -4,7 +4,12 @@
 #pragma once
 #include <Arduino.h>
 #include "gait_tables.h"
+#ifndef USE_LQR_BACKUP
+#define USE_LQR_BACKUP 1
+#endif
+#if USE_LQR_BACKUP
 #include "lqr_alt.h"
+#endif
 
 static inline float mjf(float x) { return x * x * x * (10.0f + x * (-15.0f + 6.0f * x)); }      // min-jerk 0..1
 static inline float mji(float x) { float x4 = x * x * x * x; return x4 * (2.5f + x * (-3.0f + x)); }  // its integral
@@ -110,7 +115,11 @@ struct Balance {
     int ik = (int)(tau * LQR_N / GAIT_TC + 0.5f); if (ik >= LQR_N) ik = LQR_N - 1; if (ik < 0) ik = 0;
     for (int j = 0; j < 4; j++) {
       float a = 0;
+#if USE_LQR_BACKUP
       const float (*Kt)[4][10] = kSet == 1 ? LQR_K_B : LQR_K;
+#else
+      const float (*Kt)[4][10] = LQR_K;      // backup table left out of this build (config.h USE_LQR_BACKUP 0)
+#endif
       for (int k = 0; k < 10; k++) a += Kt[ik][j][k] * x[k];
       a = -a * gain * kScale;
       du[j] = constrain(a, -maxOut, maxOut);
