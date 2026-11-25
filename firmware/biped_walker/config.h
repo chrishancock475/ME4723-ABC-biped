@@ -50,7 +50,8 @@ const uint8_t JOINT_CONNECTOR[4] = {2, 4, 1, 3};
 // Zeros = the pulses at which each leg hangs straight down: found 2026-11-25 by stepping each joint 1 deg at a time
 // until the webcam saw the thigh and shin vertical (pc_controller/tests/straighten_leg.py), both legs fitted.
 const float SERVO_ZERO_US[4] = {1478, 1533, 1328, 1511};   // right leg nudged 1 deg by eye after the camera
-const int8_t SERVO_DIR[4] = {-1, +1, -1, +1};      // measured 2026-11-25 with the webcam: left hip and right knee run the other way
+const int8_t SERVO_DIR[4] = {-1, +1, +1, -1};      // 2026-11-25: left hip reversed (webcam); right leg reversed (its morning
+                                                   // webcam test assumed the wrong facing, so its signs were flipped)
 const float SERVO_US_PER_DEG = 2000.0f / 180.0f;   // 500-2500 us = 180 deg (check: command +-45 deg)
 const float SERVO_MIN_US = 550, SERVO_MAX_US = 2450;
 
@@ -60,7 +61,7 @@ const float SERVO_MIN_US = 550, SERVO_MAX_US = 2450;
 // Straight legs on the hip-centred rocker soles put each foot's contact under the hip, so the servos hold almost no load.
 // Unlock / b glide to the walking start pose in REST_MOVE_S before balancing. Params rest, rp_lh..rp_rk, rp_t.
 #define REST_ON 1
-const float REST_POSE_Q_DEG[4] = {7.5f, 0, -7.5f, 0};
+const float REST_POSE_Q_DEG[4] = {7.5f, 0, -7.5f, 0};   // 2026-11-25: back to +-7.5 (10.1 mm in CAD) after the right leg direction fix
 const float REST_MOVE_S = 1.0f;
 
 // Knee drive. 0: the knee servo turns WITH the thigh (servo on the knee, or on the thigh next to the hip
@@ -80,6 +81,8 @@ const float Q_MAX_DEG[4] = { 75,   15,  75,   15};
 // Measured 2026-11-25 on the assembled robot (rev J chassis, replacement Nano) with the PC app's IMU calibration window:
 // level, then laid on its front (90 deg); check passed (pitch +89.7 lying on its front, ~0 standing).
 #define IMU_ORIENTATION_SET 1
+// Checked 2026-11-25 evening with the robot held in the air and tilted by hand: toes-down reads + pitch (a flipped
+// version read -52 deg toes-down, so these original axes are the right ones).
 const float IMU_AXES[3][3] = {
   {0.0154f, -0.9994f, -0.0308f},   // forward
   {-0.0181f, -0.0311f, 0.9994f},   // up

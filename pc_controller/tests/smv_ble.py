@@ -44,6 +44,7 @@ class Robot:
         self.state = "HOLD"         # from the compact status (T lines)
         self.pitch = self.roll = 0.0
         self.qlines = 0             # Q lines received (commanded joint angles)
+        self.last_q = None          # latest commanded [qLh, qLk, qRh, qRk] from the Q stream
         self.ka_paused = False      # T10: stop the keep-alive
         self.events = []            # (pc_s, text) of "ev ..." lines
 
@@ -75,6 +76,7 @@ class Robot:
             if q:     # the same row as the USB telemetry (robot ms first): compare_smv / the watchdog read it as such
                 self.qlines += 1
                 v = [int(q.group(k)) / 10.0 for k in range(2, 6)]
+                self.last_q = v
                 self.w("<", f"{q.group(1)},{self.state},{GAIT_LETTER[q.group(6)]},0.000,0.00,{self.pitch:.2f},0.0,"
                             f"{self.roll:.2f},{v[0]:.1f},{v[1]:.1f},{v[2]:.1f},{v[3]:.1f},0.00,0.00,0.00,0.00")
             if ln.startswith("ev "):
