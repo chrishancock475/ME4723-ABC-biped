@@ -77,13 +77,14 @@ Open the Serial Monitor at 115200 baud with **Newline** line endings.
 ## First-time calibration (do these in order, robot hanging up)
 
 1. **Servo zeros (`cal`).**
-   - **The pose:** `cal` puts every joint at q = 0: thighs hanging straight down, knees straight.
+   - **The pose:** `cal` holds the rest pose: knees straight, hips split ±7.5° (`rp_lh` / `rp_rh`). Both hips at q = 0 would crash the foot tabs on rev J (they touch below 6° apart).
+   - **Check each hip on its own:** `q 0 0` puts the left thigh straight down (the right one stays 7.5° back), then `q 0 7.5`, `q 2 0`. `q` refuses any hip angle that leaves the hips less than 7° apart or crosses them (`err q tabs`). `q` also works from the rest pose (HOLD): it enters `cal` first.
    - **Adjust:** nudge each joint with `j <joint> <us>` (for example `j 1 -12`) until that leg is exactly straight.
    - **Save:** `p` prints the `SERVO_ZERO_US` line; paste it into `config.h`.
    - **Joint numbers:** 0 left hip, 1 left knee, 2 right hip, 3 right knee.
    - **Horn position:** fit the horns so the servo sits at mid-travel when the hip is about 13° forward and the knee about 45° bent. The walk uses hip −28° to +53° and knee −90° to 0°.
 2. **Directions (`q <joint> <deg>`, still in `cal`).**
-   - `q 0 20` must swing the left thigh **forward**.
+   - `q 0 20` must swing the left thigh **forward**. (The webcam check in `docs/SPEC_suspended_motion_validation.md`, test T5, does this for you and measures it.)
    - `q 1 -30` must fold the left shin **backward** (the knee bends the way it does in the gait).
    - If a joint moves the wrong way, flip its `SERVO_DIR` in `config.h`.
    - If 45° commanded isn't 45° on the leg, adjust `SERVO_US_PER_DEG`.
@@ -91,12 +92,14 @@ Open the Serial Monitor at 115200 baud with **Newline** line endings.
 4. **IMU orientation (`o`).** Do this before the robot is allowed to balance; a sign error makes the controller push the robot over instead of catching it.
    1. Send `h` to leave calibration.
    2. Hold the torso **level** (check the chassis with a level) and send `o`.
-   3. Tip the torso **forward** (top toward the walking direction) by 20–40°, hold it still, and send `o` again.
+   3. Tip the torso **forward** (top toward the walking direction) by 20–90°, hold it still, and send `o` again. Laying the robot on its front (90°) is the easiest to do exactly.
    4. Paste the printed `IMU_ORIENTATION_SET` / `IMU_AXES` lines into `config.h`.
    5. Check: with telemetry on (`t`), leaning the torso forward must give **positive** pitch.
 5. Upload again with the new `config.h`.
 
 The gyro bias is measured automatically at every power-up, so keep the robot still for 2 s after switching on. `g` repeats it.
+
+**Gyro scale on the assembled robot (`gt`).** Each `gt` waits up to 15 s for the robot to be still, then measures one turn of about 90° about a horizontal axis (up to 15 s) and prints `gt <gyro x y z deg> <gravity before x y z> <after x y z>`. The PC app's IMU calibration window (Gyro scale step) sends it repeatedly, sorts the turns onto the sensor axes and sets `gs_x/y/z`, like `test_imu` `c` but without reflashing. The robot does not run its control loop while `gt` waits, so use it locked and not walking.
 
 ## PC controller (Bluetooth LE)
 

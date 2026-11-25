@@ -1,0 +1,16 @@
+# Unity generated
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/UserSettings/
+/Build/
+/Builds/
+*.csproj
+*.sln
+*.user
+*.pidb
+*.booproj
+.vs/
+# rendered frames (make_video.py keeps the GIF / MP4 in Recordings/)
+/Recordings/frames/

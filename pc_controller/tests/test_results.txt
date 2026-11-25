@@ -22,7 +22,7 @@ PASS  8b battery 3.90 V shown normally
 PASS  no reply within 0.5 s is shown as 'no reply'
 PASS  6  a fall shows FALLEN, LOCKED, Reset available
 PASS  6b Reset after the fall -> LOCKED
-PASS  T1 Tuning window reads every control constant from the robot (35 values, 35 table rows, status 'saved')
+PASS  T1 Tuning window reads every control constant from the robot (38 values, 38 table rows, status 'saved')
 PASS  T2 values arrive exactly (kp_h -0.100845)
 PASS  T3 edits are marked 'not sent' until the robot confirms them
 PASS  T4 Send changes -> the robot takes both values and confirms them (edited left: 0, kp_h -0.125, fall_p 50, robot kp_h -0.125)
@@ -33,7 +33,7 @@ PASS  T8 Save on robot while locked -> 'ok psave', shown as saved
 PASS  T9 after a power cycle the robot starts with the saved values
 PASS  T10 config.h values -> the robot's defaults, not saved
 PASS  T11 Undo to saved -> back to the saved values
-PASS  T12 Export writes the config.h lines (27 lines)
+PASS  T12 Export writes the config.h lines (28 lines)
 PASS  T13 calibration command box sends the command, no false 'no reply'
 PASS  W1 wiring drop-downs show the robot's map (C1-C4)
 PASS  W2 Apply wiring: left hip -> C3, right hip -> C1 on the robot, read back into the drop-downs
@@ -62,7 +62,7 @@ PASS  R2 Rest -> balance off, rest pose, LOCKED
 PASS  R3 Unlock after Rest -> standing (balancing) again
 PASS  F1 ver: the robot reports its program (name, size, CRC, build)
 PASS  F2 an update is refused while the robot is unlocked
-PASS  F3 update installs the program, the robot restarts and reports it (ver biped_walker_pid 110000 9d3392cf Nov 23 2026 18:17:16; 9 s, 110000 -> 42802 bytes)
+PASS  F3 update installs the program, the robot restarts and reports it (ver biped_walker_pid 110000 9d3392cf Nov 25 2026 11:52:56; 6 s, 110000 -> 42802 bytes)
 PASS  F4 after the update: reconnected, LOCKED, saved control constants kept
 PASS  F5 a corrupted transfer is rejected (bad_crc); the old program keeps running
 PASS  F6 a program too big for the update area is refused (too_big)
@@ -70,6 +70,6 @@ PASS  F7 a file that is not a program (bad vector table) is rejected (not_a_prog
 PASS  F8 a missing piece is detected (err ota gap); nothing is installed
 PASS  E-STOP button fully visible (320 x 64 px at y 187 in a 640 px window)
 PASS  keys: Esc = E-STOP
-PASS  7  session log written (680 lines: commands, replies, telemetry)
+PASS  7  session log written (706 lines: commands, replies, telemetry)
 PASS  real BLE link with no robot / radio: reports 'not connected' cleanly
 74 checks, 0 failed

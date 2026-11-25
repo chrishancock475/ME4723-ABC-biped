@@ -45,6 +45,7 @@ classdef ControllerApp < handle
         FwVersion = ""             % last "ver <name> <size> <crc> <build>" line from the robot
         Mot = struct()             % Motors window handles
         MotorDeg = nan(1, 4)       % Motors window: last angle sent to each motor [deg from mid travel] (NaN = not set / limp)
+        Imu = []                   % IMU calibration window (biped.ImuCalWindow)
     end
     properties (Access = private)
         tmr = []
@@ -94,6 +95,7 @@ classdef ControllerApp < handle
             if app.fid > 0, fclose(app.fid); app.fid = -1; end
             if isfield(app.Tune, 'Fig') && isvalid(app.Tune.Fig), delete(app.Tune.Fig); end
             if isfield(app.Mot, 'Fig') && isvalid(app.Mot.Fig), delete(app.Mot.Fig); end
+            if ~isempty(app.Imu) && isvalid(app.Imu), delete(app.Imu); end
             if ~isempty(app.Fig) && isvalid(app.Fig), delete(app.Fig); end
         end
 
@@ -265,6 +267,12 @@ classdef ControllerApp < handle
     end
     methods
         % ---------------------------------------------------------------- tuning (control constants, firmware Params.h)
+        function openImuCal(app)
+            % the IMU calibration window: gyro bias (g) and orientation (o level, o tipped forward) with pictures
+            if ~isempty(app.Imu) && isvalid(app.Imu) && app.Imu.isOpen(), figure(app.Imu.Fig); return, end
+            vis = 'on'; if ~isempty(app.Fig) && isvalid(app.Fig), vis = app.Fig.Visible; end
+            app.Imu = biped.ImuCalWindow(app, vis);
+        end
         function openTuning(app)
             % the Tuning window: read / change / save the robot's control constants over Bluetooth
             if isfield(app.Tune, 'Fig') && isvalid(app.Tune.Fig), figure(app.Tune.Fig); return, end
@@ -407,6 +415,7 @@ classdef ControllerApp < handle
                     end
                 end
                 if ok
+                    if ~isempty(app.Imu) && isvalid(app.Imu), app.Imu.onTele(app.Pitch, app.Roll, app.RobotState); end
                     app.hist(end + 1, :) = [toc(app.t0) app.Pitch app.Roll];
                     app.hist(app.hist(:, 1) < toc(app.t0) - app.CHART_S, :) = [];
                 end
@@ -415,6 +424,7 @@ classdef ControllerApp < handle
                 return
             end
             app.log('rx', line);
+            if ~isempty(app.Imu) && isvalid(app.Imu), app.Imu.onLine(line); end
             if startsWith(line, "pv ")                 % pv <name> <value>: one control constant
                 f = split(line);
                 if numel(f) >= 3
@@ -687,8 +697,8 @@ classdef ControllerApp < handle
                                'CloseRequestFcn', @(~, ~) delete(app), 'WindowKeyPressFcn', @(~, e) app.onKey(e));
             g = uigridlayout(app.Fig, [3 2]); g.RowHeight = {60, '1x', 130}; g.ColumnWidth = {340, '1x'};
             % top bar: connection
-            top = uigridlayout(g, [1 6]); top.Layout.Row = 1; top.Layout.Column = [1 2];
-            top.ColumnWidth = {120, 150, '1x', 160, 90, 90};
+            top = uigridlayout(g, [1 7]); top.Layout.Row = 1; top.Layout.Column = [1 2];
+            top.ColumnWidth = {120, 150, '1x', 160, 90, 90, 110};
             app.Btn.Connect = uibutton(top, 'Text', 'Connect', 'ButtonPushedFcn', @(~, ~) app.onConnect());
             app.Lbl.Link = uilabel(top, 'Text', 'NOT CONNECTED', 'FontWeight', 'bold', 'FontSize', 14);
             app.Lbl.Status = uilabel(top, 'Text', 'press Connect (robot name: ' + app.RobotName + ')');
@@ -697,6 +707,9 @@ classdef ControllerApp < handle
                                       'ButtonPushedFcn', @(~, ~) app.openTuning());
             app.Btn.Motors = uibutton(top, 'Text', 'Motors...', 'Tooltip', 'Move each servo with a slider; home them one at a time', ...
                                       'ButtonPushedFcn', @(~, ~) app.openMotors());
+            app.Btn.Imu = uibutton(top, 'Text', 'IMU calibration...', 'Tooltip', ...
+                                   'Gyro bias and IMU orientation (g, o) step by step, with pictures and a live tilt view', ...
+                                   'ButtonPushedFcn', @(~, ~) app.openImuCal());
             % left: state + buttons
             % rows: state, lock/tilt, Unlock/Lock, Walk/Stop, Home/Reset, E-STOP, (Back up: hidden stretch goal)
             left = uigridlayout(g, [8 2]); left.Layout.Row = 2; left.Layout.Column = 1;

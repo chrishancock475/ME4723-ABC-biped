@@ -11,6 +11,10 @@ classdef SimLink < handle
         Mute = false         % true: the robot ignores commands (tests the "no reply" display)
         KeepAliveTimeout = 3.0
         RebootS = 3.0        % firmware update: time the robot is away (rewriting its program + start-up)
+        Tilt = [0 0]         % torso [pitch roll] while standing still [deg] (tests tip it, e.g. for the IMU calibration)
+        OriSign = 1          % -1: the simulated o gets the forward axis backwards (pitch reads the wrong way after o)
+        GyroTrue = [1.02 0.98 1.00]   % gt: the gyro scale the sensor really needs (the robot's gs_* are relative to it)
+        TurnPlan = [1 1 2 2 3 3]      % gt: sensor axis of each simulated turn (0 = a mixed turn, rejected), used in order
     end
     properties (SetAccess = private)
         % the "running program" (firmware Ota.h: ver reports its size and CRC)
@@ -41,15 +45,20 @@ classdef SimLink < handle
         walkReq = false
         centering = false
         queue = strings(0)
+        oriUp = []           % o: level reading taken, waiting for the tipped one
+        oriSet = false       % o done: telemetry uses OriSign
+        gyroDoneAt = inf     % g: say "done" at this time
+        turnAt = inf         % gt: answer at this time
+        turnN = 0            % gt: turns done
         % control constants, as the PID firmware's Params.h table (subset of ranges)
         pNames = ["kp_h" "kp_k" "ki_h" "ki_k" "kd_h" "kd_k" "i_max" "out_max" "legs" "fade" "fall_p" "fall_r" "fall_t" ...
                   "acc_tau" "zero0" "zero1" "zero2" "zero3" "ori" "batt_k" "ka_ms" "con_lh" "con_lk" "con_rh" "con_rk" ...
-                  "rev_lh" "rev_lk" "rev_rh" "rev_rk" "rest" "rp_lh" "rp_lk" "rp_rh" "rp_rk" "rp_t"]
+                  "rev_lh" "rev_lk" "rev_rh" "rev_rk" "rest" "rp_lh" "rp_lk" "rp_rh" "rp_rk" "rp_t" "gs_x" "gs_y" "gs_z"]
         pDef = [-0.100845 0.000486 -0.0036 -0.0034 -0.1035 0.1883 10 25 0 0.5 45 35 0.06 1 1361 2000 1639 1000 0 236 3000 1 2 3 4 ...
-                0 0 0 0 1 7.5 0 -7.5 0 1]   % rev_* (servo direction), rest pose (config.h REST_*)
-        pLo  = [-5 -5 -5 -5 -5 -5 0 0 0 0.05 5 5 0.005 0.05 600 600 600 600 0 50 1000 1 1 1 1 0 0 0 0 0 -30 -60 -30 -60 0.3]
-        pHi  = [5 5 5 5 5 5 45 45 1 5 90 90 1 20 2400 2400 2400 2400 1 1000 30000 4 4 4 4 1 1 1 1 1 30 10 30 10 5]
-        pLive = [true(1, 14) false(1, 5) true true false(1, 4) false(1, 4) true false(1, 4) true]
+                0 0 0 0 1 7.5 0 -7.5 0 1 1.0168 0.9864 1.0027]   % rev_* (servo direction), rest pose (config.h REST_*)
+        pLo  = [-5 -5 -5 -5 -5 -5 0 0 0 0.05 5 5 0.005 0.05 600 600 600 600 0 50 1000 1 1 1 1 0 0 0 0 0 -30 -60 -30 -60 0.3 0.8 0.8 0.8]
+        pHi  = [5 5 5 5 5 5 45 45 1 5 90 90 1 20 2400 2400 2400 2400 1 1000 30000 4 4 4 4 1 1 1 1 1 30 10 30 10 5 1.2 1.2 1.2]
+        pLive = [true(1, 14) false(1, 5) true true false(1, 4) false(1, 4) true false(1, 4) true true(1, 3)]
         pVal
         pSaved = []          % [] = nothing saved in "flash"
         pDirty = false
@@ -199,9 +208,41 @@ classdef SimLink < handle
                     else, obj.reply(false, "r", "not_fallen"); end
                 case "i"
                     obj.reply(true, "i", "");
+                case "g"
+                    if obj.State == "RUN" && obj.Mode ~= "STAND", obj.emit("stop first (s)");
+                    else, obj.emit("gyro bias: keep the robot still..."); obj.gyroDoneAt = t + 2; end
+                case "gt"
+                    if obj.State == "RUN", obj.emit("hold first (h)"); else, obj.turnAt = t + 1.0; end
+                case "o"
+                    if obj.State == "RUN", obj.emit("hold first (h)");
+                    elseif isempty(obj.oriUp)
+                        obj.oriUp = obj.Tilt;
+                        obj.emit("level recorded. Now tip the torso FORWARD (top toward the walking direction) by 20-40 deg, hold still, and send o again");
+                    else
+                        d = obj.Tilt - obj.oriUp; obj.oriUp = [];
+                        if sind(hypot(d(1), d(2))) < 0.2, obj.emit("tilt too small - start again with o (torso level)");
+                        else
+                            obj.oriSet = true; obj.pVal(obj.pNames == "ori") = 1; obj.pDirty = true;
+                            obj.emit("IMU orientation set. psave keeps it (or paste into config.h):");
+                            obj.emit("#define IMU_ORIENTATION_SET 1");
+                        end
+                    end
                 otherwise
                     obj.reply(false, string(strtok(lc)), "unknown");
             end
+        end
+
+        function emitTurn(obj)
+            % gt answer for a 90 deg turn about sensor axis k, as the walker prints it: gyro angle measured with the
+            % robot's gs_* (true angle x gs / GyroTrue), gravity before and after
+            obj.turnN = obj.turnN + 1;
+            if obj.turnN > numel(obj.TurnPlan), obj.emit("gt none"); return, end
+            k = obj.TurnPlan(obj.turnN);
+            if k == 0, obj.emit("gt 60.00 55.00 3.00 0.000 0.000 1.000 0.000 0.707 0.707"); return, end
+            gs = obj.pVal(ismember(obj.pNames, ["gs_x" "gs_y" "gs_z"]));
+            ang = zeros(1, 3); ang(k) = 90 * gs(k) / obj.GyroTrue(k) * (-1)^obj.turnN;
+            ax = [0 0 1; 0 0 1; 1 0 0]; bx = [0 1 0; 1 0 0; 0 1 0];
+            obj.emit(sprintf('gt %.2f %.2f %.2f %.3f %.3f %.3f %.3f %.3f %.3f', ang, ax(k, :), bx(k, :)));
         end
 
         function tf = paramCmd(obj, lc)
@@ -339,6 +380,8 @@ classdef SimLink < handle
             try
                 t = obj.now();
                 if t >= obj.applyAt, obj.applyUpdate(); end
+                if t >= obj.gyroDoneAt, obj.gyroDoneAt = inf; obj.emit("done"); end
+                if t >= obj.turnAt, obj.turnAt = inf; obj.emitTurn(); end
                 if obj.ota.st == "receiving" && t - obj.ota.last > 30, obj.ota.st = "idle"; end
                 while ~isempty(obj.queue)
                     c = obj.queue(1); obj.queue(1) = []; obj.handle(c);
@@ -363,7 +406,12 @@ classdef SimLink < handle
                     obj.lastTele = t;
                     moving = any(obj.Mode == ["START" "WALK" "STOP"]);
                     amp = 1 + 9*moving;
-                    pitch = amp*sin(2*pi*t/1.6) + 0.3*randn; roll = 0.6*amp*sin(2*pi*t/3.2) + 0.3*randn;
+                    if moving
+                        pitch = amp*sin(2*pi*t/1.6) + 0.3*randn; roll = 0.6*amp*sin(2*pi*t/3.2) + 0.3*randn;
+                    else                                 % standing still: the torso tilt the test set, a little noise
+                        sgn = 1; if obj.oriSet, sgn = obj.OriSign; end
+                        pitch = sgn*obj.Tilt(1) + 0.08*randn; roll = obj.Tilt(2) + 0.08*randn;
+                    end
                     if obj.State == "FALLEN", pitch = -78; roll = 20; end
                     % compact one-packet form, as the firmware sends it
                     st = obj.teleState(); codes = struct('STARTING', 'A', 'STOPPING', 'P', 'LIMP', 'X', 'HOLD', 'O');

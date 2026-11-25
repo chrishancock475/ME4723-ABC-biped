@@ -88,12 +88,27 @@ The robot's control settings, changed over Bluetooth.
 
 The robot **refuses to Unlock** (`err u imu_not_calibrated`) until it knows which way is forward. **Do this on the fully assembled robot:**
 
+**Easiest: the IMU calibration... button** (main window, top right) opens a step-by-step window with a picture of what to do at each step, a live side view of the torso drawn from the robot's pitch reading, a "seen from above" tilt dot and a green lamp when the robot is still:
+
+1. **Get ready:** Hold (`h`). The robot stays locked.
+2. **Gyro bias:** robot on the table, hands off, Measure (`g`, 2 s ring). Skip if it was still at power-up.
+3. **Gyro scale (90°):** press Start, then turn the whole robot 90° about a horizontal edge and back, holding it still 1 s at each end: onto its front, onto its side, and on its back then rolled onto its side. The app works out which sensor axis each turn was about (`gt`, one turn at a time) and needs 2 good turns per axis; mixed or short turns are ignored with a reason. **Use new scale** sends `gs_x/y/z` (`pset`). Skip to keep the old scale. This is the same test as `test_imu` `c`, without reflashing.
+4. **Level:** robot standing on the table, spirit level on the chassis, bubble centred, lamp green, Record level (`o`).
+5. **Tip forward:** lay the robot on its **front** (90° forward, top toward the walking direction), lamp green, Record tilt (`o`). Any tip from 20° works; 90° is the easiest to do exactly.
+6. **Check and save:** stand it level (pitch ≈ 0), then tip it forward (pitch must go **positive**). Both ticks turn green, then Save (`l`, `psave`), which also keeps the new gyro scale. A negative reading means redo it from Level.
+
+The Gyro scale step needs the walker firmware with the `gt` command (2026-11-25 or later).
+
+By hand instead (Tuning window):
+
 1. Connect, open **Tuning...**.
 2. Type `h` in the Calibration command box and press Send.
 3. Hold the torso **level** (use a level on the chassis). Send `o`.
 4. Tip the torso **forward** (top toward the walking direction) by 20–40°, hold it still, and send `o` again.
 5. Press **Read from robot**, then **Save on robot**.
 6. **Check:** leaning the torso forward must show **positive pitch** on the main window's chart.
+
+The window is tested against the simulated robot by `tests/test_imu_cal.m` (`test_imu_cal(true)` also saves a picture of each step to `tests/logs_test/`).
 
 **Forward** is the side of the chassis with the engraved part number **"101 H"**. Looking at that label, the USB hole is on your **right**, the robot's left.
 

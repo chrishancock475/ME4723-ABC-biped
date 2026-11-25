@@ -31,7 +31,9 @@ const uint8_t SERVO_PIN[4] = {2, 3, 4, 5};
 const uint8_t CARRIER_HEADER[4] = {1, 2, 3, 4};
 // Which connector (1-4: connector k = SERVO_PIN[k-1], i.e. C1 = D2 ... C4 = D5) each joint is plugged into, in joint
 // order. Change it without re-wiring or USB: "map <joint> <connector>" (for example "map rh 1"), then psave.
-const uint8_t JOINT_CONNECTOR[4] = {1, 2, 3, 4};
+// 2026-11-25: as plugged on the assembled robot (found with the webcam probe): right hip on C1, right knee on C3.
+// The left leg was off; its hip / knee are assumed on C4 / C2 - check them when it goes back on.
+const uint8_t JOINT_CONNECTOR[4] = {4, 2, 1, 3};
 
 // Servo calibration [CAL]. Joint angle q follows the team convention:
 //   hip  q: thigh from straight down, + = thigh swung forward
@@ -41,8 +43,13 @@ const uint8_t JOINT_CONNECTOR[4] = {1, 2, 3, 4};
 // The walk uses hip -28..+53 deg and knee -90..0 deg, so fit the horns with the servo at its centre
 // (1500 us) when the hip is about +13 deg forward and the knee about 45 deg bent. Then the zeros are
 // near the defaults below and every joint keeps margin to the servo's end stops.
-const float SERVO_ZERO_US[4] = {1361, 2000, 1639, 1000};
-const int8_t SERVO_DIR[4] = {+1, +1, -1, -1};      // the right-side servos are mounted mirrored
+// 2026-11-25: the knee horns on the assembled robot are fitted with the knee STRAIGHT at the servo centre, not
+// 45 deg bent (checked by sweeping each knee with sa and the webcam), so the knee zeros are 1500. Cost: the walk's
+// deepest knee bend (-90 deg) needs 500 us and is clipped at SERVO_MIN_US / MAX_US, i.e. about -85.5 deg.
+// Refitting each shin 3 spline teeth bent and going back to {.., 2000, .., 1000} restores the full range.
+// right hip zero 1361: its thigh was fitted straight at 1361 us (2026-11-25).
+const float SERVO_ZERO_US[4] = {1361, 1500, 1361, 1500};
+const int8_t SERVO_DIR[4] = {+1, +1, -1, +1};      // right side mirrored; the right KNEE servo measured the other way (2026-11-25)
 const float SERVO_US_PER_DEG = 2000.0f / 180.0f;   // 500-2500 us = 180 deg (check: command +-45 deg)
 const float SERVO_MIN_US = 550, SERVO_MAX_US = 2450;
 
@@ -69,11 +76,13 @@ const float Q_MAX_DEG[4] = { 75,   15,  75,   15};
 // Robot axes expressed in IMU (sensor) axes [CAL]: rows = robot forward, robot up, robot left.
 // Run the IMU orientation calibration ('o' command) and paste the printed lines here.
 // Until IMU_ORIENTATION_SET is 1 the robot refuses to balance or walk (a wrong sign pushes it over).
-#define IMU_ORIENTATION_SET 0
+// Measured 2026-11-25 on the assembled robot (rev J chassis, replacement Nano) with the PC app's IMU calibration window:
+// level, then laid on its front (90 deg); check passed (pitch +89.7 lying on its front, ~0 standing).
+#define IMU_ORIENTATION_SET 1
 const float IMU_AXES[3][3] = {
-  {1, 0, 0},   // forward
-  {0, 0, 1},   // up
-  {0, -1, 0},  // left  (= up x forward)
+  {0.0154f, -0.9994f, -0.0308f},   // forward
+  {-0.0181f, -0.0311f, 0.9994f},   // up
+  {0.9997f, 0.0148f, 0.0186f},     // left  (= up x forward)
 };
 // Gyro calibration [CAL] from test_imu 'c' (2026-11-14, this board, LSM6DSOX, 28.7 degC): per-axis scale (90-degree
 // turns vs gravity, 2 turns per axis, pairs agree within 0.4 %). The bias is re-measured at every start-up; the

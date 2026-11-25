@@ -1,0 +1,93 @@
+component -> body (material), centroid [mm]
+  101-J arduino chassis revJ hardware-1                   torso   printed   (688.7, 886.9, 1308.5)
+  102-F battery drop bracket v6 70mm-1                    torso   printed   (697.8, 864.3, 1306.7)
+  103-C kit 18650 holder screw mount v3-1                 torso   holder    (688.2, 844.5, 1325.1)
+  104-C thigh linkage M2 horn-1                           thighR  printed   (630.7, 865.2, 1302.0)
+  104-C thigh linkage M2 horn-2                           thighL  printed   (745.0, 865.2, 1301.7)
+  105-C shin and foot M2 horn-1                           shinR   printed   (643.9, 751.5, 1299.6)
+  105-C shin and foot M2 horn-2                           shinL   printed   (731.8, 751.5, 1300.1)
+  201-A M3 hex nut-11                                     torso   hardware  (707.9, 874.2, 1303.2)
+  201-A M3 hex nut-12                                     torso   hardware  (667.9, 874.2, 1303.2)
+  201-A M3 hex nut-13                                     torso   hardware  (687.9, 854.7, 1321.2)
+  201-A M3 hex nut-14                                     torso   hardware  (687.9, 854.7, 1285.2)
+  202-A M3x8 socket head screw-5                          torso   hardware  (707.9, 868.4, 1303.2)
+  202-A M3x8 socket head screw-6                          torso   hardware  (667.9, 868.4, 1303.2)
+  203-A M3x10 flat head screw-6                           torso   hardware  (687.8, 851.3, 1321.2)
+  203-A M3x10 flat head screw-7                           torso   hardware  (687.8, 851.3, 1285.2)
+  204-A M2 hex nut-1                                      thighR  hardware  (633.7, 897.1, 1302.8)
+  204-A M2 hex nut-10                                     thighR  hardware  (635.7, 830.5, 1300.9)
+  204-A M2 hex nut-11                                     thighL  hardware  (740.1, 801.5, 1300.1)
+  204-A M2 hex nut-12                                     thighL  hardware  (740.1, 830.5, 1300.9)
+  204-A M2 hex nut-13                                     torso   hardware  (647.7, 910.6, 1312.2)
+  204-A M2 hex nut-14                                     torso   hardware  (728.1, 910.6, 1312.2)
+  204-A M2 hex nut-15                                     torso   hardware  (647.7, 910.6, 1283.2)
+  204-A M2 hex nut-16                                     torso   hardware  (728.1, 910.6, 1283.2)
+  204-A M2 hex nut-2                                      thighR  hardware  (633.7, 924.1, 1303.5)
+  204-A M2 hex nut-3                                      thighL  hardware  (742.1, 897.1, 1302.8)
+  204-A M2 hex nut-4                                      thighL  hardware  (742.1, 924.1, 1303.5)
+  204-A M2 hex nut-5                                      shinR   hardware  (641.1, 797.1, 1300.2)
+  204-A M2 hex nut-6                                      shinR   hardware  (641.1, 824.1, 1300.5)
+  204-A M2 hex nut-7                                      shinL   hardware  (734.7, 797.1, 1300.2)
+  204-A M2 hex nut-8                                      shinL   hardware  (734.7, 824.1, 1300.5)
+  204-A M2 hex nut-9                                      thighR  hardware  (635.7, 801.5, 1300.1)
+  205-A M2x8 pan head screw-1                             thighR  hardware  (629.2, 897.1, 1302.8)
+  205-A M2x8 pan head screw-2                             thighR  hardware  (629.2, 924.1, 1303.5)
+  205-A M2x8 pan head screw-3                             thighL  hardware  (746.5, 897.1, 1302.8)
+  205-A M2x8 pan head screw-4                             thighL  hardware  (746.5, 924.1, 1303.5)
+  205-A M2x8 pan head screw-5                             shinR   hardware  (645.5, 797.1, 1300.2)
+  205-A M2x8 pan head screw-6                             shinR   hardware  (645.5, 824.1, 1300.5)
+  205-A M2x8 pan head screw-7                             shinL   hardware  (730.2, 797.1, 1300.2)
+  205-A M2x8 pan head screw-8                             shinL   hardware  (730.2, 824.1, 1300.5)
+  206-A M2x10 pan head screw-1                            thighR  hardware  (629.7, 801.5, 1300.1)
+  206-A M2x10 pan head screw-2                            thighR  hardware  (629.7, 830.5, 1300.9)
+  206-A M2x10 pan head screw-3                            thighL  hardware  (746.0, 801.5, 1300.1)
+  206-A M2x10 pan head screw-4                            thighL  hardware  (746.0, 830.5, 1300.9)
+  206-A M2x10 pan head screw-5                            torso   hardware  (641.7, 910.6, 1312.3)
+  206-A M2x10 pan head screw-6                            torso   hardware  (734.0, 910.6, 1312.3)
+  206-A M2x10 pan head screw-7                            torso   hardware  (641.7, 910.6, 1283.3)
+  206-A M2x10 pan head screw-8                            torso   hardware  (734.0, 910.6, 1283.3)
+  207-A M2.5x16 pan head screw-1                          torso   hardware  (725.2, 879.8, 1280.9)
+  207-A M2.5x16 pan head screw-2                          torso   hardware  (725.2, 879.8, 1325.5)
+  207-A M2.5x16 pan head screw-3                          torso   hardware  (650.6, 879.8, 1280.9)
+  207-A M2.5x16 pan head screw-4                          torso   hardware  (650.6, 879.8, 1325.5)
+  208-A M2.5 hex nut-1                                    torso   hardware  (725.2, 869.5, 1280.9)
+  208-A M2.5 hex nut-2                                    torso   hardware  (725.2, 869.5, 1325.5)
+  208-A M2.5 hex nut-3                                    torso   hardware  (650.6, 869.5, 1280.9)
+  208-A M2.5 hex nut-4                                    torso   hardware  (650.6, 869.5, 1325.5)
+  209-A M2x4 servo horn screw-1                           thighR  hardware  (630.3, 910.6, 1303.1)
+  209-A M2x4 servo horn screw-2                           thighL  hardware  (745.4, 910.6, 1303.1)
+  209-A M2x4 servo horn screw-3                           shinR   hardware  (644.4, 810.6, 1300.4)
+  209-A M2x4 servo horn screw-4                           shinL   hardware  (731.3, 810.6, 1300.4)
+  210-A servo horn double arm drilled-1                   thighR  horn      (631.5, 910.5, 1303.1)
+  210-A servo horn double arm drilled-2                   thighL  horn      (744.2, 910.5, 1303.1)
+  210-A servo horn double arm drilled-3                   shinR   horn      (643.2, 810.6, 1300.4)
+  210-A servo horn double arm drilled-4                   shinL   horn      (732.5, 810.6, 1300.4)
+  Arduino Nano 33 IoT ABX00027-1                          torso   board     (685.8, 896.2, 1303.7)
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1        torso   board     (687.0, 883.4, 1303.6)
+  ServoMotor 2-2                                          torso   servo     (636.0, 910.6, 1300.8)
+  ServoMotor 2-3                                          thighR  servo     (638.8, 813.0, 1300.4)
+  ServoMotor 2-5                                          thighL  servo     (737.0, 813.0, 1300.4)
+  ServoMotor 2-6                                          torso   servo     (739.8, 910.6, 1300.8)
+  XT30 male plug envelope-1                               torso   xt30      (650.8, 865.5, 1291.0)
+shinL_hardware.obj: 5 parts, 702 verts, 1392 tris
+shinL_horn.obj: 1 parts, 348 verts, 704 tris
+shinL_printed.obj: 1 parts, 1760 verts, 3536 tris
+shinR_hardware.obj: 5 parts, 702 verts, 1392 tris
+shinR_horn.obj: 1 parts, 348 verts, 704 tris
+shinR_printed.obj: 1 parts, 1760 verts, 3536 tris
+thighL_hardware.obj: 9 parts, 1210 verts, 2400 tris
+thighL_horn.obj: 1 parts, 348 verts, 704 tris
+thighL_printed.obj: 1 parts, 1341 verts, 2710 tris
+thighL_servo.obj: 1 parts, 546 verts, 1088 tris
+thighR_hardware.obj: 9 parts, 1210 verts, 2400 tris
+thighR_horn.obj: 1 parts, 348 verts, 704 tris
+thighR_printed.obj: 1 parts, 1341 verts, 2710 tris
+thighR_servo.obj: 1 parts, 546 verts, 1088 tris
+torso_board.obj: 2 parts, 2402 verts, 3948 tris
+torso_hardware.obj: 24 parts, 3022 verts, 5996 tris
+torso_holder.obj: 1 parts, 926 verts, 1872 tris
+torso_printed.obj: 2 parts, 2346 verts, 4924 tris
+torso_servo.obj: 2 parts, 1092 verts, 2176 tris
+torso_xt30.obj: 1 parts, 8 verts, 12 tris
+foot L: rocker centre [ 745.   910.6 1301.2] mm (-0.0 above / -1.9 ahead of the hip), 657 sole verts, rms 0.26 mm, sole -14.1..13.1 deg
+foot R: rocker centre [ 630.7  910.6 1301.2] mm (-0.0 above / -1.9 ahead of the hip), 657 sole verts, rms 0.26 mm, sole -14.1..13.1 deg

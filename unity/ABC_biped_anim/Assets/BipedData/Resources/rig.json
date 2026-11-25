@@ -1,0 +1,166 @@
+{
+ "source": "analysis/cad/renders_revJ/stl_revJ (walker assy revJ.SLDASM)",
+ "note": "Unity metres; torso origin = hip axis H0; pivots relative to their parent body pivot",
+ "hipL": [
+  -0.05709252221739746,
+  0.0,
+  0.0
+ ],
+ "hipR": [
+  0.05717463680703702,
+  0.0,
+  0.0
+ ],
+ "kneeL": [
+  -0.0,
+  -0.1,
+  -0.0027700000000002094
+ ],
+ "kneeR": [
+  -0.0,
+  -0.1,
+  -0.0027700000000002094
+ ],
+ "footL": {
+  "arcCentre": [
+   -0.0,
+   0.09999739380993423,
+   0.0008373442624426843
+  ],
+  "radius": 0.2,
+  "phiMin": -0.24531316954602686,
+  "phiMax": 0.22851372111842339
+ },
+ "footR": {
+  "arcCentre": [
+   -0.0,
+   0.09999739380993423,
+   0.0008373442624229028
+  ],
+  "radius": 0.2,
+  "phiMin": -0.24531316954593044,
+  "phiMax": 0.2285137211185202
+ },
+ "meshes": [
+  {
+   "body": "shinL",
+   "material": "hardware",
+   "file": "meshes/shinL_hardware.obj",
+   "parts": 5
+  },
+  {
+   "body": "shinL",
+   "material": "horn",
+   "file": "meshes/shinL_horn.obj",
+   "parts": 1
+  },
+  {
+   "body": "shinL",
+   "material": "printed",
+   "file": "meshes/shinL_printed.obj",
+   "parts": 1
+  },
+  {
+   "body": "shinR",
+   "material": "hardware",
+   "file": "meshes/shinR_hardware.obj",
+   "parts": 5
+  },
+  {
+   "body": "shinR",
+   "material": "horn",
+   "file": "meshes/shinR_horn.obj",
+   "parts": 1
+  },
+  {
+   "body": "shinR",
+   "material": "printed",
+   "file": "meshes/shinR_printed.obj",
+   "parts": 1
+  },
+  {
+   "body": "thighL",
+   "material": "hardware",
+   "file": "meshes/thighL_hardware.obj",
+   "parts": 9
+  },
+  {
+   "body": "thighL",
+   "material": "horn",
+   "file": "meshes/thighL_horn.obj",
+   "parts": 1
+  },
+  {
+   "body": "thighL",
+   "material": "printed",
+   "file": "meshes/thighL_printed.obj",
+   "parts": 1
+  },
+  {
+   "body": "thighL",
+   "material": "servo",
+   "file": "meshes/thighL_servo.obj",
+   "parts": 1
+  },
+  {
+   "body": "thighR",
+   "material": "hardware",
+   "file": "meshes/thighR_hardware.obj",
+   "parts": 9
+  },
+  {
+   "body": "thighR",
+   "material": "horn",
+   "file": "meshes/thighR_horn.obj",
+   "parts": 1
+  },
+  {
+   "body": "thighR",
+   "material": "printed",
+   "file": "meshes/thighR_printed.obj",
+   "parts": 1
+  },
+  {
+   "body": "thighR",
+   "material": "servo",
+   "file": "meshes/thighR_servo.obj",
+   "parts": 1
+  },
+  {
+   "body": "torso",
+   "material": "board",
+   "file": "meshes/torso_board.obj",
+   "parts": 2
+  },
+  {
+   "body": "torso",
+   "material": "hardware",
+   "file": "meshes/torso_hardware.obj",
+   "parts": 24
+  },
+  {
+   "body": "torso",
+   "material": "holder",
+   "file": "meshes/torso_holder.obj",
+   "parts": 1
+  },
+  {
+   "body": "torso",
+   "material": "printed",
+   "file": "meshes/torso_printed.obj",
+   "parts": 2
+  },
+  {
+   "body": "torso",
+   "material": "servo",
+   "file": "meshes/torso_servo.obj",
+   "parts": 2
+  },
+  {
+   "body": "torso",
+   "material": "xt30",
+   "file": "meshes/torso_xt30.obj",
+   "parts": 1
+  }
+ ]
+}

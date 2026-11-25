@@ -3,6 +3,7 @@ function air_walk(step, nCycles)
 %   air_walk('status')   status, IMU orientation flag, k_scale and fall_p (no motion)
 %   air_walk('o1')       IMU orientation, part 1: hold the chassis LEVEL, then run (sends h, o)
 %   air_walk('o2')       part 2: hold the chassis tipped FORWARD 20-40 deg, then run (sends o, psave)
+%   air_walk('keepalive') T10 of docs/SPEC_suspended_motion_validation.md: walk 2 cycles, stop sending, check the lock
 %   air_walk('walk', n)  k_scale 0 + fall_p 60 (not saved), unlock, walk n gait cycles (default 6, 3.2 s each),
 %                        stop, rest pose, pload (restores the saved k_scale / fall_p), lock
 % The robot must hang with its feet clear: with k_scale 0 the joints play only the gait plan, so it can't stand.
@@ -19,7 +20,8 @@ L = biped.BleLink(); L.LineFcn = @(s) addLine(s);
     function wait(sec)   % pause, sending a keep-alive every second (the robot locks after 3 s of silence)
         te = tic; while toc(te) < sec, pause(min(1, sec - toc(te))); if toc(te) < sec, tx('k'); end, end
     end
-t0 = tic; L.connect("ABC-Biped"); fprintf(fid, 'connected in %.1f s (RSSI %g dBm)\n', toc(t0), L.Rssi); pause(1.0);
+t0 = tic; fprintf(fid, 't0_unix %.3f\n', posixtime(datetime('now', 'TimeZone', 'UTC')));   % PC clock, for compare_smv.py
+L.connect("ABC-Biped"); fprintf(fid, 'connected in %.1f s (RSSI %g dBm)\n', toc(t0), L.Rssi); pause(1.0);
 switch step
     case 'status'
         tx('i'); pause(1.0); tx('pget ori'); pause(0.8); tx('pget k_scale'); pause(0.8); tx('pget fall_p'); pause(0.8);
@@ -42,6 +44,16 @@ switch step
         tx('h'); wait(2.0);                                                  % glide back to the rest pose, balance off
         tx('pload'); pause(1.0); tx('l'); pause(0.8);
         tx('pget k_scale'); pause(0.8); tx('pget fall_p'); pause(0.8); tx('i'); pause(1.0);
+    case 'keepalive'   % T10 (spec): walk 2 cycles, then go silent; the robot must lock <= 3.3 s after the last message
+        tx('pset k_scale 0'); pause(0.8); tx('pset fall_p 60'); pause(0.8);
+        if ~any(startsWith(lines, "ok pset")), error('air_walk:pset', 'pset refused (see %s)', logf); end
+        n0 = sum(startsWith(lines, "ok u")); tx('u'); wait(2.0);
+        if sum(startsWith(lines, "ok u")) == n0, tx('pload'); pause(1.0); error('air_walk:unlock', 'unlock refused (see %s)', logf); end
+        tx('w'); wait(1.0 + 3.2 * 2);
+        fprintf(fid, '%7.2f   (silent: no keep-alive from here)\n', toc(t0)); pause(6.0);
+        if any(contains(lines, "locked no keep-alive")), fprintf(fid, 'keep-alive lock seen\n');
+        else, fprintf(fid, 'KEEP-ALIVE LOCK NOT SEEN\n'); end
+        tx('s'); pause(3.0); tx('h'); pause(2.0); tx('pload'); pause(1.0); tx('l'); pause(0.8);
     otherwise
         error('air_walk:step', 'unknown step %s', step);
 end

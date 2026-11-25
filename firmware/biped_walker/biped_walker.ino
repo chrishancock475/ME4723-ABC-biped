@@ -287,7 +287,7 @@ bool balanceAllowed() {
 void help() {
   say("w walk | s stand | b balance standing | h rest pose (balance off) | x limp | r reset | t telemetry | i status");
   say("cal: calibration pose (q = 0) | j <joint> <us>: nudge zero | q <joint> <deg>: move one joint | p: print zeros");
-  say("o: IMU orientation (torso level), then o again with the torso tipped forward 20-40 deg | g: gyro bias");
+  say("o: IMU orientation (torso level), then o again with the torso tipped forward 20-40 deg | g: gyro bias | gt: one 90 deg gyro scale turn");
   say("joints: 0 left hip, 1 left knee, 2 right hip, 3 right knee");
   say("PC link: u unlock | l lock | home | k keep-alive. The robot starts LOCKED; w / b / home need u first.");
   say("constants (also over Bluetooth): plist | pget <name> | pset <name> <value> | psave (flash) | pload | pdef (config.h) | reboot");
@@ -397,7 +397,7 @@ void command(String c) {
   String w = c; int sp = c.indexOf(' '); if (sp > 0) w = c.substring(0, sp);
   w.toLowerCase();
   // calibration / tuning printouts also go back over Bluetooth (the USB port is not reachable on the finished robot)
-  echoBle = w == "cal" || w == "j" || w == "q" || w == "p" || w == "o" || w == "g" || w == "psave" || w == "pload" || w == "pdef" || w == "map" || w == "center" || w == "centre" || w == "ver" || w == "ota";
+  echoBle = w == "cal" || w == "j" || w == "q" || w == "p" || w == "o" || w == "g" || w == "gt" || w == "psave" || w == "pload" || w == "pdef" || w == "map" || w == "center" || w == "centre" || w == "ver" || w == "ota";
   NVIC_DisableIRQ(TC3_IRQn);      // pause the control tick: commands use I2C (IMU, carrier) and the servos
   command2(w, c);
   NVIC_EnableIRQ(TC3_IRQn);
@@ -467,20 +467,25 @@ void command2(const String& w, const String& c) {
     status(); reply(true, "i", "");
   } else if (w == "?" || w == "help") {
     help();
-  } else if (w == "cal") {
+  } else if (w == "cal" || (w == "q" && state == ST_HOLD)) {   // q from HOLD enters calibration at the rest pose first
     if (state == ST_RUN && clk.moving()) { say("stop first (s)"); return; }
-    for (int j = 0; j < 4; j++) calQ[j] = 0;
+    for (int j = 0; j < 4; j++) calQ[j] = restQDeg[j] * DEG_TO_RAD;   // rest split: q = 0 on both hips crashes the foot tabs
     centering = false;
     if (!joints.attached) joints.attach();
     state = ST_CAL; walkReq = false; lockRobot("calibration");
-    say("CALIBRATION: all joints at q = 0 (legs hanging straight down, knees straight). Hang the robot up.");
+    if (w == "q") { command2(w, c); return; }
+    say("CALIBRATION: rest pose (knees straight, hips split). Hang the robot up. q <joint> <deg> moves one joint; q 0 0 then q 2 0 checks each hip straight.");
     say("Nudge each zero with  j <joint> <us>  until the leg is exactly straight; p prints the line for config.h, psave keeps the zeros; h ends.");
   } else if (w == "j" && state == ST_CAL) {
     int j; float d; if (twoArgs(c, j, d)) { joints.zeroUs[j] += d; printZeros(); }
   } else if (w == "q" && state == ST_CAL) {
     int j; float d;
     if (twoArgs(c, j, d)) {
-      calQ[j] = d * DEG_TO_RAD; centering = false;
+      float split = (j == 0 ? d * DEG_TO_RAD : calQ[0]) - (j == 2 ? d * DEG_TO_RAD : calQ[2]);
+      if ((restQDeg[0] >= restQDeg[2] ? split : -split) < 7 * DEG_TO_RAD) {   // hips keep the rest pose's order, >= 7 deg apart
+        say("refused: the hips must stay >= 7 deg apart, in the rest pose's order (the foot tabs collide)"); reply(false, "q", "tabs"); return;
+      }
+      calQ[j] = d * DEG_TO_RAD; centering = false; reply(true, "q", "");
       say(String("joint ") + j + " -> " + d + " deg. A positive hip angle swings the thigh FORWARD; a positive knee angle swings the shin FORWARD. If it moves the other way, pset rev_<joint> (Motors window: Reversed).");
     }
   } else if (w == "p") {
@@ -498,9 +503,46 @@ void command2(const String& w, const String& c) {
       if (imu.setAxes(oriUp, t)) { imuOriented = true; say("IMU orientation set. psave keeps it (or paste into config.h):"); printAxes(); }
       else say("tilt too small - start again with o (torso level)");
     }
+  } else if (w == "gt") {
+    // gyro scale, one turn (PC app IMU calibration): wait until still, integrate a ~90 deg turn until still again.
+    // Reply: gt <gyro x y z deg> <gravity before x y z> <after x y z> (sensor axes); the app turns it into gs_*.
+    if (state == ST_RUN) { say("hold first (h)"); return; }
+    float g0[3], g1[3], a[3] = {0, 0, 0}; uint32_t t0 = millis(), ts = 0, tl; bool mv = false;
+    while (!gtStill(g0, 800)) if (millis() - t0 > 15000) { say("gt none"); return; }
+    tl = micros(); t0 = millis();
+    while (millis() - t0 < 15000) {
+      if (!imu.readRaw()) continue;
+      uint32_t n = micros(); float dt = (n - tl) * 1e-6f, r = 0; tl = n;
+      for (int i = 0; i < 3; i++) { a[i] += imu.gyr[i] * dt; r += imu.gyr[i] * imu.gyr[i]; }
+      r = sqrtf(r) * RAD_TO_DEG;
+      if (r > 15) mv = true;
+      if (!mv) { if (r < 2) a[0] = a[1] = a[2] = 0; }
+      else if (r < 2) { if (!ts) ts = millis(); if (millis() - ts > 600) break; } else ts = 0;
+      delay(2);
+    }
+    if (!mv) { say("gt none"); return; }
+    imu.readAccAvg(g1, 100);
+    String l = "gt";
+    for (int i = 0; i < 3; i++) l += " " + String(a[i] * RAD_TO_DEG, 2);
+    for (int i = 0; i < 3; i++) l += " " + String(g0[i], 3);
+    for (int i = 0; i < 3; i++) l += " " + String(g1[i], 3);
+    say(l);
   } else {
     say("unknown command: " + c + "  (? = help)"); reply(false, w, "unknown");
   }
+}
+
+// gyro scale turn (gt): true if the gyro stays under 2 dps for ms; g = mean accelerometer [g]
+bool gtStill(float g[3], uint32_t ms) {
+  float s[3] = {0, 0, 0}; int n = 0; uint32_t t0 = millis();
+  while (millis() - t0 < ms) {
+    if (!imu.readRaw()) continue;
+    float r = 0; for (int i = 0; i < 3; i++) { r += imu.gyr[i] * imu.gyr[i]; s[i] += imu.acc[i]; } n++;
+    if (sqrtf(r) * RAD_TO_DEG > 2) return false;
+    delay(3);
+  }
+  for (int i = 0; i < 3; i++) g[i] = s[i] / max(n, 1);
+  return true;
 }
 
 // "<word> <joint 0-3> <number>"

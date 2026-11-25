@@ -86,8 +86,8 @@ check(waitFor(@() app.RobotState == "LOCKED", 1), "6b Reset after the fall -> LO
 
 % ---- tuning over Bluetooth (control constants, firmware Params.h)
 app.openTuning();
-okT1 = waitFor(@() numel(app.ParamNames) == 35 && any(app.ParamsStatus == ["saved" "unsaved"]) && size(app.Tune.Table.Data, 1) == 35, 3);
-check(okT1 && size(app.Tune.Table.Data, 1) == 35, sprintf("T1 Tuning window reads every control constant from the robot (%d values, %d table rows, status '%s')", ...
+okT1 = waitFor(@() numel(app.ParamNames) == 38 && any(app.ParamsStatus == ["saved" "unsaved"]) && size(app.Tune.Table.Data, 1) == 38, 3);
+check(okT1 && size(app.Tune.Table.Data, 1) == 38, sprintf("T1 Tuning window reads every control constant from the robot (%d values, %d table rows, status '%s')", ...
       numel(app.ParamNames), size(app.Tune.Table.Data, 1), app.ParamsStatus));
 check(abs(app.Params('kp_h') - (-0.100845)) < 1e-6, "T2 values arrive exactly (kp_h -0.100845)");
 app.send('l'); waitFor(@() app.Locked, 1);
