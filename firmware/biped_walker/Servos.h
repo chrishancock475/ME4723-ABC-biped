@@ -2,7 +2,7 @@
 #pragma once
 #include <Arduino.h>
 #include "config.h"
-#include "gait_tables.h"
+#include "tables.h"
 #if SERVO_BACKEND == SERVO_BACKEND_DIRECT
 #include <Servo.h>
 #endif

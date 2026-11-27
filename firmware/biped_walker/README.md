@@ -18,7 +18,10 @@ On the original 100 + 100 mm legs, the simulation shows the robot falling with a
 |---|---|
 | `biped_walker.ino` | Main loop (200 Hz), commands, safety, calibration |
 | `config.h` | **Your robot's settings**: pins, servo zeros and directions, IMU orientation |
-| `gait_tables.h` | **Generated** by the simulation: gait plan, 64-phase LQR gain table, constants. Don't edit it by hand |
+| `gait_tables.h` | **Generated** by the simulation: gait plan, 64-phase LQR gain table, constants. Don't edit it by hand. This is the set on the robot: it was designed for the sim-only 75 mm legs |
+| `gait_tables_asbuilt.h` | **Generated**, 2026-11-26: the same kind of set designed for the robot as built (100 mm legs). Standing only. Not installed yet: see "Table sets" below |
+| `tables.h` | Picks the table set for the build (`GAIT_TABLES` in `config.h`) |
+| `Blackbox.h` | Flight recorder: the last 2.56 s of the control loop at 100 Hz, fetched with `bb` (see "Flight recorder" below) |
 | `Gait.h` | Walk/stand gait clock, gait-plan lookup and LQR controller: a port of the simulation code |
 | `Imu.h` | LSM6DS3 driver (416 Hz) and complementary filter for torso pitch and roll |
 | `Servos.h` | Joint angles to servo pulses (direct Nano pins or Motor Carrier headers) |
@@ -135,6 +138,8 @@ When the robot holds still with balance off (LOCKED at start-up, after `r`, afte
 | `r` | Reset after a fall or limp: servos back on in the rest pose |
 | `t` | Telemetry on/off: 20 Hz CSV (state, gait, tau, speed, pitch, rate, roll, 4 joint angles, 4 balance corrections), for logging and plotting |
 | `i` | Status; `?` shows help |
+| `bb`, `bb arm`, `bb stop`, `bb get` | Flight recorder: status / record by hand / stop / send the recording (robot locked). See "Flight recorder" |
+| `ver` | Program name, size, CRC and build time, and a `tables ...` line naming the table set in the build |
 | `cal`, `j`, `q`, `p`, `o`, `g` | Calibration (see above) |
 | `plist`, `pget <name>`, `pset <name> <value>` | List / read / change the control constants: `k_scale` (multiplies the whole LQR gain table), `out_max` (correction limit, deg), `srv_wn` / `srv_z` (servo observer model), fall detection, IMU filter, gyro scale, servo zeros, IMU axes, battery scale, keep-alive |
 | `psave`, `pload`, `pdef` | Save them in flash (robot locked) / back to the saved values / back to `config.h` |
@@ -151,6 +156,59 @@ When the robot holds still with balance off (LOCKED at start-up, after `r`, afte
 Safety:
 - **Fall detection:** pitch beyond 45° or roll beyond 35° for 60 ms means a fall. Walking stops and the servos go limp, which protects the gears; `FALL_GOES_LIMP` changes this.
 - **LED:** blinks fast while walking, stays on while balancing, and blinks slowly otherwise.
+
+## Flight recorder (2026-11-26)
+
+Bluetooth telemetry is 10 Hz, about 0.4 s late, and carries no balance corrections. A fall takes 0.7 s. So the firmware keeps the last **2.56 s at 100 Hz** in RAM (256 samples, 7.2 KB), and the PC fetches it afterwards.
+
+- **Each sample:** the robot's clock, IMU pitch, pitch rate and roll, the four commanded joint angles, the four balance corrections, the robot state, the gait clock, the balance fade and the gait phase. `Blackbox.h` has the byte layout.
+- **It starts** from empty when the robot starts balancing (`u`, or `b` from the rest pose).
+- **It stops** 0.5 s after the robot leaves the balancing state: a fall, `x` or `h`. A lock while the robot keeps balancing (keep-alive lost) does not stop it, so a later fall is still caught.
+- **The next unlock clears it.** Fetch the recording before unlocking again.
+- **By hand:** `bb arm` records the robot as it is (for a pose held with the balance off); `bb stop` ends it.
+- **Fetching:** `bb get` with the robot locked; telemetry pauses meanwhile. `bb get <from> <n> <gap ms>` sends part of it and sets the gap between Bluetooth packets (20–200 ms, default 70). Measured for all 256 samples: 39 s at 70 ms, 19 s at 30 ms, 16 s at 20 ms, with no lost lines. `bb_fetch.py` uses 30 ms.
+- **PC side:** `py -3 pc_controller/tests/bb_fetch.py` writes a CSV with the same first columns as the simulation's `trace.csv`, and asks again for samples lost on the way. `stand_test.py` runs it after every run. `bb_fetch.py --selftest` checks the decoder without a robot.
+
+**Checked 2026-11-26 on the Nano alone (on USB power, out of the carrier), after a Bluetooth update to build `17f76920`:** a hand-started recording downloads complete and identical at all three gaps, samples are 10 ms apart (9–11), and the worst control tick is 3.31 ms without recording and 3.43 ms with it, with no overruns. `lt` now also answers over Bluetooth.
+
+**Checked the same evening on the assembled robot** (Nano on the carrier, battery 4.08 V, standing locked in the rest pose): worst control tick 2.65 ms without recording and 2.77 ms with it (5 ms available), no overruns; 256 samples download complete in 18 s at the 30 ms gap; the recorded joints read ±7.47° for the ±7.5° rest pose and the pitch −4.35° ± 0.01°.
+
+**Not yet checked:** a recording of the robot actually balancing or falling. Without a carrier the firmware falls back to the stock 7° servo steps, so the joint angles in the bench recording are the coarse values (hips +11.0° / −14.5° for the ±7.5° rest pose); with carrier firmware 0.3v they are 1 µs steps.
+
+## Gyro rate filter (2026-11-27, on the robot)
+
+The servos and legs have a lightly damped mode near 27 to 30 Hz. The balance controller's rate feedback passed it straight into the joint commands: on 2026-11-26 the recorder showed the left knee commanded ±16° at 30 Hz while the robot "stood" at `k_scale` 0.5. `RateFilter.h` puts a notch and a 2nd-order low-pass on the gyro pitch rate before the controller uses it.
+
+| Parameter | Default (`config.h`) | Meaning |
+|---|---|---|
+| `rate_lp` | 8 Hz (`RATE_LP_HZ`) | Low-pass cutoff; 0 switches it off |
+| `notch_f` | 28 Hz (`RATE_NOTCH_HZ`) | Notch centre; 0 switches it off |
+| `notch_q` | 2.5 (`RATE_NOTCH_Q`) | Notch sharpness |
+
+- **Effect on the rate signal:** at 27 to 30 Hz it drops from about 0.5 to about 0.01 of its size. The balance motion near 1 Hz passes unchanged, with 11° of extra lag (22° at 2 Hz).
+- **All three are live:** `pset rate_lp 0` and `pset notch_f 0` give back the old behaviour, so the two can be compared on the robot without another update.
+- **The recorder still stores the raw gyro rate,** so a recording shows the vibration itself, and the corrections show what reached the commands.
+- Size with the filter: 132.8 KB. `sinf` / `cosf` would have cost 5 KB more, so the coefficients use short series.
+
+## Table sets (2026-11-26)
+
+| `GAIT_TABLES` | File | Designed for | Use |
+|---|---|---|---|
+| 0 | `gait_tables.h` | Sim-only short legs (75 mm, 318 g), gait `results_bz_70`, input weight 3.75 | What the robot has run since 2026-11-20. On the printed 100 mm legs its balance is too stiff: the simulation shows a wobble that grows at `k_scale` 1 |
+| 1 (default since 2026-11-27) | `gait_tables_asbuilt.h` | The robot as built (100 mm legs, knee servos on the thighs, 371 g model mass), gait `results_light`, input weight 2 | **Standing only.** `w` and `home` reply `err ... standing_only_tables`, because no gait walks on these legs in the simulation yet |
+
+- Build the other set without editing `config.h`: `arduino-cli compile --fqbn arduino:samd:nano_33_iot --build-property "compiler.cpp.extra_flags=-DGAIT_TABLES=0" firmware/biped_walker`.
+- Its standing pose is hips +8.3° / −6.0° (the short-leg set stands at +14.5° / −4.6°).
+- In the simulation it stands at 1×, 1.5× and 2× gain with servos of 4.5, 7 and 10 Hz (`analysis/results_physics/asbuilt_100mm_legs.md`). That simulation does not yet reproduce the robot's fall of 2026-11-25, so these margins are not proven. It goes on the robot only through the floor test spec (`docs/SPEC_floor_balance_and_walk_validation.md`).
+- Export command, from `analysis/`:
+
+```matlab
+physics_tipover_sim('export', struct('revC',true,'revCLight',true,'revE',true,'revG',true,'battDrop',70, ...
+  'ctrlHz',200,'pwmHz',50,'quantDeg',0.09,'ctrlMode','none','lqrOn',true,'gaitDir','results_light','lqrInDeg',2, ...
+  'exportTo','gait_tables_asbuilt.h','exportStandOnly',true,'tag','export_asbuilt_light_l200'))
+```
+
+Sizes with the gyro rate filter (no backup gain table): 132.8 KB with set 0, 132.0 KB with set 1. **On the Nano since 2026-11-27 00:10: set 1** (`ver biped_walker 131956 f961f401`, uploaded over USB with the Nano out of the carrier; `ver` also prints `tables light legScale 1.00 lqr 2.00 stand-only`). `config.h` defaults to set 1 since then, so a plain build gives what is on the robot; `-DGAIT_TABLES=0` builds the old set. The Bluetooth update limit is about 139 KB.
 
 ## What has been checked, and what hasn't
 

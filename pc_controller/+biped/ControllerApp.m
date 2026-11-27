@@ -66,6 +66,7 @@ classdef ControllerApp < handle
         editVals                   % containers.Map name -> value typed in the table
         connShown = nan(1, 4)      % robot wiring last copied into the drop-downs (so a user's pick is not overwritten)
         otaReply = ""              % last "ok ota" / "err ota ..." line
+        otaStatus = ""             % last "ota <state> ..." line (reply to a plain "ota")
         motorWant = nan(1, 4)      % Motors window: slider values not sent yet
         lastMotorTx = -inf
     end
@@ -344,7 +345,13 @@ classdef ControllerApp < handle
                 rethrow(err);
             end
             progress(0.86, 'the robot is checking the image...');
-            r = app.otaCmd('ota end', 15);
+            % The reply can be late: lines received while the data was being sent are worked through first (2026-11-26:
+            % 17 s of old telemetry came before it and the 15 s wait gave up, with the image ready on the robot).
+            r = app.otaCmd('ota end', 60);
+            if r == "no reply"                              % ask for the state: "ota ready <n>/<n>" = checked and staged
+                app.otaStatus = ""; r2 = app.otaCmd('ota', 30);
+                if r2 == "ok ota" && startsWith(app.otaStatus, "ota ready"), r = "ok ota"; end
+            end
             if r ~= "ok ota", error('biped:ota', 'the robot rejected the image: %s (its old program keeps running)', r); end
             progress(0.88, 'installing: the robot restarts (servos limp)...');
             app.otaCmd('ota apply', 3);                     % (the reply can be lost in the restart)
@@ -439,6 +446,7 @@ classdef ControllerApp < handle
                 if numel(f) >= 3, app.ParamsStatus = f(3); app.setReply(sprintf("%s control constants read (%s on the robot)", f(2), f(3))); end
                 app.refreshTuning(); return
             end
+            if startsWith(line, "ota "), app.otaStatus = line; end   % state line of the update ("ota ready 108457/108457")
             if startsWith(line, "ver ")
                 app.FwVersion = line;                     % (shown in the log below)
             end

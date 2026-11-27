@@ -1,6 +1,6 @@
 // Remote.h - Bluetooth LE command link for the PC controller (pc_controller/SPEC.md), built-in NINA module,
 // Nordic UART Service: the PC writes text lines to RX, the robot sends replies / telemetry on TX (notify).
-// The same file is in biped_walker and biped_walker_pid.
+// The same file is in biped_walker and biped_walker_pid (gapMs, 2026-11-26, is in biped_walker only).
 //
 // Outgoing lines are split into 20-byte notifications (the default BLE packet) and QUEUED: one packet is sent per
 // poll(), at least PACKET_GAP_MS apart. Packets closer than ~50 ms were sometimes lost on the bench
@@ -33,6 +33,7 @@ class Remote {
   bool ok = false;
   uint32_t dropped = 0;            // packets dropped because the queue was full
   static const uint32_t PACKET_GAP_MS = 70;
+  uint32_t gapMs = PACKET_GAP_MS;  // gap in use: bb get (biped_walker flight recorder) may lower it for its download
 
   bool begin(const char* name) {
     if (!BLE.begin()) { ok = false; return false; }
@@ -49,7 +50,7 @@ class Remote {
   void poll() {
     if (!ok) return;
     BLE.poll();
-    if (qn && millis() - lastPkt >= PACKET_GAP_MS) {
+    if (qn && millis() - lastPkt >= gapMs) {
       if (connected()) tx.writeValue((const uint8_t*)q[qh].c_str(), q[qh].length());
       qh = (qh + 1) % QN; qn--; lastPkt = millis();
     }

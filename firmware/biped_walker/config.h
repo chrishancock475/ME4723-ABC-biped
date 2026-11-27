@@ -104,6 +104,11 @@ const uint32_t I2C_CLOCK = 100000;    // 400000 also works if the Motor Carrier 
 // ---------------------------------------------------------------- control and safety
 const float CTRL_HZ = 200.0f;         // control loop rate (the simulation used 200 Hz with 50 Hz servo pulses)
 const float BALANCE_FADE_S = 0.5f;    // balance corrections fade in over this time
+// Gyro pitch-rate filter before the balance controller (RateFilter.h; params rate_lp, notch_f, notch_q; 0 = off).
+// 2026-11-27: against the 27-30 Hz mode of the servos and legs that the rate feedback was driving.
+const float RATE_LP_HZ = 8.0f;        // 2nd-order low-pass cutoff [Hz]
+const float RATE_NOTCH_HZ = 28.0f;    // notch centre [Hz]
+const float RATE_NOTCH_Q = 2.5f;      // notch sharpness (2.5: at least 3x down from 26 to 30 Hz)
 const float FALL_PITCH_DEG = 45.0f;   // fall detection
 const float FALL_ROLL_DEG = 35.0f;
 const float FALL_TIME_S = 0.06f;
@@ -118,6 +123,13 @@ const uint32_t KEEPALIVE_TIMEOUT_MS = 3000;   // unlocked from the PC + nothing 
 // Bluetooth (OTA) update next to the running one (2026-11-25: left-leg tests can't use USB). k_set 1 then uses the
 // main table. Set 1 for USB builds that need the backup gains.
 #define USE_LQR_BACKUP 0
+// Gait plan + LQR gain set (tables.h): 0 = gait_tables.h (short-leg design, on the robot since 2026-11-20),
+// 1 = gait_tables_asbuilt.h (designed for the printed 100 mm legs; standing only: w and home are refused).
+// Needs USE_LQR_BACKUP 0. Build the old set with -DGAIT_TABLES=0.
+// 2026-11-27: default 1 = what is on the robot. The robot stands with it (balance off, 0.5 and 1.0); with set 0 it fell.
+#ifndef GAIT_TABLES
+#define GAIT_TABLES 1
+#endif
 const uint32_t BLE_TELE_MS = 100;             // telemetry line to the PC every 100 ms (10 Hz)
 const float BATT_RAW_PER_V = 236.0f;          // Motor Carrier battery reading per volt (Arduino's example);
                                               // check against a multimeter (spec acceptance test 8)

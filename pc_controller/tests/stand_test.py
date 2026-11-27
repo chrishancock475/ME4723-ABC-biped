@@ -1,14 +1,18 @@
 """stand_test.py [--k-scale 0] [--seconds 5] [--max-tilt 30]  - unlock and stand (no walking) with the balance gain
 set to --k-scale (0 = balance off), watching the tilt; records the camera. Separates "the balance pushes the wrong way"
 (falls only with the balance on) from "the pose itself is unstable" (falls either way).
+Afterwards it downloads the robot's flight recorder (bb_fetch.py: 100 Hz pitch, joints and corrections of the last
+2.56 s) to <base>_bb.csv; --no-bb skips it (the download takes about 20 s).
 """
 import argparse
 import asyncio
 import subprocess
 import sys
 import time
+import winsound
 from pathlib import Path
 
+import bb_fetch
 import smv_ble
 
 HERE = Path(__file__).resolve().parent
@@ -31,6 +35,9 @@ async def run(a):
             await asyncio.sleep(2.0)
         print("  pset k_scale", a.k_scale, "->", await R.ask(f"pset k_scale {a.k_scale:g}", r"^(ok pset|err pset)"))
         print(f"  start: battery {R.batt[-1] if R.batt else '?'} V, state {R.state}, pitch {R.pitch:+.1f}", flush=True)
+        for _ in range(3):                       # operator: hands ready
+            winsound.Beep(1200, 150)
+            await asyncio.sleep(0.6)
         r = await R.ask("u", r"^(ok u|err u)")
         print("  u ->", r, flush=True)
         t0 = time.time()
@@ -52,6 +59,16 @@ async def run(a):
             await asyncio.sleep(0.4)
             print(f"  stood {a.seconds} s; end pitch {R.pitch:+.1f}", flush=True)
     finally:
+        if not a.no_bb:      # flight recorder (firmware from 2026-11-26): the last 2.56 s at 100 Hz; the next unlock clears it
+            try:
+                await asyncio.sleep(0.8)          # it stops 0.5 s after the fall / x / h
+                info = await bb_fetch.fetch(R)
+                bb_fetch.save(info, str(base) + "_bb")
+                for ln in info["summary"]:
+                    print("  recorder: " + ln)
+                print("  recorder: " + str(base) + "_bb.csv", flush=True)
+            except Exception as e:      # noqa: BLE001
+                print("  no flight recording:", e, flush=True)
         try:
             await R.ask("pset k_scale 1", r"^(ok pset|err pset)")
             print("  k_scale back to 1")
@@ -72,4 +89,5 @@ if __name__ == "__main__":
     ap.add_argument("--k-scale", type=float, default=0.0)
     ap.add_argument("--seconds", type=float, default=5.0)
     ap.add_argument("--max-tilt", type=float, default=30.0)
+    ap.add_argument("--no-bb", action="store_true", help="skip the flight recorder download (about 20 s)")
     asyncio.run(run(ap.parse_args()))

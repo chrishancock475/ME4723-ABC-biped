@@ -46,6 +46,39 @@ base = struct('dt', 4e-5, 'Tstep', 1.6, 'mu', 0.5, 'rollDeg', 0, 'pitchDeg', 0, 
 %  decelD    gait time [s] used to slow down into the standing pose;  rampT  start-up ramp [s]
 %  standFrac standing phase as a fraction of the double support (0 = its start, 0.5 = middle).
 %            0 is the one that works: standing at mid double support and walking off from there falls.
+% Robot-matching options (2026-11-26, docs/SPEC_floor_balance_and_walk_validation.md, R3-R5):
+%  ctrlFrom  struct of option overrides = the design the CONTROLLER was made for (its gait plan and LQR table), run on
+%            the plant given by the main options. E.g. the short-leg tables in the firmware on the as-built 100 mm legs.
+%            The servos reproduce the commanded team angles q, so the plan is shifted by the two models' TH_CAD difference.
+%  fwStart   [settle glide fade] s: the firmware's unlock sequence (needs cmd): stand in the rest pose restQ [deg, team
+%            angles], glide to the plan's standing pose (min-jerk), then fade the balance in linearly. Walk commands wait.
+%  imuOffDeg IMU pitch reads this much too high;  zeroErrDeg [1x4] servo zero errors in the team angles q [deg]
+base.ctrlFrom = []; base.fwStart = []; base.restQ = [7.5 0 -7.5 0]; base.imuOffDeg = 0; base.zeroErrDeg = [0 0 0 0];
+% 'export' mode: exportTo = header file name in firmware/biped_walker ('' = gait_tables.h, the set the firmware builds by
+% default); exportStandOnly = true marks the set as not passed for walking (the firmware then refuses w and home).
+base.exportTo = ''; base.exportStandOnly = false;
+% Joint play and give (2026-11-26): the real joint sits at the servo angle + an offset that follows the load on it.
+%  jointPlayDeg  free travel of each joint [deg, total; scalar or 1x4 in joint order] (backlash). The joint moves across
+%                its gap only while the load torque on it exceeds a friction torque jointPlayT0 [N m], at a speed of
+%                (excess torque)/jointPlayB [N m s/rad], and stops at the ends of the gap (half the travel each way).
+%                2 mm of free movement at the foot with equal play in hip and knee is 2/(200+100) rad = 0.38 deg per joint.
+%  jointSagDegNm elastic give [deg per N m], added on top. NOT USABLE YET: at 10 and 30 deg per N m the run diverges at once
+%                (the quasi-static torque feeds straight back into the joint angle); it needs a proper joint spring.
+% The load torque is taken quasi-statically from the foot forces and the leg weight (no inertia terms), through a
+% 10 ms filter (the contact forces are spiky).
+base.jointPlayDeg = 0; base.jointSagDegNm = 0; base.jointPlayT0 = 0.01; base.jointPlayB = 0.03;
+% tabLoad: share of the model's contact stiffness that the feet's inward tabs really have (1 = rigid tab as modelled,
+% 0 = the tab carries nothing). The tab is a thin cantilever and only spans the middle of the sole (about +-5 deg of arc).
+base.tabLoad = 1;
+% hipRollDegNm: sideways give of each leg at its hip [deg per N m] (0 = rigid, as the model always was). The whole leg turns
+% about the fore-aft axis through its hip joint by (load moment about that axis) x hipRollDegNm, with a first-order lag
+% hipRollLag [s] (quasi-static: no leg inertia about this axis). Measured 2026-11-26: standing on one foot the chassis rolls
+% 7.5 deg under about 0.16 N m, i.e. about 47 deg per N m.
+base.hipRollDegNm = 0; base.hipRollLag = 0.05;
+% Filter on the gyro pitch rate before the balance controller uses it (firmware 2026-11-27, against the 27-30 Hz shake of
+% the servos and legs): rateLpHz = 2nd-order Butterworth low-pass cutoff [Hz], rateNotchHz / rateNotchQ = notch. 0 = off.
+% The controller design does not know about it: these options only test that the balance tolerates the lag.
+base.rateLpHz = 0; base.rateNotchHz = 0; base.rateNotchQ = 2.5;
 if nargin > 1, f = fieldnames(ov); for j = 1:numel(f), base.(f{j}) = ov.(f{j}); end, end
 outDir = fullfile(here, 'results_physics', base.tag); if ~exist(outDir, 'dir'), mkdir(outDir); end
 Mdl = buildModel(here, base.shinMass, base.battDrop, base);
@@ -215,7 +248,21 @@ if strcmp(mode, 'standpose')
   return
 end
 if base.lqrOn
-  [gait.K, gait.Ktau, info] = lqrTable(Mdl, gait, base); gait.K = fixGains(gait.K, gait.Ktau, gait, base);
+  if ~isempty(base.ctrlFrom)
+    bc = base; fc = fieldnames(base.ctrlFrom); for j = 1:numel(fc), bc.(fc{j}) = base.ctrlFrom.(fc{j}); end
+    bc.ctrlFrom = [];
+    MdlC = buildModel(here, bc.shinMass, bc.battDrop, bc); gC = loadGait(here, MdlC, bc.gaitDir);
+    [gC.K, gC.Ktau, info] = lqrTable(MdlC, gC, bc); gC.K = fixGains(gC.K, gC.Ktau, gC, bc);
+    cadP = [Mdl.q1cad Mdl.q2cad Mdl.q1cad Mdl.q2cad]; cadC = [MdlC.q1cad MdlC.q2cad MdlC.q1cad MdlC.q2cad];
+    gC.th = gC.th + (cadP - cadC);        % same team angles q = cad - th on both models
+    gait = gC;
+    say('CONTROLLER FROM ANOTHER DESIGN: gait %s and its LQR table (legScale %.2f, kneeAtHip %d, lqrInDeg %.2f, total %.1f g) on this plant (legScale %.2f, total %.1f g)\n', ...
+        bc.gaitDir, bc.legScale, bc.kneeAtHip, bc.lqrInDeg, 1e3*MdlC.M, base.legScale, 1e3*Mdl.M);
+    q0 = rad2deg(cadP - gaitAt(gait, base.standFrac*gait.TdsS));
+    say('  standing pose commanded (team angles): hips %+.1f / %+.1f deg, knees %+.1f / %+.1f deg\n', q0([1 3 2 4]));
+  else
+    [gait.K, gait.Ktau, info] = lqrTable(Mdl, gait, base); gait.K = fixGains(gait.K, gait.Ktau, gait, base);
+  end
   say('LQR (gain-scheduled over %d gait phases): closed-loop slowest pole %.2f 1/s (open loop fastest unstable %.2f 1/s); |K| range %.2f..%.2f\n\n', ...
       numel(gait.Ktau), info.slowest, info.openUnst, info.kmin, info.kmax);
 end
@@ -301,6 +348,36 @@ if strcmp(mode, 'startstop')
   say('  commands: %s\n', mat2str(o.cmd));
   say('%s', describe(r)); say('  (sim %.0f s in %.0f s)\n', r.tEnd, toc);
   ssReport(r, say);
+  % what the firmware would see: its fall limits (pitch 45 / roll 35 deg), and a 100 Hz trace like the robot's logs
+  lg = r.log; up = squeeze(lg.R(:, 2, :)); pp = rad2deg(atan2(up(3, :), up(2, :)))'; rl = rad2deg(atan2(up(1, :), up(2, :)))';
+  tBal = 0;
+  if ~isempty(o.fwStart)
+    tBal = o.fwStart(1) + o.fwStart(2);
+    say('  firmware start: rest pose [%g %g %g %g] for %.1f s, glide %.1f s, balance x%.2f fades in from t = %.2f s over %.1f s\n', o.restQ, o.fwStart(1), o.fwStart(2), o.lqrScale, tBal, o.fwStart(3));
+  end
+  iF = find(abs(pp) > 45 | abs(rl) > 35, 1);
+  if isempty(iF), say('  firmware fall limits: not reached (pitch %+.1f..%+.1f deg, roll %+.1f..%+.1f deg over the run)\n', min(pp), max(pp), min(rl), max(rl));
+  else
+    say('  FIRMWARE FALL LIMIT reached at t = %.2f s (%.2f s after the balance starts to fade in): pitch %+.1f, roll %+.1f deg -> falling %s\n', ...
+        lg.t(iF), lg.t(iF) - tBal, pp(iF), rl(iF), ternary(abs(rl(iF)) > 35, 'sideways', ternary(pp(iF) > 0, 'FORWARD', 'BACKWARD')));
+  end
+  if base.rateLpHz > 0 || base.rateNotchHz > 0
+    say('  gyro rate filter: low-pass %g Hz, notch %g Hz (Q %g)\n', base.rateLpHz, base.rateNotchHz, base.rateNotchQ);
+  end
+  if base.tabLoad ~= 1, say('  feet tabs carry %.0f %% of the modelled contact stiffness\n', 100*base.tabLoad); end
+  if base.hipRollDegNm > 0
+    say('  legs give sideways at the hip, %g deg per N m: leg turn over the run L %+.1f..%+.1f, R %+.1f..%+.1f deg\n', base.hipRollDegNm, ...
+        rad2deg(min(lg.rho(:, 1))), rad2deg(max(lg.rho(:, 1))), rad2deg(min(lg.rho(:, 2))), rad2deg(max(lg.rho(:, 2))));
+  end
+  if any(base.jointPlayDeg > 0) || any(base.jointSagDegNm > 0)
+    say('  joint play %s deg (total travel), give %s deg per N m: joint offset over the run %+.2f..%+.2f deg, load torque up to %.3f N m\n', ...
+        mat2str(base.jointPlayDeg), mat2str(base.jointSagDegNm), rad2deg(min(lg.pJ(:))), rad2deg(max(lg.pJ(:))), max(abs(lg.tauJ(:))));
+  end
+  cadv = [Mdl.q1cad Mdl.q2cad Mdl.q1cad Mdl.q2cad]; ii = (1:10:numel(lg.t))';
+  tr = [lg.t(ii) pp(ii) rl(ii) rad2deg(cadv - lg.th(ii, :))]; vn = {'t_s', 'pitch_deg', 'roll_deg', 'qLh', 'qLk', 'qRh', 'qRk'};
+  if isfield(lg, 'du'), tr = [tr, -rad2deg(lg.du(ii, :))]; vn = [vn, {'duLh', 'duLk', 'duRh', 'duRk'}]; end
+  tr = [tr, squeeze(lg.F(2, :, ii))'/(Mdl.M*9.81)]; vn = [vn, {'loadL_BW', 'loadR_BW'}];
+  writetable(array2table(tr, 'VariableNames', vn), fullfile(outDir, 'trace.csv'));
   plotStartStop(r, outDir, 'startstop');
   if ~isfield(o, 'noGif') || ~o.noGif, animate(r, Mdl, fullfile(outDir, 'physics_startstop.gif')); end
   return
@@ -531,14 +608,20 @@ function exportFirmware(here, Mdl, G, o)
   N = 256; tq = (0:N-1)'*G.Tc/N; TH = zeros(N, 4); THD = zeros(N, 4);
   for i = 1:N, [TH(i, :), THD(i, :)] = gaitAt(G, tq(i)); end
   cad = [Mdl.q1cad Mdl.q2cad Mdl.q1cad Mdl.q2cad];
-  fid = fopen(fullfile(fw, 'gait_tables.h'), 'w'); c = onCleanup(@() fclose(fid));
+  fn = 'gait_tables.h'; if ~isempty(o.exportTo), fn = o.exportTo; end
+  fid = fopen(fullfile(fw, fn), 'w'); c = onCleanup(@() fclose(fid));
   p = @(varargin) fprintf(fid, varargin{:});
-  p('// gait_tables.h - GENERATED by physics_tipover_sim(''export'', ...) on %s. Do not edit by hand.\n', datestr(now, 'yyyy-mm-dd HH:MM'));
+  p('// %s - GENERATED by physics_tipover_sim(''export'', ...) on %s. Do not edit by hand.\n', fn, datestr(now, 'yyyy-mm-dd HH:MM'));
   p('// Gait: %s (step %.0f mm, %.2f s per step). Design: legScale %.2f, battery %g mm below the hip.\n', o.gaitDir, 1e3*G.step, G.Ts, o.legScale, o.battDrop);
+  p('// Model: knee servos %s, total mass %.1f g. LQR input weight (lqrInDeg) %.2f, designed for %.1f Hz servos.\n', ...
+    ternary(o.kneeAtHip, 'at the hips', 'on the thighs'), 1e3*Mdl.M, o.lqrInDeg, o.servoWn/(2*pi));
+  if o.exportStandOnly, p('// STANDING ONLY: this set has not passed the walking tests in the simulation. The firmware refuses w and home.\n'); end
   p('// Joint order: 0 left hip, 1 left knee, 2 right hip, 3 right knee.\n');
   p('// th = simulation joint coordinate [rad] (rotation about +X from the CAD pose). The team''s joint angle\n');
   p('// convention is q = TH_CAD - th  (hip: thigh from vertical, + forward; knee: shin relative to thigh, + forward).\n');
   p('#pragma once\n\n');
+  p('#define TABLES_NAME "%s legScale %.2f lqr %.2f%s"\n', strrep(o.gaitDir, 'results_', ''), o.legScale, o.lqrInDeg, ternary(o.exportStandOnly, ' stand-only', ''));
+  if o.exportStandOnly, p('#define TABLES_STANDING_ONLY 1\n'); end
   p('const float GAIT_TC = %.6ff;        // gait cycle (two steps) [s]\n', G.Tc);
   p('const float GAIT_TS = %.6ff;        // one step [s]\n', G.Ts);
   p('const float GAIT_TDS = %.6ff;       // double support at the start of each step [s]\n', G.TdsS);
@@ -568,7 +651,7 @@ function exportFirmware(here, Mdl, G, o)
     p('},\n');
   end
   p('};\n');
-  fprintf('wrote %s\n', fullfile(fw, 'gait_tables.h'));
+  fprintf('wrote %s\n', fullfile(fw, fn));
 end
 
 %% ---------------------------------- model --------------------------------------------
@@ -974,8 +1057,18 @@ function S = simulate(Mdl, G, o)
   kA = o.kA; alpha = o.alpha; mu = o.mu; vEps = o.vEps;
   m = Mdl.m; M = Mdl.M; c0 = Mdl.c0; I0 = Mdl.I0; K = Mdl.K;
   P0 = Mdl.foot; Ar = Mdl.footA;
+  if isfield(o, 'tabLoad') && o.tabLoad ~= 1
+    for L = 1:2, Ar{L}(Mdl.footTab{L}) = Ar{L}(Mdl.footTab{L})*o.tabLoad; end
+  end
   % initial state: at rest in the balanced pose for the first command, feet just touching
   [th, thd] = command(G, tau, 0, o); thd = 0*thd;
+  fw = useClock && isfield(o, 'fwStart') && ~isempty(o.fwStart); tBal = 0; thRest = th; zE = zeros(1, 4); imuOff = 0;
+  if isfield(o, 'zeroErrDeg'), zE = -deg2rad(o.zeroErrDeg); end          % q = cad - th, so a +q error is -th
+  if isfield(o, 'imuOffDeg'), imuOff = deg2rad(o.imuOffDeg); end
+  if fw   % firmware unlock sequence: start in the rest pose (team angles restQ), glide to the plan, fade the balance in
+    thRest = [Mdl.q1cad Mdl.q2cad Mdl.q1cad Mdl.q2cad] - deg2rad(o.restQ); tBal = o.fwStart(1) + o.fwStart(2);
+  end
+  th = thRest + zE;
   C = config(th, thd, m, M, c0, I0, K, P0);
   R = rotX(eqPitch(C, m));
   ymin = min(R(2, :)*([C.s{1} C.s{2}] - C.cT));
@@ -996,16 +1089,30 @@ function S = simulate(Mdl, G, o)
   bP = 0; bR = 0; cK = 0; cH = 0; useBal = o.balKp ~= 0 || o.balKd ~= 0;
   servoLoop = o.lqrOn || o.pidOn;
   if servoLoop   % servo states (the joints follow a 2nd-order servo model of the commands) and IMU filter states
-    [qS, ~] = command(G, tau, 0, o); qdS = zeros(1, 4); imuP = R0pitch(R); imuR = 0;
-    qO = qS; qdO = qdS; uSend = qS; uHeld = qS; uLink = qS;   % controller's servo observer, last command, command at the servo
+    qS = thRest + zE; qdS = zeros(1, 4); imuP = R0pitch(R) + imuOff; imuR = 0;
+    qO = thRest; qdO = qdS; uSend = thRest; uHeld = thRest; uLink = thRest;   % controller's servo observer, last command, command at the servo
     pidI = 0; Lg.du = zeros(nl, 4); duLog = zeros(1, 4);
   end
   Lg.mode = zeros(nl, 1); Lg.s = zeros(nl, 1); Lg.walk = zeros(nl, 1); walkReq = 0;
+  % joint play / give: offset pJ of each real joint from its servo angle, driven by the joint's load torque tauJ
+  jplay = zeros(1, 4); jsag = zeros(1, 4);
+  if isfield(o, 'jointPlayDeg'), jplay = deg2rad(o.jointPlayDeg).*ones(1, 4)/2; end
+  if isfield(o, 'jointSagDegNm'), jsag = deg2rad(o.jointSagDegNm).*ones(1, 4); end
+  usePlay = any(jplay > 0) || any(jsag > 0); pJ = zeros(1, 4); pJd = zeros(1, 4); tauJ = zeros(1, 4);
+  pG = zeros(1, 4); tauF = zeros(1, 4);        % position in the gap, filtered load torque
+  kRoll = 0; if isfield(o, 'hipRollDegNm'), kRoll = deg2rad(o.hipRollDegNm); end   % sideways give of each leg [rad per N m]
+  useRoll = kRoll > 0; rho = [0 0]; rhod = [0 0]; tauR = [0 0]; tauRf = [0 0];
+  if o.log, Lg.rho = zeros(nl, 2); end
+  rfLp = [0 0]; rfN = [0 0];                    % states of the rate low-pass and notch (rateLpHz, rateNotchHz)
+  wLp = 0; if isfield(o, 'rateLpHz'), wLp = 2*pi*o.rateLpHz; end
+  wN = 0; qN = 2.5; if isfield(o, 'rateNotchHz'), wN = 2*pi*o.rateNotchHz; qN = o.rateNotchQ; end
+  if o.log, Lg.pJ = zeros(nl, 4); Lg.tauJ = zeros(nl, 4); end
   for k = 0:n
     t = k*dt; tick = mod(k, nCtrl) == 0;
     if useClock
       if tick
         walkReq = o.cmd(find(o.cmd(:, 1) <= t, 1, 'last'), 2); if isempty(walkReq), walkReq = 0; end
+        if fw && t < tBal, walkReq = 0; end
         gc = clockStep(gc, dtC, walkReq); tau = gc.tau; s = gc.s;
       end
     elseif tick
@@ -1041,7 +1148,16 @@ function S = simulate(Mdl, G, o)
       % (qO: the same 2nd-order model, fed with what it sent); the true servo (qS) follows the command
       % that reached it (refreshed every nPwm steps, quantised to quantDeg). With ctrlHz = pwmHz = inf
       % and quantDeg = 0 the observer equals the true servo (the original continuous controller).
-      imuP = imuP + dt*(R0pitch(R) - imuP)/o.imuTau; imuR = imuR + dt*(w(1) - imuR)/o.imuTau;
+      gy = w(1);
+      if wN > 0     % notch: gy - band-pass(gy)
+        rfN(2) = rfN(2) + dt*(-wN^2*rfN(1) - (wN/qN)*rfN(2) + gy); rfN(1) = rfN(1) + dt*rfN(2);
+        gy = gy - (wN/qN)*rfN(2);
+      end
+      if wLp > 0    % 2nd-order Butterworth low-pass
+        rfLp(2) = rfLp(2) + dt*(wLp^2*(gy - rfLp(1)) - sqrt(2)*wLp*rfLp(2)); rfLp(1) = rfLp(1) + dt*rfLp(2);
+        gy = rfLp(1);
+      end
+      imuP = imuP + dt*(R0pitch(R) + imuOff - imuP)/o.imuTau; imuR = imuR + dt*(gy - imuR)/o.imuTau;
       if tick
         if o.pidOn
           kiMax = max(abs(o.pidKi));
@@ -1060,8 +1176,13 @@ function S = simulate(Mdl, G, o)
           dX = [imuP; imuR; (qO - th)'; (qdO - thd)'];
           du = -G.K(:, :, ik)*dX*o.lqrScale;      % lqrScale = the firmware's k_scale
         end
-        du = max(min(du, deg2rad(o.lqrMaxDeg)), -deg2rad(o.lqrMaxDeg)); duLog = du';
-        uSend = th + du';
+        gainNow = 1; bl = 0;
+        if fw   % as the firmware: no balance while gliding from the rest pose, then a linear fade-in
+          gainNow = min(1, max(0, (t - tBal)/o.fwStart(3)));
+          ub = min(1, max(0, 1 - (t - o.fwStart(1))/o.fwStart(2))); bl = 10*ub^3 - 15*ub^4 + 6*ub^5;
+        end
+        du = max(min(du*gainNow, deg2rad(o.lqrMaxDeg)), -deg2rad(o.lqrMaxDeg)); duLog = du';
+        uSend = th + du'; if bl > 0, uSend = uSend + bl*(thRest - uSend); end
         if o.quantDeg > 0, qz = deg2rad(o.quantDeg); uSend = round(uSend/qz)*qz; end
         qdd = o.servoWn^2*(uSend - qO) - 2*o.servoZeta*o.servoWn*qdO;
         qdO = qdO + dtC*qdd; qO = qO + dtC*qdO;
@@ -1069,7 +1190,7 @@ function S = simulate(Mdl, G, o)
       if nLink == 1, uLink = uSend; elseif mod(k + kLink, nLink) == 0, uLink = uSend; end   % I2C send (linkHz)
       if mod(k, nPwm) == 0, uHeld = uLink; end
       wnT = o.servoWn; if isfield(o, 'servoWnTrue'), wnT = o.servoWnTrue; end   % real servo faster/slower than the model
-      qdd = wnT^2*(uHeld - qS) - 2*o.servoZeta*wnT*qdS;
+      qdd = wnT^2*(uHeld + zE - qS) - 2*o.servoZeta*wnT*qdS;
       qdS = qdS + dt*qdd; qS = qS + dt*qdS;
       if nCtrl == 1 && nPwm == 1 && o.quantDeg == 0 && wnT == o.servoWn, qO = qS; qdO = qdS; end
       th = qS; thd = qdS;
@@ -1088,7 +1209,20 @@ function S = simulate(Mdl, G, o)
         th(2*L - 1) = th(2*L - 1) + ws*cH; thd(2*L - 1) = thd(2*L - 1) + ws*dcH + dws*cH;
       end
     end
-    C = config(th, thd, m, M, c0, I0, K, P0);
+    if usePlay
+      dtauF = (tauJ - tauF)/0.01; tauF = tauF + dt*dtauF;
+      ex = sign(tauF).*max(abs(tauF) - o.jointPlayT0, 0);              % load beyond the friction in the gear train
+      pNew = max(min(pG + dt*ex/o.jointPlayB, jplay), -jplay);         % moves across the gap, stops at its ends
+      pJd = (pNew - pG)/dt + jsag.*dtauF; pG = pNew; pJ = pG + jsag.*tauF;
+      th = th + pJ; thd = thd + pJd;
+    end
+    if useRoll
+      % 10 ms filter on the load: the friction part of it depends on the leg's own turning rate, and feeding that
+      % straight back diverges
+      tauRf = tauRf + dt*(tauR - tauRf)/0.01;
+      rNew = rho + dt*(kRoll*tauRf - rho)/o.hipRollLag; rhod = (rNew - rho)/dt; rho = rNew;
+    end
+    C = config(th, thd, m, M, c0, I0, K, P0, rho, rhod);
     wT = C.Ic\(R'*Lw - C.h); w = R*wT;
     Ftot = M*gvec; Mtot = zeros(3, 1); Ff = zeros(3, 2); Mo = zeros(3, 2); slipV = 0; slipW = 0;
     arcNow = [nan nan]; tabNow = [nan nan];
@@ -1112,6 +1246,23 @@ function S = simulate(Mdl, G, o)
       end
       slipV = slipV + sum(Fn.*sp); slipW = slipW + sum(Fn);
     end
+    if useRoll   % load moment on each leg about the fore-aft axis through its hip joint: foot forces and the leg's weight
+      az = R(:, 3);
+      for L = 1:2
+        xr = c + R*([c0(1, 1 + L); 0; 0] - C.cT); rt = c + R*(C.d(:, 1 + L) - C.cT); rs = c + R*(C.d(:, 3 + L) - C.cT);
+        Mr = Mo(:, L) - cross(xr, Ff(:, L)) + cross(rt - xr, m(1 + L)*gvec) + cross(rs - xr, m(3 + L)*gvec);
+        tauR(L) = az'*Mr;
+      end
+    end
+    if usePlay   % load torque on each joint about its axis (torso +X): foot forces and the weight of the leg below it
+      ax = R(:, 1); xh = c - R*C.cT;
+      for L = 1:2
+        xk = xh + R*(C.Rh{L}*K); rt = c + R*(C.d(:, 1 + L) - C.cT); rs = c + R*(C.d(:, 3 + L) - C.cT);
+        Mh = Mo(:, L) - cross(xh, Ff(:, L)) + cross(rt - xh, m(1 + L)*gvec) + cross(rs - xh, m(3 + L)*gvec);
+        Mk = Mo(:, L) - cross(xk, Ff(:, L)) + cross(rs - xk, m(3 + L)*gvec);
+        tauJ(2*L - 1) = ax'*Mh; tauJ(2*L) = ax'*Mk;
+      end
+    end
     if t >= tPush && t < tPush + o.push.dur
       pp = R*(c0(:, 1) - C.cT); Ftot = Ftot + o.push.F; Mtot = Mtot + cross(pp, o.push.F);
     end
@@ -1127,8 +1278,10 @@ function S = simulate(Mdl, G, o)
         li = li + 1; Lg.t(li) = t; Lg.c(:, li) = c; Lg.R(:, :, li) = R; Lg.th(li, :) = th; Lg.cT(:, li) = C.cT; Lg.tau(li) = tau;
         Lg.s(li) = s; Lg.walk(li) = walkReq; if useClock, Lg.mode(li) = gc.mode; end
         if servoLoop, Lg.du(li, :) = duLog; end
+        Lg.pJ(li, :) = pJ; Lg.tauJ(li, :) = tauJ;
         Lg.rb(:, :, li) = c + R*(C.d - C.cT);
-        for b = 1:5, Lg.Hb(:, b, li) = R*(C.Ib(:, :, b)*(wT + [C.wrel(b); 0; 0])); end
+        for b = 1:5, Lg.Hb(:, b, li) = R*(C.Ib(:, :, b)*(wT + C.wrelV(:, b))); end
+        Lg.rho(li, :) = rho;
         Lg.F(:, :, li) = Ff; Lg.Mo(:, :, li) = Mo; Lg.arc(li, :) = arcNow; Lg.tab(li, :) = tabNow;
         if mod(li, 5) == 1, battClr = min(battClr, battClearance(Mdl, th)); end
         if mod(li, 25) == 1 && isfield(Mdl, 'legS')
@@ -1297,10 +1450,12 @@ function gc = clockStep(gc, dt, walk)
   if gc.tau >= gc.Tc, gc.tau = gc.tau - gc.Tc; gc.tau0 = gc.tau0 - gc.Tc; gc.target = gc.target - gc.Tc; end
 end
 
-function C = config(th, thd, m, M, c0, I0, K, P0)
+function C = config(th, thd, m, M, c0, I0, K, P0, rho, rhod)
+% rho, rhod (optional): sideways turn of each leg about the fore-aft axis (+Z) through its hip joint, and its rate
+  if nargin < 9, rho = [0 0]; rhod = [0 0]; end
   thh = [th(1) th(3)]; ths = [th(1) + th(2), th(3) + th(4)];
   dh = [thd(1) thd(3)]; ds = [thd(1) + thd(2), thd(3) + thd(4)];
-  d = zeros(3, 5); dd = zeros(3, 5); Ib = I0; wrel = [0 dh ds];
+  d = zeros(3, 5); dd = zeros(3, 5); Ib = I0; wrel = [0 dh ds]; wv = zeros(3, 5); zh = [0; 0; 1];
   d(:, 1) = c0(:, 1);
   C.s = cell(1, 2); C.sd = cell(1, 2); C.Rh = cell(1, 2); C.Rs = cell(1, 2);
   for L = 1:2
@@ -1311,14 +1466,24 @@ function C = config(th, thd, m, M, c0, I0, K, P0)
     rp = Rs*(P0{L} - K);
     C.s{L} = kp + rp; C.sd{L} = dh(L)*exc(kp) + ds(L)*exc(rp);
     C.Rh{L} = Rh; C.Rs{L} = Rs;
+    wv(:, 1 + L) = [dh(L); 0; 0]; wv(:, 3 + L) = [ds(L); 0; 0];
+    if rho(L) ~= 0 || rhod(L) ~= 0
+      Rz = rotZ(rho(L)); hL = [c0(1, 1 + L); 0; 0];             % hip joint: on the hip axis, at the thigh's lateral position
+      for b = [1 + L, 3 + L]
+        r0 = Rz*(d(:, b) - hL); d(:, b) = hL + r0; dd(:, b) = Rz*dd(:, b) + rhod(L)*cross(zh, r0);
+        Ib(:, :, b) = Rz*Ib(:, :, b)*Rz'; wv(:, b) = Rz*wv(:, b) + rhod(L)*zh;
+      end
+      s0 = Rz*(C.s{L} - hL); C.s{L} = hL + s0;
+      C.sd{L} = Rz*C.sd{L} + rhod(L)*[-s0(2, :); s0(1, :); zeros(1, size(s0, 2))];   % zh x s0
+    end
   end
   cT = d*m'/M; cTd = dd*m'/M;
   Ic = zeros(3); h = zeros(3, 1);
   for b = 1:5
     r = d(:, b) - cT; Ic = Ic + Ib(:, :, b) + m(b)*(r'*r*eye(3) - r*r');
-    h = h + Ib(:, 1, b)*wrel(b) + m(b)*cross(r, dd(:, b) - cTd);
+    h = h + Ib(:, :, b)*wv(:, b) + m(b)*cross(r, dd(:, b) - cTd);
   end
-  C.d = d; C.cT = cT; C.cTd = cTd; C.Ic = Ic; C.h = h; C.Ib = Ib; C.wrel = wrel;
+  C.d = d; C.cT = cT; C.cTd = cTd; C.Ic = Ic; C.h = h; C.Ib = Ib; C.wrel = wrel; C.wrelV = wv;
 end
 
 function [tH, tK] = jointTorques(Lg, Mdl, gvec)

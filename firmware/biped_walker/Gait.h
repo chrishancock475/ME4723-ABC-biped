@@ -3,7 +3,7 @@
 // lqrTable / the LQR block in simulate), which is how the start/stop behaviour was tested.
 #pragma once
 #include <Arduino.h>
-#include "gait_tables.h"
+#include "tables.h"
 #ifndef USE_LQR_BACKUP
 #define USE_LQR_BACKUP 1
 #endif

@@ -20,6 +20,7 @@ Teammates use this file to ask Claude what parts of the project do, why they are
 | Firmware | `firmware/biped_walker/README.md` (main), `firmware/biped_walker_pid/README.md`, `firmware/TESTS_README.md` |
 | PC app | `pc_controller/README.md`, `SPEC.md`, `TEAMMATE_GUIDE.md` (user guide) |
 | Safety test of the motion, robot hung in the air, webcam | `docs/SPEC_suspended_motion_validation.md` (draft; run before any floor walk) |
+| Balance and walking tests on the floor: match the sim to the robot, design the controller, then staged floor tests | `docs/SPEC_floor_balance_and_walk_validation.md` (draft, 2026-11-26; read §1 first: the installed gait and gains are for the sim-only 75 mm legs) |
 | Full hardware assembly, rest pose | `analysis/cad/PART_REGISTER.md` (hardware table and quantities), `analysis/results_physics/stand_pose.md` |
 
 The notes in `docs/claude_notes` were written as they happened. A dated line can be superseded by a later one, so the latest date wins. Check claims against the code before relying on them.
@@ -54,7 +55,7 @@ The notes in `docs/claude_notes` were written as they happened. A dated line can
 - **Part numbers:** every printed part has a number and rev engraved on it ("101 J"). A new rev bumps the letter, re-engraves the label and adds a row to `PART_REGISTER.md`. Numbers are never reused. Hardware is numbered 201+ and is not engraved.
 - **CAD:** don't edit the team's original CAD. Make copies and build new revs with a script, so they can be rebuilt. Run SolidWorks hidden through the API, and check every scripted cut by its volume change or its face box.
 - **Firmware:** the robot boots LOCKED. It refuses motion until it is unlocked, and refuses Unlock until the IMU orientation is calibrated (`o`). It also locks itself after 3 s without a PC keep-alive. Keep these safety behaviours.
-- **Settings:** a USB upload (`bossac -e`) erases the parameters saved on the robot. Bluetooth (OTA) updates keep them. The firmware must stay under ~139 KB for OTA; it is 137.8 KB now.
+- **Settings:** a USB upload (`bossac -e`) erases the parameters saved on the robot. Bluetooth (OTA) updates keep them. The firmware must stay under ~139 KB for OTA; it is 132.8 KB now (2026-11-27, built without the backup gain table).
 
 ## Current state (2026-11-23)
 
