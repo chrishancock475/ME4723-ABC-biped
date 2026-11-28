@@ -291,7 +291,7 @@ async def run(a):
             await R.must("u", r"^(ok u|err u)", "unlock")
             await asyncio.sleep(2.0)
             await R.must("w", r"^(ok w|err w)", "walk")
-            t_end = time.time() + 1.0 + 3.2 * cyc
+            t_end = time.time() + 1.0 + a.cycle_s * cyc
             while time.time() < t_end:
                 if R.batt and R.batt[-1] < a.min_v:
                     raise RuntimeError(f"battery {R.batt[-1]} V below {a.min_v} V")
@@ -299,7 +299,7 @@ async def run(a):
                     raise RuntimeError("fall detected")
                 await asyncio.sleep(0.5)
             await R.send("s")
-            await asyncio.sleep(3.0)
+            await asyncio.sleep(a.cycle_s / 2 + 1.5)      # the robot finishes the step it is in before it stands
             await R.send("h")
             await asyncio.sleep(2.5)
             await restore(R)
@@ -313,7 +313,7 @@ async def run(a):
             await R.must("u", r"^(ok u|err u)", "unlock")
             await asyncio.sleep(1.5)
             await R.must("w", r"^(ok w|err w)", "walk")
-            await asyncio.sleep(1.0 + 3.2 * 2)
+            await asyncio.sleep(1.0 + a.cycle_s * 2)
             R.ka_paused = True
             t_last = R.last_tx
             R.note("T10 silence (no keep-alive) from here")
@@ -494,6 +494,8 @@ def main():
     ap.add_argument("--min-start-v", type=float, default=3.7)
     ap.add_argument("--min-v", type=float, default=3.4, help="gait tests stop below this battery voltage")
     ap.add_argument("--cycles", type=int, default=0, help="gait cycles (default t8 6, t11 3, t12 90)")
+    ap.add_argument("--cycle-s", type=float, default=11.6,
+                    help="seconds per gait cycle of the tables on the robot: 11.6 for set 3 (gait S13), 3.2 for sets 0 to 2")
     ap.add_argument("--no-video", action="store_true")
     a = ap.parse_args()
     try:

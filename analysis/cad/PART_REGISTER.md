@@ -14,6 +14,26 @@ The labels are added by `label_revG.ps1` (revs up to H / B) and `build_revJ_hard
 | 104 | C | Thigh linkage (print 2): M2 horn and knee-servo tab holes | `104-C thigh linkage M2 horn.SLDPRT` | `104-C thigh linkage M2 horn (print 2).STL` | "104 C", 4.5 mm tall, on the flat face (Y 5) between the servo-window screw hole and the neck cut-outs |
 | 105 | C | Shin and foot (print 2): M2 horn holes | `105-C shin and foot M2 horn.SLDPRT` | `105-C shin and foot M2 horn (print 2).STL` | "105 C", 5 mm tall, centred on the foot's flat side face (Y 15, Z 5..10), not on the sole |
 
+## Trial parts: outer hip support (2026-11-27, not in the assembly yet)
+
+Why: standing on one foot the robot leans 7.5° toward the lifted leg (`analysis/results_physics/asbuilt_100mm_legs.md` section 9). Each thigh hangs from its hip servo on one side only. These parts hold the thigh on both sides of the hip. They are untested: nobody has measured yet which part gives (servo shaft, horn, thigh plate), so the gain is not known. Built by `build_hip_support.ps1`, fit-checked by `check_hip_support.py` (thigh swung −30° to +60°: no interference; picture `mockups/hip_support_preview.png`).
+
+| Part no. | Rev | Part | SolidWorks file (`new_parts/`) | STL (`STL for printing/`) | Label |
+|---|---|---|---|---|---|
+| 104 | D | Thigh = 104-C + pivot boss on the outer face at the hip axis (flange Ø18 × 2, journal Ø12 × 14, Ø6 hole carried through), top 11 mm of the two outer ribs cut away | `104-D thigh linkage hip boss.SLDPRT` | `104-D thigh linkage hip boss (print 2).STL` | "104 D", where "104 C" was |
+| 106 | A | Hip support body, left: 5 mm foot plate on the two hip-servo tab screws, upright, arch over the thigh | `106-A hip support body left.SLDPRT` | `106-A hip support body left (print 1).STL` | "106 A", 4 mm tall, on the upright's outer face |
+| 107 | A | Hip support body, right (mirror image of 106) | `107-A hip support body right.SLDPRT` | `107-A hip support body right (print 1).STL` | "107 A", same place |
+| 108 | A | Hip support outer leg, same part on both sides: tongue on the arch, journal ring (bore Ø12.3, 11.7 mm long) on the hip axis | `108-A hip support outer leg.SLDPRT` | `108-A hip support outer leg (print 2).STL` | "108 A", 4 mm tall, on the outside face |
+
+- **Extra hardware:** 4 × M2 × 12 pan head (they replace the 4 hip-servo tab screws 206: foot 2.9 + tab 2 + wall 5 + nut) and 4 × M2 × 8 pan head (205) for the outer legs. The M2 × 8 screws cut their own thread in Ø1.8 pilot holes in the arch; there are no nuts there.
+- **Print:** 106, 107 and 108 standing on their front face (the long flat side face that the journal ring's 45° point ends on). No supports needed. 104-D as 104-C, flat inner face down. 106 / 107 are 5.4 cm³ each, 108 is 6.9 cm³, 104-D is 1.2 cm³ more than 104-C.
+- **Assemble, per hip:**
+  1. Thigh off. Body 106 / 107 over the servo's case onto its tabs, two M2 × 12 into the nuts inside the wall.
+  2. Thigh 104-D with its horn onto the servo spline; the horn's centre screw goes in through the boss.
+  3. Outer leg 108 from outside: ring over the boss, tongue on the arch, two M2 × 8 from the top.
+- **Fits:** journal Ø12.0 in Ø12.3; ring face 0.3 mm from the thigh's flange; arch 2.5 mm above the thigh's round top; horn screw heads 0.7 mm from the ring. A printed Ø12.3 hole usually comes out tight: ream or sand it until the thigh swings freely. The servo has to turn the leg against this bearing.
+- **Not done:** the parts are not in `walker assy revJ.SLDASM`; 104-C stays the current thigh until the support is tried. The left body's lower edge is level with the top of the USB hole in the +X wall (the hole is 8.0 to 17.5 mm below the hip axis); check that the plug still goes in.
+
 ## Hardware (bought, not printed or engraved; rev A)
 
 Quantities for one robot. All are in `walker assy revJ.SLDASM`.

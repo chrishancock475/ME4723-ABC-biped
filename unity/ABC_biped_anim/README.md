@@ -96,6 +96,21 @@ Frames: the assembly is right-handed (X lateral with the left leg at +X, Y up, Z
    - `Recordings/abc_biped_walk.gif`, 512 px wide (Pillow). It is about 10 MB; `*.gif` goes through Git LFS.
    - `Recordings/abc_biped_walk.mp4`, 1280 × 720 at 30 fps, written with MATLAB's VideoWriter, because there is no ffmpeg on the team PC.
 
+## Playing a physics simulation run (2026-11-27)
+
+The walk animation above plays the plan. `Assets/Editor/RenderSimPlayback.cs` plays what `analysis/physics_tipover_sim.m` computed: the torso's position and tilt, the four joint angles and the sideways turn of each leg, from the `motion.csv` (100 Hz) that a `startstop` run writes into its result folder.
+
+![tuned standing controller](Recordings/sim_stand_tuned.gif)
+
+1. Render the frames, one call per view (the menu item **ABC Biped > Render Sim Playback** needs the `-motion` argument, so use the command line):
+   ```
+   Unity.exe -batchmode -projectPath unity/ABC_biped_anim -executeMethod AbcBiped.EditorTools.RenderSimPlayback.Render -quit -motion <result folder>/motion.csv -frames <dir> [-view 0|1|2] [-width 640 -height 540] [-fps 30] [-pushT 5.0 -pushF 0.35]
+   ```
+   `-pushT` / `-pushF` draw a red arrow at the chassis while a push acts.
+2. Compose the video: `python Tools/make_sim_video.py --motion <...>/motion.csv --frames <dir> [--frames2 <dir>] [--compare "label=<other run>/motion.csv"] [--push-t 5.0] [--title ...] [--out Recordings/<name>]`. It puts one or two views side by side, a text band (time, phase, pitch, corrections) and the pitch plot with a cursor underneath; `--compare` draws the pitch of other runs in the same plot.
+
+`Recordings/sim_stand_tuned.*` is the standing controller tuned in `analysis/results_physics/stand_tuning.md` (run `v1_F2`), pushed at 5 s, against the balance switched off and the table on the robot. The sim's joint coordinates are those of the real assembly, so the rig needs no change. The frames (`Recordings/frames_sim*/`) are gitignored.
+
 ## Files
 
 | File | What it is |
@@ -105,5 +120,6 @@ Frames: the assembly is right-handed (X lateral with the left leg at +X, Y up, Z
 | `Assets/Scripts/FollowCamera.cs` | The follow camera |
 | `Assets/Editor/BuildBipedScene.cs` | Builds the scene: hierarchy *ABC Biped / Torso / Hip L / Knee L …*, materials (`render_revJ.m` colours), the 50 mm checker floor, the light and the camera |
 | `Assets/Editor/RenderBipedFrames.cs` | The frame renderer |
+| `Assets/Editor/RenderSimPlayback.cs`, `Tools/make_sim_video.py` | Playback of a physics simulation run and its video tool |
 | `Assets/Editor/BipedObjImport.cs` | Import settings for the generated OBJs |
 | `Tools/export_unity_data.py`, `Tools/make_video.py` | The data export and the video tool |

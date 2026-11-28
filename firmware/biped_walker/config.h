@@ -125,8 +125,14 @@ const uint32_t KEEPALIVE_TIMEOUT_MS = 3000;   // unlocked from the PC + nothing 
 #define USE_LQR_BACKUP 0
 // Gait plan + LQR gain set (tables.h): 0 = gait_tables.h (short-leg design, on the robot since 2026-11-20),
 // 1 = gait_tables_asbuilt.h (designed for the printed 100 mm legs; standing only: w and home are refused).
-// Needs USE_LQR_BACKUP 0. Build the old set with -DGAIT_TABLES=0.
+// 2 = gait_tables_asbuilt_smooth.h: set 1 re-tuned in the simulation for smoother joints; not yet tried on the robot.
+// 3 = gait_tables_walk_S13.h: walking set for the printed 100 mm legs (balanced gait S13, 5.8 s per step).
+//     DO NOT RUN IT ON THE ROBOT. It walks in the simulation, but the simulation lets the legs pass through each other:
+//     with the hips as loose as measured, the swing foot goes through the standing foot's inward tab
+//     (analysis/check_leg_contact.py, analysis/results_physics/walk_tuning.md section 9).
+// Sets 1 to 3 need USE_LQR_BACKUP 0. Build another set with -DGAIT_TABLES=0, =2 or =3.
 // 2026-11-27: default 1 = what is on the robot. The robot stands with it (balance off, 0.5 and 1.0); with set 0 it fell.
+//     (Set 3 was on the Nano from 17:23 to 17:38 that day, locked and out of the carrier; nothing was run with it.)
 #ifndef GAIT_TABLES
 #define GAIT_TABLES 1
 #endif

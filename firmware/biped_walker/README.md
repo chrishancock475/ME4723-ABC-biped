@@ -195,10 +195,14 @@ The servos and legs have a lightly damped mode near 27 to 30 Hz. The balance con
 | `GAIT_TABLES` | File | Designed for | Use |
 |---|---|---|---|
 | 0 | `gait_tables.h` | Sim-only short legs (75 mm, 318 g), gait `results_bz_70`, input weight 3.75 | What the robot has run since 2026-11-20. On the printed 100 mm legs its balance is too stiff: the simulation shows a wobble that grows at `k_scale` 1 |
-| 1 (default since 2026-11-27) | `gait_tables_asbuilt.h` | The robot as built (100 mm legs, knee servos on the thighs, 371 g model mass), gait `results_light`, input weight 2 | **Standing only.** `w` and `home` reply `err ... standing_only_tables`, because no gait walks on these legs in the simulation yet |
+| 1 (default, on the robot since 2026-11-27) | `gait_tables_asbuilt.h` | The robot as built (100 mm legs, knee servos on the thighs, 371 g model mass), gait `results_light`, input weight 2 | **Standing only.** `w` and `home` reply `err ... standing_only_tables`, because no gait walks on these legs in the simulation yet |
+| 2 | `gait_tables_asbuilt_smooth.h` | The same model and standing pose as 1, gains re-tuned in the simulation: input weight 3, contact weight 20 mm | **Standing only, not yet tried on the robot.** In the sim it settles a push as fast as set 1 with 2.6 times less gyro noise in the joints (`analysis/results_physics/stand_tuning.md`) |
+| 3 | `gait_tables_walk_S13.h` | The robot as built, balanced gait `S13` (`analysis/make_balanced_gait.m`: 44 mm steps, 5.8 s each), input weight 3, contact weight 20 mm | **Walking set. DO NOT RUN IT ON THE ROBOT.** It walks in the simulation, but the simulation lets the legs pass through each other. With the hips as loose as measured, the swing foot goes through the standing foot's inward tab for most of the walk; with stiff hips the tabs still meet nose to tail at the landings (`analysis/check_leg_contact.py`, `analysis/results_physics/walk_tuning.md` section 9). `w` is allowed in this build. It was on the Nano for 15 minutes on 2026-11-27 (17:23 to 17:38, `b4421dcc`, locked, out of the carrier); nothing was run. Builds to 132.9 KB |
 
-- Build the other set without editing `config.h`: `arduino-cli compile --fqbn arduino:samd:nano_33_iot --build-property "compiler.cpp.extra_flags=-DGAIT_TABLES=0" firmware/biped_walker`.
-- Its standing pose is hips +8.3° / −6.0° (the short-leg set stands at +14.5° / −4.6°).
+- Build another set without editing `config.h`: `arduino-cli compile --fqbn arduino:samd:nano_33_iot --build-property "compiler.cpp.extra_flags=-DGAIT_TABLES=0" firmware/biped_walker`.
+- Set 3 stands with the left hip at −0.6° and its knee 6.2° forward, the right hip at −9.3° and its knee at −1.6° (the middle of the gait's two-foot phase): the two tabs are then nose to tail, about 2 mm apart. Its gait cycle is 11.6 s, so the test scripts take `--cycle-s` (`first_walk.py`, `smv_ble.py`; default 11.6, 3.2 for the older sets).
+- The firmware's playback of set 3 (256 samples, cubic) stays within 0.19° of the path the simulation used (checked 2026-11-27).
+- Set 1's standing pose is hips +8.3° / −6.0° (the short-leg set stands at +14.5° / −4.6°).
 - In the simulation it stands at 1×, 1.5× and 2× gain with servos of 4.5, 7 and 10 Hz (`analysis/results_physics/asbuilt_100mm_legs.md`). That simulation does not yet reproduce the robot's fall of 2026-11-25, so these margins are not proven. It goes on the robot only through the floor test spec (`docs/SPEC_floor_balance_and_walk_validation.md`).
 - Export command, from `analysis/`:
 
@@ -208,7 +212,7 @@ physics_tipover_sim('export', struct('revC',true,'revCLight',true,'revE',true,'r
   'exportTo','gait_tables_asbuilt.h','exportStandOnly',true,'tag','export_asbuilt_light_l200'))
 ```
 
-Sizes with the gyro rate filter (no backup gain table): 132.8 KB with set 0, 132.0 KB with set 1. **On the Nano since 2026-11-27 00:10: set 1** (`ver biped_walker 131956 f961f401`, uploaded over USB with the Nano out of the carrier; `ver` also prints `tables light legScale 1.00 lqr 2.00 stand-only`). `config.h` defaults to set 1 since then, so a plain build gives what is on the robot; `-DGAIT_TABLES=0` builds the old set. The Bluetooth update limit is about 139 KB.
+Sizes with the gyro rate filter (no backup gain table): 132.8 KB with set 0, 132.0 KB with set 1. **On the Nano since 2026-11-27 00:10: set 1** (`ver biped_walker 131956 f961f401`, uploaded over USB with the Nano out of the carrier; `ver` also prints `tables light legScale 1.00 lqr 2.00 stand-only`). **On the Nano since 2026-11-27 17:38: set 1 again, rebuilt** (`ver biped_walker 131956 6ad5f570`; the same tables and size as `f961f401`, a new build; USB upload with the Nano out of the carrier; boot check: LOCKED, `ori 1`, `k_scale 1`, `fall_p 45`, `fall_r 35`). `config.h` defaults to set 1, so a plain build gives what is on the robot; `-DGAIT_TABLES=0` builds the old set. The Bluetooth update limit is about 139 KB.
 
 ## What has been checked, and what hasn't
 

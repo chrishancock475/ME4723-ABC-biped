@@ -1,0 +1,19 @@
+Balanced gait t1 (2026-11-27 10:42)
+  step 44 mm, sag 11.0 mm, knee fold 82 deg, coming down from 24 mm
+  touch-down:  stance contact +11.2 mm along its sole, landing heel at -46.2 mm; knees stance -7.4, lander +0.3 deg; contacts -13.4 mm apart
+  lift-off:    stance contact -14.1 mm, leaving toe at +43.3 mm; knees stance +7.9, leaving +0.2 deg; contacts 13.4 mm apart   (+ knee = bent forward)
+  share of the weight on the front foot through the rock: 0.50..0.51
+  coming down: the path meets the start of the rock within 0.00 deg
+  first touch (lander 11 mm above the floor before the sag): stance contact -7.9 mm, lander's contact 23.3 mm ahead of it; lander knee -22.0 deg
+  tab of the stance foot: -22.9..18.7 mm, so the margins are 8.7 mm (lift-off) and 7.5 mm (touch-down)
+  lift: press 5.5 mm at most; the foot is free of the floor at knee fold 71 deg; at the end (82 deg) it is 19.3 mm up, 8.3 mm with the sag off
+  one step 3.70 s (double support 1.40 s), 11.9 mm/s
+  joint range [deg]: hips -13.3..41.7, knees -82.0..9.6 (servo allows -85.5..+15)
+  peak joint speed 154 deg/s (hip 94, knee 154), peak acceleration 1436 deg/s^2
+  stance contact in single support: -14.1..-1.7 mm along the sole
+  swing foot over the floor from the end of the lift to touch-down, sag taken off: lowest 0.0 mm
+  swing tab over the stance tab, sag taken off: lowest 7.2 mm (negative = they touch)
+  deepest press of a loaded foot below the floor: 5.5 mm
+  the two contacts while both carry load: -13.4 to 23.3 mm apart fore-aft
+  standing pose: the middle of the rock; sim option 'standFrac', 0.6429
+  written: C:\Users\drago\Documents\GitHub\ABC-biped\analysis\results_bal_t1\viewer_data.json

@@ -79,9 +79,34 @@ base.hipRollDegNm = 0; base.hipRollLag = 0.05;
 % the servos and legs): rateLpHz = 2nd-order Butterworth low-pass cutoff [Hz], rateNotchHz / rateNotchQ = notch. 0 = off.
 % The controller design does not know about it: these options only test that the balance tolerates the lag.
 base.rateLpHz = 0; base.rateNotchHz = 0; base.rateNotchQ = 2.5;
+% gyroNoiseDps: noise on the gyro pitch rate [deg/s, standard deviation], a new value every control tick (the robot's
+% gyro at rest shows 0.1 to 0.3 deg/s). Fixed random seed, so runs can be compared.
+base.gyroNoiseDps = 0;
 if nargin > 1, f = fieldnames(ov); for j = 1:numel(f), base.(f{j}) = ov.(f{j}); end, end
 outDir = fullfile(here, 'results_physics', base.tag); if ~exist(outDir, 'dir'), mkdir(outDir); end
 Mdl = buildModel(here, base.shinMass, base.battDrop, base);
+if strcmp(mode, 'modelout')
+  % The fore-aft (planar) model of this robot, for make_balanced_gait.m: masses, centres of mass, knee, sole arcs.
+  % Frame: origin on the hip axis, y up, z forward, CAD pose (joint rotations th = 0; gait angle q = qcad - th).
+  PM = struct('m', Mdl.m, 'c0', Mdl.c0(2:3, :), 'K', Mdl.K(2:3), 'Rf', Mdl.Rf, 'q1cad', Mdl.q1cad, 'q2cad', Mdl.q2cad, ...
+              'arcC', zeros(2, 2), 'arcEnds', zeros(2, 2), 'tabEnds', zeros(2, 2), 'report', Mdl.report);
+  for L = 1:2
+    c = Mdl.arcC{L}; P = Mdl.foot{L}; dr = hypot(P(2, :) - c(2), P(3, :) - c(3));
+    on = abs(dr - Mdl.Rf) < 2e-4 & P(2, :) < c(2);
+    PM.arcC(:, L) = c(2:3);
+    PM.arcEnds(L, :) = [min(Mdl.footArc{L}(on)) max(Mdl.footArc{L}(on))];                                  % sole arc, along the sole [m], + = toe
+    PM.tabEnds(L, :) = [min(Mdl.footArc{L}(on & Mdl.footTab{L})) max(Mdl.footArc{L}(on & Mdl.footTab{L}))];  % the part with the inward tab
+  end
+  save(fullfile(outDir, 'planar_model.mat'), '-struct', 'PM');
+  % leg_samples.mat, for analysis/check_leg_contact.py (do the two legs touch in a simulated walk?): surface points of each
+  % leg body on a 3 mm grid, same frame, all three axes [m] (x = sideways, the left leg at +x). S2..S5 = thigh L, thigh R,
+  % shin/foot L, shin/foot R; K = knee; hipX = where each leg's sideways give (rho in motion.csv) turns it, on the hip axis.
+  LS = struct('S2', Mdl.legS{2}, 'S3', Mdl.legS{3}, 'S4', Mdl.legS{4}, 'S5', Mdl.legS{5}, 'K', Mdl.K, 'hipX', Mdl.c0(1, 2:3)); %#ok<NASGU>
+  save(fullfile(outDir, 'leg_samples.mat'), '-struct', 'LS');
+  fprintf('%s\nPlanar model saved: %s\n  sole arc L %.1f..%.1f, R %.1f..%.1f mm; tab L %.1f..%.1f, R %.1f..%.1f mm\n', Mdl.report, fullfile(outDir, 'planar_model.mat'), ...
+          1e3*PM.arcEnds(1, :), 1e3*PM.arcEnds(2, :), 1e3*PM.tabEnds(1, :), 1e3*PM.tabEnds(2, :));
+  return
+end
 gait = loadGait(here, Mdl, base.gaitDir);
 fid = fopen(fullfile(outDir, 'physics_summary.txt'), 'w'); cleanup = onCleanup(@() fclose(fid));
 say = @(varargin) fprintf_both(fid, varargin{:});
@@ -378,6 +403,26 @@ if strcmp(mode, 'startstop')
   if isfield(lg, 'du'), tr = [tr, -rad2deg(lg.du(ii, :))]; vn = [vn, {'duLh', 'duLk', 'duRh', 'duRk'}]; end
   tr = [tr, squeeze(lg.F(2, :, ii))'/(Mdl.M*9.81)]; vn = [vn, {'loadL_BW', 'loadR_BW'}];
   writetable(array2table(tr, 'VariableNames', vn), fullfile(outDir, 'trace.csv'));
+  % motion.csv (100 Hz): the body and joint motion for the Unity playback (unity/ABC_biped_anim, RenderSimPlayback.cs).
+  % Sim axes: X lateral (left leg at +X), Y up, Z forward. hip = the hip axis point the legs turn about (torso origin),
+  % up / fwd = the torso's Y and Z axes in the world, th = joint angles as in gait_tables.h, rho = sideways turn of each leg.
+  nI = numel(ii); hipW = zeros(nI, 3); upW = zeros(nI, 3); fwW = zeros(nI, 3);
+  for kk = 1:nI
+    Rk = lg.R(:, :, ii(kk)); hipW(kk, :) = (lg.c(:, ii(kk)) - Rk*lg.cT(:, ii(kk)))'; upW(kk, :) = Rk(:, 2)'; fwW(kk, :) = Rk(:, 3)';
+  end
+  mo = [lg.t(ii) hipW upW fwW lg.th(ii, :) lg.rho(ii, :) pp(ii) rl(ii)];
+  mn = {'t_s', 'hipX', 'hipY', 'hipZ', 'upX', 'upY', 'upZ', 'fwdX', 'fwdY', 'fwdZ', 'thLh', 'thLk', 'thRh', 'thRk', 'rhoL', 'rhoR', 'pitch_deg', 'roll_deg'};
+  if isfield(lg, 'du'), mo = [mo, -rad2deg(lg.du(ii, :))]; mn = [mn, {'duLh', 'duLk', 'duRh', 'duRk'}]; end
+  % contact on each sole: where along the sole [mm, + = toe] and how much of it on the inward tab; floor force on each foot
+  % fore-aft and sideways, in body weights
+  mo = [mo, 1e3*lg.arc(ii, :), lg.tab(ii, :), squeeze(lg.F(3, :, ii))'/(Mdl.M*9.81), squeeze(lg.F(1, :, ii))'/(Mdl.M*9.81), squeeze(lg.F(2, :, ii))'/(Mdl.M*9.81)];
+  mn = [mn, {'arcL_mm', 'arcR_mm', 'tabL', 'tabR', 'FzL_BW', 'FzR_BW', 'FxL_BW', 'FxR_BW', 'loadL_BW', 'loadR_BW'}];
+  writetable(array2table(mo, 'VariableNames', mn), fullfile(outDir, 'motion.csv'));
+  % torque.csv (the log's own rate, not thinned): the servo torque the motion needed at each joint (jointTorques), so that
+  % the length of a peak can be read (analysis/check_servo_torque.py). The sim does not limit the torque.
+  if isfield(r, 'tqHip')
+    writetable(array2table([lg.t(:) r.tqHip r.tqKnee], 'VariableNames', {'t_s', 'tqLh', 'tqRh', 'tqLk', 'tqRk'}), fullfile(outDir, 'torque.csv'));
+  end
   plotStartStop(r, outDir, 'startstop');
   if ~isfield(o, 'noGif') || ~o.noGif, animate(r, Mdl, fullfile(outDir, 'physics_startstop.gif')); end
   return
@@ -620,7 +665,10 @@ function exportFirmware(here, Mdl, G, o)
   p('// th = simulation joint coordinate [rad] (rotation about +X from the CAD pose). The team''s joint angle\n');
   p('// convention is q = TH_CAD - th  (hip: thigh from vertical, + forward; knee: shin relative to thigh, + forward).\n');
   p('#pragma once\n\n');
-  p('#define TABLES_NAME "%s legScale %.2f lqr %.2f%s"\n', strrep(o.gaitDir, 'results_', ''), o.legScale, o.lqrInDeg, ternary(o.exportStandOnly, ' stand-only', ''));
+  p('// LQR weights: input %g deg, contact %g mm, pitch %g deg, rate %g deg/s, joints %g deg, swing-leg penalty %g.\n', ...
+    o.lqrInDeg, o.lqrArcMM, o.lqrPitchDeg, o.lqrRateDeg, o.lqrJointDeg, o.lqrSwingPen);
+  p('#define TABLES_NAME "%s legScale %.2f lqr %.2f%s%s"\n', strrep(o.gaitDir, 'results_', ''), o.legScale, o.lqrInDeg, ...
+    ternary(o.lqrArcMM ~= 5, sprintf(' arc %g', o.lqrArcMM), ''), ternary(o.exportStandOnly, ' stand-only', ''));
   if o.exportStandOnly, p('#define TABLES_STANDING_ONLY 1\n'); end
   p('const float GAIT_TC = %.6ff;        // gait cycle (two steps) [s]\n', G.Tc);
   p('const float GAIT_TS = %.6ff;        // one step [s]\n', G.Ts);
@@ -1104,6 +1152,8 @@ function S = simulate(Mdl, G, o)
   useRoll = kRoll > 0; rho = [0 0]; rhod = [0 0]; tauR = [0 0]; tauRf = [0 0];
   if o.log, Lg.rho = zeros(nl, 2); end
   rfLp = [0 0]; rfN = [0 0];                    % states of the rate low-pass and notch (rateLpHz, rateNotchHz)
+  gyN = 0; gyNsd = 0; if isfield(o, 'gyroNoiseDps'), gyNsd = deg2rad(o.gyroNoiseDps); end
+  gyStream = RandStream('mt19937ar', 'Seed', 4723);   % (a name of its own: rs is the shin position further down)
   wLp = 0; if isfield(o, 'rateLpHz'), wLp = 2*pi*o.rateLpHz; end
   wN = 0; qN = 2.5; if isfield(o, 'rateNotchHz'), wN = 2*pi*o.rateNotchHz; qN = o.rateNotchQ; end
   if o.log, Lg.pJ = zeros(nl, 4); Lg.tauJ = zeros(nl, 4); end
@@ -1148,7 +1198,8 @@ function S = simulate(Mdl, G, o)
       % (qO: the same 2nd-order model, fed with what it sent); the true servo (qS) follows the command
       % that reached it (refreshed every nPwm steps, quantised to quantDeg). With ctrlHz = pwmHz = inf
       % and quantDeg = 0 the observer equals the true servo (the original continuous controller).
-      gy = w(1);
+      if gyNsd > 0 && tick, gyN = gyNsd*randn(gyStream, 1, 1); end
+      gy = w(1) + gyN;
       if wN > 0     % notch: gy - band-pass(gy)
         rfN(2) = rfN(2) + dt*(-wN^2*rfN(1) - (wN/qN)*rfN(2) + gy); rfN(1) = rfN(1) + dt*rfN(2);
         gy = gy - (wN/qN)*rfN(2);

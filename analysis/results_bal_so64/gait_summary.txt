@@ -1,0 +1,9 @@
+Balanced gait so64 (2026-11-27 19:04)
+  step 64 mm, sag 15.0 mm, knee fold 85 deg, coming down from 35 mm
+  touch-down:  stance contact +49.8 mm along its sole, landing heel at -35.2 mm; knees stance -3.7, lander +8.4 deg; contacts -21.0 mm apart
+  lift-off:    stance contact -45.7 mm, leaving toe at +39.3 mm; knees stance +5.9, leaving -6.2 deg; contacts 21.0 mm apart   (+ knee = bent forward)
+  share of the weight on the front foot through the rock: 0.50..0.50
+  coming down: the path meets the start of the rock within 8.62 deg
+  loading: stance contact 7.2..28.6 mm along its sole; off the front of its tab only while the landing foot carries more than 46 %; stance knee -6.3..1.8 deg
+  first touch (lander 15 mm above the floor before the sag): stance contact +7.6 mm, lander's contact 31.2 mm ahead of it; lander knee -25.9 deg
+  tab of the stance foot: -22.9..18.7 mm, so the margins are -22.8 mm (lift-off) and -26.1 mm (touch-down)

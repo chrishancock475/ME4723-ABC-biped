@@ -15,7 +15,7 @@ Teammates use this file to ask Claude what parts of the project do, why they are
 | Design state, decisions and gotchas (the long-running notes) | `docs/claude_notes/abc-biped-cad-state.md` (the main one), `part-numbering-rule.md`, `cn-design-analysis.md` |
 | Why something was done, in the words of the person who asked | `docs/chat_history/*.md`: the full build chats, as user messages, Claude's replies and one-line tool notes. Search them with grep: they are long. |
 | Project plan and requirements | `analysis/PROJECT_PLAN.html` (Rev B) |
-| Controller, simulation and tuning results | `analysis/results_physics/battery_drop_gaits.md` (latest), `revC_summary.md`, `revE_tuning_status.md`, `pid_final/PID_README.md` |
+| Controller, simulation and tuning results | `analysis/results_physics/asbuilt_100mm_legs.md` (the robot as built: what the recorder found, 2026-11-26/27) , `stand_tuning.md` (standing gains tuned for smooth joints) and `walk_tuning.md` (walking in the sim, 2026-11-27: the balanced-gait generator `analysis/make_balanced_gait.m`; gait `S13` walks in the sim, **but the sim lets the legs pass through each other and in that walk they do** (section 9; check every walking run with `analysis/check_leg_contact.py`); firmware set `GAIT_TABLES` 3 is exported and must not be run on the robot); older: `battery_drop_gaits.md`, `revC_summary.md`, `revE_tuning_status.md`, `pid_final/PID_README.md` |
 | Parts, numbers and revs | `analysis/cad/PART_REGISTER.md` |
 | Firmware | `firmware/biped_walker/README.md` (main), `firmware/biped_walker_pid/README.md`, `firmware/TESTS_README.md` |
 | PC app | `pc_controller/README.md`, `SPEC.md`, `TEAMMATE_GUIDE.md` (user guide) |

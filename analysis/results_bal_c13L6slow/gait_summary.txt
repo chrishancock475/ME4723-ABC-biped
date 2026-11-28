@@ -1,0 +1,19 @@
+Balanced gait c13L6slow (2026-11-27 11:02)
+  step 44 mm, sag 13.0 mm, knee fold 82 deg, coming down from 24 mm
+  touch-down:  stance contact +11.4 mm along its sole, landing heel at -46.2 mm; knees stance -7.4, lander +0.4 deg; contacts -13.6 mm apart
+  lift-off:    stance contact -18.3 mm, leaving toe at +39.3 mm; knees stance +7.0, leaving -0.8 deg; contacts 13.6 mm apart   (+ knee = bent forward)
+  share of the weight on the front foot through the rock: 0.50..0.51
+  coming down: the path meets the start of the rock within 0.00 deg
+  first touch (lander 13 mm above the floor before the sag): stance contact -7.1 mm, lander's contact 29.3 mm ahead of it; lander knee -25.7 deg
+  tab of the stance foot: -22.9..18.7 mm, so the margins are 4.6 mm (lift-off) and 7.3 mm (touch-down)
+  lift: press 5.3 mm at most; the foot is free of the floor at knee fold 74 deg; at the end (82 deg) it is 19.7 mm up, 6.7 mm with the sag off
+  one step 5.30 s (rock 1.60, lift 0.60, carry 0.90, down 1.00, load 1.20), 8.3 mm/s
+  joint range [deg]: hips -11.8..41.6, knees -82.0..10.7 (servo allows -85.5..+15)
+  peak joint speed 253 deg/s (hip 162, knee 253), peak acceleration 5375 deg/s^2
+  stance contact from the lift to the end of the loading: -18.3..11.4 mm along the sole
+  swing foot over the floor during the carry, sag taken off: lowest 5.9 mm
+  swing tab over the stance tab, sag taken off: lowest 10.6 mm (negative = they touch)
+  deepest press of a loaded foot below the floor: 5.3 mm
+  the two contacts while both carry load: -13.6 to 29.3 mm apart fore-aft
+  standing pose: the middle of the rock; sim option 'standFrac', 0.5000
+  written: C:\Users\drago\Documents\GitHub\ABC-biped\analysis\results_bal_c13L6slow\viewer_data.json

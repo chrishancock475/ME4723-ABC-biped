@@ -90,6 +90,9 @@ G.sb = deg2rad(50);  % swing: knee fold at toe-off (foot rolls off its toe)     
 G.sk = deg2rad(70);  % swing: knee fold as the foot passes under the body         } as the smallest
 G.sf = deg2rad(15);  % swing: extra thigh reach with the foot level at the front  } that clear
 G.penAllow = 0.002;  % toe-off / heel-strike roll allowed to press the TPU pad by up to 2 mm
+% 2026-11-27: on the hard printed sole (no pad) that press is a shove: in the physics sim the lifting foot threw the body
+% 14 deg back at toe-off. cfg.penAllow = 0 asks for a swing that never dips below the floor.
+if isfield(cfg, 'penAllow'), G.penAllow = cfg.penAllow; end
 if ~isfield(cfg, 'smooth'), cfg.smooth = true; end
 G.smooth = cfg.smooth;   % true = Gait B (steady roll, blended swing, gradual load transfer); false = Gait A
 G.clearFloor = 0.005; G.clearTab = 0.003;   % required clearances [m]
@@ -118,7 +121,50 @@ NsGear = 2.28; rmsFrac = 0.30;
 
 %% ===================== SECTION 2 - GAIT CHECKS ==========================
 % Search the swing shape: smallest hip+knee flex (least torque/speed) that clears floor and tab
+liftSwing = isfield(cfg, 'swing') && strcmp(cfg.swing, 'lift');
 best = []; bestCost = inf; closest = -inf;
+if liftSwing
+  % Swing "lift, carry, place" (2026-11-27): the foot rises straight up from where it stands, is carried forward at
+  % that height and is set straight down. Why: on the robot the lifted side drops about 11 mm (sideways give at the
+  % hips), so the lifting foot stays loaded for the first part of its lift; the joint-space swing below moves the
+  % thigh back in that phase and the loaded foot scrubs the floor (the physics sim spun 70 deg about the stance foot).
+  % How this foot can leave the floor. The sole is an arc centred on the hip, and the arc's centre sits on the shin
+  % line above the knee. With a knee that only folds backward, a REAR foot cannot raise that centre: every fold lowers
+  % it. The foot leaves the floor only by rolling over its toe, and that presses a few mm into the floor. On this robot
+  % the press is harmless (the soft hips take it up: about 0.16 N per mm); sliding is what kicks. So:
+  %   lift      the knee folds by liftK while the thigh moves exactly so that the point touching the floor (the arc's
+  %             bottom, then the toe end) has no speed along the floor. Press allowed up to cfg.penAllow.
+  %   set-down  at the FRONT the thigh is ahead of the shin, so the arc's centre can be lowered properly: the arc's
+  %             bottom comes down from liftH on a fixed spot (zero slip) and the leg ends straight.
+  %   carry     smooth joint-space motion between the two, with an extra tuck (liftSk knee, liftSh hip).
+  % Chosen: the lowest servo demand that clears the floor, the other tab and the battery holder, with the foot at
+  % least liftClear above the floor from the end of the lift to the start of the set-down.
+  if ~isfield(cfg, 'liftClear'), cfg.liftClear = 0.012; end
+  % cfg.liftUSet: lift timings to try (share of the swing). A short lift matters: while the foot stands on its toe
+  % and still carries load, the robot is not stable in pitch (a loaded point that cannot roll; physics sim 2026-11-27).
+  % cfg.liftU2: share of the swing for the set-down (default: the same as the lift). cfg.liftKSet: knee folds to try.
+  if ~isfield(cfg, 'liftUSet'), cfg.liftUSet = [0.20 0.25 0.30 0.35]; end
+  if ~isfield(cfg, 'liftKSet'), cfg.liftKSet = [50 60 70 80 90]; end
+  for K = deg2rad(cfg.liftKSet), for ua = cfg.liftUSet, for H = [0.012 0.016 0.022], for sk = deg2rad([0 20 40]), for sh = deg2rad([0 10 20])
+    Gt = G; Gt.liftK = K; Gt.liftH = H; Gt.liftU = ua; Gt.liftSk = sk; Gt.liftSh = sh;
+    Gt.liftU2 = ua; if isfield(cfg, 'liftU2'), Gt.liftU2 = cfg.liftU2; end
+    gq = genGait(Gt, P, 0.005);
+    worst = min([gq.minFloor - G.clearFloor, gq.minCarry - cfg.liftClear, gq.minTab - G.clearTab, gq.penetration + G.penAllow, gq.minBatt - G.clearBatt, gq.kneeMax + 0.02]);
+    if worst > closest, closest = worst; cl = [K ua H sk sh gq.penetration gq.minFloor gq.minCarry min(gq.minTab, gq.minBatt)]; end
+    if worst >= 0
+      cost = max(gq.pkVel/222, gq.pkAcc/1500);
+      if cost < bestCost, bestCost = cost; best = [K ua H sk sh]; end
+    end
+  end, end, end, end, end
+  if isempty(best)
+    error('No lift swing clears. Closest: fold %.0f deg, timing %.2f, set-down %.0f mm, tuck %.0f / %.0f deg -> lowest %.1f, mid %.1f, carry %.1f, tab %.1f mm', ...
+          rad2deg(cl(1)), cl(2), 1e3*cl(3), rad2deg(cl(4)), rad2deg(cl(5)), 1e3*cl(6), 1e3*cl(7), 1e3*cl(8), 1e3*cl(9));
+  end
+  G.liftK = best(1); G.liftU = best(2); G.liftH = best(3); G.liftSk = best(4); G.liftSh = best(5);
+  G.liftU2 = G.liftU; if isfield(cfg, 'liftU2'), G.liftU2 = cfg.liftU2; end
+  say('Gait %s, swing "roll off, carry, set down": over the first %.0f %% of the swing the knee folds %.0f deg while the foot rolls over its toe without sliding; carry with %.0f deg more knee fold and %.0f deg more hip flex; over the last %.0f %% the foot comes down %.0f mm on a fixed spot\n', ...
+      char('A' + G.smooth), 100*G.liftU, rad2deg(G.liftK), rad2deg(G.liftSk), rad2deg(G.liftSh), 100*G.liftU2, 1e3*G.liftH);
+else
 if G.smooth, twSet = [0.15 0.25 0.35]; else, twSet = 0.2; end
 for sr = deg2rad(-25:5:10), for sb = deg2rad(20:10:80), for sk = deg2rad(40:10:110), for sf = deg2rad(0:5:30), for tw = twSet
   Gt = G; Gt.sr = sr; Gt.sb = sb; Gt.sk = sk; Gt.sf = sf; Gt.tw = tw;
@@ -143,6 +189,7 @@ end
 G.sr = best(1); G.sb = best(2); G.sk = best(3); G.sf = best(4); G.tw = best(5);
 say('Gait %s. Swing shape chosen: toe-off thigh %.0f deg, toe-off knee fold %.0f deg, mid knee fold %.0f deg, front reach %.0f deg, waypoint timing %.2f\n', ...
     char('A' + G.smooth), rad2deg(best(1:4)), best(5));
+end
 gt = genGait(G, P, dt);
 say('Step length %.0f mm (single-support roll %.0f mm + double-support roll %.0f mm), %.1f s per step, %.1f cm/s\n', ...
     1e3*(2*G.T+G.e), 2e3*G.T, 1e3*G.e, G.Tss+G.Tds, 100*(2*G.T+G.e)/(G.Tss+G.Tds));
@@ -363,6 +410,9 @@ function gt = genGait(G, P, dt)
   w2 = [0,  -G.sb,    -G.sk,   -G.sf,     0];
   s1 = -(v/R)*TssS;                                % dq1/du at lift-off and touch-down (0 for Gait A)
   pp1 = spline(uw, [s1 w1 s1]); pp2 = spline(uw, [0 w2 0]);
+  if isfield(G, 'liftH')   % smooth (C2) curves through the solved points: the joint accelerations must be real, not table kinks
+    [liftU, liftQ1, liftQ2] = liftSwingPath(G, P, T, qs, qe); liftP1 = spline(liftU, liftQ1); liftP2 = spline(liftU, liftQ2);
+  end
   q1 = zeros(n,2); q2 = zeros(n,2); hipx = zeros(n,1); supp = zeros(n,1); cov = zeros(n,2);
   xc = zeros(n,1); uSw = zeros(n,1); share = 0.5*ones(n,2);
   for k = 1:n
@@ -385,7 +435,9 @@ function gt = genGait(G, P, dt)
       end
       q1(k,st) = -a/R;
       b1 = ppval(pp1, u); b2 = ppval(pp2, u);
-      if smooth
+      if isfield(G, 'liftH')
+        b1 = ppval(liftP1, u); b2 = ppval(liftP2, u);
+      elseif smooth
         % blend the first and last 15% of the swing into the straight leg's rolling motion with a
         % minimum-jerk weight, so joint speed AND acceleration are continuous at lift-off/touch-down
         bl = 0.15;
@@ -409,7 +461,8 @@ function gt = genGait(G, P, dt)
   gt.pkVel = max(abs(Wd(:))); gt.pkAcc = max(abs(Ad(:)));
   % clearance checks: the swing sole must never go below the floor, must clear it by
   % minFloor in mid-swing, and the swing TAB must pass above the stance TAB.
-  gt.minFloor = inf; gt.penetration = inf; gt.minTab = inf; gt.tabGapDS = inf; gt.minBatt = inf;
+  gt.minFloor = inf; gt.penetration = inf; gt.minTab = inf; gt.tabGapDS = inf; gt.minBatt = inf; gt.minCarry = inf;
+  gt.kneeMax = -max(q2(:));                       % >= 0 when the knee never bends forward
   for k = 1:2:n
     for L = 1:2
       [~, ~, sx, sz, p] = fk(hipx(k), gt.hipz(k), q1(k,L), q2(k,L), P);
@@ -417,6 +470,7 @@ function gt = genGait(G, P, dt)
         [ax, az] = arcPts([sx sz], p, P);
         gt.penetration = min(gt.penetration, min(az));
         if uSw(k) > 0.25 && uSw(k) < 0.75, gt.minFloor = min(gt.minFloor, min(az)); end
+        if isfield(G, 'liftU') && uSw(k) >= G.liftU && uSw(k) <= 1 - G.liftU2, gt.minCarry = min(gt.minCarry, min(az)); end
         [wx, wz] = arcPts([sx sz], p, P, P.tabT);     % swing foot's own tab underside
         [~, ~, ox, oz, op] = fk(hipx(k), gt.hipz(k), q1(k,supp(k)), q2(k,supp(k)), P);
         [tx, tz] = arcPts([ox oz], op, P, P.tabT);    % stance tab underside, rolled
@@ -437,6 +491,62 @@ function gt = genGait(G, P, dt)
     end
   end
 end
+
+function [U, Q1, Q2] = liftSwingPath(G, P, T, qs, qe)
+% Swing "roll off, carry, set down" as joint angles over the swing parameter u = 0..1 (the hip moves from -T to +T).
+% Geometry: sole arc of radius R, half-angle ae, its centre C on the shin line (R - L2) above the knee. With thigh
+% angle q1 and shin angle p = q1 + q2 (from the downward vertical, + forward), a sole point at arc angle al is at
+%   X = hip + L1*(sin q1, -cos q1) - (R - L2)*(sin p, -cos p) + R*(sin(p + al), -cos(p + al)).
+% The point on the floor is the arc's bottom (al = -p) while that lies on the sole, else the toe end (al = ae).
+%   lift (u = 0..ua): the knee folds by liftK (minimum-jerk); q1 follows from 'the point on the floor does not move
+%     along the floor': dX_x = 0 for that material point, integrated in small steps.
+%   set-down (u = 1-ua..1): solved backwards from the straight leg at qe: the arc's bottom rises by liftH on a fixed
+%     spot (C_x + R*p constant, C_z = C_z(end) + lift): two equations, two joints (Newton's method).
+%   carry: cubic Hermite in the joint angles between the two, plus a tuck that is zero with zero slope at both ends.
+  L1 = P.L1; m = P.R - P.L2; R = P.R; ua = G.liftU; ub = G.liftU2; ae = P.arcHalf/P.R; n1 = 25;
+  xh = @(u) -T + 2*T*u;
+  % --- lift: no-slip roll over the toe, knee fold prescribed
+  nf = 400; uf = linspace(0, ua, nf + 1); k2 = -G.liftK*mjv(uf/ua); q1f = zeros(1, nf + 1); q1f(1) = qs;
+  slope = @(q1, q2, dx, dq2) noSlip(q1, q2, dx, dq2, L1, m, R, ae);
+  for i = 1:nf
+    dx = xh(uf(i+1)) - xh(uf(i)); dq2 = k2(i+1) - k2(i);
+    d1 = slope(q1f(i), k2(i), dx, dq2);                                   % midpoint rule
+    q1f(i+1) = q1f(i) + slope(q1f(i) + d1/2, (k2(i) + k2(i+1))/2, dx, dq2);
+  end
+  ia = round(linspace(1, nf + 1, n1)); uA = uf(ia); a1 = q1f(ia); a2 = k2(ia);
+  % --- set-down: rolling on a fixed spot, solved backwards from touch-down
+  uB = linspace(1, 1 - ub, n1); lift = G.liftH*mjv((1 - uB)/ub);
+  b1 = zeros(1, n1); bp = b1; y = [qe; qe];
+  c = L1*sin(qe) - m*sin(qe) + R*qe + xh(1); z0 = -L1*cos(qe) + m*cos(qe);
+  for i = 1:n1
+    for it = 1:8
+      F = [L1*sin(y(1)) - m*sin(y(2)) + R*y(2) + xh(uB(i)) - c; -L1*cos(y(1)) + m*cos(y(2)) - z0 - lift(i)];
+      J = [L1*cos(y(1)), -m*cos(y(2)) + R; L1*sin(y(1)), -m*sin(y(2))];
+      if abs(det(J)) < 1e-9, break, end
+      y = y - J\F;
+    end
+    b1(i) = y(1); bp(i) = y(2);
+  end
+  b1 = fliplr(b1); bp = fliplr(bp); uB = fliplr(uB); b2 = bp - b1;
+  % --- carry: Hermite between the two with their end slopes, plus the tuck
+  dA = [(a1(end) - a1(end-1)), (a2(end) - a2(end-1))]/(uA(end) - uA(end-1));
+  dB = [(b1(2) - b1(1)), (b2(2) - b2(1))]/(uB(2) - uB(1));
+  uC = linspace(ua, 1 - ub, 40); w = uC(end) - uC(1); sC = (uC - uC(1))/w;
+  h00 = 2*sC.^3 - 3*sC.^2 + 1; h10 = sC.^3 - 2*sC.^2 + sC; h01 = -2*sC.^3 + 3*sC.^2; h11 = sC.^3 - sC.^2;
+  bump = sin(pi*sC).^2;
+  c1 = h00*a1(end) + h10*w*dA(1) + h01*b1(1) + h11*w*dB(1) + G.liftSh*bump;
+  c2 = h00*a2(end) + h10*w*dA(2) + h01*b2(1) + h11*w*dB(2) - G.liftSk*bump;
+  U = [uA, uC(2:end-1), uB]; Q1 = [a1, c1(2:end-1), b1]; Q2 = [a2, c2(2:end-1), b2];
+end
+
+function d1 = noSlip(q1, q2, dx, dq2, L1, m, R, ae)
+% thigh step that keeps the sole point on the floor from moving along the floor, for a hip step dx and a knee step dq2
+  p = q1 + q2; al = min(max(-p, -ae), ae);
+  B = -m*cos(p) + R*cos(p + al); A = L1*cos(q1) + B;
+  d1 = -(dx + B*dq2)/A;
+end
+
+function y = mjv(x), x = min(1, max(0, x)); y = 10*x.^3 - 15*x.^4 + 6*x.^5; end
 
 function [kx, kz, sx, sz, p] = fk(hx, hz, q1, q2, P)
   kx = hx + P.L1*sin(q1); kz = hz - P.L1*cos(q1);

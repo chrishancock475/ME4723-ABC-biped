@@ -1,7 +1,8 @@
-"""first_walk.py [--cycles 3] [--max-tilt 30]  - a short, watched first walk over Bluetooth.
+"""first_walk.py [--cycles 3] [--max-tilt 30] [--cycle-s 11.6] [--k-scale 1]  - a short, watched first walk over Bluetooth.
 
 unlock (u: glide to the start pose, balance fades in), wait 3 s watching the tilt, walk (w) for N gait cycles
-(3.2 s each), stop (s), rest pose (h), lock (l). E-STOP (x) at once if |pitch| or |roll| passes --max-tilt, the
+(--cycle-s each: 11.6 s for table set 3 = gait S13, two 5.8 s steps; 3.2 s for the older sets), stop (s: the robot
+finishes the step it is in), rest pose (h), lock (l). E-STOP (x) at once if |pitch| or |roll| passes --max-tilt, the
 robot reports a fall, the battery is below 3.4 V, or on Ctrl-C. Keep-alive every second. Prints the tilt as it goes
 and logs everything to logs_cam/first_walk_<time>_serial.log (Q lines = commanded joint angles).
 2026-11-26: three short beeps before the unlock; the camera records (<base>.mp4, --no-video skips it); afterwards the
@@ -27,7 +28,7 @@ async def run(a):
     cam = None
     if not a.no_video:
         cam = subprocess.Popen([sys.executable, str(HERE / "track_joints.py"), "record", "--out", str(base), "--camera", "1",
-                                "--seconds", str(int(40 + 3.2 * a.cycles))], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                "--seconds", str(int(45 + a.cycle_s * (a.cycles + 0.5)))], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     R = smv_ble.Robot(str(base) + "_serial.log")
     await R.connect()
     ka = asyncio.create_task(R.keepalive())
@@ -74,10 +75,10 @@ async def run(a):
         if not stopped:
             r = await R.ask("w", r"^(ok w|err w)")
             print("  w ->", r, flush=True)
-            await watch(1.0 + 3.2 * a.cycles, f"walked {a.cycles} cycles")
+            await watch(1.0 + a.cycle_s * a.cycles, f"walked {a.cycles} cycles")
         if not stopped:
             await R.send("s")
-            await watch(3.0, "stopping")
+            await watch(a.cycle_s / 2 + 1.5, "stopping")      # it finishes the step it is in, then stands
             await R.send("h")
             await asyncio.sleep(2.0)
             await R.send("l")
@@ -123,5 +124,8 @@ if __name__ == "__main__":
     ap.add_argument("--max-tilt", type=float, default=30.0)
     ap.add_argument("--no-bb", action="store_true", help="skip the flight recorder download")
     ap.add_argument("--no-video", action="store_true", help="do not record the camera")
-    ap.add_argument("--k-scale", type=float, default=0.5, help="balance gain for this walk (1 = as designed: too strong on the robot, 2026-11-25)")
+    ap.add_argument("--k-scale", type=float, default=1.0, help="balance gain for this walk. Gait S13 (table set 3) needs 1: in the "
+                    "simulation it falls at 0.5. (0.5 was the default for the short-leg tables of 2026-11-25, which were too strong.)")
+    ap.add_argument("--cycle-s", type=float, default=11.6,
+                    help="seconds per gait cycle of the tables on the robot: 11.6 for set 3 (gait S13), 3.2 for sets 0 to 2")
     asyncio.run(run(ap.parse_args()))

@@ -14,3 +14,4 @@
 .vs/
 # rendered frames (make_video.py keeps the GIF / MP4 in Recordings/)
 /Recordings/frames/
+/Recordings/frames_sim*/

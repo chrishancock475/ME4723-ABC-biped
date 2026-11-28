@@ -1,0 +1,93 @@
+Team ABC biped (smaller-motor CAD, rocker feet) - first-pass analysis (2026-11-27 01:22)
+
+Gait B. Swing shape chosen: toe-off thigh -15 deg, toe-off knee fold 20 deg, mid knee fold 90 deg, front reach 20 deg, waypoint timing 0.15
+Step length 50 mm (single-support roll 42 mm + double-support roll 8 mm), 4.0 s per step, 1.2 cm/s
+Max stance roll 8.3 deg (sole allows 13.0 deg)
+Swing foot: lowest point -1.3 mm (never below floor), mid-swing floor clearance 17.1 mm, clearance over the other tab 34.6 mm
+Tab gap in double support: 8.0 mm (must be > 0)
+Swing tab under the battery holder: 41.3 mm clear (needs 3)
+Servo demand of the joint trajectories: peak speed 82 deg/s, peak acceleration 391 deg/s^2
+
+Margin = worst of (allowable/peak torque, speed available/needed); >= 1 passes
+  2.4 s/step:  Kit-class micro (GS-D9025MG) hip 1.98 knee 1.74 |  MG996R standard hip 3.14 knee 3.14 |
+  2.0 s/step:  Kit-class micro (GS-D9025MG) hip 1.55 knee 1.58 |  MG996R standard hip 2.61 knee 2.62 |
+  1.6 s/step:  Kit-class micro (GS-D9025MG) hip 1.10 knee 1.33 |  MG996R standard hip 2.09 knee 2.10 |
+  1.3 s/step:  Kit-class micro (GS-D9025MG) hip 0.78 knee 1.08 |  MG996R standard hip 1.70 knee 1.71 |
+  1.0 s/step:  Kit-class micro (GS-D9025MG) hip 0.46 knee 0.78 |  MG996R standard hip 1.31 knee 1.33 |
+Peak joint torque per load case (kit-class micro servos):
+  Nominal (1.6 s/step, 50 mm)    hip 0.049 N m   knee 0.072 N m
+  Brisk (1.3 s/step)             hip 0.158 N m   knee 0.114 N m
+  Long steps (60 mm)             hip 0.051 N m   knee 0.079 N m
+
+=== Servo comparison (same servo at all 4 joints, worst of 3 cases) ===
+                <strong>Servo</strong>                 <strong>Stall_Nm</strong>    <strong>Allowable_peak_Nm</strong>    <strong>Peak_hip_Nm</strong>    <strong>Peak_knee_Nm</strong>    <strong>RMS_hip_Nm</strong>    <strong>RMS_knee_Nm</strong>    <strong>Speed_margin_hip</strong>    <strong>Speed_margin_knee</strong>    <strong>Hip_pass</strong>    <strong>Knee_pass</strong>    <strong>Robot_mass_kg</strong>
+    <strong>______________________________</strong>    <strong>________</strong>    <strong>_________________</strong>    <strong>___________</strong>    <strong>____________</strong>    <strong>__________</strong>    <strong>___________</strong>    <strong>________________</strong>    <strong>_________________</strong>    <strong>________</strong>    <strong>_________</strong>    <strong>_____________</strong>
+
+    "Kit-class micro (GS-D9025MG)"    0.27468          0.12047           0.15814        0.11352        0.040399      0.040169           2.0544              2.4789           false        true          0.37534   
+    "MG92B micro"                     0.34335          0.15059            0.1588          0.114        0.040683       0.04054           2.2396               2.268           false        true          0.37934   
+    "MG996R standard"                  1.0791          0.47329           0.18604        0.13357        0.053413      0.056392           1.6754              1.6875           true         true          0.54334   
+    "DS3218 20 kg"                      1.962          0.86053           0.18936        0.13596        0.055072      0.058387           1.5676              1.5874           true         true          0.56334   
+    "STS3215 bus servo"                 1.913          0.83901           0.18604        0.13357        0.053413      0.056392           1.0682              1.0821           true         true          0.54334   
+    "DS3235 35 kg"                     3.4335           1.5059           0.19468        0.13981        0.057759      0.061596            1.811               1.839           true         true          0.59534   
+
+
+Recommended: MG996R standard at all 4 joints (lightest that passes).
+
+Robot mass 0.543 kg; COM 140 mm above floor, 60 mm below the hip (rocker centre)
+=== Per-motor (nominal gait, MG996R standard) ===
+     <strong>Motor</strong>      <strong>Peak_torque_Nm</strong>    <strong>RMS_torque_Nm</strong>    <strong>Peak_speed_rad_s</strong>    <strong>Mean_current_A</strong>    <strong>Peak_current_A</strong>
+    <strong>________</strong>    <strong>______________</strong>    <strong>_____________</strong>    <strong>________________</strong>    <strong>______________</strong>    <strong>______________</strong>
+
+    "L hip"        0.075426         0.047559            1.4229            0.10304           0.18404    
+    "L knee"       0.096567         0.050571            1.3943            0.10062           0.23283    
+    "R hip"        0.075426         0.047559            1.4229            0.10304           0.18404    
+    "R knee"       0.096567         0.050563            1.3943             0.1006           0.23283    
+
+
+Total current: mean 0.41 A, peak 0.62 A at 6.0 V; all 4 stalled 10.0 A
+Sagittal balance: ZMP-to-contact offset max 13.7 mm in single support -> robot pitches about 12.8 deg on its rocker
+  (corrected by the IMU loop with a small hip offset; the rocker itself is self-righting)
+
+=== Battery === walking 3.79 W, standing 1.04 W from the battery
+                   <strong>Battery</strong>                    <strong>Energy_Wh</strong>    <strong>Walk_life_min</strong>    <strong>Stand_life_min</strong>    <strong>Peak_batt_current_A</strong>
+    <strong>______________________________________</strong>    <strong>_________</strong>    <strong>_____________</strong>    <strong>______________</strong>    <strong>___________________</strong>
+
+    "Kit 18650 (1S, 3.6 V, ~10 Wh)"            10.008         126.59            461.91               1.4978      
+    "2S 18650 pack (7.2 V, 2.5 Ah) option"         18         227.68            830.77              0.74892      
+    "2S LiPo (7.4 V, 1.0 Ah) option"              7.4         93.602            341.54              0.72868      
+
+
+=== Disturbance ===
+Rocker self-rights up to 13.0 deg tilt (sole runs out beyond that).
+Passive push capacity: COM rise 1.5 mm -> about 0.17 m/s of COM speed without stepping.
+With one 60 mm recovery step (0.3 s): about 0.21 m/s.
+               <strong>Push</strong>                <strong>dV_m_s</strong>     <strong>Rocks_back</strong>    <strong>With_one_step</strong>
+    <strong>___________________________</strong>    <strong>_______</strong>    <strong>__________</strong>    <strong>_____________</strong>
+
+    "0.30 BW, 50 ms"               0.14715      true            true     
+    "0.30 BW, 100 ms"               0.2943      false           false    
+    "0.45 BW, 50 ms"               0.22073      false           false    
+    "0.45 BW, 100 ms"              0.44145      false           false    
+    "0.60 BW, 50 ms"                0.2943      false           false    
+    "0.60 BW, 100 ms"               0.5886      false           false    
+    "Released from 8 deg tilt"           0      true            true     
+    "Released from 10 deg tilt"          0      true            true     
+    "Released from 13 deg tilt"          0      false           true     
+    "Released from 15 deg tilt"          0      false           false    
+
+
+Lateral (single support, rocker tab): margin 15 mm -> about 0.13 m/s sideways push.
+
+=== FEA load cases (W = 5.33 N) ===
+                <strong>LoadCase</strong>                <strong>Force_N</strong>    <strong>Joint_torque_Nm</strong>    <strong>Target_FoS</strong>
+    <strong>________________________________</strong>    <strong>_______</strong>    <strong>_______________</strong>    <strong>__________</strong>
+
+    "LC1 Quiet stand"                   2.6651             NaN          "3.3"   
+    "LC2 Single support (gait peak)"    5.3718        0.096567          "3.3"   
+    "LC3 Footfall x2"                   10.744             NaN          "2.0"   
+    "LC4 Servo stall into link"            NaN          1.0791          "1.5"   
+    "LC5 Weight on tab tip"             5.3302             NaN          "3.3"   
+    "LC6 Fall onto foot x3"             15.991             NaN          "1.2"   
+
+
+Done.
