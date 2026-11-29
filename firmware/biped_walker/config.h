@@ -88,10 +88,20 @@ const float Q_MAX_DEG[4] = { 75,   15,  75,   15};
 #define IMU_ORIENTATION_SET 1
 // Checked 2026-11-25 evening with the robot held in the air and tilted by hand: toes-down reads + pitch (a flipped
 // version read -52 deg toes-down, so these original axes are the right ones).
+// 2026-11-29: forward re-measured with the robot lying FLAT ON ITS FRONT, servos limp (the user: the robot cannot be
+// guaranteed level standing up, but it lies flat on its front). With the axes of 2026-11-25 it read pitch 89.3 and
+// roll -7.9 there (5 s, steady), so forward was 0.7 deg off. Forward is now exactly straight down in that pose; up is
+// the old up with its part along the new forward removed (no upright reading taken: the sideways zero is as before).
+// Pitch now reads 0.7 deg more than before. Before: {0.0154, -0.9994, -0.0308}, {-0.0181, -0.0311, 0.9994},
+// {0.9997, 0.0148, 0.0186}.
+// 2026-11-29 14:xx, second reading, taken with the Nano seated in the carrier and the gyro calibrated (g): with the
+// axes above (first reading: {0.0139, -0.9990, -0.0430}, {-0.0179, -0.0433, 0.9989}, {0.9997, 0.0131, 0.0185}) the robot
+// read pitch 90.33, roll -133 lying on its front = 0.33 deg past in pitch and 0.34 deg sideways. Installed over
+// Bluetooth so the Nano is not reseated. The first reading was taken without checking the gyro calibration.
 const float IMU_AXES[3][3] = {
-  {0.0154f, -0.9994f, -0.0308f},   // forward
-  {-0.0181f, -0.0311f, 0.9994f},   // up
-  {0.9997f, 0.0148f, 0.0186f},     // left  (= up x forward)
+  {0.0078f, -0.9993f, -0.0374f},   // forward
+  {-0.0179f, -0.0376f, 0.9991f},   // up
+  {0.9998f, 0.0071f, 0.0182f},     // left  (= up x forward)
 };
 // Gyro calibration [CAL] from test_imu 'c' (2026-11-14, this board, LSM6DSOX, 28.7 degC): per-axis scale (90-degree
 // turns vs gravity, 2 turns per axis, pairs agree within 0.4 %). The bias is re-measured at every start-up; the

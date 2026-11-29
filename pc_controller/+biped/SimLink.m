@@ -217,14 +217,15 @@ classdef SimLink < handle
                     else, obj.emit("gyro bias: keep the robot still..."); obj.gyroDoneAt = t + 2; end
                 case "gt"
                     if obj.State == "RUN", obj.emit("hold first (h)"); else, obj.turnAt = t + 1.0; end
-                case "o"
+                case {"o", "o f"}        % o f: the second reading is lying flat on its front (the exact pose)
                     if obj.State == "RUN", obj.emit("hold first (h)");
                     elseif isempty(obj.oriUp)
                         obj.oriUp = obj.Tilt;
-                        obj.emit("level recorded. Now tip the torso FORWARD (top toward the walking direction) by 20-40 deg, hold still, and send o again");
+                        obj.emit("level recorded. Now tip the torso FORWARD 20-40 deg and send o, or lay it flat on its front and send o f (front = exact)");
                     else
                         d = obj.Tilt - obj.oriUp; obj.oriUp = [];
-                        if sind(hypot(d(1), d(2))) < 0.2, obj.emit("tilt too small - start again with o (torso level)");
+                        if sind(hypot(d(1), d(2))) < 0.2 || (lc == "o f" && hypot(d(1), d(2)) < 60)
+                            obj.emit("tilt too small - start again with o (torso level)");
                         else
                             obj.oriSet = true; obj.pVal(obj.pNames == "ori") = 1; obj.pDirty = true;
                             obj.emit("IMU orientation set. psave keeps it (or paste into config.h):");

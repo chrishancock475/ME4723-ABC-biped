@@ -113,9 +113,11 @@ The robot **refuses to Unlock** (`err u imu_not_calibrated`) until it knows whic
 1. **Get ready:** Hold (`h`). The robot stays locked.
 2. **Gyro bias:** robot on the table, hands off, Measure (`g`, 2 s ring). Skip if it was still at power-up.
 3. **Gyro scale (90°):** press Start, then turn the whole robot 90° about a horizontal edge and back, holding it still 1 s at each end: onto its front, onto its side, and on its back then rolled onto its side. The app works out which sensor axis each turn was about (`gt`, one turn at a time) and needs 2 good turns per axis; mixed or short turns are ignored with a reason. **Use new scale** sends `gs_x/y/z` (`pset`). Skip to keep the old scale. This is the same test as `test_imu` `c`, without reflashing.
-4. **Level:** robot standing on the table, spirit level on the chassis, bubble centred, lamp green, Record level (`o`).
-5. **Tip forward:** lay the robot on its **front** (90° forward, top toward the walking direction), lamp green, Record tilt (`o`). Any tip from 20° works; 90° is the easiest to do exactly.
-6. **Check and save:** stand it level (pitch ≈ 0), then tip it forward (pitch must go **positive**). Both ticks turn green, then Save (`l`, `psave`), which also keeps the new gyro scale. A negative reading means redo it from Level.
+4. **Upright:** robot standing on the table, as straight as you can by eye, lamp green, Record upright (`o`). It does not have to be exactly level.
+5. **Flat on its front:** lay the robot flat on its **front** on a level table (top toward the walking direction), lamp green, Record front down (`o f`). **This is the exact reading** (since 2026-11-29): pitch 0 is exactly 90° from this pose, so nothing may prop the robot up or let it rock.
+6. **Check and save:** stand it upright (pitch within 8° of 0: it now shows how the robot really leans), then tip it forward (pitch must go **positive**). Both ticks turn green, then Save (`l`, `psave`), which also keeps the new gyro scale. A negative reading means redo it from Upright.
+
+The sideways (roll) zero still comes from the upright reading, so it is only as good as that pose.
 
 The Gyro scale step needs the walker firmware with the `gt` command (2026-11-25 or later).
 
@@ -123,8 +125,8 @@ By hand instead (Tuning window):
 
 1. Connect, open **Tuning...**.
 2. Type `h` in the Calibration command box and press Send.
-3. Hold the torso **level** (use a level on the chassis). Send `o`.
-4. Tip the torso **forward** (top toward the walking direction) by 20–40°, hold it still, and send `o` again.
+3. Stand the robot **upright** (by eye is enough). Send `o`.
+4. Lay it flat on its **front** on a level table, let it lie still, and send `o f`. (The older way also works: hold the torso exactly level for step 3, tip it forward 20–40° and send `o`.)
 5. Press **Read from robot**, then **Save on robot**.
 6. **Check:** leaning the torso forward must show **positive pitch** on the main window's chart.
 

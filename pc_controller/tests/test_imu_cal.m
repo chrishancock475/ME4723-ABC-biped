@@ -39,11 +39,11 @@ gsWant = [1.02 0.98 1.00];
 gsGot = [link.param("gs_x") link.param("gs_y") link.param("gs_z")];
 check(max(abs(gsGot - gsWant)) < 1e-3, sprintf('robot gyro scale now X %.4f Y %.4f Z %.4f (want 1.02 0.98 1.00)', gsGot));
 shot(w, 8);
-link.Tilt = [0.4 -0.3]; pause(1.5); shot(w, 4);
-w.press(); check(waitFor(@() w.Step == 5, 3), 'level recorded -> step 5');
+link.Tilt = [4 -0.3]; pause(1.5); shot(w, 4);            % upright by eye only: 4 deg off is fine
+w.press(); check(waitFor(@() w.Step == 5, 3), 'upright recorded -> step 5');
 link.Tilt = [90 2]; pause(1.5); shot(w, 5);
-w.press(); check(waitFor(@() w.Step == 6, 3), 'tilt recorded, orientation set -> step 6');
-link.Tilt = [0 0]; check(waitFor(@() w.Checks(1), 4), 'check: level reads ~0');
+w.press(); check(waitFor(@() w.Step == 6, 3), 'front down recorded (o f), orientation set -> step 6');
+link.Tilt = [5 0]; check(waitFor(@() w.Checks(1), 4), 'check: upright reads near 0 (5 deg accepted)');
 link.Tilt = [22 0]; check(waitFor(@() w.Checks(2), 4), 'check: forward lean reads positive');
 shot(w, 6);
 w.press(); check(waitFor(@() w.Saved, 4), 'saved on the robot (l, psave)');
@@ -53,15 +53,15 @@ check(link.param("ori") == 1, 'robot param ori = 1');
 link.Tilt = [0 0]; w.delete(); app.openImuCal(); w = app.Imu; pause(0.5);
 w.skip(); w.skip(); w.skip(); check(w.Step == 4, 'skip to Level');
 pause(1.2); w.press(); check(waitFor(@() w.Step == 5, 3), 'level recorded');
-link.Tilt = [6 0]; pause(1.5);
-w.AutoConfirm = true; w.press();                        % (6 deg is out of band: the window asks first)
+link.Tilt = [40 0]; pause(1.5);
+w.AutoConfirm = true; w.press();                        % (40 deg is not on its front: the window asks first, the robot refuses)
 check(waitFor(@() w.Step == 4, 3), 'tilt too small -> back to Level');
 check(contains(w.noteText(), "too small"), 'says the tilt was too small');
 
 % --- wrong sign: forward lean reads negative, Save stays off
 link.OriSign = -1; link.Tilt = [0 0]; pause(1.2);
 w.press(); waitFor(@() w.Step == 5, 3);
-link.Tilt = [30 0]; pause(1.5); w.press(); waitFor(@() w.Step == 6, 3);
+link.Tilt = [90 0]; pause(1.5); w.press(); waitFor(@() w.Step == 6, 3);
 link.Tilt = [0 0]; waitFor(@() w.Checks(1), 4);
 link.Tilt = [22 0]; pause(2);
 check(~w.Checks(2), 'wrong sign: forward check not passed');

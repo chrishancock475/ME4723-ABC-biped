@@ -100,11 +100,19 @@ class Imu {
   }
   // up = gravity reading with the torso level; tilted = gravity reading with the torso tipped FORWARD
   // (20-40 deg). Builds the forward / up / left axes in sensor coordinates.
-  bool setAxes(const float upAcc[3], const float tiltedAcc[3]) {
+  // frontExact (command "o f", 2026-11-29): the second reading was taken with the robot lying FLAT ON ITS FRONT, and
+  // that pose is the exact one: forward = -tilted, and the first reading (robot only roughly upright) gives up after
+  // its part along forward is taken out. Pitch 0 is then exactly 90 deg from lying on the front.
+  bool setAxes(const float upAcc[3], const float tiltedAcc[3], bool frontExact = false) {
     float u[3] = {upAcc[0], upAcc[1], upAcc[2]}; normalize(u);
     float t[3] = {tiltedAcc[0], tiltedAcc[1], tiltedAcc[2]}; normalize(t);
     // leaning forward moves the gravity reading toward -forward: forward = -(t - (t.u)u)
     float d = dot(t, u); float f[3];
+    if (frontExact) {
+      if (d > 0.5f) return false;                                // less than 60 deg from the first reading: not on its front
+      for (int j = 0; j < 3; j++) { f[j] = -t[j]; u[j] += d * f[j]; }
+      normalize(u); d = 0;
+    }
     for (int j = 0; j < 3; j++) f[j] = -(t[j] - d * u[j]);
     float n = sqrtf(dot(f, f)); if (n < 0.2f) return false;      // tilt too small
     for (int j = 0; j < 3; j++) f[j] /= n;

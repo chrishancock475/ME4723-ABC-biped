@@ -1,17 +1,19 @@
 classdef ImuCalWindow < handle
     % IMUCALWINDOW  Step-by-step IMU calibration with pictures (Controller window: "IMU calibration...").
     %   Walks through the firmware's gyro bias (g), gyro scale (gt: 90 deg turns, two per sensor axis, as test_imu c,
-    %   giving gs_x / gs_y / gs_z) and IMU orientation (o, level, then o tipped forward 20-40 deg)
+    %   giving gs_x / gs_y / gs_z) and IMU orientation (o with the robot roughly upright, then o f with the robot
+    %   lying flat on its front: the front-down pose is the exact one, 2026-11-29)
     %   commands (firmware/biped_walker/README.md, calibration step 4), shows a live side view of the torso from the
     %   robot's telemetry, checks that leaning forward reads positive pitch, then saves (l, psave).
     %   Opened by biped.ControllerApp.openImuCal; the app forwards every robot line to onLine and every telemetry
     %   sample to onTele. The robot stays locked throughout (o and g need no unlock).
     properties (Constant)
-        STEPS = ["Get ready" "Gyro bias" "Gyro scale (90°)" "Level" "Tip forward" "Check and save"]
+        STEPS = ["Get ready" "Gyro bias" "Gyro scale (90°)" "Upright" "Flat on its front" "Check and save"]
         TURNS_PER_AXIS = 2         % gyro scale: good 90 deg turns needed per sensor axis
         SCALE_OK = [0.95 1.05]     % gyro scale: plausible result (test_imu c)
-        TIP_LO = 20                % tip forward: at least this [deg] (firmware needs > ~12 deg)
-        TIP_HI = 90                % ... up to lying on its front (90 deg is the easiest to do by hand, and exact)
+        TIP_LO = 60                % on its front: at least this far from the upright reading [deg] (firmware o f: 60)
+        TIP_HI = 90                % lying flat on its front
+        UP_DEG = 8                 % step 6: standing upright must read within this of 0 [deg] (the robot's real lean)
         GYRO_S = 2.0               % firmware config.h GYRO_CAL_S
         STILL_DEG = 0.6            % "still": pitch and roll spread over the last second below this
         CHECK_DEG = 12             % step 5: a lean of this much must read positive
@@ -106,8 +108,7 @@ classdef ImuCalWindow < handle
                         w.waitFor = ""; w.goStep(6); w.note("Orientation set. Now check it.", 'good');
                     elseif startsWith(line, "tilt too small")
                         w.waitFor = ""; w.goStep(4);
-                        w.note(sprintf("Tilt too small: the robot needs a clear forward tip (%d-%d deg). Start again from level.", ...
-                               w.TIP_LO, w.TIP_HI), 'bad');
+                        w.note("Tilt too small: the robot must lie flat on its front for the second reading. Start again from upright.", 'bad');
                     end
                 case "gt"
                     if startsWith(line, "gt ")
@@ -214,9 +215,9 @@ classdef ImuCalWindow < handle
                 "Hold the robot by its chassis, or stand it on the table with its feet free. Press Hold: the servos hold the rest pose and the robot stays locked. The robot must not be walking for o and g. Keep your fingers away from the legs."
                 "Put the robot down on the table and let go of it. Press Measure: the robot averages its gyro for 2 s. Do not touch the robot or the table until the ring is full. (This also runs at every power-up; Skip if it was still then.)"
                 sprintf("Turn the whole robot 90 deg about a HORIZONTAL axis, holding it still 1 s before and after each turn: tip it onto its front and back up, onto its side and back up, and lay it on its back, roll it onto its side and back. Press Start: the app finds which sensor axis each turn was about and needs %d good turns per axis.", w.TURNS_PER_AXIS)
-                "Hold the torso LEVEL: put a spirit level on top of the chassis and centre the bubble (dot in the middle of the circle, right). Hold it still (green lamp) and press Record level."
-                sprintf("Tip the robot FORWARD (top toward the walking direction, the way the feet point) and lay it on its FRONT: 90 deg, as in the picture. Any tip from %d deg works, but 90 deg is the easiest to do exactly. Hold it still (green lamp) and press Record tilt.", w.TIP_LO)
-                "Check the result. 1: hold the torso level - pitch must read about 0. 2: lean it forward - pitch must go POSITIVE and the live drawing must lean the same way as the robot. Then press Save. If it leans the wrong way, press Back and redo the level and tip."];
+                "Stand the robot UPRIGHT on the table, as straight as you can by eye. It does not have to be exactly level: this reading only tells the robot roughly which way is up (and sets the sideways zero). Hold it still (green lamp) and press Record upright."
+                "Lay the robot FLAT ON ITS FRONT on a level table (top toward the walking direction, the way the feet point), as in the picture. This is the exact reading: pitch 0 will be exactly 90 deg from this pose, so nothing may prop the robot up or let it rock. Hold it still (green lamp) and press Record front down."
+                sprintf("Check the result. 1: stand the robot upright - pitch must read near 0 (within %d deg; it now shows how the robot really leans). 2: lean it forward - pitch must go POSITIVE and the live drawing must lean the same way as the robot. Then press Save. If it leans the wrong way, press Back and redo both readings.", w.UP_DEG)];
             w.h.Text.Text = txt(k);
             w.note("", 'none');
             for j = 1:6
@@ -229,7 +230,7 @@ classdef ImuCalWindow < handle
         end
 
         function refreshButtons(w)
-            labels = ["Hold  (h)" "Measure gyro bias  (g)" "Start 90° turns  (gt)" "Record level  (o)" "Record tilt  (o)" "Save on robot  (l, psave)"];
+            labels = ["Hold  (h)" "Measure gyro bias  (g)" "Start 90° turns  (gt)" "Record upright  (o)" "Record front down  (o f)" "Save on robot  (l, psave)"];
             w.h.Act.Text = labels(w.Step);
             busy = w.waitFor ~= "";
             con = w.app.Connected;
@@ -264,17 +265,17 @@ classdef ImuCalWindow < handle
                         w.scaleRun = true; w.sendTurn();
                     end
                 case 4
-                    if ~w.isStill() && ~w.confirm("The robot is moving. Record the level anyway?"), return, end
+                    if ~w.isStill() && ~w.confirm("The robot is moving. Record the upright reading anyway?"), return, end
                     w.waitFor = "level"; w.app.send('o');
                 case 5
                     tip = w.tipAngle();
-                    if ~w.isStill() && ~w.confirm("The robot is moving. Record the tilt anyway?"), return, end
+                    if ~w.isStill() && ~w.confirm("The robot is moving. Record the front-down reading anyway?"), return, end
                     % (only too small is checked: near 90 deg the robot's pitch / roll reading before calibration is unreliable)
                     if ~isnan(tip) && tip < w.TIP_LO - 5 && ...
-                            ~w.confirm(sprintf("The tip looks like only about %.0f deg (at least %d, best 90). Record it anyway?", tip, w.TIP_LO))
+                            ~w.confirm(sprintf("The robot looks tipped only about %.0f deg. It must lie flat on its front (90). Record it anyway?", tip))
                         return
                     end
-                    w.waitFor = "tilt"; w.app.send('o');
+                    w.waitFor = "tilt"; w.app.send('o f');
                 case 6
                     w.waitFor = "psave"; w.app.send('l'); w.app.send('psave');
                     w.note("Saving...", 'none');
@@ -431,7 +432,7 @@ classdef ImuCalWindow < handle
         end
 
         function checkSigns(w, t, pitch)
-            if abs(pitch) < 3, if isnan(w.levStart), w.levStart = t; end, else, w.levStart = NaN; end
+            if abs(pitch) < w.UP_DEG, if isnan(w.levStart), w.levStart = t; end, else, w.levStart = NaN; end
             if pitch > w.CHECK_DEG, if isnan(w.posStart), w.posStart = t; end, else, w.posStart = NaN; end
             if pitch < -w.CHECK_DEG, if isnan(w.negStart), w.negStart = t; end, else, w.negStart = NaN; end
             before = w.Checks;
@@ -442,8 +443,8 @@ classdef ImuCalWindow < handle
             end
             if ~isequal(before, w.Checks)
                 if all(w.Checks), w.note("Both checks passed. Press Save.", 'good');
-                elseif w.Checks(1), w.note("Level reads 0. Now lean it forward.", 'good');
-                else, w.note("Forward lean reads positive. Now hold it level.", 'good'); end
+                elseif w.Checks(1), w.note("Upright reads near 0. Now lean it forward.", 'good');
+                else, w.note("Forward lean reads positive. Now stand it upright.", 'good'); end
                 w.drawPicture(); w.refreshButtons();
             end
         end
@@ -490,9 +491,8 @@ classdef ImuCalWindow < handle
                     w.drawTurns(ax);
                 case 4
                     drawBiped(ax, 0, []); forwardArrow(ax);
-                    spiritLevel(ax, 0, 62, 0);
-                    plot(ax, [-120 120], [55 55], ':', 'Color', [0.2 0.6 0.3], 'LineWidth', 1.2);
-                    badge(ax, 0, 125, 'torso level  (0 deg)', [0.2 0.6 0.3]);
+                    floorLine(ax, -103);
+                    badge(ax, 0, 125, 'upright, by eye is enough', [0.2 0.6 0.3]);
                 case 5
                     w.wedge(ax, w.TIP_LO, w.TIP_HI, [0.2 0.7 0.3], 0.18);
                     drawBiped(ax, 0, [0.85 0.85 0.85]);
@@ -500,7 +500,8 @@ classdef ImuCalWindow < handle
                     arcArrow(ax, 105, 5, 85);
                     plot(ax, [0 0], [0 125], '--', 'Color', [0.6 0.6 0.6]);
                     plot(ax, [0 125], [0 0], '-', 'Color', [0.2 0.6 0.3], 'LineWidth', 1.5);
-                    text(ax, 70, 100, '90° onto its front', 'FontSize', 13, 'FontWeight', 'bold', 'Color', [0.1 0.5 0.2]);
+                    text(ax, 70, 100, 'flat on its front', 'FontSize', 13, 'FontWeight', 'bold', 'Color', [0.1 0.5 0.2]);
+                    text(ax, 70, 84, '(the exact reading)', 'FontSize', 10, 'Color', [0.1 0.5 0.2]);
                     text(ax, -125, 125, 'top toward the walking direction', 'FontSize', 10, 'Color', [0.3 0.3 0.3]);
                     forwardArrow(ax);
                 case 6

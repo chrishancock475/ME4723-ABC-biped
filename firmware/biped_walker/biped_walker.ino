@@ -631,10 +631,11 @@ void command2(const String& w, const String& c) {
     if (state == ST_RUN) { say("hold first (h)"); return; }
     if (!oriHaveUp) {
       imu.readAccAvg(oriUp, 150); oriHaveUp = true;
-      say("level recorded. Now tip the torso FORWARD (top toward the walking direction) by 20-40 deg, hold still, and send o again");
+      say("level recorded. Now tip the torso FORWARD 20-40 deg and send o, or lay it flat on its front and send o f (front = exact)");
     } else {
       float t[3]; imu.readAccAvg(t, 150); oriHaveUp = false;
-      if (imu.setAxes(oriUp, t)) { imuOriented = true; say("IMU orientation set. psave keeps it (or paste into config.h):"); printAxes(); }
+      // o f: the robot lies flat on its front, and that pose is the exact one
+      if (imu.setAxes(oriUp, t, c.endsWith(" f") || c.endsWith(" F"))) { imuOriented = true; say("IMU orientation set. psave keeps it (or paste into config.h):"); printAxes(); }
       else say("tilt too small - start again with o (torso level)");
     }
   } else if (w == "gt") {

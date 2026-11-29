@@ -96,6 +96,7 @@ Open the Serial Monitor at 115200 baud with **Newline** line endings.
    1. Send `h` to leave calibration.
    2. Hold the torso **level** (check the chassis with a level) and send `o`.
    3. Tip the torso **forward** (top toward the walking direction) by 20–90°, hold it still, and send `o` again. Laying the robot on its front (90°) is the easiest to do exactly.
+      **Or (2026-11-29, when the robot cannot be held exactly level):** stand it roughly upright for step 2, lay it flat on its front and send `o f`. Then the front-down pose is the exact one (forward = straight down there) and the upright reading only fixes the sideways zero.
    4. Paste the printed `IMU_ORIENTATION_SET` / `IMU_AXES` lines into `config.h`.
    5. Check: with telemetry on (`t`), leaning the torso forward must give **positive** pitch.
 5. Upload again with the new `config.h`.
