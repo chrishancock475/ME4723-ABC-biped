@@ -19,6 +19,7 @@ class Joints {
   bool attached = false;     // true only while ALL four servos are powered (see setPowered for some of them)
   uint8_t onMask = 0;        // bit j set = joint j's servo is powered
   bool carrierUs = false;    // carrier backends: the carrier runs firmware 0.2u (microsecond pulses); set in startCarrier()
+  uint32_t framePeriodUs = CARRIER_FRAME_US;   // servo frame period; command "fr <us>" changes it for a test (shake diagnosis, 2026-11-28)
   bool carrierSync = false;  // carrier firmware 0.3s: all four servos in one I2C message per frame, which restarts the carrier's
                              // pulse frame (no wait for its own 21.8 ms frame); set in startCarrier()
   // per-joint direction switch (params rev_lh .. rev_rk, the app's Motors window): true = the servo turns the other way
@@ -140,7 +141,7 @@ class Joints {
   // carrierSync: every CARRIER_FRAME_US, one I2C message (command 0x1D, carrier firmware 0.3s) with the four widths in
   // header order; the carrier sets them and restarts its pulse frame, so the servos get them within the transfer.
   void sendFrame() {
-    if (!carrierSync || micros() - lastFrameUs < CARRIER_FRAME_US - 1000) return;   // -1 ms: 5 ms control ticks
+    if (!carrierSync || micros() - lastFrameUs < framePeriodUs - 1000) return;   // -1 ms: 5 ms control ticks
     lastFrameUs = micros();
     Wire.beginTransmission(0x66);
     Wire.write((uint8_t)0x1D); Wire.write((uint8_t)0);

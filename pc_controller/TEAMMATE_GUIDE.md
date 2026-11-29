@@ -84,6 +84,26 @@ The robot's control settings, changed over Bluetooth.
 - **Calibration command** box: sends commands like `o`, `g`, `cal`. Their printout appears in the window's log.
 - **Update firmware...:** for the person who maintains the firmware. It needs `arduino-cli`, or a ready-built `.bin` file.
 
+### Tests tab
+
+A list of ready-made robot tests (shake, one-foot lean, tip test, stand test and more). Pick one, read the **SET-UP** line and what the beeps mean, then press **Run test**.
+
+- **The app disconnects while a test runs** and connects again when it ends. The test's output appears in the box.
+- **Stop + E-STOP** stops the test, reconnects and makes the servos limp. It takes a few seconds: for tests on the floor, be ready to catch the robot.
+- **Quick checks** (bottom row) send one command each: the shake meter, the settle moves, the gyro calibration.
+- The tests need Python 3 with `bleak` and `numpy` on the PC.
+
+### Servo zeros tab
+
+Sets which servo position is "leg straight down" for each joint.
+
+1. Hang the robot up or hold it. Press **Read from robot**.
+2. Press **Left leg straight**, then nudge the left hip and knee (1° or 0.2° at a time) until the leg is straight and points straight down.
+3. Press **Right leg straight** and do the same for the right leg.
+4. Press **Rest pose**, then **Save for firmware**.
+
+The new zeros work at once but are **lost when the robot is switched off**. **Save for firmware** writes them to `pc_controller/zeros_for_firmware.txt`; ask whoever maintains the firmware (or Claude: "upload the firmware with the zeros from the app") to build them in.
+
 ## 7. Before the first walk: IMU orientation calibration (once)
 
 The robot **refuses to Unlock** (`err u imu_not_calibrated`) until it knows which way is forward. **Do this on the fully assembled robot:**
@@ -122,6 +142,9 @@ The window is tested against the simulated robot by `tests/test_imu_cal.m` (`tes
 | Connect hangs or fails | Another PC is connected, the robot is off, or Bluetooth is off. Pair "ABC-Biped" in Windows once. |
 | `LOCKED: no keep-alive` | The link dropped or MATLAB stalled for more than 3 s. Reconnect and Unlock. |
 | Battery shows `?` or 0.00 V, servos don't move | The battery isn't connected (USB alone doesn't power the servos). |
+| One servo shakes (buzzes) while the robot stands still | The robot settles it by itself in the rest pose (the legs spread once). By hand: Tests tab, **Settle (standing)**, or **Settle (lying)** with the robot lying down or held. |
+| The tilt reads far off although the robot stands upright | The robot was moved in the first seconds after switch-on. Let it stand still and press **Gyro calibration** on the Tests tab (Unlock also does it). |
+| `err u gyro_moving` | The robot moved during the 2 s gyro calibration. Let it stand still and press Unlock again. |
 | Servos twitch or buzz | Tell whoever maintains the firmware: the carrier firmware must be **0.3v**. |
 | No reply to a command | Usually a lost Bluetooth packet. Send it again. |
 

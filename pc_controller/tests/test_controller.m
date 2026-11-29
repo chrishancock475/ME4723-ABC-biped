@@ -174,6 +174,60 @@ feval(app.Btn.Unlock.ButtonPushedFcn, app.Btn.Unlock, []);
 check(waitFor(@() app.RobotState == "STANDING" && ~app.Locked, 3), "R3 Unlock after Rest -> standing (balancing) again");
 app.send('l'); waitFor(@() app.Locked, 2);
 
+% ---- Servo zeros tab: which pulse is "straight down", and the file for the next firmware upload
+check(isvalid(app.Tabs.Drive) && isvalid(app.Tabs.Tests) && isvalid(app.Tabs.Zeros) && strcmp(app.Btn.EstopTop.Enable, 'on'), "Z1 main window has the tabs Drive, Tests, Servo zeros and an E-STOP on every tab");
+app.readZeros();
+check(waitFor(@() isequal(app.zeros4(), [1361 2000 1639 1000]) && app.Zer.Now(1).Text == "1361 us", 4), "Z2 Read from robot shows the robot's four zeros");
+check(numel(app.ZeroCfg) == 4 && all(app.ZeroCfg > 600 & app.ZeroCfg < 2400) && isequal(abs(app.ServoDir), [1 1 1 1]), ...
+      sprintf("Z3 zeros and servo directions read from the firmware's config.h ({%d, %d, %d, %d}, dir {%d, %d, %d, %d})", app.ZeroCfg, app.ServoDir));
+app.legStraight("L");
+check(waitFor(@() sim.State == "CAL" && isequal(sim.CalQ, [0 0 -15 0]) && app.RobotState == "CAL", 4), "Z4 Left leg straight -> calibration pose, left hip and knee at 0, right thigh 15 deg back");
+app.legStraight("R");
+check(waitFor(@() isequal(sim.CalQ, [15 0 0 0]), 4), "Z5 Right leg straight -> right hip and knee at 0, left thigh 15 deg forward");
+app.send('q 0 5');
+check(waitFor(@() app.LastReply == "err q tabs", 2) && isequal(sim.CalQ, [15 0 0 0]), "Z6 (robot rule) hips closer than 15 deg are refused: 'err q tabs'");
+z0 = 1361; d1 = app.jointDir(1);
+app.nudgeZero(1, 1); app.nudgeZero(1, 1);          % two clicks before the robot's first answer
+want = round(round(z0 + d1*app.US_PER_DEG) + d1*app.US_PER_DEG);
+check(waitFor(@() sim.param("zero0") == want && app.Params('zero0') == want, 3), sprintf("Z7 two quick 'forward 1 deg' clicks add up (left hip zero %d -> %d us)", z0, want));
+feval(app.Zer.Nudge(2, 2).ButtonPushedFcn, app.Zer.Nudge(2, 2), []);
+check(waitFor(@() sim.param("zero1") == round(2000 - app.jointDir(2)*0.2*app.US_PER_DEG), 3), "Z8 the 'back 0.2 deg' button of the left knee changes its zero by 2 us the right way");
+app.setZero(4, 5000);
+check(waitFor(@() sim.param("zero3") == 2400, 3), "Z9 a typed zero is clamped to the servo's range (2400 us)");
+app.setZero(4, 1000); waitFor(@() sim.param("zero3") == 1000, 3);
+zf = fullfile(tempdir, 'biped_zeros_test.txt'); if isfile(zf), delete(zf); end
+ztxt = app.saveZerosForFirmware(zf);
+zline = sprintf('const float SERVO_ZERO_US[4] = {%d, %d, 1639, 1000};', want, sim.param("zero1"));
+check(isfile(zf) && contains(fileread(zf), zline) && contains(ztxt, "left hip") && any(contains(string(app.Zer.Out.Value), zline)), "Z10 Save for firmware writes the config.h line (" + zline + ") with the change per joint");
+app.zerosToConfig();
+check(waitFor(@() isequal(arrayfun(@(k) sim.param("zero" + (k - 1)), 1:4), round(app.ZeroCfg)), 4), "Z11 Back to config.h -> the robot's zeros equal the firmware's");
+feval(app.Zer.Leave.ButtonPushedFcn, app.Zer.Leave, []);
+check(waitFor(@() app.RobotState == "LOCKED" && sim.State == "HOLD", 3), "Z12 Rest pose leaves the calibration pose, LOCKED");
+
+% ---- Tests tab: the list, the quick checks, and running an external script with the app disconnected
+T = app.Tests; tdir = fullfile(root, 'tests');
+check(numel(T) >= 12 && all(arrayfun(@(t) isfile(fullfile(tdir, t.script)), T)) && numel(app.Tst.List.Items) == numel(T), ...
+      sprintf("X1 the Tests tab lists %d tests and every script exists", numel(T)));
+app.Tst.List.Value = 2; feval(app.Tst.List.ValueChangedFcn, app.Tst.List, []);
+check(app.Tst.Args.Value == T(2).args && any(contains(string(app.Tst.About.Value), "SET-UP")), "X2 picking a test shows its set-up, what happens and its options");
+check(~app.runTest(1) && ~app.TestRunning && contains(app.LastReply, "real robot"), "X3 with the simulated robot a test is refused ('needs the real robot')");
+app.quick('wig s');
+check(waitFor(@() sim.Settles == 1 && app.LastReply == "ok wig", 3), "X4 quick check 'Settle (standing)' sends wig s; the robot does the move");
+app.quick('wig auto 0');
+check(waitFor(@() sim.ShakeAuto == 0, 3), "X5 quick check 'Auto settle off' -> level 0 on the robot");
+app.quick('wig auto 5'); waitFor(@() sim.ShakeAuto == 5, 3);
+okX = app.runExternal("runner check", 'py -3 -u -c "import time; print(123456, flush=True); time.sleep(2.5); print(654321)"');
+check(okX && app.TestRunning && ~app.Connected && strcmp(app.Tst.Run.Enable, 'off') && strcmp(app.Tst.Stop.Enable, 'on'), "X6 a running test: the app is disconnected, Run greyed out, Stop available");
+check(waitFor(@() contains(app.TestOutput, "123456") && app.TestRunning, 3), "X7 the test's output appears while it runs");
+check(waitFor(@() ~app.TestRunning && app.TestExit == 0 && contains(app.TestOutput, "654321") && app.Connected, 12) && any(contains(string(app.Tst.Out.Value), "654321")), ...
+      "X8 when the test ends: exit code 0, full output shown, the app connected again");
+app.runExternal("stop check", 'py -3 -u -c "import time; print(111, flush=True); time.sleep(60)"');
+waitFor(@() contains(app.TestOutput, "111"), 4);
+tS = tic; app.stopTest();
+check(waitFor(@() ~app.TestRunning && app.Connected && sim.State == "LIMP", 10) && toc(tS) < 14 && contains(app.Tst.Status.Text, "STOPPED"), ...
+      sprintf("X9 Stop + E-STOP: the script is stopped, the app reconnects and the robot goes LIMP (%.1f s)", toc(tS)));
+app.send('r'); waitFor(@() app.RobotState == "LOCKED", 3);
+
 % ---- firmware update over Bluetooth (firmware Ota.h, simulated robot)
 binOk = fakeProgram(110000, fullfile(tempdir, 'biped_fw_ok.bin'), hex2dec('20008000'), hex2dec('2000') + hex2dec('1a5'));
 app.send('ver');

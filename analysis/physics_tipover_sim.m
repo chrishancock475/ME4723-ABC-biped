@@ -860,6 +860,18 @@ function Mdl = buildModel(here, shinMass, battDrop, o)
   for j = 1:size(bracket, 2)     % rev C drop bracket (torso)
     partCom(:, end+1) = bracket(2:4, j)/1000; partM(end+1) = bracket(1, j); partI(:, :, end+1) = zeros(3); bodyOf(end+1) = 1; %#ok<AGROW>
   end
+  % extra point masses, option addMass: rows [body, mass g, x, y, z mm] with body 1 torso, 2 / 3 thigh L / R, 4 / 5 shin L / R
+  % and the position from the hip axis at the midline in the CAD pose (x sideways, left +; y up; z forward).
+  % analysis/support_masses.m gives the rows for the hip and knee supports (2026-11-28).
+  addRep = '';
+  if isfield(o, 'addMass') && ~isempty(o.addMass)
+    for j = 1:size(o.addMass, 1)
+      a = o.addMass(j, :);
+      partCom(:, end+1) = H0 + a(3:5)'/1000; partM(end+1) = a(2)/1000; partI(:, :, end+1) = zeros(3); bodyOf(end+1) = a(1); %#ok<AGROW>
+    end
+    am = accumarray(o.addMass(:, 1), o.addMass(:, 2), [5 1])';
+    addRep = sprintf('%-16s %7.1f            added point masses (addMass): torso %.1f, thigh L %.1f, thigh R %.1f, shin L %.1f, shin R %.1f g\n', 'supports etc.', sum(am), am);
+  end
   % TPU grip pads under each sole + tab: point mass at the pad centroid (part frame y = -15.8 mm, on the sole)
   if isfield(o, 'padMass') && o.padMass > 0
     for L = 1:2
@@ -879,6 +891,7 @@ function Mdl = buildModel(here, shinMass, battDrop, o)
   rep = [rep sprintf('%-16s %7.1f            (%.1f, %.1f, %.1f)\n', 'regulator etc.', 1e3*mMisc, 1e3*pMisc)];
   if strap(1) > 0, rep = [rep sprintf('%-16s %7.1f            battery hung %.0f mm below the hip on 2 straps %.0f mm long\n', 'battery straps', 1e3*strap(1), battDrop, 2*(877.5 - strap(2)))]; end
   if ~isempty(bracket), rep = [rep bracketRep]; end
+  rep = [rep addRep];
   legMom = sum(mB(2:5).*(-S1(2, 2:5)));
   rep = [rep sprintf('Pendulum strength (mass x depth below hip): torso %.1f g m, both legs %.1f g m (straight)\n', 1e3*mB(1)*(-S1(2, 1)), 1e3*legMom)];
   M = sum(mB);

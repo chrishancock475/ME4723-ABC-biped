@@ -16,6 +16,7 @@ Teammates use this file to ask Claude what parts of the project do, why they are
 | Why something was done, in the words of the person who asked | `docs/chat_history/*.md`: the full build chats, as user messages, Claude's replies and one-line tool notes. Search them with grep: they are long. |
 | Project plan and requirements | `analysis/PROJECT_PLAN.html` (Rev B) |
 | Controller, simulation and tuning results | `analysis/results_physics/asbuilt_100mm_legs.md` (the robot as built: what the recorder found, 2026-11-26/27) , `stand_tuning.md` (standing gains tuned for smooth joints) and `walk_tuning.md` (walking in the sim, 2026-11-27: the balanced-gait generator `analysis/make_balanced_gait.m`; gait `S13` walks in the sim, **but the sim lets the legs pass through each other and in that walk they do** (section 9; check every walking run with `analysis/check_leg_contact.py`); firmware set `GAIT_TABLES` 3 is exported and must not be run on the robot); older: `battery_drop_gaits.md`, `revC_summary.md`, `revE_tuning_status.md`, `pid_final/PID_README.md` |
+| The servo shake (a servo hunting by itself): evidence, likely cause, ranked fixes, test plan | `docs/claude_notes/servo-shake-research.md` (2026-11-29), with the measurements in `analysis/results_physics/asbuilt_100mm_legs.md` section 21 (read its corrections block) |
 | Parts, numbers and revs | `analysis/cad/PART_REGISTER.md` |
 | Firmware | `firmware/biped_walker/README.md` (main), `firmware/biped_walker_pid/README.md`, `firmware/TESTS_README.md` |
 | PC app | `pc_controller/README.md`, `SPEC.md`, `TEAMMATE_GUIDE.md` (user guide) |
@@ -55,6 +56,7 @@ The notes in `docs/claude_notes` were written as they happened. A dated line can
 - **Part numbers:** every printed part has a number and rev engraved on it ("101 J"). A new rev bumps the letter, re-engraves the label and adds a row to `PART_REGISTER.md`. Numbers are never reused. Hardware is numbered 201+ and is not engraved.
 - **CAD:** don't edit the team's original CAD. Make copies and build new revs with a script, so they can be rebuilt. Run SolidWorks hidden through the API, and check every scripted cut by its volume change or its face box.
 - **Firmware:** the robot boots LOCKED. It refuses motion until it is unlocked, and refuses Unlock until the IMU orientation is calibrated (`o`). It also locks itself after 3 s without a PC keep-alive. Keep these safety behaviours.
+- **Servo zeros from the app:** the app's Servo zeros tab writes `pc_controller/zeros_for_firmware.txt` (the `SERVO_ZERO_US` line, with the date and the change per joint). When asked to "upload the firmware with the zeros from the app": read that file, put its line into `firmware/biped_walker/config.h` (keep the old values in the comment, with the date), build, and ask before installing (USB, with the Nano out of the carrier).
 - **Settings:** a USB upload (`bossac -e`) erases the parameters saved on the robot. Bluetooth (OTA) updates keep them. The firmware must stay under ~139 KB for OTA; it is 132.8 KB now (2026-11-27, built without the backup gain table).
 
 ## Current state (2026-11-23)

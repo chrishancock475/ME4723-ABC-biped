@@ -49,7 +49,12 @@ const uint8_t JOINT_CONNECTOR[4] = {2, 4, 1, 3};
 // Refitting each shin 3 spline teeth bent and going back to {.., 2000, .., 1000} restores the full range.
 // Zeros = the pulses at which each leg hangs straight down: found 2026-11-25 by stepping each joint 1 deg at a time
 // until the webcam saw the thigh and shin vertical (pc_controller/tests/straighten_leg.py), both legs fitted.
-const float SERVO_ZERO_US[4] = {1478, 1533, 1328, 1511};   // right leg nudged 1 deg by eye after the camera
+// 2026-11-28: hip zeros changed from 1478 / 1328 to 1389 / 1417 (both thighs 8 deg further forward). After the legs
+// were refitted with the hip supports and thighs 104-D the robot stood leaning back 11 deg in the rest pose; with both
+// hips shifted together until the torso stood level (pc_controller/tests/hip_offset_test.py, IMU pitch -10.9 -> -2.0)
+// it stands at -2.5 deg with the balance on. Found with the IMU, not with the camera on the legs: measure the zeros again
+// (straighten_leg.py) the next time the legs are fitted. The knee zeros are as before.
+const float SERVO_ZERO_US[4] = {1389, 1533, 1417, 1511};   // before 2026-11-28: {1478, 1533, 1328, 1511}
 const int8_t SERVO_DIR[4] = {-1, +1, +1, -1};      // 2026-11-25: left hip reversed (webcam); right leg reversed (its morning
                                                    // webcam test assumed the wrong facing, so its signs were flipped)
 const float SERVO_US_PER_DEG = 2000.0f / 180.0f;   // 500-2500 us = 180 deg (check: command +-45 deg)
@@ -113,6 +118,10 @@ const float FALL_PITCH_DEG = 45.0f;   // fall detection
 const float FALL_ROLL_DEG = 35.0f;
 const float FALL_TIME_S = 0.06f;
 #define FALL_GOES_LIMP 1              // 1: servos go limp after a fall (protects the gears), 0: hold the pose
+#define SETTLE_ON_RESET 1             // 1: r (reset after a fall or e-stop) also runs the servo settle move (wig): each joint
+                                      // 10 deg away and back, 1.6 s in all. It stops a servo that started hunting (2026-11-29)
+#define SETTLE_AUTO 1                 // 1: while holding the rest pose, a servo shake (shake meter above SHAKE_ON_DPS for 1.5 s)
+#define SHAKE_ON_DPS 5.0f             // starts the spread settle move by itself, at most 3 times in a row. wig auto <dps> / wig auto 0
 const float GYRO_CAL_S = 2.0f;        // gyro bias averaging at start-up (keep the robot still)
 
 // ---------------------------------------------------------------- PC controller link (pc_controller/SPEC.md)

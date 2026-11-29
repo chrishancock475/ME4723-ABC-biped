@@ -260,6 +260,29 @@ void holdBlend(const float plan[4], float th[4]) {
   for (int j = 0; j < 4; j++) th[j] = plan[j] + b * ((TH_CAD[j] - restQDeg[j] * DEG_TO_RAD) - plan[j]);
 }
 
+// ---- servo settle and shake meter (2026-11-29; analysis/results_physics/asbuilt_100mm_legs.md section 21).
+// A servo sometimes starts hunting at 22 to 37 Hz with a constant command (one servo at a time: the left hip with the robot
+// held in the air, the right knee with it lying down). A commanded move of 8 deg or more and back stopped it each time; moves
+// of 3 deg did not. settle moves each joint WIG_DEG away from the pose and back, one after the other, while holding
+// (ST_HOLD only: the robot LYING DOWN OR HELD, a free-standing robot can tip). Command: wig [lh|lk|rh|rk] [deg] [seconds].
+// shakeDps(): pitch rate above about 12 Hz (two high-pass stages, so handling at 1 to 3 Hz does not count), rms over 0.5 s:
+// quiet 0.1 to 0.3 deg/s, hunting 10 to 15 with the robot standing or held.
+// SPREAD (wigJoint 4, command wig s) is the settle move for a robot STANDING in the rest pose: all four joints at once,
+// left hip +SPREAD_DEG, right hip -SPREAD_DEG, knees 2/3 of that the other way. The soles are arcs of 200 mm radius about
+// the hip of a straight 200 mm leg, so with the legs split evenly front and back each foot rolls outward on its sole
+// (3.3 deg of shin for 10 deg of hip), the hip point stays over the middle and drops 1.5 mm, the chassis stays level.
+// AUTOMATIC SETTLE (SETTLE_AUTO): holding the rest pose, shake meter above shakeOnDps for SHAKE_HOLD_S -> one spread move;
+// at most 3 in a row until the meter has been quiet again. wig auto <dps> sets the level, wig auto 0 switches it off.
+const float WIG_DIR[4] = {+1, -1, -1, -1};   // q direction of the move: left hip forward, right hip back (the foot tabs), knees bent
+const float SPREAD_K[4] = {+1, -0.667f, -1, +0.667f};
+const float SPREAD_DEG = 12, SPREAD_S = 0.7f, SHAKE_HOLD_S = 1.5f;
+int8_t wigJoint = -1, wigLast = -1;
+float wigT = 0, wigDeg = 10, wigS = 0.4f, shakeLp = 0, shakeLp2 = 0, shakeMs = 0;
+float shakeOnDps = SETTLE_AUTO ? SHAKE_ON_DPS : 0, shakeT = 0;
+uint8_t shakeTries = 0; uint32_t lastSettleMs = 0;
+void settleStart(int first, int last) { wigT = 0; wigLast = (int8_t)last; wigJoint = (int8_t)first; }
+float shakeDps() { return sqrtf(shakeMs); }
+
 void startCarrier() {
 #if USE_MOTOR_CARRIER
   if (controller.begin()) {
@@ -289,7 +312,7 @@ void startCarrier() {
 // fromRun: coming from balancing / walking (the servos are at the walking pose): keep restBlend and glide from there.
 // Otherwise (start-up, reset, calibration) go straight to the rest pose.
 void enterHoldPose(bool fromRun = false) {
-  clk.reset(); walkReq = false; pendingHold = false; gainNow = 0;
+  clk.reset(); walkReq = false; pendingHold = false; gainNow = 0; wigJoint = -1;
   if (!fromRun) restBlend = restOn ? 1 : 0;
   float p[4], th[4]; standPose(p); holdBlend(p, th);
   joints.writeTh(th); bal.reset(joints.sentTh);
@@ -299,11 +322,18 @@ void enterHoldPose(bool fromRun = false) {
 
 void startBalancing() { state = ST_RUN; walkReq = false; bbEndSend(); bb.arm(Blackbox::BB_AUTO); }
 
+const char* whyNot = "";            // the reason word of the last refusal by balanceAllowed() (reply to u / b)
 bool balanceAllowed() {
-  if (!imuOriented) { say("refused: the IMU orientation is not calibrated (command o, see README) - a wrong sign pushes the robot over"); return false; }
-  if (!imu.ok) { say("refused: no IMU"); return false; }
-  if (state == ST_FALLEN || state == ST_LIMP) { say("refused: send r (reset) first"); return false; }
-  if (state == ST_CAL) { say("refused: leave calibration first (h)"); return false; }
+  if (!imuOriented) { whyNot = "imu_not_calibrated"; say("refused: the IMU orientation is not calibrated (command o, see README) - a wrong sign pushes the robot over"); return false; }
+  if (!imu.ok) { whyNot = "no_imu"; say("refused: no IMU"); return false; }
+  if (state == ST_FALLEN || state == ST_LIMP) { whyNot = "reset_first"; say("refused: send r (reset) first"); return false; }
+  if (state == ST_CAL) { whyNot = "calibrating"; say("refused: leave calibration first (h)"); return false; }
+  if (wigJoint >= 0) { whyNot = "settling"; say("refused: the servos are settling (wig), try again in 2 s"); return false; }
+  if (!imu.gyroCalOk) {              // the start-up gyro calibration was refused (robot moved): do it now, the robot stands still
+    say("gyro: not calibrated yet (the robot moved at switch-on). Calibrating now, keep it still...");
+    if (!imu.calibrateGyro(GYRO_CAL_S)) { whyNot = "gyro_moving"; say("refused: the robot moved during the gyro calibration. Let it stand still and try again"); return false; }
+    pF = imu.pitch; rF = 0; say("gyro calibrated");
+  }
   return true;
 }
 
@@ -323,6 +353,7 @@ void status() {
       "), walk request " + walkReq + ", pitch " + String(imu.pitch * RAD_TO_DEG, 1) + " deg, roll " + String(imu.roll * RAD_TO_DEG, 1) +
       " deg, balance " + String(100 * gainNow, 0) + "%, overruns " + overruns + ", max loop " + maxLoopUs + " us");
   if (!imuOriented) say("IMU orientation NOT calibrated");
+  if (imu.ok && !imu.gyroCalOk) say("gyro NOT calibrated (the robot moved at switch-on): tilt readings can be off until u or g with the robot still");
   say(String(locked ? "LOCKED" : "UNLOCKED") + (armedByBle ? " (by the PC)" : "") + ", Bluetooth " + (bleOk ? (bleWasConnected ? "connected" : "advertising") : "off") +
       ", battery " + (isnan(battV) ? String("?") : String(battV, 2) + " V"));
 }
@@ -420,7 +451,7 @@ void command(String c) {
   String w = c; int sp = c.indexOf(' '); if (sp > 0) w = c.substring(0, sp);
   w.toLowerCase();
   // calibration / tuning printouts also go back over Bluetooth (the USB port is not reachable on the finished robot)
-  echoBle = w == "cal" || w == "j" || w == "q" || w == "p" || w == "o" || w == "g" || w == "gt" || w == "psave" || w == "pload" || w == "pdef" || w == "map" || w == "center" || w == "centre" || w == "ver" || w == "ota" || w == "lt";
+  echoBle = w == "cal" || w == "j" || w == "q" || w == "p" || w == "o" || w == "g" || w == "gt" || w == "psave" || w == "pload" || w == "pdef" || w == "map" || w == "center" || w == "centre" || w == "ver" || w == "ota" || w == "lt" || w == "pm" || w == "fr" || w == "wig";
   NVIC_DisableIRQ(TC3_IRQn);      // pause the control tick: commands use I2C (IMU, carrier) and the servos
   command2(w, c);
   NVIC_EnableIRQ(TC3_IRQn);
@@ -445,14 +476,14 @@ void command2(const String& w, const String& c) {
     reply(true, "s", "");
   } else if (w == "b" || w == "balance") {
     if (locked) { reply(false, "b", "locked"); return; }
-    if (state == ST_HOLD) { if (!balanceAllowed()) { reply(false, "b", "not_allowed"); return; } startBalancing(); say("balancing in place"); }
+    if (state == ST_HOLD) { if (!balanceAllowed()) { reply(false, "b", whyNot); return; } startBalancing(); say("balancing in place"); }
     reply(true, "b", "");
   } else if (w == "u" || w == "unlock") {
     if (state == ST_FALLEN || state == ST_LIMP) { reply(false, "u", "reset_first"); return; }
     if (state == ST_CAL) { reply(false, "u", "calibrating"); return; }
     if (ota.busy()) { reply(false, "u", "updating"); return; }
     if (state == ST_HOLD) {
-      if (!balanceAllowed()) { reply(false, "u", imuOriented ? "no_imu" : "imu_not_calibrated"); return; }
+      if (!balanceAllowed()) { reply(false, "u", whyNot); return; }
       startBalancing();
     }
     locked = false; armedByBle = (cmdSrc == SRC_BLE); lastBleRx = millis();
@@ -484,8 +515,57 @@ void command2(const String& w, const String& c) {
   } else if (w == "r" || w == "reset") {
     if (state == ST_FALLEN || state == ST_LIMP) {
       enterHoldPose(); locked = true; armedByBle = false;
+#if SETTLE_ON_RESET
+      settleStart(0, 3);             // a fall or a limp leg snapping back is what starts the servo hunting
+#endif
       say("reset: holding the standing pose, LOCKED. Stand the robot up, then u (unlock)"); reply(true, "r", "");
     } else reply(false, "r", "not_fallen");
+  } else if (w == "wig") {
+    // wig = settle all four servos | wig <lh|lk|rh|rk> = one | then optional <deg 2..20> <seconds 0.1..2> | wig ? = shake meter only
+    // wig s = the spread move (safe standing) | wig auto <dps> = level for the automatic settle, 0 = off (not saved)
+    String a = c.length() > 3 ? c.substring(4) : String(""); a.trim();
+    if (a.startsWith("auto")) { if (a.length() > 5) { shakeOnDps = constrain(a.substring(5).toFloat(), 0.0f, 100.0f); shakeTries = 0; } }
+    else if (a == "s") {
+      if (state != ST_HOLD) { reply(false, "wig", stateWord()); return; }
+      settleStart(4, 4);
+    } else if (a != "?") {
+      if (state != ST_HOLD) { reply(false, "wig", stateWord()); return; }
+      int sp = a.indexOf(' '); String jn = sp > 0 ? a.substring(0, sp) : a; int j = jointFromLabel(jn);
+      String rest = j >= 0 ? (sp > 0 ? a.substring(sp + 1) : String("")) : a; rest.trim();
+      if (rest.length()) {
+        int s2 = rest.indexOf(' ');
+        wigDeg = constrain((s2 > 0 ? rest.substring(0, s2) : rest).toFloat(), 2.0f, 20.0f);
+        if (s2 > 0) wigS = constrain(rest.substring(s2 + 1).toFloat(), 0.1f, 2.0f);
+      }
+      if (j >= 0) settleStart(j, j); else settleStart(0, 3);
+    }
+    say(String("wig ") + wigDeg + " deg in " + wigS + " s, shake " + String(shakeDps(), 1) + " dps, auto " + shakeOnDps + " tries " + shakeTries + " gyro " + (imu.gyroCalOk ? "ok" : "NOT calibrated")); reply(true, "wig", "");
+  } else if (w == "fr") {
+    // Servo frame period for a test (shake diagnosis, 2026-11-28): fr 20000 = the normal 50 Hz, 10000..39000 us allowed
+    // (the carrier's own timer runs out at 40 ms). Not saved; a restart brings 20 ms back.
+    long v = c.length() > 2 ? c.substring(3).toInt() : 0;
+    if (v >= 10000 && v <= 39000) joints.framePeriodUs = (uint32_t)v;
+    say(String("fr ") + joints.framePeriodUs); reply(true, "fr", "");
+  } else if (w == "pm") {
+    // Servo supply diagnosis (2026-11-28): the carrier's BQ24195 power chip (I2C 0x6B) makes the servos' 5 V with its boost
+    // converter. pm prints its registers 00..0A in hex (08 = status, 09 = faults: read twice, the first read is the latched
+    // fault, the second the present one). pm b1 / pm b0 switch the boost on / off.
+#if USE_MOTOR_CARRIER && CARRIER_BOOST_MODE
+    String arg = c.length() > 2 ? c.substring(3) : String(""); arg.trim();
+    if (arg == "b1") { bool k = PMIC.enableBoostMode(); say(String("boost on: ") + (k ? "ok" : "FAILED")); }
+    if (arg == "b0") { bool k = PMIC.disableBoostMode(); say(String("boost off: ") + (k ? "ok" : "FAILED")); }
+    String s = "pm";
+    for (uint8_t r = 0; r <= 0x0B; r++) {
+      uint8_t reg = r <= 0x0A ? r : 0x09;                  // the 12th value is register 09 read again
+      Wire.beginTransmission(0x6B); Wire.write(reg); Wire.endTransmission(false);
+      Wire.requestFrom(0x6B, 1);
+      int v = Wire.available() ? Wire.read() : -1;
+      s += " "; s += v < 0 ? String("--") : String(v, HEX);
+    }
+    say(s); reply(true, "pm", "");
+#else
+    reply(false, "pm", "no_pmic");
+#endif
   } else if (w == "lt") {
     String s = "loop worst-case [us]:";
     for (int k = 0; k < LT_N; k++) { s += String(" | ") + LT_NAME[k] + " " + ltMax[k]; ltMax[k] = 0; }
@@ -523,7 +603,7 @@ void command2(const String& w, const String& c) {
     if (!joints.attached) joints.attach();
     state = ST_CAL; walkReq = false; lockRobot("calibration");
     if (w == "q") { command2(w, c); return; }
-    say("CALIBRATION: rest pose (knees straight, hips split). Hang the robot up. q <joint> <deg> moves one joint; q 0 0 then q 2 0 checks each hip straight.");
+    say("CALIBRATION: rest pose (knees straight, hips split). Hang the robot up. q <joint> <deg> moves one joint; hips stay 15 deg apart: q 2 -15 then q 0 0 checks the left hip straight, q 0 15 then q 2 0 the right.");
     say("Nudge each zero with  j <joint> <us>  until the leg is exactly straight; p prints the line for config.h, psave keeps the zeros; h ends.");
   } else if (w == "j" && state == ST_CAL) {
     int j; float d; if (twoArgs(c, j, d)) { joints.zeroUs[j] += d; printZeros(); }
@@ -531,8 +611,11 @@ void command2(const String& w, const String& c) {
     int j; float d;
     if (twoArgs(c, j, d)) {
       float split = (j == 0 ? d * DEG_TO_RAD : calQ[0]) - (j == 2 ? d * DEG_TO_RAD : calQ[2]);
-      if ((restQDeg[0] >= restQDeg[2] ? split : -split) < 7 * DEG_TO_RAD) {   // hips keep the rest pose's order, >= 7 deg apart
-        say("refused: the hips must stay >= 7 deg apart, in the rest pose's order (the foot tabs collide)"); reply(false, "q", "tabs"); return;
+      // hips keep the rest pose's order, >= 15 deg apart: in the CAD model the foot tabs are inside each other up to 12 deg
+      // of split, 3.3 mm apart at 13 and 10.1 mm at 15 (the rest pose). It was 7 deg until 2026-11-28, which let q 0 0 with
+      // the other hip at -7.5 drive the tabs into each other. To set one thigh straight: q 2 -15 first, then q 0 0.
+      if ((restQDeg[0] >= restQDeg[2] ? split : -split) < 15 * DEG_TO_RAD - 1e-4f) {
+        say("refused: the hips must stay >= 15 deg apart, in the rest pose's order (the foot tabs collide). Move the other hip away first, e.g. q 2 -15 then q 0 0"); reply(false, "q", "tabs"); return;
       }
       calQ[j] = d * DEG_TO_RAD; centering = false; reply(true, "q", "");
       say(String("joint ") + j + " -> " + d + " deg. A positive hip angle swings the thigh FORWARD; a positive knee angle swings the shin FORWARD. If it moves the other way, pset rev_<joint> (Motors window: Reversed).");
@@ -541,7 +624,9 @@ void command2(const String& w, const String& c) {
     printZeros();
   } else if (w == "g") {
     if (state == ST_RUN && clk.moving()) { say("stop first (s)"); return; }
-    say("gyro bias: keep the robot still..."); imu.calibrateGyro(GYRO_CAL_S); say("done");
+    say("gyro bias: keep the robot still...");
+    if (imu.calibrateGyro(GYRO_CAL_S)) { pF = imu.pitch; rF = 0; say("done"); reply(true, "g", ""); }
+    else { say("NOT done: the robot moved. The gyro bias is unchanged; keep it still and send g again"); reply(false, "g", "moving"); }
   } else if (w == "o") {
     if (state == ST_RUN) { say("hold first (h)"); return; }
     if (!oriHaveUp) {
@@ -680,7 +765,7 @@ void setup() {
   }
   enterHoldPose();                 // servos on, one at a time, in the standing pose
   say("keep the robot still: calibrating the gyro...");
-  if (imu.ok) imu.calibrateGyro(GYRO_CAL_S);
+  if (imu.ok && !imu.calibrateGyro(GYRO_CAL_S)) say("gyro NOT calibrated: the robot moved. It is done again at unlock (u), or send g with the robot still");
   pF = imu.pitch; rF = 0;
   if (!imuOriented) say("IMU orientation not calibrated yet: run o (see README) before b / w");
   help(); status();
@@ -698,7 +783,7 @@ void setup() {
 //  - controlTick() allocates no String and prints nothing: messages go to loop() as ISR_EV_* flags (flushIsrEvents).
 //  - Everything else that uses I2C (IMU, carrier, PMIC) or the servos runs inside command(), which pauses the tick
 //    (NVIC_DisableIRQ(TC3)) while the command runs; otaBeforeApply() stops it for good (the board restarts after).
-enum { ISR_EV_FALL = 1, ISR_EV_HOME = 2, ISR_EV_HOLD = 4, ISR_EV_LOCK_FALL = 8, ISR_EV_LOCK_KEEPALIVE = 16 };
+enum { ISR_EV_FALL = 1, ISR_EV_HOME = 2, ISR_EV_HOLD = 4, ISR_EV_LOCK_FALL = 8, ISR_EV_LOCK_KEEPALIVE = 16, ISR_EV_SHAKE = 32 };
 volatile uint8_t isrEv = 0;
 inline void lockNowIsr(uint8_t ev) { bool was = locked; walkReq = false; locked = true; armedByBle = false; if (!was) isrEv |= ev; }
 
@@ -715,6 +800,12 @@ void controlTick() {
   { uint32_t t0 = micros(); if (imu.ok) imu.update(DT); ltNote(LT_IMU, t0); }
   pF += DT * (imu.pitch - pF) / IMU_TAU;
   rF += DT * (rateLp.step(rateNotch.step(imu.pitchRate)) - rF) / IMU_TAU;
+  {   // shake meter: mean square of the pitch rate above about 12 Hz, over 0.5 s
+    const float k = min(1.0f, DT * 75.0f);                 // 12 Hz
+    float r = imu.pitchRate * RAD_TO_DEG; shakeLp += k * (r - shakeLp);
+    float h1 = r - shakeLp; shakeLp2 += k * (h1 - shakeLp2);
+    float hp = h1 - shakeLp2; shakeMs += DT * 2.0f * (hp * hp - shakeMs);
+  }
 
   // fall detection while balancing
   if (state == ST_RUN) {
@@ -756,7 +847,24 @@ void controlTick() {
       gainNow = 0;
       restBlend = restOn ? min(1.0f, restBlend + DT / restT) : max(0.0f, restBlend - DT / restT);
       bal.step(clk.tau, 0, pF, rF, 0);
-      { float th[4]; holdBlend(bal.u, th); joints.writeTh(th); }
+      {
+        float th[4]; holdBlend(bal.u, th);
+        if (wigJoint == 4) {           // spread: all four joints together, away and back (the standing-safe settle)
+          wigT += DT;
+          if (wigT >= SPREAD_S) { wigT = 0; wigJoint = -1; }
+          else { float x = wigT / SPREAD_S, s = 4 * x * (1 - x); for (int j = 0; j < 4; j++) th[j] -= SPREAD_K[j] * SPREAD_DEG * DEG_TO_RAD * s * s; }
+        } else if (wigJoint >= 0) {    // settle: one joint smoothly away from the pose and back, then the next
+          wigT += DT;
+          if (wigT >= wigS) { wigT = 0; wigJoint = wigJoint >= wigLast ? -1 : wigJoint + 1; }
+          else { float x = wigT / wigS, s = 4 * x * (1 - x); th[wigJoint] -= WIG_DIR[wigJoint] * wigDeg * DEG_TO_RAD * s * s; }   // q = TH_CAD - th; no sinf: it costs 5 KB
+        } else if (shakeOnDps > 0 && restOn && restBlend >= 1.0f) {   // automatic settle, in the rest pose only
+          if (shakeMs > shakeOnDps * shakeOnDps) shakeT += DT; else { shakeT = 0; if (shakeMs < 0.25f * shakeOnDps * shakeOnDps) shakeTries = 0; }
+          if (shakeT > SHAKE_HOLD_S && shakeTries < 3 && millis() - lastSettleMs > 4000) {
+            shakeT = 0; shakeTries++; lastSettleMs = millis(); settleStart(4, 4); isrEv |= ISR_EV_SHAKE;
+          }
+        }
+        joints.writeTh(th);
+      }
       bal.observe(DT, joints.sentTh);
       break;
     case ST_CAL:
@@ -825,6 +933,7 @@ void flushIsrEvents() {
   if (ev & ISR_EV_LOCK_KEEPALIVE) { say("LOCKED: no keep-alive"); notify("ev locked no keep-alive"); }
   if (ev & ISR_EV_HOME) { say("home pose reached"); notify("ev home_done"); }
   if (ev & ISR_EV_HOLD) say("holding the rest pose, balance off");
+  if (ev & ISR_EV_SHAKE) { say("servo shake: settling"); notify("ev shake"); }
 }
 
 void loop() {

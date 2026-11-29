@@ -338,6 +338,55 @@ the change), a servo model with a torque limit, the real servo's stall torque at
 "side clearance, leg to leg" line, which reads either +11 or about −33 mm in runs of the same gait and is not used.
 No tables are exported for this gait.
 
+## 10. Gains for the robot with the hip and knee supports (2026-11-28, user request)
+
+**Model.** The supports as point masses (new sim option `addMass`, rows from `analysis/support_masses.m`, written by
+`make_support_masses.py` from the trial assembly's part STLs): torso +23.3 g, each thigh +13.4 g, each shin +0.9 g,
+371 g -> 423 g. The thighs stay where the old model has them (2 mm further in than on the robot). Gait `S13d47s` =
+`S13d47`'s settings planned on that model (`'model','model_supports'`): tab margin at lift-off 3.6 mm (was 0.5).
+Runs: `run_tune_walk.ps1 ... -Extra ",'addMass',support_masses()"`, 28 s of walking, hips 12 deg/N m unless said.
+
+**Sweeps `c1`, `c2`: input weight (`lqrInDeg`) x contact weight (`lqrArcMM`).** Largest pitch / largest correction;
+"touch" = the foot tabs inside each other for about 1 % of the two-foot time (`check_leg_contact.py`).
+
+| `lqrInDeg` | arc 10 | 20 | 30 | 40 | 50 |
+|---|---|---|---|---|---|
+| 2 | 4.5 / 5.1 | falls 14 s | falls 20 s | | |
+| 3 | 4.0 / 6.3 | 4.1 / 4.8 (used so far) | 4.1 / 4.3 | | |
+| 4 | 3.6 / 7.8 | 3.5 / 5.5 | 3.6 / 4.8 | 3.6 / 4.6 | 3.6 / 4.5 |
+| 5 | | | **3.1 / 5.7** | 3.1 / 5.2 | 3.1 / 5.1, touch |
+| 6 | | | 2.7 / 6.6 | 2.7 / 6.1, touch | 2.7 / 5.8, touch |
+
+The input weight sets how tightly the pitch is held; the contact weight makes the corrections smaller and slower but
+the feet land less exactly, so the gap between the tabs shrinks (2.6 mm at 4 / 30, 2.2 at 5 / 30, 1.2 at 6 / 50).
+
+**Margins (`c3`, `c4`).** A = 3 / 20, B = 4 / 30, C = 5 / 30.
+
+| Test | A | B | C |
+|---|---|---|---|
+| balance x 0.5 | falls 7.6 s | falls 13.8 s | walks, pitch 4.1 |
+| balance x 0.75 | walks, 4.4 | walks, 4.0 | walks, 3.5 |
+| balance x 1.25 | | | walks, 2.7 |
+| balance x 1.5 | walks, 3.5 | walks, 2.9 | walks, 2.4 (corrections 7.3 deg) |
+| servos 5.5 Hz / 9 Hz | walks / - | walks / - | walks / walks |
+| gyro noise 0.5 deg/s, friction 0.4 | | | walks, walks |
+| hips 6 deg/N m | | | walks, pitch 3.6, no contact |
+| hips 25 deg/N m | | | walks, but legs inside each other 28 % / 46 % |
+| rigid hips | pitch 6.3, touch 1 % | pitch 5.7, touch 2 % | pitch 5.5, touch 5 % |
+| balance off | | | falls 3.1 s |
+| standing, 0.35 N push | swing 7.7 deg, settles 2.2 s | | swing 4.7 deg, settles 1.0 s |
+
+**Pick: `lqrInDeg` 5, `lqrArcMM` 30** for hips of about 6 to 12 deg/N m. It is the first setting that still walks with
+the balance at half strength, holds the pitch tightest and settles a standing push in half the time. Its cost: larger
+corrections (5.7 deg against 4.8) and twice the gyro noise passed into the joints standing still (2.4 against 1.2 deg/s
+rms).
+
+**What the gains do not fix.** Rigid hips: every setting walks with about 6 deg of pitch and the tabs touching; the gait
+plans a 15 mm sag of the unloaded side, which rigid hips do not have, so the gait needs re-planning with a small sag
+there. Hips of 25 deg/N m and looser: the legs go through each other, as before (section 9). Which case applies is
+decided by the one-foot lean of the robot with all supports fitted (about 2 deg = 12 deg/N m).
+Not done: tables exported, anything on the robot, a two-minute walk with C.
+
 ## 7. Files
 
 - `analysis/make_balanced_gait.m`, `analysis/run_tune_walk.ps1`, `analysis/score_walk.py`, `analysis/tuneOpts.m`

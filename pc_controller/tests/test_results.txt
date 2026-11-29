@@ -9,7 +9,7 @@ PASS  3e Stop -> finishes the step and STANDING
 PASS  3f Home -> HOMING, then STANDING with 'ev home_done'
 PASS  3g Home when already home: confirmed at once
 PASS  3h Back up is hidden and refused (stretch goal)
-PASS  4a E-STOP -> LIMP and LOCKED (shown after 0.11 s; the robot acts on receipt)
+PASS  4a E-STOP -> LIMP and LOCKED (shown after 0.07 s; the robot acts on receipt)
 PASS  4b after E-STOP only Reset / Stop / E-STOP are available
 PASS  4c Reset -> LOCKED in the home pose
 PASS  5a link lost while walking: app shows NOT CONNECTED, robot stops and locks
@@ -60,16 +60,37 @@ PASS  D5 rest-pose values listed and described in Tuning
 PASS  R1 Rest is available while standing
 PASS  R2 Rest -> balance off, rest pose, LOCKED
 PASS  R3 Unlock after Rest -> standing (balancing) again
+PASS  Z1 main window has the tabs Drive, Tests, Servo zeros and an E-STOP on every tab
+PASS  Z2 Read from robot shows the robot's four zeros
+PASS  Z3 zeros and servo directions read from the firmware's config.h ({1389, 1533, 1417, 1511}, dir {-1, 1, 1, -1})
+PASS  Z4 Left leg straight -> calibration pose, left hip and knee at 0, right thigh 15 deg back
+PASS  Z5 Right leg straight -> right hip and knee at 0, left thigh 15 deg forward
+PASS  Z6 (robot rule) hips closer than 15 deg are refused: 'err q tabs'
+PASS  Z7 two quick 'forward 1 deg' clicks add up (left hip zero 1361 -> 1339 us)
+PASS  Z8 the 'back 0.2 deg' button of the left knee changes its zero by 2 us the right way
+PASS  Z9 a typed zero is clamped to the servo's range (2400 us)
+PASS  Z10 Save for firmware writes the config.h line (const float SERVO_ZERO_US[4] = {1339, 1998, 1639, 1000};) with the change per joint
+PASS  Z11 Back to config.h -> the robot's zeros equal the firmware's
+PASS  Z12 Rest pose leaves the calibration pose, LOCKED
+PASS  X1 the Tests tab lists 14 tests and every script exists
+PASS  X2 picking a test shows its set-up, what happens and its options
+PASS  X3 with the simulated robot a test is refused ('needs the real robot')
+PASS  X4 quick check 'Settle (standing)' sends wig s; the robot does the move
+PASS  X5 quick check 'Auto settle off' -> level 0 on the robot
+PASS  X6 a running test: the app is disconnected, Run greyed out, Stop available
+PASS  X7 the test's output appears while it runs
+PASS  X8 when the test ends: exit code 0, full output shown, the app connected again
+PASS  X9 Stop + E-STOP: the script is stopped, the app reconnects and the robot goes LIMP (1.5 s)
 PASS  F1 ver: the robot reports its program (name, size, CRC, build)
 PASS  F2 an update is refused while the robot is unlocked
-PASS  F3 update installs the program, the robot restarts and reports it (ver biped_walker_pid 110000 9d3392cf Nov 25 2026 11:52:56; 6 s, 110000 -> 42802 bytes)
+PASS  F3 update installs the program, the robot restarts and reports it (ver biped_walker_pid 110000 9d3392cf Nov 29 2026 01:56:59; 5 s, 110000 -> 42802 bytes)
 PASS  F4 after the update: reconnected, LOCKED, saved control constants kept
 PASS  F5 a corrupted transfer is rejected (bad_crc); the old program keeps running
 PASS  F6 a program too big for the update area is refused (too_big)
 PASS  F7 a file that is not a program (bad vector table) is rejected (not_a_program)
 PASS  F8 a missing piece is detected (err ota gap); nothing is installed
-PASS  E-STOP button fully visible (320 x 64 px at y 187 in a 640 px window)
+PASS  E-STOP button fully visible (320 x 64 px at y 219 in a 700 px window)
 PASS  keys: Esc = E-STOP
-PASS  7  session log written (706 lines: commands, replies, telemetry)
+PASS  7  session log written (826 lines: commands, replies, telemetry)
 PASS  real BLE link with no robot / radio: reports 'not connected' cleanly
-74 checks, 0 failed
+95 checks, 0 failed

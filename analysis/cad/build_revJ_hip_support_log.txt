@@ -1,0 +1,133 @@
+﻿build_revJ_hip_support 2026-11-28T19:20:03
+thigh 2 mm further out than the model; outer leg 108-B (outside face at x 76)
+Connected: SOLIDWORKS 34.4.1
+open documents: 0
+saved 211-A M2x12 pan head screw.SLDPRT: True (err 0)
+Head: ok
+Shank: ok
+material: ABS
+211-A M2x12 pan head screw: volume 0.06 cm3, solid mass 0.0 g | box x[-2.0,2.0] y[-12.0,1.6] z[-2.0,2.0] mm (expected volume 0.058 cm3, box y -12..1.6)
+saved: True (err 0)
+components in the copy of rev J: 70
+replace all 104-C thigh linkage M2 horn-1 -> 104-D thigh linkage hip boss.SLDPRT: True
+replace all 105-C shin and foot M2 horn-1 -> 105-E shin and foot knee boss relieved.SLDPRT: True
+105-E shin and foot knee boss relieved-1 : moved by the replace 0.0000
+105-E shin and foot knee boss relieved-2 : moved by the replace 0.0000
+104-D thigh linkage hip boss-1 : moved by the replace 0.0000 (largest change of its transform, mm; -1 = no 104-C of that instance number)
+104-D thigh linkage hip boss-2 : moved by the replace 0.0000 (largest change of its transform, mm; -1 = no 104-C of that instance number)
+Concentric3 (was code 48, joined [104-D thigh linkage hip boss-1] [ServoMotor 2-2]) replaced by 'Concentric3 hip servo to thigh boss' on the journal's end edge (1 edge found, AddMate5 result 1)
+104-D thigh linkage hip boss-1 : moved by the new hip mate 0.0000 mm
+104-D thigh linkage hip boss-2 : moved by the new hip mate 0.0000 mm
+Coincident21 (joined [104-D thigh linkage hip boss-1] [ServoMotor 2-2]) replaced by distance mate 'Coincident21 2 mm off its servo' (flip False): 104-D thigh linkage hip boss-1 moved 2.000 mm outward
+  104-D thigh linkage hip boss-1     moved 2.000 mm outward (anything else changed by 0.0000)
+  104-D thigh linkage hip boss-2     moved 2.000 mm outward (anything else changed by 0.0000)
+  105-E shin and foot knee boss relieved-1 moved 2.000 mm outward (anything else changed by 0.0000)
+  105-E shin and foot knee boss relieved-2 moved 2.000 mm outward (anything else changed by 0.0000)
+  ServoMotor 2-2                     moved 0.000 mm outward (anything else changed by 0.0000)
+  ServoMotor 2-3                     moved 2.000 mm outward (anything else changed by 0.0000)
+  ServoMotor 2-5                     moved 2.000 mm outward (anything else changed by 0.0000)
+  ServoMotor 2-6                     moved 0.000 mm outward (anything else changed by 0.0000)
+leg hardware moved 2 mm outward with the legs: 32 components (204 x12, 205 x8, 206 x4, 209 x4, 210 x4)
+Coincident22 (joined [ServoMotor 2-3] [105-E shin and foot knee boss relieved-1]) replaced by distance mate 'Coincident22 2 mm off its servo' (flip False): 105-E shin and foot knee boss relieved-1 moved -2.000 mm outward
+  105-E shin and foot knee boss relieved-1 moved -2.000 mm outward (anything else changed by 0.0000)
+  105-E shin and foot knee boss relieved-2 moved -2.000 mm outward (anything else changed by 0.0000)
+  104-D thigh linkage hip boss-1     moved 0.000 mm outward (anything else changed by 0.0000)
+  104-D thigh linkage hip boss-2     moved 0.000 mm outward (anything else changed by 0.0000)
+shin hardware moved 2 mm toward the midline with the shins: 12 components (204 x4, 205 x4, 209 x2, 210 x2)
+midline X 687.86 (chassis); hip axis Y 910.57, Z 1303.13 (thigh hubs; they differ by 0.000 / 0.000 mm; chassis tab-hole line Y 910.57, chassis origin Z 1303.23)
+104-D thigh linkage hip boss-1: outer face 62.00 mm from the midline (model 60, expected 62), side -1
+104-D thigh linkage hip boss-2: outer face 62.00 mm from the midline (model 60, expected 62), side 1
+deleted 206-A M2x10 pan head screw-5: True
+211-A M2x12 pan head screw-1             hip tab M2x12, side -1, z 9.10           at (636.86, 910.57, 1312.23)
+  box of 211-A M2x12 pan head screw-1         x 39.00..52.60  y -2.00..2.00  z 7.10..11.10 | expected x 39.00..52.60  y -2.00..2.00  z 7.10..11.10 | off by 0.00 mm ok
+deleted 206-A M2x10 pan head screw-6: True
+211-A M2x12 pan head screw-2             hip tab M2x12, side 1, z 9.10            at (738.86, 910.57, 1312.23)
+  box of 211-A M2x12 pan head screw-2         x 39.00..52.60  y -2.00..2.00  z 7.10..11.10 | expected x 39.00..52.60  y -2.00..2.00  z 7.10..11.10 | off by 0.00 mm ok
+deleted 206-A M2x10 pan head screw-7: True
+211-A M2x12 pan head screw-3             hip tab M2x12, side -1, z -19.90         at (636.86, 910.57, 1283.23)
+  box of 211-A M2x12 pan head screw-3         x 39.00..52.60  y -2.00..2.00  z -21.90..-17.90 | expected x 39.00..52.60  y -2.00..2.00  z -21.90..-17.90 | off by 0.00 mm ok
+deleted 206-A M2x10 pan head screw-8: True
+211-A M2x12 pan head screw-4             hip tab M2x12, side 1, z -19.90          at (738.86, 910.57, 1283.23)
+  box of 211-A M2x12 pan head screw-4         x 39.00..52.60  y -2.00..2.00  z -21.90..-17.90 | expected x 39.00..52.60  y -2.00..2.00  z -21.90..-17.90 | off by 0.00 mm ok
+106-A hip support body left-1            support body, left hip                   at (733.86, 910.57, 1303.13)
+  box of 106-A hip support body left-1        x 46.00..62.00  y -8.00..27.50  z -24.50..14.00 | expected x 46.00..62.00  y -8.00..27.50  z -24.50..14.00 | off by 0.00 mm ok
+108-B hip support outer leg-1            outer leg, left hip                      at (763.86, 910.57, 1303.13)
+  box of 108-B hip support outer leg-1        x 46.00..76.17  y -9.50..30.50  z -13.44..13.44 | expected x 46.00..76.00  y -9.50..30.50  z -13.44..13.44 | off by 0.17 mm ok
+205-A M2x8 pan head screw-9              outer leg M2x8 from the top, left, x 53.5 at (741.36, 941.07, 1303.13)
+  box of 205-A M2x8 pan head screw-9          x 51.50..55.50  y 22.50..32.10  z -2.00..2.00 | expected x 51.50..55.50  y 22.50..32.10  z -2.00..2.00 | off by 0.00 mm ok
+205-A M2x8 pan head screw-10             outer leg M2x8 from the top, left, x 59  at (746.86, 941.07, 1303.13)
+  box of 205-A M2x8 pan head screw-10         x 57.00..61.00  y 22.50..32.10  z -2.00..2.00 | expected x 57.00..61.00  y 22.50..32.10  z -2.00..2.00 | off by 0.00 mm ok
+107-A hip support body right-1           support body, right hip                  at (641.86, 910.57, 1303.13)
+  box of 107-A hip support body right-1       x 46.00..62.00  y -8.00..27.50  z -24.50..14.00 | expected x 46.00..62.00  y -8.00..27.50  z -24.50..14.00 | off by 0.00 mm ok
+108-B hip support outer leg-2            outer leg, right hip                     at (611.86, 910.57, 1303.13)
+  box of 108-B hip support outer leg-2        x 46.00..76.17  y -9.50..30.50  z -13.44..13.44 | expected x 46.00..76.00  y -9.50..30.50  z -13.44..13.44 | off by 0.17 mm ok
+205-A M2x8 pan head screw-11             outer leg M2x8 from the top, right, x 53.5 at (634.36, 941.07, 1303.13)
+  box of 205-A M2x8 pan head screw-11         x 51.50..55.50  y 22.50..32.10  z -2.00..2.00 | expected x 51.50..55.50  y 22.50..32.10  z -2.00..2.00 | off by 0.00 mm ok
+205-A M2x8 pan head screw-12             outer leg M2x8 from the top, right, x 59 at (628.86, 941.07, 1303.13)
+  box of 205-A M2x8 pan head screw-12         x 57.00..61.00  y 22.50..32.10  z -2.00..2.00 | expected x 57.00..61.00  y 22.50..32.10  z -2.00..2.00 | off by 0.00 mm ok
+  box of 104-D thigh linkage hip boss-1 : x 56.93..76.00  y -120.51..20.55  z -23.38..20.60 (boss end expected at x 76.00, servo side at x 57)
+  box of 104-D thigh linkage hip boss-2 : x 56.93..76.00  y -120.51..20.55  z -23.38..20.60 (boss end expected at x 76.00, servo side at x 57)
+deleted 206-A M2x10 pan head screw-1: True
+211-A M2x12 pan head screw-5             knee tab M2x12, right, z -9.1            at (625.86, 801.51, 1300.11)
+204-A M2 hex nut-9                       knee tab nut moved onto the foot plate, right, z -9.1
+deleted 206-A M2x10 pan head screw-2: True
+211-A M2x12 pan head screw-6             knee tab M2x12, right, z 19.9            at (625.86, 830.50, 1300.91)
+204-A M2 hex nut-10                      knee tab nut moved onto the foot plate, right, z 19.9
+110-B knee support body right-1          knee support body, right knee            at (630.86, 810.61, 1300.36)
+  box of 110-B knee support body right-1      x 41.00..57.00  y -14.76..24.71  z -8.39..28.17 | expected x 41.00..57.00  y -14.00..24.50  z -8.00..27.50 | off by 0.00 sideways, 0.76 up / forward ok
+108-B hip support outer leg-3            inner leg, right knee                    at (660.86, 810.61, 1300.36)
+  box of 108-B hip support outer leg-3        x 26.83..57.00  y -14.28..13.70  z -9.87..30.86 | expected x 27.00..57.00  y -13.44..13.44  z -9.50..30.50 | off by 0.17 sideways, 0.84 up / forward ok
+205-A M2x8 pan head screw-13             inner leg M2x8 from the front, right, 7.5 mm from the thigh at (638.36, 809.77, 1330.85)
+  box of 205-A M2x8 pan head screw-13         x 47.50..51.50  y -2.89..1.38  z 22.44..32.14 | expected x 47.50..51.50  y -2.00..2.00  z 22.50..32.10 | off by 0.00 sideways, 0.89 up / forward ok
+205-A M2x8 pan head screw-14             inner leg M2x8 from the front, right, 13 mm from the thigh at (643.86, 809.77, 1330.85)
+  box of 205-A M2x8 pan head screw-14         x 42.00..46.00  y -2.89..1.38  z 22.44..32.14 | expected x 42.00..46.00  y -2.00..2.00  z 22.50..32.10 | off by 0.00 sideways, 0.89 up / forward ok
+deleted 206-A M2x10 pan head screw-3: True
+211-A M2x12 pan head screw-7             knee tab M2x12, left, z -9.1             at (749.86, 801.51, 1300.11)
+204-A M2 hex nut-11                      knee tab nut moved onto the foot plate, left, z -9.1
+deleted 206-A M2x10 pan head screw-4: True
+211-A M2x12 pan head screw-8             knee tab M2x12, left, z 19.9             at (749.86, 830.50, 1300.91)
+204-A M2 hex nut-12                      knee tab nut moved onto the foot plate, left, z 19.9
+109-B knee support body left-1           knee support body, left knee             at (744.86, 810.61, 1300.36)
+  box of 109-B knee support body left-1       x 41.00..57.00  y -14.76..24.71  z -8.39..28.17 | expected x 41.00..57.00  y -14.00..24.50  z -8.00..27.50 | off by 0.00 sideways, 0.76 up / forward ok
+108-B hip support outer leg-4            inner leg, left knee                     at (714.86, 810.61, 1300.36)
+  box of 108-B hip support outer leg-4        x 26.83..57.00  y -14.28..13.70  z -9.87..30.86 | expected x 27.00..57.00  y -13.44..13.44  z -9.50..30.50 | off by 0.17 sideways, 0.84 up / forward ok
+205-A M2x8 pan head screw-15             inner leg M2x8 from the front, left, 7.5 mm from the thigh at (737.36, 809.77, 1330.85)
+  box of 205-A M2x8 pan head screw-15         x 47.50..51.50  y -2.89..1.38  z 22.44..32.14 | expected x 47.50..51.50  y -2.00..2.00  z 22.50..32.10 | off by 0.00 sideways, 0.89 up / forward ok
+205-A M2x8 pan head screw-16             inner leg M2x8 from the front, left, 13 mm from the thigh at (731.86, 809.77, 1330.85)
+  box of 205-A M2x8 pan head screw-16         x 42.00..46.00  y -2.89..1.38  z 22.44..32.14 | expected x 42.00..46.00  y -2.00..2.00  z 22.50..32.10 | off by 0.00 sideways, 0.89 up / forward ok
+  105-E shin and foot knee boss relieved-1 : inboard face 41.00 mm from the midline (expected 41: 16 mm from the thigh's inboard face)
+  105-E shin and foot knee boss relieved-2 : inboard face 41.00 mm from the midline (expected 41: 16 mm from the thigh's inboard face)
+chassis 101-J arduino chassis revJ hardware-1 is fixed
+lock mates added: 37 to 101-J-1, 14 to 104-D-1, 14 to 104-D-2, 6 to 105-E-1, 6 to 105-E-2; parts that already had mates or were fixed: 
+largest change of any component's place by the lock mates: 0.0000 (mm or direction cosine)
+parts still only placed by their position: 0 
+links and servos: 104-D thigh linkage hip boss-1 mated; 104-D thigh linkage hip boss-2 mated; 105-E shin and foot knee boss relieved-1 mated; 105-E shin and foot knee boss relieved-2 mated; ServoMotor 2-2 mated; ServoMotor 2-3 mated; ServoMotor 2-5 loose; ServoMotor 2-6 loose
+components now: 86 (rev J 70): 104-D x2, 105-E x2, 109-B x1, 110-B x1, 108-B x4, 106-A x1, 107-A x1, 108-A x0, 205 x16, 206 x0, 211 x8, 204 x16
+mate errors/warnings: 0
+
+interferences: 17
+  105-E shin and foot knee boss relieved-1 <-> 105-E shin and foot knee boss relieved-2  volume 6.617 cm3  bbox mm X 667.7..708.0 Y 710.6..716.0 Z 1278.4..1320.7
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> XT30 male plug envelope-1  volume 0.276 cm3  bbox mm X 648.1..653.4 Y 868.9..873.9 Z 1285.8..1296.2
+  109-B knee support body left-1 <-> 205-A M2x8 pan head screw-15  volume 0.003 cm3  bbox mm X 736.4..738.4 Y 808.8..811.0 Z 1322.8..1327.9
+  109-B knee support body left-1 <-> 205-A M2x8 pan head screw-16  volume 0.003 cm3  bbox mm X 730.9..732.9 Y 808.8..811.0 Z 1322.8..1327.9
+  107-A hip support body right-1 <-> 205-A M2x8 pan head screw-11  volume 0.003 cm3  bbox mm X 633.4..635.4 Y 933.1..938.1 Z 1302.1..1304.1
+  107-A hip support body right-1 <-> 205-A M2x8 pan head screw-12  volume 0.003 cm3  bbox mm X 627.9..629.9 Y 933.1..938.1 Z 1302.1..1304.1
+  106-A hip support body left-1 <-> 205-A M2x8 pan head screw-10  volume 0.003 cm3  bbox mm X 745.9..747.9 Y 933.1..938.1 Z 1302.1..1304.1
+  106-A hip support body left-1 <-> 205-A M2x8 pan head screw-9  volume 0.003 cm3  bbox mm X 740.4..742.4 Y 933.1..938.1 Z 1302.1..1304.1
+  110-B knee support body right-1 <-> 205-A M2x8 pan head screw-14  volume 0.003 cm3  bbox mm X 642.9..644.9 Y 808.8..811.0 Z 1322.8..1327.9
+  110-B knee support body right-1 <-> 205-A M2x8 pan head screw-13  volume 0.003 cm3  bbox mm X 637.4..639.4 Y 808.8..811.0 Z 1322.8..1327.9
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1305.2..1307.1
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1307.8..1309.6
+  ServoMotor 2-5 <-> 209-A M2x4 servo horn screw-4  volume 0.001 cm3  bbox mm X 732.9..734.9 Y 809.6..811.6 Z 1299.4..1301.4
+  ServoMotor 2-6 <-> 209-A M2x4 servo horn screw-2  volume 0.001 cm3  bbox mm X 743.9..745.9 Y 909.6..911.6 Z 1302.1..1304.1
+  ServoMotor 2-3 <-> 209-A M2x4 servo horn screw-3  volume 0.001 cm3  bbox mm X 640.9..642.9 Y 809.6..811.6 Z 1299.4..1301.4
+  ServoMotor 2-2 <-> 209-A M2x4 servo horn screw-1  volume 0.001 cm3  bbox mm X 629.9..631.9 Y 909.6..911.6 Z 1302.1..1304.1
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> 207-A M2.5x16 pan head screw-2  volume 0.000 cm3  bbox mm X 722.7..722.7 Y 883.1..885.1 Z 1325.2..1325.8
+
+  image assembly_revJ_hip_support_isometric.png ok
+  image assembly_revJ_hip_support_bottom.png ok
+  image assembly_revJ_hip_support_front.png ok
+  image assembly_revJ_hip_support_right.png ok
+
+saved: True (err 0)
+left open and visible in SolidWorks: walker assy revJ hip support.SLDASM

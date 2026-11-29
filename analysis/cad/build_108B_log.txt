@@ -1,0 +1,20 @@
+﻿build_108B 2026-11-28T14:28:41
+working in the SolidWorks that is open (nothing hidden or closed)
+saved 108-B hip support outer leg.SLDPRT: True (err 0)
+Tongue: ok
+Leg plate: ok (merged)
+Journal ring: ok (merged)
+Journal bore: ok, removed 1390.00 mm3 (faces Y -11.70..0.17)
+Screw hole M2 x53.5: ok, removed 13.57 mm3 (faces X 27.50..30.50)
+Screw hole M2 x59: ok, removed 13.57 mm3 (faces X 27.50..30.50)
+Part number 108-B: text direction must run along this face's sketch x axis = model (1.00, 0.00, 0.00) | retry: Part number 108-B: ok '108 B' 15.52 mm3 removed, faces X 11.9..26.1 Y -0.6..0.0 Z -2.0..2.0 mm, off-centre 0.00/0.00 mm (c0:-15.5 mm3 | recentre c0:-15.5 mm3)
+material: ABS
+108-B: volume 7.10 cm3, solid mass 0.0 g | box x[-9.5,30.5] y[-30.0,0.2] z[-13.4,13.4] mm | expected volume about 7.10 cm3, box x[-9.5,30.5] y[-30.0,0.0..0.2] z[-13.4,13.4]
+saved: True (err 0)
+  image hip_support_108-B_isometric.png ok
+  image hip_support_108-B_bottom.png ok
+  image hip_support_108-B_front.png ok
+  image hip_support_108-B_right.png ok
+
+  stl 108-B hip support outer leg (print 2).STL ok
+

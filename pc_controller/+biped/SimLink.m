@@ -32,6 +32,9 @@ classdef SimLink < handle
         Homing = false
         Powered = true(1, 4) % servos powered [lh lk rh rk] (center <joint> / sa power them one at a time, the rest limp)
         MotorDeg = zeros(1, 4) % manual motor mode: each servo's angle from mid travel [deg] (center = 0, sa <joint> <deg>)
+        CalQ = [7.5 0 -7.5 0] % calibration pose (cal / q <joint> <deg>): joint angles [deg], lh lk rh rk
+        Settles = 0          % settle moves done (wig, wig s, wig <joint>)
+        ShakeAuto = 5        % automatic settle level [deg/s] (wig auto <dps>; 0 = off)
     end
     properties (Access = private)
         conn = false
@@ -161,6 +164,7 @@ classdef SimLink < handle
             t = obj.now(); lc = lower(c);
             if obj.paramCmd(lc), return, end
             if obj.otaCmd(lc), return, end
+            if obj.calCmd(lc), return, end
             switch lc
                 case "w"
                     if obj.Locked, obj.reply(false, "w", "locked");
@@ -229,6 +233,47 @@ classdef SimLink < handle
                     end
                 otherwise
                     obj.reply(false, string(strtok(lc)), "unknown");
+            end
+        end
+
+        function tf = calCmd(obj, lc)
+            % cal | q <joint 0-3> <deg> | j <joint 0-3> <us> | p | wig ... , with the walker firmware's rules
+            parts = split(strtrim(lc)); w = parts(1); tf = true;
+            zi = find(obj.pNames == "zero0") + (0:3);
+            zline = @() sprintf('const float SERVO_ZERO_US[4] = {%.0f, %.0f, %.0f, %.0f};', obj.pVal(zi));
+            num = @(i) str2double(parts(i));
+            switch w
+                case "cal"
+                    if obj.State == "RUN" && obj.Mode ~= "STAND", obj.emit("stop first (s)"); return, end
+                    obj.CalQ = obj.pVal(find(obj.pNames == "rp_lh") + (0:3)); obj.centering = false; obj.Powered = true(1, 4);
+                    obj.State = "CAL"; obj.walkReq = false; obj.lockRobot("calibration");
+                    obj.emit("CALIBRATION: rest pose (knees straight, hips split). Hang the robot up. q <joint> <deg> moves one joint; hips stay 15 deg apart.");
+                case "q"
+                    if obj.State == "HOLD", obj.calCmd("cal"); end      % q from HOLD enters calibration first
+                    if obj.State ~= "CAL", obj.reply(false, "q", "unknown"); return, end
+                    if numel(parts) ~= 3 || ~ismember(num(2), 0:3) || isnan(num(3)), return, end
+                    j = num(2) + 1; q = obj.CalQ; q(j) = num(3);
+                    if q(1) - q(3) < 15 - 1e-4      % the hips keep the rest pose's order, 15 deg apart (the foot tabs)
+                        obj.emit("refused: the hips must stay >= 15 deg apart, in the rest pose's order (the foot tabs collide)."); obj.reply(false, "q", "tabs"); return
+                    end
+                    obj.CalQ = q; obj.centering = false; obj.reply(true, "q", "");
+                case "j"
+                    if obj.State ~= "CAL", obj.reply(false, "j", "unknown"); return, end
+                    if numel(parts) == 3 && ismember(num(2), 0:3) && ~isnan(num(3))
+                        obj.pVal(zi(num(2) + 1)) = obj.pVal(zi(num(2) + 1)) + num(3); obj.pDirty = true; obj.emit(zline());
+                    end
+                case "p"
+                    obj.emit(zline());
+                case "wig"
+                    a = strtrim(extractAfter(lc + " ", 3));
+                    if startsWith(a, "auto"), v = str2double(extractAfter(a, 4)); if ~isnan(v), obj.ShakeAuto = max(0, min(100, v)); end
+                    elseif a ~= "?"
+                        if ~(obj.State == "HOLD"), obj.reply(false, "wig", obj.stateWord()); return, end
+                        obj.Settles = obj.Settles + 1;
+                    end
+                    obj.emit(sprintf('wig 10.00 deg in 0.40 s, shake 0.1 dps, auto %.2f tries 0 gyro ok', obj.ShakeAuto)); obj.reply(true, "wig", "");
+                otherwise
+                    tf = false;
             end
         end
 

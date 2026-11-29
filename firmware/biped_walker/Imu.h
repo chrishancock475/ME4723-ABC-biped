@@ -18,6 +18,7 @@ class Imu {
   float pitch = 0, roll = 0, pitchRate = 0, rollRate = 0;   // complementary filter output [rad, rad/s]
   float acc[3] = {0, 0, 0}, gyr[3] = {0, 0, 0};            // latest raw, sensor axes [g, rad/s]
   bool ok = false;
+  bool gyroCalOk = false;    // a gyro bias measured with the robot still is in use (calibrateGyro)
 
   bool begin() {
     for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) axes[i][j] = IMU_AXES[i][j];
@@ -46,16 +47,30 @@ class Imu {
   }
 
   // average the gyro for `seconds` with the robot still; also starts the filter from the accelerometer
-  void calibrateGyro(float seconds) {
-    float s[3] = {0, 0, 0}; int n = 0; float b0[3] = {gyroBias[0], gyroBias[1], gyroBias[2]};
+  // Returns false, and keeps the bias it had, when the robot was not still (2026-11-29: moved during the start-up
+  // calibration, the robot read 29 deg of pitch and 20 deg of roll while standing upright). Still = the two halves of the
+  // window agree: gyro means within 1.5 deg/s per axis (a servo shake at 20 to 40 Hz averages out, a turn by hand does
+  // not), gravity within 0.03 g per axis (1.7 deg), and no mean above 8 deg/s (the sensor's own offset is 1 to 2).
+  bool calibrateGyro(float seconds) {
+    float s[2][3] = {{0, 0, 0}, {0, 0, 0}}, a[2][3] = {{0, 0, 0}, {0, 0, 0}}; int n[2] = {0, 0};
+    float b0[3] = {gyroBias[0], gyroBias[1], gyroBias[2]};
     gyroBias[0] = gyroBias[1] = gyroBias[2] = 0;
-    uint32_t t0 = millis();
-    while (millis() - t0 < (uint32_t)(seconds * 1000)) {
-      if (readRaw()) { for (int i = 0; i < 3; i++) s[i] += gyr[i]; n++; }
+    uint32_t t0 = millis(), T = (uint32_t)(seconds * 1000), dt;
+    while ((dt = millis() - t0) < T) {
+      if (readRaw()) { int h = dt >= T / 2; for (int i = 0; i < 3; i++) { s[h][i] += gyr[i]; a[h][i] += acc[i]; } n[h]++; }
       delay(3);
     }
-    for (int i = 0; i < 3; i++) gyroBias[i] = n ? s[i] / n : b0[i];
+    bool still = n[0] > 20 && n[1] > 20;
+    float m[3] = {0, 0, 0};
+    if (still) for (int i = 0; i < 3; i++) {
+      m[i] = (s[0][i] + s[1][i]) / (n[0] + n[1]);
+      if (fabsf(s[0][i] / n[0] - s[1][i] / n[1]) > 1.5f * DEG_TO_RAD || fabsf(m[i]) > 8.0f * DEG_TO_RAD ||
+          fabsf(a[0][i] / n[0] - a[1][i] / n[1]) > 0.03f) still = false;
+    }
+    for (int i = 0; i < 3; i++) gyroBias[i] = still ? m[i] : b0[i];
+    if (still) gyroCalOk = true;
     readRaw(); pitch = accPitch(); roll = accRoll();
+    return still;
   }
 
   float dot(const float* a, const float* b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }

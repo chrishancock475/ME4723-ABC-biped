@@ -1,6 +1,6 @@
 # build_hip_support.ps1 - outer hip support (2026-11-27): holds each thigh on BOTH sides of the hip, so the hip servo's
 # shaft no longer carries the sideways bending alone. Standing on one foot the robot leans 7.5 deg toward the lifted leg
-# (asbuilt_100mm_legs.md section 9); this is the first hardware fix tried for that. TRIAL PARTS: not in the assembly yet.
+# (asbuilt_100mm_legs.md section 9); this is the first hardware fix tried for that. TRIAL PARTS: in "walker assy revJ hip support.SLDASM" (build_revJ_hip_support.ps1), not in rev J.
 #
 # Hip coordinates used below (mm): x out from the robot's midline, y up from the hip axis, z forward.
 #   chassis wall outer face x 46 (wall 41..46, top y 13.9) | hip servo tabs x 46..48, tab screws at y 0, z +9.07 / -19.93

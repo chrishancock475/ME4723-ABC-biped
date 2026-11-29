@@ -18,6 +18,13 @@ classdef ControllerApp < handle
         JOINT_CODES = ["lh" "lk" "rh" "rk"]
         CONN_PARAMS = ["con_lh" "con_lk" "con_rh" "con_rk"]
         REV_PARAMS = ["rev_lh" "rev_lk" "rev_rh" "rev_rk"]   % servo direction reversed (firmware Joints::rev)
+        ZERO_PARAMS = ["zero0" "zero1" "zero2" "zero3"]      % servo pulse [us] at which each joint is straight down (q = 0)
+        US_PER_DEG = 2000/180      % servo pulse per degree of joint angle (firmware SERVO_US_PER_DEG)
+        ZERO_NUDGE_DEG = [-1 -0.2 0.2 1]   % Servo zeros tab: the four nudge buttons [deg, + = forward]
+        SERVO_DIR_DEF = [-1 1 1 -1]        % firmware config.h SERVO_DIR; only used if config.h cannot be read
+        ZERO_DEF = [1389 1533 1417 1511]   % firmware config.h SERVO_ZERO_US; likewise
+        ZERO_FILE = "zeros_for_firmware.txt"   % Servo zeros tab: written to pc_controller/ for the next firmware upload
+        TEST_OUT_LINES = 400       % Tests tab: lines of a test's output kept on screen
     end
     properties
         Link                       % biped.BleLink or biped.SimLink
@@ -46,8 +53,28 @@ classdef ControllerApp < handle
         Mot = struct()             % Motors window handles
         MotorDeg = nan(1, 4)       % Motors window: last angle sent to each motor [deg from mid travel] (NaN = not set / limp)
         Imu = []                   % IMU calibration window (biped.ImuCalWindow)
+        Tabs = struct()            % main window tabs: Group, Drive, Tests, Zeros
+        Tests                      % the robot tests on the Tests tab (biped.testList)
+        Tst = struct()             % Tests tab handles
+        TestRunning = false        % a test (an external Python script) is running; the app is disconnected meanwhile
+        TestName = ""
+        TestExit = NaN             % exit code of the last test (NaN: none yet / stopped)
+        TestOutput = ""            % what the last test printed
+        Zer = struct()             % Servo zeros tab handles
+        ServoDir                   % +1 / -1 per joint: the pulse change that swings the joint forward (config.h SERVO_DIR)
+        ZeroCfg                    % the zeros in firmware/biped_walker/config.h [us]
+        LogDir = ""
     end
     properties (Access = private)
+        txQueue = strings(0)       % commands waiting to be sent, one per timer tick (Bluetooth drops faster writes)
+        testProc = []              % System.Diagnostics.Process of the running test
+        testLog = ""               % file the test's output goes to
+        testT0 = 0
+        testReconnect = false      % connect again when the test ends
+        testEstop = false          % the running test is being stopped by hand
+        estopOnConnect = false     % send E-STOP as soon as the link is back (after a test stopped by hand)
+        zeroSent = nan(1, 4)       % Servo zeros tab: last zero sent per joint, until the robot confirms it
+        zeroSentT = -inf(1, 4)
         tmr = []
         tick = 0
         pending = struct('cmd', "", 't', 0)
@@ -78,6 +105,8 @@ classdef ControllerApp < handle
             app.Params = containers.Map('KeyType', 'char', 'ValueType', 'double');
             app.editVals = containers.Map('KeyType', 'char', 'ValueType', 'double');
             link.LineFcn = @(line) app.onLine(line);
+            app.Tests = biped.testList(); app.LogDir = string(logDir);
+            [app.ZeroCfg, app.ServoDir] = app.readFirmwareConfig();
             if ~exist(logDir, 'dir'), mkdir(logDir); end
             app.LogFile = string(fullfile(logDir, "session_" + string(datetime('now', 'Format', 'yyyyMMdd_HHmmss')) + ".csv"));
             app.fid = fopen(app.LogFile, 'w');
@@ -91,6 +120,7 @@ classdef ControllerApp < handle
 
         function delete(app)
             if ~isempty(app.tmr) && isvalid(app.tmr), stop(app.tmr); delete(app.tmr); end
+            if app.TestRunning, try, app.killTest(); catch, end, end
             try, app.Link.disconnect(); catch, end
             if isa(app.Link, 'biped.SimLink') && isvalid(app.Link), delete(app.Link); end   % stop the simulated robot too
             if app.fid > 0, fclose(app.fid); app.fid = -1; end
@@ -111,6 +141,7 @@ classdef ControllerApp < handle
                 app.log('info', "connected" + sprintf(" (RSSI %g dBm)", app.Link.Rssi));
                 app.setStatus("connected");
                 app.send('i');
+                if app.estopOnConnect, app.estopOnConnect = false; app.estop(); end   % a test was stopped by hand
             catch err
                 app.Connected = false;
                 app.setStatus("not connected: " + err.message);
@@ -190,8 +221,203 @@ classdef ControllerApp < handle
             % the low-power rest pose (firmware h: stop, balance off, glide into the rest pose), then lock
             app.send('h'); app.send('l');
         end
+        function sendSeq(app, cmds)
+            % send several commands one after the other, one per timer tick (0.25 s): Bluetooth drops faster writes
+            app.txQueue = [app.txQueue string(cmds(:)')];
+        end
+
+        % ---------------------------------------------------------------- servo zeros: which pulse is "straight down"
+        % The zero of a joint is the servo pulse [us] at which that part of the leg hangs straight down (joint angle 0).
+        % Workflow (Servo zeros tab): hang the robot up or hold it, put one leg straight (legStraight), nudge each zero
+        % until the leg really is straight, then saveZerosForFirmware. The zeros are changed on the robot with pset, so
+        % they act at once but are gone after a restart; the saved file is what goes into the firmware's config.h.
+        function z = zeros4(app)
+            % the four zeros the robot reported [us] (NaN where not read yet)
+            z = nan(1, 4);
+            for k = 1:4, n = char(app.ZERO_PARAMS(k)); if isKey(app.Params, n), z(k) = app.Params(n); end, end
+        end
+        function readZeros(app)
+            % ask the robot for its zeros and servo directions (the whole list of constants: plist)
+            app.send('plist');
+            if app.FwVersion == "", app.sendSeq("ver"); end      % for the note in the saved file
+        end
+        function d = jointDir(app, k)
+            % +1 / -1: the pulse change that swings joint k FORWARD (config.h SERVO_DIR, turned round by rev_<joint>)
+            d = app.ServoDir(k); r = char(app.REV_PARAMS(k));
+            if isKey(app.Params, r) && app.Params(r) >= 0.5, d = -d; end
+        end
+        function legStraight(app, side)
+            % calibration pose with one leg straight down (q = 0 at its hip and knee): side "L" or "R". The other thigh
+            % is 15 deg away, because the foot tabs collide when both hips are at 0. Hang the robot up or hold it.
+            if upper(string(side)) == "L", cmds = ["cal" "q 2 -15" "q 0 0" "q 1 0"];
+            else, cmds = ["cal" "q 0 15" "q 2 0" "q 3 0"]; end
+            app.sendSeq(cmds);
+        end
+        function setZero(app, k, us)
+            % joint k's zero to us [600..2400]; the robot answers with the value it took ("pv zero<k-1> ...")
+            us = round(max(600, min(2400, double(us))));
+            app.send(sprintf('pset %s %d', app.ZERO_PARAMS(k), us));
+            app.zeroSent(k) = us; app.zeroSentT(k) = toc(app.t0);
+            app.refreshZeros();
+        end
+        function nudgeZero(app, k, deg)
+            % turn joint k's straight-down position by deg (+ = that part of the leg swings FORWARD)
+            z = app.zeros4();
+            if toc(app.t0) - app.zeroSentT(k) < 1.5, z(k) = app.zeroSent(k); end      % a click before the robot's answer
+            if isnan(z(k)), app.setReply("the zeros are not read yet - press Read from robot"); return, end
+            app.setZero(k, z(k) + app.jointDir(k) * deg * app.US_PER_DEG);
+        end
+        function zerosToConfig(app)
+            % every zero back to the value in firmware/biped_walker/config.h
+            app.sendSeq(arrayfun(@(k) string(sprintf('pset %s %d', app.ZERO_PARAMS(k), round(app.ZeroCfg(k)))), 1:4));
+        end
+        function [txt, file] = saveZerosForFirmware(app, file)
+            % Write the robot's zeros as the config.h line to pc_controller/zeros_for_firmware.txt (or file) and put a
+            % one-line request on the clipboard. txt = the file's text ("" and a message if the zeros are not read yet).
+            if nargin < 2 || strlength(string(file)) == 0, file = fullfile(app.rootDir(), app.ZERO_FILE); end
+            z = app.zeros4(); txt = "";
+            if any(isnan(z)), app.setReply("the zeros are not read yet - press Read from robot"); return, end
+            line = sprintf('const float SERVO_ZERO_US[4] = {%d, %d, %d, %d};', round(z));
+            chg = strings(1, 4);
+            for k = 1:4
+                du = round(z(k) - app.ZeroCfg(k));
+                if du == 0, chg(k) = lower(app.JOINT_LABELS(k)) + " unchanged";
+                else
+                    dq = du / (app.jointDir(k) * app.US_PER_DEG);
+                    chg(k) = sprintf('%s %+d us (%.1f deg %s)', lower(app.JOINT_LABELS(k)), du, abs(dq), ternary(dq > 0, "forward", "back"));
+                end
+            end
+            txt = join([ ...
+                "# Servo zeros set in the PC app (Servo zeros tab), " + string(datetime('now', 'Format', 'yyyy-MM-dd HH:mm'))
+                "# For firmware/biped_walker/config.h: the pulse [us] at which each joint is straight down."
+                "# Order: left hip, left knee, right hip, right knee."
+                "# Robot firmware when set: " + ternary(app.FwVersion == "", "not read", app.FwVersion)
+                sprintf('# In config.h before:       {%d, %d, %d, %d}', round(app.ZeroCfg))
+                "# Change: " + strjoin(chg, "; ")
+                string(line)], newline);
+            fid = fopen(file, 'w');
+            if fid < 0, app.setReply("could not write " + string(file)); txt = ""; return, end
+            fprintf(fid, '%s\n', txt); fclose(fid);
+            msg = "Upload the firmware with these servo zeros as the default (pc_controller/" + app.ZERO_FILE + "): " + line;
+            clip = "";
+            if strcmp(app.Fig.Visible, 'on'), try, clipboard('copy', char(msg)); clip = " and the request copied to the clipboard"; catch, end, end
+            app.addLog("servo zeros written to " + string(file) + clip);
+            app.setReply("zeros saved for the firmware: " + line);
+            if isfield(app.Zer, 'Out') && isvalid(app.Zer.Out), app.Zer.Out.Value = [split(txt, newline); ""; "On the clipboard, to paste to Claude:"; msg]; end
+        end
+
+        % ---------------------------------------------------------------- tests (external Python scripts, tests/*.py)
+        function ok = runTest(app, k, args)
+            % run test k of app.Tests with the options args (default: its own). The app disconnects first, because the
+            % script uses the robot's one Bluetooth connection, and connects again when it ends.
+            ok = false;
+            if nargin < 3, args = app.Tests(k).args; end
+            if isa(app.Link, 'biped.SimLink')
+                app.setReply("the tests need the real robot (this is the simulated one)"); app.testStatus("needs the real robot"); return
+            end
+            script = fullfile(app.rootDir(), 'tests', app.Tests(k).script);
+            if ~isfile(script), app.setReply("test script not found: " + string(script)); return, end
+            ok = app.runExternal(app.Tests(k).name, sprintf('%s -u "%s" %s', app.python(), script, string(args)));
+        end
+        function ok = runExternal(app, label, cmdline)
+            % start a command line as the running test: its output goes to the Tests tab and to logs/test_<time>.txt
+            ok = false;
+            if app.TestRunning, app.setReply("a test is already running: " + app.TestName); return, end
+            app.testReconnect = app.Connected || app.wantConnected;
+            if app.Connected, app.disconnect(); pause(1.5); end       % Windows needs a moment to let go of the radio
+            app.testLog = string(fullfile(app.LogDir, "test_" + string(datetime('now', 'Format', 'yyyyMMdd_HHmmss')) + ".txt"));
+            try
+                p = System.Diagnostics.Process();
+                p.StartInfo.FileName = 'cmd.exe';
+                p.StartInfo.Arguments = sprintf('/c "set PYTHONIOENCODING=utf-8&& %s > "%s" 2>&1"', cmdline, app.testLog);
+                p.StartInfo.WorkingDirectory = fullfile(app.rootDir(), 'tests');
+                p.StartInfo.UseShellExecute = false; p.StartInfo.CreateNoWindow = true;
+                p.Start();
+            catch err
+                app.setReply("could not start the test: " + err.message); app.testStatus("could not start: " + err.message);
+                if app.testReconnect, app.wantConnected = true; end
+                return
+            end
+            app.testProc = p; app.TestRunning = true; app.TestName = string(label); app.TestExit = NaN; app.TestOutput = "";
+            app.testT0 = toc(app.t0); app.testEstop = false;
+            app.log('info', "test started: " + label + " | " + cmdline);
+            app.addLog("test started: " + label + " (the app is disconnected while it runs)");
+            ok = true; app.refresh();
+        end
+        function stopTest(app)
+            % stop the running test at once, connect again and send E-STOP (the script may have left the robot moving)
+            if ~app.TestRunning, return, end
+            app.testEstop = true; app.testReconnect = true;      % before the kill: the timer can see the process end during it
+            app.killTest();
+            app.addLog("test stopped by hand: reconnecting to send E-STOP");
+            app.pollTest();
+        end
+        function quick(app, cmd)
+            % a one-line check over the app's own connection; the robot's printout appears in the log
+            app.addLog("> " + string(cmd)); app.send(cmd);
+        end
     end
     methods (Access = private)
+        function d = rootDir(~)
+            d = fileparts(fileparts(mfilename('fullpath')));           % pc_controller
+        end
+        function s = python(~)
+            % the Python launcher: "py -3" (python.org installer) or plain "python"
+            persistent cmd
+            if isempty(cmd)
+                [st, ~] = system('where py'); cmd = "python"; if st == 0, cmd = "py -3"; end
+            end
+            s = cmd;
+        end
+        function [z, d] = readFirmwareConfig(app)
+            % SERVO_ZERO_US and SERVO_DIR from firmware/biped_walker/config.h (the defaults above if it is not there)
+            z = app.ZERO_DEF; d = app.SERVO_DIR_DEF;
+            f = fullfile(fileparts(app.rootDir()), 'firmware', 'biped_walker', 'config.h');
+            if ~isfile(f), return, end
+            txt = fileread(f);
+            t = regexp(txt, 'SERVO_ZERO_US\[4\]\s*=\s*\{([^}]*)\}', 'tokens', 'once');
+            if ~isempty(t), v = str2double(split(string(t{1}), ",")); if numel(v) == 4 && ~any(isnan(v)), z = v(:)'; end, end
+            t = regexp(txt, 'SERVO_DIR\[4\]\s*=\s*\{([^}]*)\}', 'tokens', 'once');
+            if ~isempty(t), v = str2double(split(string(t{1}), ",")); if numel(v) == 4 && all(abs(v) == 1), d = v(:)'; end, end
+        end
+        function killTest(app)
+            try
+                if ~isempty(app.testProc) && ~app.testProc.HasExited
+                    [~, ~] = system(sprintf('taskkill /PID %d /T /F', app.testProc.Id));      % this test's process tree only
+                end
+            catch
+            end
+        end
+        function testStatus(app, s)
+            if isfield(app.Tst, 'Status') && isvalid(app.Tst.Status), app.Tst.Status.Text = s; end
+        end
+        function pollTest(app)
+            % called from the timer while a test runs: show its output; when it has ended, connect again
+            if ~app.TestRunning, return, end
+            try
+                if isfile(app.testLog), app.TestOutput = string(fileread(app.testLog)); end
+            catch
+            end
+            if isfield(app.Tst, 'Out') && isvalid(app.Tst.Out)
+                L = splitlines(app.TestOutput); L = L(max(1, end - app.TEST_OUT_LINES + 1):end);
+                if ~isequal(string(app.Tst.Out.Value), L), app.Tst.Out.Value = L; scroll(app.Tst.Out, 'bottom'); end
+            end
+            done = true; try, done = app.testProc.HasExited; catch, end
+            if ~done
+                app.testStatus(sprintf("running: %s (%.0f s). The app is disconnected until it ends.", app.TestName, toc(app.t0) - app.testT0));
+                return
+            end
+            try, app.TestExit = double(app.testProc.ExitCode); catch, end
+            stopped = app.testEstop; app.testEstop = false;
+            if stopped, app.TestExit = NaN; app.estopOnConnect = true; end      % E-STOP as soon as the link is back
+            app.TestRunning = false; app.testProc = [];
+            st = sprintf("%s: finished after %.0f s", app.TestName, toc(app.t0) - app.testT0);
+            if stopped, st = sprintf("%s: STOPPED by hand", app.TestName);
+            elseif app.TestExit ~= 0, st = st + sprintf(" (exit code %g: see the output)", app.TestExit); end
+            app.testStatus(st + ". Output saved in " + app.testLog); app.addLog(st); app.log('info', st);
+            if app.testReconnect, pause(1.0); app.connect(); end      % (if this fails the timer keeps trying)
+            app.refresh();
+        end
         function flushMotors(app)
             % send the newest slider value of each motor, at most every MOTOR_TX_S
             if ~app.Connected || all(isnan(app.motorWant)), return, end
@@ -439,8 +665,10 @@ classdef ControllerApp < handle
                     if ~isKey(app.Params, nm), app.ParamNames(end + 1) = string(nm); end
                     app.Params(nm) = str2double(f(3));
                     app.Edited(app.Edited == string(nm)) = [];       % the robot confirmed it
+                    kz = find(app.ZERO_PARAMS == string(nm), 1);
+                    if ~isempty(kz), app.zeroSentT(kz) = -inf; end
                 end
-                app.refreshTuning(); return
+                app.refreshTuning(); app.refreshZeros(); return
             elseif startsWith(line, "pend ")           % pend <count> <saved|unsaved>: end of plist
                 f = split(line);
                 if numel(f) >= 3, app.ParamsStatus = f(3); app.setReply(sprintf("%s control constants read (%s on the robot)", f(2), f(3))); end
@@ -612,6 +840,11 @@ classdef ControllerApp < handle
                 end
                 % keep-alive only when nothing else was sent in the last second (any command counts as one)
                 app.flushMotors();
+                if ~isempty(app.txQueue)                      % queued commands (sendSeq): one per tick
+                    if app.Connected, c1 = app.txQueue(1); app.txQueue(1) = []; app.send(c1);
+                    else, app.txQueue = strings(0); end
+                end
+                if app.TestRunning, app.pollTest(); return, end      % a test has the radio: nothing else to do
                 if app.Connected && t - app.lastTx >= app.KEEPALIVE_S, app.send('k'); end
                 tmo = app.REPLY_TIMEOUT_S; if app.pending.cmd == "r", tmo = 1.5; end   % reset re-attaches the servos (~0.7 s)
                 if any(app.pending.cmd == app.SLOW), tmo = 3.0; end
@@ -652,6 +885,10 @@ classdef ControllerApp < handle
             app.Btn.Estop.Enable  = en(c);
             app.refreshTuning();
             app.refreshMotors();
+            app.refreshZeros();
+            app.refreshTests();
+            app.Btn.EstopTop.Enable = en(c);
+            app.Btn.Connect.Enable = en(~app.TestRunning);
             app.Lbl.Link.Text = ternary(c, "CONNECTED", "NOT CONNECTED");
             app.Lbl.Link.FontColor = ternary(c, [0 0.55 0], [0.75 0 0]);
             app.Lbl.State.Text = st;
@@ -701,12 +938,12 @@ classdef ControllerApp < handle
 
         % ---------------------------------------------------------------- layout
         function buildUi(app, visible)
-            app.Fig = uifigure('Name', 'Biped controller', 'Position', [100 60 900 640], 'Visible', visible, ...
+            app.Fig = uifigure('Name', 'Biped controller', 'Position', [100 40 980 700], 'Visible', visible, ...
                                'CloseRequestFcn', @(~, ~) delete(app), 'WindowKeyPressFcn', @(~, e) app.onKey(e));
             g = uigridlayout(app.Fig, [3 2]); g.RowHeight = {60, '1x', 130}; g.ColumnWidth = {340, '1x'};
             % top bar: connection
             top = uigridlayout(g, [1 7]); top.Layout.Row = 1; top.Layout.Column = [1 2];
-            top.ColumnWidth = {120, 150, '1x', 160, 90, 90, 110};
+            top.ColumnWidth = {110, 140, '1x', 130, 80, 80, 110, 90};
             app.Btn.Connect = uibutton(top, 'Text', 'Connect', 'ButtonPushedFcn', @(~, ~) app.onConnect());
             app.Lbl.Link = uilabel(top, 'Text', 'NOT CONNECTED', 'FontWeight', 'bold', 'FontSize', 14);
             app.Lbl.Status = uilabel(top, 'Text', 'press Connect (robot name: ' + app.RobotName + ')');
@@ -718,9 +955,21 @@ classdef ControllerApp < handle
             app.Btn.Imu = uibutton(top, 'Text', 'IMU calibration...', 'Tooltip', ...
                                    'Gyro bias and IMU orientation (g, o) step by step, with pictures and a live tilt view', ...
                                    'ButtonPushedFcn', @(~, ~) app.openImuCal());
+            app.Btn.EstopTop = uibutton(top, 'Text', 'E-STOP', 'FontWeight', 'bold', 'BackgroundColor', [0.85 0.1 0.1], ...
+                                        'FontColor', [1 1 1], 'Tooltip', 'Servos limp at once (Esc), on every tab', ...
+                                        'ButtonPushedFcn', @(~, ~) app.estop());
+            % middle: tabs. Drive = the buttons and the tilt chart; Tests; Servo zeros
+            tg = uitabgroup(g); tg.Layout.Row = 2; tg.Layout.Column = [1 2];
+            app.Tabs.Group = tg;
+            app.Tabs.Drive = uitab(tg, 'Title', 'Drive');
+            app.Tabs.Tests = uitab(tg, 'Title', 'Tests');
+            app.Tabs.Zeros = uitab(tg, 'Title', 'Servo zeros');
+            dg = uigridlayout(app.Tabs.Drive, [1 2]); dg.ColumnWidth = {340, '1x'}; dg.Padding = [4 4 4 4];
+            app.buildTests(app.Tabs.Tests);
+            app.buildZeros(app.Tabs.Zeros);
             % left: state + buttons
             % rows: state, lock/tilt, Unlock/Lock, Walk/Stop, Home/Reset, E-STOP, (Back up: hidden stretch goal)
-            left = uigridlayout(g, [8 2]); left.Layout.Row = 2; left.Layout.Column = 1;
+            left = uigridlayout(dg, [8 2]); left.Layout.Row = 1; left.Layout.Column = 1;
             left.RowHeight = {40, 24, 44, 44, 44, 44, 64, 0};
             app.Lbl.State = uilabel(left, 'Text', '-', 'FontSize', 26, 'FontWeight', 'bold'); app.Lbl.State.Layout.Column = [1 2];
             app.Lbl.Lock = uilabel(left, 'Text', 'LOCKED', 'FontWeight', 'bold'); app.Lbl.Lock.Layout.Column = 1;
@@ -742,7 +991,7 @@ classdef ControllerApp < handle
                                       'BackgroundColor', [0.85 0.1 0.1], 'FontColor', [1 1 1], 'ButtonPushedFcn', @(~, ~) app.estop());
             app.Btn.Estop.Layout.Row = 7; app.Btn.Estop.Layout.Column = [1 2];
             % right: tilt chart
-            app.ax = uiaxes(g); app.ax.Layout.Row = 2; app.ax.Layout.Column = 2;
+            app.ax = uiaxes(dg); app.ax.Layout.Row = 1; app.ax.Layout.Column = 2;
             hold(app.ax, 'on'); grid(app.ax, 'on');
             app.hPitch = plot(app.ax, NaN, NaN, 'LineWidth', 1.4, 'DisplayName', 'pitch (+ forward)');
             app.hRoll = plot(app.ax, NaN, NaN, 'LineWidth', 1.2, 'DisplayName', 'roll');
@@ -758,9 +1007,143 @@ classdef ControllerApp < handle
             if app.Connected, app.disconnect(); else, app.connect(); end
         end
 
+        % ---------------------------------------------------------------- Tests tab
+        function buildTests(app, tab)
+            g = uigridlayout(tab, [5 2]); g.RowHeight = {120, 32, 22, '1x', 34}; g.ColumnWidth = {250, '1x'}; g.Padding = [6 6 6 6];
+            T.List = uilistbox(g, 'Items', cellstr([app.Tests.name]), 'ItemsData', 1:numel(app.Tests), 'Value', 1, ...
+                               'ValueChangedFcn', @(~, ~) app.onTestPick());
+            T.List.Layout.Row = [1 4]; T.List.Layout.Column = 1;
+            T.About = uitextarea(g, 'Editable', 'off', 'Value', {''}); T.About.Layout.Row = 1; T.About.Layout.Column = 2;
+            c = uigridlayout(g, [1 4]); c.Padding = [0 0 0 0]; c.ColumnWidth = {60, '1x', 90, 130};
+            c.Layout.Row = 2; c.Layout.Column = 2;
+            uilabel(c, 'Text', 'Options:');
+            T.Args = uieditfield(c, 'Tooltip', 'The script''s options. Change the numbers; the words stay as they are.');
+            T.Run = uibutton(c, 'Text', 'Run test', 'FontWeight', 'bold', 'ButtonPushedFcn', @(~, ~) app.onTestRun());
+            T.Stop = uibutton(c, 'Text', 'Stop + E-STOP', 'BackgroundColor', [0.85 0.1 0.1], 'FontColor', [1 1 1], ...
+                'Tooltip', 'Stops the test, connects again and sends E-STOP (servos limp). This takes a few seconds: be ready to catch the robot.', ...
+                'ButtonPushedFcn', @(~, ~) app.stopTest());
+            T.Status = uilabel(g, 'Text', 'pick a test', 'FontWeight', 'bold'); T.Status.Layout.Row = 3; T.Status.Layout.Column = 2;
+            T.Out = uitextarea(g, 'Editable', 'off', 'Value', {''}, 'FontName', 'Consolas'); T.Out.Layout.Row = 4; T.Out.Layout.Column = 2;
+            % one-line checks over the app's own connection (firmware of 2026-11-29 or later); answers appear in the log below
+            q = uigridlayout(g, [1 9]); q.Padding = [0 0 0 0]; q.Layout.Row = 5; q.Layout.Column = [1 2];
+            q.ColumnWidth = {95, '1x', '1x', '1x', '1x', '1x', '1x', '1x', '1x'};
+            uilabel(q, 'Text', 'Quick checks:', 'FontWeight', 'bold');
+            qc = {'Shake meter', 'wig ?', 'Prints the shake meter (quiet 0.1, shaking about 10 deg/s), the automatic settle level and the gyro state'
+                  'Settle (lying)', 'wig', 'Each joint 10 deg away and back, one after the other. ROBOT LYING DOWN OR HELD: a standing robot can tip'
+                  'Settle (standing)', 'wig s', 'The spread move: both legs spread and come back together. Safe on a robot standing in the rest pose'
+                  'Auto settle on', 'wig auto 5', 'The robot settles by itself when the shake meter stays above 5 deg/s in the rest pose (the default)'
+                  'Auto settle off', 'wig auto 0', 'Switch the automatic settle off until the next restart'
+                  'Gyro calibration', 'g', 'Measure the gyro offset: the robot must be STILL for 2 s. Refused (the old value is kept) if it moves'
+                  'Version', 'ver', 'Which program the robot runs'
+                  'Loop timing', 'lt', 'Worst-case times of the control loop since the last call'};
+            for i = 1:size(qc, 1)
+                T.Quick(i) = uibutton(q, 'Text', qc{i, 1}, 'Tooltip', qc{i, 3}, 'ButtonPushedFcn', @(~, ~) app.quick(qc{i, 2}));
+            end
+            app.Tst = T;
+            app.onTestPick();
+        end
+        function onTestPick(app)
+            t = app.Tests(app.Tst.List.Value);
+            app.Tst.About.Value = [("SET-UP: " + t.needs); ""; splitlines(t.about); ""; ("Script: tests/" + t.script)];
+            app.Tst.Args.Value = char(t.args);
+        end
+        function onTestRun(app)
+            k = app.Tst.List.Value; t = app.Tests(k);
+            msg = sprintf('%s\n\nSET-UP: %s\n\nThe app disconnects while the test runs and reconnects when it ends.', t.name, t.needs);
+            if strcmp(app.Fig.Visible, 'on') && ...
+               uiconfirm(app.Fig, msg, 'Run test', 'Options', {'Run', 'Cancel'}, 'DefaultOption', 2, 'CancelOption', 2) ~= "Run", return, end
+            app.Tst.Out.Value = {''};
+            app.runTest(k, app.Tst.Args.Value);
+        end
+        function refreshTests(app)
+            if ~isfield(app.Tst, 'Run') || ~isvalid(app.Tst.Run), return, end
+            en = @(tf) matlab.lang.OnOffSwitchState(tf);
+            app.Tst.Run.Enable = en(~app.TestRunning); app.Tst.Stop.Enable = en(app.TestRunning);
+            app.Tst.List.Enable = en(~app.TestRunning); app.Tst.Args.Enable = en(~app.TestRunning);
+            for b = app.Tst.Quick, b.Enable = en(app.Connected); end
+        end
+
+        % ---------------------------------------------------------------- Servo zeros tab
+        function buildZeros(app, tab)
+            g = uigridlayout(tab, [9 9]); g.Padding = [6 6 6 6];
+            g.RowHeight = {48, 30, 18, 30, 30, 30, 30, 30, '1x'}; g.ColumnWidth = {90, 80, 70, 70, 70, 70, 90, 130, '1x'}; g.RowSpacing = 6;
+            h = uilabel(g, 'WordWrap', 'on', 'Text', ['The zero of a joint is the servo pulse at which that part of the leg hangs STRAIGHT DOWN. ' ...
+                'Hang the robot up or hold it in the air, put one leg straight, and nudge its hip and knee until the leg really is straight ' ...
+                '(thigh and shin in one line, pointing straight down). Then the other leg. The changes act at once but are lost when the robot ' ...
+                'restarts: "Save for firmware" writes them to a file for the next firmware upload.']);
+            h.Layout.Row = 1; h.Layout.Column = [1 9];
+            Z.Left  = uibutton(g, 'Text', 'Left leg straight', 'FontWeight', 'bold', 'Tooltip', ...
+                'Calibration pose: left hip and knee at 0, right thigh 15 deg back (the foot tabs collide if both hips are at 0)', ...
+                'ButtonPushedFcn', @(~, ~) app.legStraight("L"));
+            Z.Left.Layout.Row = 2; Z.Left.Layout.Column = [1 2];
+            Z.Right = uibutton(g, 'Text', 'Right leg straight', 'FontWeight', 'bold', 'Tooltip', ...
+                'Calibration pose: right hip and knee at 0, left thigh 15 deg forward', 'ButtonPushedFcn', @(~, ~) app.legStraight("R"));
+            Z.Right.Layout.Row = 2; Z.Right.Layout.Column = [3 4];
+            Z.Leave = uibutton(g, 'Text', 'Rest pose', 'Tooltip', 'Leave the calibration pose: every servo into the rest pose (h)', ...
+                'ButtonPushedFcn', @(~, ~) app.send('h'));
+            Z.Leave.Layout.Row = 2; Z.Leave.Layout.Column = [5 6];
+            Z.Status = uilabel(g, 'Text', ''); Z.Status.Layout.Row = 2; Z.Status.Layout.Column = [7 9];
+            hd = {'Joint', 'Zero now', 'back 1', 'back 0.2', 'fwd 0.2', 'fwd 1', 'Set [us]', 'From config.h'};
+            for c = 1:8, l = uilabel(g, 'Text', hd{c}, 'FontWeight', 'bold'); l.Layout.Row = 3; l.Layout.Column = c; end
+            lab = {'<< 1 deg', '< 0.2 deg', '0.2 deg >', '1 deg >>'};
+            for k = 1:4
+                l = uilabel(g, 'Text', app.JOINT_LABELS(k), 'FontWeight', 'bold'); l.Layout.Row = 3 + k; l.Layout.Column = 1;
+                Z.Now(k) = uilabel(g, 'Text', '-'); Z.Now(k).Layout.Row = 3 + k; Z.Now(k).Layout.Column = 2;
+                for i = 1:4
+                    Z.Nudge(k, i) = uibutton(g, 'Text', lab{i}, 'Tooltip', ...
+                        sprintf('Turn the straight-down position of the %s by %g deg (+ = forward)', lower(app.JOINT_LABELS(k)), app.ZERO_NUDGE_DEG(i)), ...
+                        'ButtonPushedFcn', @(~, ~) app.nudgeZero(k, app.ZERO_NUDGE_DEG(i)));
+                    Z.Nudge(k, i).Layout.Row = 3 + k; Z.Nudge(k, i).Layout.Column = 2 + i;
+                end
+                Z.Edit(k) = uieditfield(g, 'numeric', 'Limits', [600 2400], 'Value', app.ZeroCfg(k), 'ValueDisplayFormat', '%.0f', ...
+                    'Tooltip', 'Type a pulse width in microseconds (11.1 us = 1 deg)', 'ValueChangedFcn', @(s, ~) app.setZero(k, s.Value));
+                Z.Edit(k).Layout.Row = 3 + k; Z.Edit(k).Layout.Column = 7;
+                Z.Delta(k) = uilabel(g, 'Text', ''); Z.Delta(k).Layout.Row = 3 + k; Z.Delta(k).Layout.Column = [8 9];
+            end
+            Z.Read = uibutton(g, 'Text', 'Read from robot', 'ButtonPushedFcn', @(~, ~) app.readZeros());
+            Z.Read.Layout.Row = 8; Z.Read.Layout.Column = [1 2];
+            Z.Undo = uibutton(g, 'Text', 'Back to config.h', 'Tooltip', 'Every zero back to the value in firmware/biped_walker/config.h', ...
+                'ButtonPushedFcn', @(~, ~) app.zerosToConfig());
+            Z.Undo.Layout.Row = 8; Z.Undo.Layout.Column = [3 4];
+            Z.Save = uibutton(g, 'Text', 'Save for firmware', 'FontWeight', 'bold', 'Tooltip', ...
+                ['Writes the zeros to pc_controller/' char(app.ZERO_FILE) ' as the config.h line and copies a request to the clipboard. ' ...
+                 'Then ask Claude to upload the firmware with the zeros from the app.'], 'ButtonPushedFcn', @(~, ~) app.saveZerosForFirmware());
+            Z.Save.Layout.Row = 8; Z.Save.Layout.Column = [5 7];
+            Z.Out = uitextarea(g, 'Editable', 'off', 'Value', {''}, 'FontName', 'Consolas'); Z.Out.Layout.Row = 9; Z.Out.Layout.Column = [1 9];
+            app.Zer = Z;
+        end
+        function refreshZeros(app)
+            if ~isfield(app.Zer, 'Save') || ~isvalid(app.Zer.Save), return, end
+            Z = app.Zer; en = @(tf) matlab.lang.OnOffSwitchState(tf); c = app.Connected; z = app.zeros4();
+            for k = 1:4
+                have = ~isnan(z(k));
+                if have
+                    Z.Now(k).Text = sprintf('%.0f us', z(k));
+                    if toc(app.t0) - app.zeroSentT(k) > 1.5, Z.Edit(k).Value = max(600, min(2400, z(k))); end
+                    du = round(z(k) - app.ZeroCfg(k));
+                    if du == 0, Z.Delta(k).Text = sprintf('same (%.0f us)', app.ZeroCfg(k));
+                    else
+                        dq = du / (app.jointDir(k) * app.US_PER_DEG);
+                        Z.Delta(k).Text = sprintf('%+d us = %.1f deg %s (config.h %.0f)', du, abs(dq), ternary(dq > 0, "forward", "back"), app.ZeroCfg(k));
+                    end
+                else
+                    Z.Now(k).Text = '-'; Z.Delta(k).Text = '';
+                end
+                Z.Edit(k).Enable = en(c && have);
+                for i = 1:4, Z.Nudge(k, i).Enable = en(c && have); end
+            end
+            for b = ["Left" "Right" "Leave" "Read" "Undo"], Z.(b).Enable = en(c); end
+            Z.Save.Enable = en(~any(isnan(z)));
+            if ~c, Z.Status.Text = "not connected";
+            elseif any(isnan(z)), Z.Status.Text = "press Read from robot";
+            elseif app.RobotState == "CAL", Z.Status.Text = "calibration pose: robot locked. Nudge until the leg is straight.";
+            else, Z.Status.Text = "robot " + app.RobotState + ": pick a leg to straighten"; end
+        end
+
         function onKey(app, e)
             k = string(e.Key);
             if k == "escape", app.estop(); return, end
+            if app.Tabs.Group.SelectedTab ~= app.Tabs.Drive, return, end   % the other tabs have text boxes: no drive keys there
             if k == "p", if app.Btn.Rest.Enable, app.rest(); end, return, end
             map = struct('u', 'u', 'l', 'l', 'w', 'w', 'uparrow', 'w', 's', 's', 'space', 's', 'h', 'home', 'r', 'r');
             if isfield(map, k)

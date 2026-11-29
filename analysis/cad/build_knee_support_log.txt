@@ -1,0 +1,21 @@
+﻿build_knee_support 2026-11-28T17:50:09
+working in the SolidWorks that is open (nothing hidden or closed)
+bodies 109 / 110 left as they are (-ShinOnly)
+105-E from 105-C: volume 61.33 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm
+Part number 105-C: deleted True
+Pivot flange: ok, added 508.94 mm3 (faces Y -2.00..0.00)
+Pivot journal: ok, added 1357.17 mm3 (faces Y -14.00..-2.00)
+Horn screw access bore: ok, removed 395.84 mm3 (faces Y -14.00..2.00)
+Shoulder relief +x: ok, removed 114.00 mm3
+Shoulder relief -x: ok, removed 114.00 mm3
+105-E: the two shoulder reliefs removed 228.0 mm3 (expected about 240: 2 x 24 mm2 x 5 mm)
+Part number 105-E: ok '105 E' 22.31 mm3 removed, faces X -8.6..8.6 Y 14.4..15.0 Z 5.0..10.0 mm, off-centre 0.00/0.00 mm (c0:-22.3 mm3 | recentre c0:-22.3 mm3)
+105-E: volume 62.58 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm | expected: 105-C + flange 0.51 + journal 1.36 - bore 0.40 - reliefs 0.24 cm3 = 105-D - 0.24
+saved: True (err 0)
+  image label_105-E_isometric.png ok
+  image label_105-E_bottom.png ok
+  image label_105-E_front.png ok
+  image label_105-E_right.png ok
+
+  stl 105-E shin and foot knee boss relieved (print 2).STL ok
+

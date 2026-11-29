@@ -58,6 +58,44 @@ Any terminal that talks to the Nordic UART Service (for example nRF Connect on a
 
 **Wiring and centring on the real board (2026-11-15, LQR walker):** `tests/test_wiring_hw.m` passes 14 of 14 checks (`tests/wiring_hw_results.txt`). `map` shows and swaps connectors, including the written-out labels like `map right knee 2`. Bad joints or connectors, `pset con_*`, and `map` while balancing are all refused. A saved map survives a reboot. `center` puts the robot in CAL, locked, and `h` returns it to LOCKED. The board was left with the `config.h` wiring and values saved. Not checked: the servo pulses themselves (no servos or scope on the pins), and the app's Wiring drop-downs on hardware (they're tested against the simulated robot).
 
+## Tests tab and Servo zeros tab (2026-11-29)
+
+The main window has three tabs: **Drive** (the buttons and the tilt chart), **Tests** and **Servo zeros**. The **E-STOP** button in the top bar and the Esc key work on every tab; the other drive keys (U, L, W, S, H, R, P) work on the Drive tab only, because the other tabs have text boxes.
+
+### Tests
+
+The list on the left holds the robot tests (`+biped/testList.m`; each is a Python script in `tests/`). Pick one to see how the robot must be set up, what happens and what the beeps mean. **Options** shows the script's options; change the numbers if you need to. **Run test** asks once, then:
+
+- the app **disconnects**, because the script uses the robot's one Bluetooth connection;
+- the script's output appears in the box as it runs, and is saved to `logs/test_<date>_<time>.txt`;
+- when the script ends the app connects again.
+
+**Stop + E-STOP** stops the script, reconnects and sends E-STOP. That takes a few seconds, so for the tests on the floor be ready to catch the robot; the scripts stop by themselves on a large tilt.
+
+The tests need Python 3 with `bleak` and `numpy` (`py -3 -m pip install bleak numpy`). They do not run against the simulated robot.
+
+| Group | Tests |
+|---|---|
+| Servo shake | Measure now; which servo; bring it on, then settle (the one-foot stand, then the automatic settle); the settle moves lying down; pulse rate; 5 V off and on |
+| Standing and balance | One-foot lean; tip test; stand test; rocking test; hip offset for a level stance; balance signs; balance response while tilted by hand; first walk |
+
+**Quick checks** (the row at the bottom) are single commands over the app's own connection; the answer appears in the log: shake meter (`wig ?`), settle lying or held (`wig`), settle standing (`wig s`), automatic settle on / off (`wig auto 5` / `wig auto 0`), gyro calibration (`g`), version, loop timing. They need the firmware of 2026-11-29 or later.
+
+Not on the tab: the camera tests (`straighten_leg.py`, `neutral_offsets.py`, the `smv_*` set), which need stickers and a webcam set up side-on, and the app's own MATLAB checks (`test_controller.m`, `test_hardware.m` ...). To add a test, add a row to `+biped/testList.m`.
+
+### Servo zeros: which position is straight down
+
+The zero of a joint is the servo pulse at which that part of the leg hangs straight down. To set them:
+
+1. Hang the robot up or hold it in the air. Press **Read from robot**.
+2. **Left leg straight**: the robot goes to the calibration pose with the left hip and knee at 0 (the right thigh goes 15° back, because the foot tabs collide when both hips are at 0).
+3. Nudge the **left hip** and **left knee** with the four buttons (1° or 0.2° back or forward) until thigh and shin are in one line, pointing straight down. *Set [us]* takes a typed pulse width instead (11.1 us is 1°).
+4. **Right leg straight**, and the same for the right hip and knee.
+5. **Rest pose** leaves the calibration pose.
+6. **Save for firmware** writes `pc_controller/zeros_for_firmware.txt` (the `config.h` line, the change per joint, the date and the robot's firmware version) and copies a one-line request to the clipboard.
+
+The zeros change on the robot at once (`pset zero0` .. `zero3`) but are **lost when the robot restarts**. They become permanent when they are in the firmware: ask Claude to "upload the firmware with the zeros from the app", which puts the line from `zeros_for_firmware.txt` into `firmware/biped_walker/config.h`, builds and uploads. (**Save on robot** in the Tuning window is not used for this: `psave` has hung the Nano.) The *From config.h* column shows how far each zero is from the value in `config.h`; **Back to config.h** undoes the changes.
+
 ## Updating the robot's firmware over Bluetooth
 
 New program code goes over Bluetooth too, so the robot never needs USB once it's assembled. This needs the 2026-11-17 firmware or later (with `Ota.h`); it has to go on **once over USB**.
@@ -89,6 +127,8 @@ From any Bluetooth terminal: `ver` prints the running program's name, size, CRC-
 | `+biped/ControllerApp.m` | The window: buttons, keys, status, tilt chart, log |
 | `+biped/BleLink.m` | Bluetooth LE link (Nordic UART Service), MATLAB's built-in `ble` |
 | `+biped/SimLink.m` | Simulated robot with the same protocol and rules as the firmware |
+| `+biped/testList.m` | The tests offered on the Tests tab: name, script, default options, set-up, description |
+| `zeros_for_firmware.txt` | Written by the Servo zeros tab: the `SERVO_ZERO_US` line for `config.h` (appears after the first Save for firmware) |
 | `+biped/paramInfo.m`, `+biped/configLines.m` | Tuning window: descriptions of the constants, and the `config.h` export |
 | `tests/test_controller.m` | Acceptance checks against the simulated robot (`tests/test_results.txt`) |
 
