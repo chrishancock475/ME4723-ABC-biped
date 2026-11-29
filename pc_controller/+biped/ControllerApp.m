@@ -22,7 +22,7 @@ classdef ControllerApp < handle
         US_PER_DEG = 2000/180      % servo pulse per degree of joint angle (firmware SERVO_US_PER_DEG)
         ZERO_NUDGE_DEG = [-1 -0.2 0.2 1]   % Servo zeros tab: the four nudge buttons [deg, + = forward]
         SERVO_DIR_DEF = [-1 1 1 -1]        % firmware config.h SERVO_DIR; only used if config.h cannot be read
-        ZERO_DEF = [1389 1533 1417 1511]   % firmware config.h SERVO_ZERO_US; likewise
+        ZERO_DEF = [1458 1555 1308 1467]   % firmware config.h SERVO_ZERO_US; likewise
         ZERO_FILE = "zeros_for_firmware.txt"   % Servo zeros tab: written to pc_controller/ for the next firmware upload
         TEST_OUT_LINES = 400       % Tests tab: lines of a test's output kept on screen
     end

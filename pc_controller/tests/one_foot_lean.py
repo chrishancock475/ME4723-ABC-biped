@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 # sa <joint> <deg from mid travel, in the joint's + direction>: the values that put each joint at its zero pulse
 # (SERVO_DIR -1 / +1 / +1 / -1, 11.11 us per deg). These are only the fallback (config.h SERVO_ZERO_US since 2026-11-28):
 # run() reads the zeros the robot really has (pget zero0..3) and prints them.
-ZERO_US = {"lh": 1389, "lk": 1533, "rh": 1417, "rk": 1511}
+ZERO_US = {"lh": 1458, "lk": 1555, "rh": 1308, "rk": 1467}
 DIR = {"lh": -1, "lk": +1, "rh": +1, "rk": -1}
 
 

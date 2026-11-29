@@ -54,7 +54,11 @@ const uint8_t JOINT_CONNECTOR[4] = {2, 4, 1, 3};
 // hips shifted together until the torso stood level (pc_controller/tests/hip_offset_test.py, IMU pitch -10.9 -> -2.0)
 // it stands at -2.5 deg with the balance on. Found with the IMU, not with the camera on the legs: measure the zeros again
 // (straighten_leg.py) the next time the legs are fitted. The knee zeros are as before.
-const float SERVO_ZERO_US[4] = {1389, 1533, 1417, 1511};   // before 2026-11-28: {1478, 1533, 1328, 1511}
+// 2026-11-29 13:54: zeros set by hand in the PC app's Servo zeros tab (each leg put straight down by eye, robot held):
+// {1389, 1533, 1417, 1511} -> {1458, 1555, 1308, 1467} = left hip 6.2 deg back, left knee 2.0 deg forward, right hip
+// 9.8 deg back, right knee 4.0 deg forward. The hips are back near the values from before 2026-11-28, so the rest
+// pose may lean back again as it did then (11 deg): check the standing pitch before balancing.
+const float SERVO_ZERO_US[4] = {1458, 1555, 1308, 1467};   // before 2026-11-29: {1389, 1533, 1417, 1511}; before 2026-11-28: {1478, 1533, 1328, 1511}
 const int8_t SERVO_DIR[4] = {-1, +1, +1, -1};      // 2026-11-25: left hip reversed (webcam); right leg reversed (its morning
                                                    // webcam test assumed the wrong facing, so its signs were flipped)
 const float SERVO_US_PER_DEG = 2000.0f / 180.0f;   // 500-2500 us = 180 deg (check: command +-45 deg)
