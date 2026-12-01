@@ -1,0 +1,57 @@
+﻿build_revK 2026-11-29T15:04:33
+Connected: SOLIDWORKS 34.4.1
+open documents: 0
+components in the copy: 86
+mate issues before any change: 0 
+lock mates in the copy: 77
+replace all 104-D thigh linkage hip boss-1 -> 104-E thigh linkage stiff hubs.SLDPRT: True
+replace all 105-E shin and foot knee boss relieved-1 -> 105-F shin and foot stiff hub.SLDPRT: True
+mate issues after the links were replaced: 1 Concentric3 hip servo to thigh boss (code 48)
+Concentric3 hip servo to thigh boss (was code 48, joined [104-E thigh linkage stiff hubs-1] [ServoMotor 2-2]) replaced by 'Concentric3 hip servo to thigh boss hip servo to thigh boss' on the journal's end edge (1 edge found, AddMate5 result 1)
+deleted 106-A hip support body left-1: True
+106-A hip support body left-1      -> 106-B hip support body left-1          locked to 101-J arduino chassis revJ hardware-1: ok
+deleted 107-A hip support body right-1: True
+107-A hip support body right-1     -> 107-B hip support body right-1         locked to 101-J arduino chassis revJ hardware-1: ok
+deleted 109-B knee support body left-1: True
+109-B knee support body left-1     -> 109-C knee support body left-1         locked to 104-E thigh linkage stiff hubs-2: ok
+deleted 110-B knee support body right-1: True
+110-B knee support body right-1    -> 110-C knee support body right-1        locked to 104-E thigh linkage stiff hubs-1: ok
+deleted 108-B hip support outer leg-1: True
+108-B hip support outer leg-1      -> 108-C support leg round ring-1         locked to 101-J arduino chassis revJ hardware-1: ok
+deleted 108-B hip support outer leg-2: True
+108-B hip support outer leg-2      -> 108-C support leg round ring-2         locked to 101-J arduino chassis revJ hardware-1: ok
+deleted 108-B hip support outer leg-3: True
+108-B hip support outer leg-3      -> 108-C support leg round ring-3         locked to 104-E thigh linkage stiff hubs-1: ok
+deleted 108-B hip support outer leg-4: True
+108-B hip support outer leg-4      -> 108-C support leg round ring-4         locked to 104-E thigh linkage stiff hubs-2: ok
+mate issues after the swaps: 0 
+largest change of any component's place against the old assembly: 0.0000 (mm or direction cosine) 204-A M2 hex nut-7
+parts only placed by their position: 0 
+components now: 86 (old assembly 86): 104-E x2, 105-F x2, 106-B x1, 107-B x1, 108-C x4, 109-C x1, 110-C x1; old revs left: 0
+mate errors/warnings: 0
+
+interferences: 17
+  105-F shin and foot stiff hub-1 <-> 105-F shin and foot stiff hub-2  volume 6.617 cm3  bbox mm X 667.7..708.0 Y 710.6..716.0 Z 1278.4..1320.7
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> XT30 male plug envelope-1  volume 0.276 cm3  bbox mm X 648.1..653.4 Y 868.9..873.9 Z 1285.8..1296.2
+  205-A M2x8 pan head screw-9 <-> 106-B hip support body left-1  volume 0.004 cm3  bbox mm X 740.4..742.4 Y 933.1..938.1 Z 1302.1..1304.1
+  205-A M2x8 pan head screw-11 <-> 107-B hip support body right-1  volume 0.004 cm3  bbox mm X 633.4..635.4 Y 933.1..938.1 Z 1302.1..1304.1
+  205-A M2x8 pan head screw-10 <-> 106-B hip support body left-1  volume 0.003 cm3  bbox mm X 745.9..747.9 Y 933.1..938.1 Z 1302.1..1304.1
+  205-A M2x8 pan head screw-12 <-> 107-B hip support body right-1  volume 0.003 cm3  bbox mm X 627.9..629.9 Y 933.1..938.1 Z 1302.1..1304.1
+  205-A M2x8 pan head screw-13 <-> 110-C knee support body right-1  volume 0.003 cm3  bbox mm X 637.4..639.4 Y 808.8..811.0 Z 1322.8..1327.9
+  205-A M2x8 pan head screw-14 <-> 110-C knee support body right-1  volume 0.003 cm3  bbox mm X 642.9..644.9 Y 808.8..811.0 Z 1322.8..1327.9
+  205-A M2x8 pan head screw-15 <-> 109-C knee support body left-1  volume 0.003 cm3  bbox mm X 736.4..738.4 Y 808.8..811.0 Z 1322.8..1327.9
+  205-A M2x8 pan head screw-16 <-> 109-C knee support body left-1  volume 0.003 cm3  bbox mm X 730.9..732.9 Y 808.8..811.0 Z 1322.8..1327.9
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1305.2..1307.1
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1307.8..1309.6
+  ServoMotor 2-5 <-> 209-A M2x4 servo horn screw-4  volume 0.001 cm3  bbox mm X 732.9..734.9 Y 809.6..811.6 Z 1299.4..1301.4
+  ServoMotor 2-2 <-> 209-A M2x4 servo horn screw-1  volume 0.001 cm3  bbox mm X 629.9..631.9 Y 909.6..911.6 Z 1302.1..1304.1
+  ServoMotor 2-6 <-> 209-A M2x4 servo horn screw-2  volume 0.001 cm3  bbox mm X 743.9..745.9 Y 909.6..911.6 Z 1302.1..1304.1
+  ServoMotor 2-3 <-> 209-A M2x4 servo horn screw-3  volume 0.001 cm3  bbox mm X 640.9..642.9 Y 809.6..811.6 Z 1299.4..1301.4
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> 207-A M2.5x16 pan head screw-2  volume 0.000 cm3  bbox mm X 722.7..722.7 Y 883.1..885.1 Z 1325.2..1325.8
+
+  image assembly_revK_isometric.png ok
+  image assembly_revK_bottom.png ok
+  image assembly_revK_front.png ok
+  image assembly_revK_right.png ok
+
+saved: True (err 0)

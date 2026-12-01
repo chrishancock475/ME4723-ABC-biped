@@ -51,6 +51,13 @@ bool imuOriented = IMU_ORIENTATION_SET;
 bool carrierOk = false;
 float gainNow = 0;                 // balance correction fade 0..1
 float pF = 0, rF = 0;              // IMU pitch / pitch rate through the 10 ms filter the gains were designed with
+float hipBackDeg = HIP_BACK_DEG;       // both thighs this far back in the walking pose (hip_back); 0 in the rest pose and in cal
+float finS = 3.0f;                     // seconds of the finish-the-step move (fin_s, command f)
+float phiFin = 0.0f;                   // share of the chassis rotation wanted while finishing a step (phi_fin); reached slowly (phi_out)
+float standTrimGain = STAND_TRIM_GAIN; // standing auto-trim of the knee zeros [1/s] (s_trim, 0 = off), see config.h
+float trimStillS = 0;                   // how long the robot has stood still [s] (the auto-trim waits for 1 s of it)
+float kneeTrimDeg = 0;                 // what it has found [deg, + = shins back] (k_trim); starts from 0 at every glide out of the rest pose
+float pitchTrimDeg = PITCH_TRIM_DEG;   // taken off the pitch the BALANCE sees (p_trim): the robot's standing pitch minus the model's
 Biquad rateNotch, rateLp;          // on the gyro pitch rate, before rF (RateFilter.h): notch_f / notch_q, rate_lp
 float rateLpHz = RATE_LP_HZ, rateNotchHz = RATE_NOTCH_HZ, rateNotchQ = RATE_NOTCH_Q;
 float fallTimer = 0;
@@ -103,6 +110,13 @@ ParamDef PARAMS[] = {
   // name      variable              type  min      max     live
   {"k_scale", &bal.kScale,           'f', 0,       2,      true},    // multiplies the whole LQR gain table (1 = as designed)
   {"k_set",   &bal.kSet,             'u', 0,       1,      false},   // LQR gain table: 0 = main (LQR 3.75), 1 = backup (LQR 4.0, lqr_alt.h)
+  {"k_knee",  &bal.kKnee,            'f', 0,       2,      true},    // knee corrections times this, hips unchanged (2026-11-30: the standing knee swings at 5 Hz on one leg)
+  {"phi_scale", &bal.phiScale,       'f', 0,       2,      true},    // chassis rotation of the table times this (table set 10)
+  {"phi_ref", &bal.phiRef,           'f', 0,       1,      true},    // share of it used as the balance's pitch reference
+  {"stop_ph", &clk.stopPhase,        'f', 0,       10,     true},    // where in the step a stop lands [gait s]; the touch-down phase = balance as the foot lands
+  {"phi_out", &bal.phiOutS,          'f', 0.2f,    30,     true},    // seconds for the rotation to leave after the gait stops
+  {"fin_s",   &finS,                 'f', 0.5f,    20,     true},    // duration of the finish-the-step move (command f) [s]
+  {"phi_fin", &phiFin,               'f', 0,       1,      true},    // rotation share kept while finishing a step
   {"out_max", &outMaxDeg,            'f', 0,       45,     true},    // correction limit per joint [deg]
   {"srv_wn",  &bal.wn,               'f', 5,       200,    true},    // servo observer: natural frequency [rad/s]
   {"srv_z",   &bal.zeta,             'f', 0.1f,    3,      true},    //                 damping ratio
@@ -110,6 +124,10 @@ ParamDef PARAMS[] = {
   {"fall_p",  &fallPitchDeg,         'f', 5,       90,     true},    // fall detection: pitch [deg]
   {"fall_r",  &fallRollDeg,          'f', 5,       90,     true},    //                 roll [deg]
   {"fall_t",  &fallTimeS,            'f', 0.005f,  1,      true},    //                 time over the limit [s]
+  {"hip_back", &hipBackDeg,          'f', -8,      8,      true},    // thighs back in the walking pose [deg] (config.h HIP_BACK_DEG)
+  {"s_trim",  &standTrimGain,        'f', 0,       5,      true},    // standing auto-trim gain [1/s], 0 = off (config.h STAND_TRIM_GAIN)
+  {"k_trim",  &kneeTrimDeg,          'f', -6,      6,      true},    // knee trim found by it [deg]; read it with pget after standing
+  {"p_trim",  &pitchTrimDeg,         'f', -10,     10,     true},    // pitch trim for the balance [deg] (config.h PITCH_TRIM_DEG)
   {"acc_tau", &imu.accTau,           'f', 0.05f,   20,     true},    // IMU complementary filter [s]
   {"gs_x",    &imu.gyroScale[0],     'f', 0.8f,    1.2f,   true},    // gyro scale (test_imu c)
   {"gs_y",    &imu.gyroScale[1],     'f', 0.8f,    1.2f,   true},
@@ -257,7 +275,8 @@ void standPose(float th[4]) { float d[4]; planAt(clk.tau, th, d); }
 // pose while not balancing: the plan pose `plan` blended toward the rest pose by restBlend (min-jerk)
 void holdBlend(const float plan[4], float th[4]) {
   float b = mjf(constrain(restBlend, 0.0f, 1.0f));
-  for (int j = 0; j < 4; j++) th[j] = plan[j] + b * ((TH_CAD[j] - restQDeg[j] * DEG_TO_RAD) - plan[j]);
+  bool mir = clk.mirrored();        // right foot ahead: the rest pose with the legs swapped
+  for (int j = 0; j < 4; j++) th[j] = plan[j] + b * ((TH_CAD[j] - restQDeg[mir ? (j + 2) % 4 : j] * DEG_TO_RAD) - plan[j]);
 }
 
 // ---- servo settle and shake meter (2026-11-29; analysis/results_physics/asbuilt_100mm_legs.md section 21).
@@ -312,7 +331,7 @@ void startCarrier() {
 // fromRun: coming from balancing / walking (the servos are at the walking pose): keep restBlend and glide from there.
 // Otherwise (start-up, reset, calibration) go straight to the rest pose.
 void enterHoldPose(bool fromRun = false) {
-  clk.reset(); walkReq = false; pendingHold = false; gainNow = 0; wigJoint = -1;
+  clk.resetNearest(); walkReq = false; pendingHold = false; gainNow = 0; wigJoint = -1;
   if (!fromRun) restBlend = restOn ? 1 : 0;
   float p[4], th[4]; standPose(p); holdBlend(p, th);
   joints.writeTh(th); bal.reset(joints.sentTh);
@@ -332,7 +351,7 @@ bool balanceAllowed() {
   if (!imu.gyroCalOk) {              // the start-up gyro calibration was refused (robot moved): do it now, the robot stands still
     say("gyro: not calibrated yet (the robot moved at switch-on). Calibrating now, keep it still...");
     if (!imu.calibrateGyro(GYRO_CAL_S)) { whyNot = "gyro_moving"; say("refused: the robot moved during the gyro calibration. Let it stand still and try again"); return false; }
-    pF = imu.pitch; rF = 0; say("gyro calibrated");
+    pF = imu.pitch - pitchTrimDeg * DEG_TO_RAD; rF = 0; say("gyro calibrated");
   }
   return true;
 }
@@ -463,6 +482,12 @@ void command2(const String& w, const String& c) {
   if (otaCommand(ota, w, c)) return;
   if (paramCommand(w, c)) return;
   if (wiringCommand(w, c)) return;
+  if (w == "f" || w == "finish") {   // from a stop inside a step (stop_ph): on to the next standing pose, landed foot ahead
+    if (locked) { reply(false, "f", "locked"); return; }
+    if (state != ST_RUN) { reply(false, "f", stateWord()); return; }
+    if (!clk.finish(finS)) { reply(false, "f", "nothing_to_finish"); return; }
+    walkReq = false; say("finishing the step"); reply(true, "f", ""); return;
+  }
   if (w == "w" || w == "walk") {
     if (locked) { reply(false, "w", "locked"); return; }
 #ifdef TABLES_STANDING_ONLY
@@ -625,7 +650,7 @@ void command2(const String& w, const String& c) {
   } else if (w == "g") {
     if (state == ST_RUN && clk.moving()) { say("stop first (s)"); return; }
     say("gyro bias: keep the robot still...");
-    if (imu.calibrateGyro(GYRO_CAL_S)) { pF = imu.pitch; rF = 0; say("done"); reply(true, "g", ""); }
+    if (imu.calibrateGyro(GYRO_CAL_S)) { pF = imu.pitch - pitchTrimDeg * DEG_TO_RAD; rF = 0; say("done"); reply(true, "g", ""); }
     else { say("NOT done: the robot moved. The gyro bias is unchanged; keep it still and send g again"); reply(false, "g", "moving"); }
   } else if (w == "o") {
     if (state == ST_RUN) { say("hold first (h)"); return; }
@@ -767,7 +792,7 @@ void setup() {
   enterHoldPose();                 // servos on, one at a time, in the standing pose
   say("keep the robot still: calibrating the gyro...");
   if (imu.ok && !imu.calibrateGyro(GYRO_CAL_S)) say("gyro NOT calibrated: the robot moved. It is done again at unlock (u), or send g with the robot still");
-  pF = imu.pitch; rF = 0;
+  pF = imu.pitch - pitchTrimDeg * DEG_TO_RAD; rF = 0;
   if (!imuOriented) say("IMU orientation not calibrated yet: run o (see README) before b / w");
   help(); status();
   say("LOCKED: send u (or Unlock in the PC app) to allow motion");
@@ -799,7 +824,7 @@ void controlTick() {
   uint32_t tStart = now;
 
   { uint32_t t0 = micros(); if (imu.ok) imu.update(DT); ltNote(LT_IMU, t0); }
-  pF += DT * (imu.pitch - pF) / IMU_TAU;
+  pF += DT * (imu.pitch - pitchTrimDeg * DEG_TO_RAD - pF) / IMU_TAU;
   rF += DT * (rateLp.step(rateNotch.step(imu.pitchRate)) - rF) / IMU_TAU;
   {   // shake meter: mean square of the pitch rate above about 12 Hz, over 0.5 s
     const float k = min(1.0f, DT * 75.0f);                 // 12 Hz
@@ -826,10 +851,13 @@ void controlTick() {
 #endif
 
   uint32_t tc = micros();
+  // the weight-forward shift: full in the walking pose, faded with the glide to and from the rest pose, none in calibration
+  joints.hipBackDeg = (state == ST_RUN || state == ST_HOLD) ? hipBackDeg * (1.0f - mjf(constrain(restBlend, 0.0f, 1.0f))) : 0.0f;
+  joints.kneeTrimDeg = (state == ST_RUN || state == ST_HOLD) ? kneeTrimDeg * (1.0f - mjf(constrain(restBlend, 0.0f, 1.0f))) : 0.0f;
   switch (state) {
     case ST_RUN:
       if (restBlend > 0) {           // glide from the rest pose to the walking start pose first; balance and gait wait
-        restBlend = max(0.0f, restBlend - DT / restT); gainNow = 0;
+        restBlend = max(0.0f, restBlend - DT / restT); gainNow = 0; kneeTrimDeg = 0;
         bal.step(clk.tau, 0, pF, rF, 0);
         { float th[4]; holdBlend(bal.u, th); joints.writeTh(th); }
         bal.observe(DT, joints.sentTh);
@@ -837,8 +865,18 @@ void controlTick() {
         break;
       }
       gainNow = min(1.0f, gainNow + DT / fadeS);
+      // STANDING AUTO-TRIM (2026-11-30): a knee zero error shows as a steady pitch while the robot stands with the balance on
+      // (sim: knees 3 deg back -> -3 deg). While it stands, both knee zeros move at s_trim x pitch until the pitch is 0;
+      // the value stays while it walks. Give it about 4 s of standing before w.
+      // Only while the robot is STILL (pitch within 5 deg and rate within 10 deg/s for 1 s): on 2026-11-30 the first version
+      // took the forward lean left by the unlock for a zero error and threw the robot backward.
+      if (standTrimGain > 0 && gainNow >= 1.0f && clk.mode == CLK_STAND && clk.atStandPose() && !walkReq && !homing) {
+        trimStillS = (fabsf(pF) < 5.0f * DEG_TO_RAD && fabsf(rF) < 10.0f * DEG_TO_RAD) ? trimStillS + DT : 0.0f;
+        if (trimStillS > 1.0f) kneeTrimDeg = constrain(kneeTrimDeg + standTrimGain * pF * RAD_TO_DEG * DT, -STAND_TRIM_MAX_DEG, STAND_TRIM_MAX_DEG);
+      } else trimStillS = 0;
       clk.step(DT, walkReq || homeKick); homeKick = false;
       if (homing && clk.mode == CLK_STAND) { homing = false; clk.stopPeriod = GAIT_TS; isrEv |= ISR_EV_HOME; }
+      bal.gateTarget = clk.fin ? phiFin : -1.0f;
       bal.step(clk.tau, clk.s, pF, rF, gainNow);
       joints.writeTh(bal.u);
       bal.observe(DT, joints.sentTh);

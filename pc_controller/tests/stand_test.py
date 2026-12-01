@@ -34,6 +34,11 @@ async def run(a):
             print("  r ->", await R.ask("r", r"^(ok r|err r)"))
             await asyncio.sleep(2.0)
         print("  pset k_scale", a.k_scale, "->", await R.ask(f"pset k_scale {a.k_scale:g}", r"^(ok pset|err pset)"))
+        if a.p_trim is not None:
+            print(f"  pset p_trim {a.p_trim:g} ->", await R.ask(f"pset p_trim {a.p_trim:g}", r"^(ok pset|err pset)"))
+        for kv in a.pset:                           # extra live parameters (left as set: put them back by hand or restart)
+            name, val = kv.split("=")
+            print(f"  pset {name} {val} ->", await R.ask(f"pset {name} {val}", r"^(ok pset|err pset)"))
         print(f"  start: battery {R.batt[-1] if R.batt else '?'} V, state {R.state}, pitch {R.pitch:+.1f}", flush=True)
         for _ in range(3):                       # operator: hands ready
             winsound.Beep(1200, 150)
@@ -86,6 +91,9 @@ async def run(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
+    ap.add_argument("--pset", action="append", default=[], help="extra parameter, name=value (repeatable)")
+    ap.add_argument("--p-trim", type=float, default=None, help="pitch trim for the balance [deg] (firmware p_trim): the pitch the "
+                    "robot reads standing in the start pose with the balance off; not sent when left out")
     ap.add_argument("--k-scale", type=float, default=0.0)
     ap.add_argument("--seconds", type=float, default=5.0)
     ap.add_argument("--max-tilt", type=float, default=30.0)

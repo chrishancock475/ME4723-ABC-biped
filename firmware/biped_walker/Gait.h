@@ -33,8 +33,31 @@ struct GaitClock {
   // spacing of the standing phases the stop may land on: GAIT_TS = either foot ahead (normal stop);
   // GAIT_TC = only the home pose (STAND_PHASE0, left foot ahead) - used by the PC's "home" command
   float stopPeriod = GAIT_TS;
+  // where in the step a stop lands [gait s from the start of the step]. STAND_PHASE0 = the standing pose (normal). Set to
+  // the touch-down phase (parameter stop_ph) the robot stops AS THE LIFTED FOOT TOUCHES and balances there, instead of
+  // going on through the loading (user, 2026-11-30: "shift it to balancing mode after touchdown").
+  float stopPhase = STAND_PHASE0;
+  // FINISH THE STEP (2026-11-30): from a stop that landed inside a step (stopPhase), travel to the next standing pose in one
+  // minimum-jerk move of Tf seconds, as its own ramp (no start ramp, no dependence on when a stop request arrives). It
+  // runs as CLK_STOP with fin set. Returns false when the clock is not standing or is already at a standing pose.
+  bool fin = false;
+  bool finish(float Tf) {
+    if (mode != CLK_STAND || atStandPose()) return false;
+    target = STAND_PHASE0 + ceilf((tau - STAND_PHASE0) / GAIT_TS) * GAIT_TS;
+    mode = CLK_STOP; fin = true; u = 0; tau0 = tau; Td = max(0.2f, Tf); hasTarget = false; return true;
+  }
+  bool atStandPose() const { float d = fmodf(tau - STAND_PHASE0, GAIT_TS); if (d < 0) d += GAIT_TS; return d < 1e-3f || d > GAIT_TS - 1e-3f; }
 
-  void reset() { mode = CLK_STAND; tau = STAND_PHASE0; s = 0; hasTarget = false; stopPeriod = GAIT_TS; }
+  void reset() { mode = CLK_STAND; tau = STAND_PHASE0; s = 0; hasTarget = false; stopPeriod = GAIT_TS; fin = false; }
+  // as reset, but to the standing pose NEAREST in gait time: after a step that has put the right foot ahead that is the
+  // mirrored pose (STAND_PHASE0 + GAIT_TS), not the home pose. (2026-11-30: the hold after a step put the legs back to the
+  // home pose at once and undid the step; user: "shift it to the reverse where the right foot is forward".)
+  void resetNearest() {
+    float k = roundf((tau - STAND_PHASE0) / GAIT_TS); float t = STAND_PHASE0 + k * GAIT_TS;
+    while (t >= GAIT_TC) t -= GAIT_TC; while (t < 0) t += GAIT_TC;
+    mode = CLK_STAND; tau = t; s = 0; hasTarget = false; stopPeriod = GAIT_TS; fin = false;
+  }
+  bool mirrored() const { float d = fmodf(tau - STAND_PHASE0 + 0.5f * GAIT_TS, GAIT_TC); if (d < 0) d += GAIT_TC; return d >= GAIT_TS; }
 
   void step(float dt, bool walk) {
     switch (mode) {
@@ -53,15 +76,16 @@ struct GaitClock {
         else {
           if (!hasTarget) {
             float x = tau + DECEL_D;
-            target = STAND_PHASE0 + ceilf((x - STAND_PHASE0) / stopPeriod) * stopPeriod; hasTarget = true;
+            target = stopPhase + ceilf((x - stopPhase) / stopPeriod) * stopPeriod; hasTarget = true;
           }
           if (tau >= target - DECEL_D) { mode = CLK_STOP; u = 0; tau0 = tau; Td = 2 * (target - tau); }
         }
         break;
       case CLK_STOP:
         u = min(1.0f, u + dt / Td);
-        s = 1 - mjf(u); tau = tau0 + Td * (u - mji(u));
-        if (u >= 1) { mode = CLK_STAND; tau = target; s = 0; hasTarget = false; }
+        if (fin) { tau = tau0 + (target - tau0) * mjf(u); s = (target - tau0) * 30.0f * u * u * (1 - u) * (1 - u) / Td; }
+        else { s = 1 - mjf(u); tau = tau0 + Td * (u - mji(u)); }
+        if (u >= 1) { mode = CLK_STAND; tau = target; s = 0; hasTarget = false; fin = false; }
         break;
     }
     if (tau >= GAIT_TC) { tau -= GAIT_TC; tau0 -= GAIT_TC; target -= GAIT_TC; }
@@ -91,6 +115,17 @@ static void planAt(float tau, float th[4], float thd[4]) {
   }
 }
 
+#ifdef GAIT_PHI_N
+// planned chassis pitch and its gait-time rate at tau (tables with a planned tilt only: gait option tilt / tiltDown)
+static void phiAt(float tau, float& ph, float& phd) {
+  const float h = GAIT_TC / GAIT_PHI_N;
+  float x = tau / h; int i = (int)floorf(x); float f = x - i;
+  i %= GAIT_PHI_N; if (i < 0) i += GAIT_PHI_N;
+  float y0 = GAIT_PHI[i], y1 = GAIT_PHI[(i + 1) % GAIT_PHI_N];
+  ph = y0 + f * (y1 - y0); phd = (y1 - y0) / h;
+}
+#endif
+
 // ------------------------------------------------------------------------------------- controller
 // State x = {pitch, pitch rate, th - plan (4), thd - plan (4)}; th/thd come from a 2nd-order model of the
 // servos fed with the commands actually sent (the servos have no position feedback).
@@ -101,6 +136,14 @@ struct Balance {
   float plan[4], planD[4];   // plan at the current tau (rad, rad/s)
   float du[4];
   // tunable at run time (Params.h): overall gain on K, correction limit, servo observer model
+  float kKnee = 1.0f;        // the two KNEES' corrections times this (k_knee) while ONE foot carries the robot (from the lift to the
+                             // end of the loading); on two feet in the rock they are full. The hips keep k_scale alone.
+  float phiOutS = 1.5f;      // seconds the whole rotation takes to leave once the gait has stopped (phi_out)
+  float gateTarget = -1;     // >= 0: the gate goes slowly to this (set while a step is being finished); < 0: it follows the clock speed
+  float phiGate = 0;         // 0..1, follows the clock speed (see step)
+  float phiScale = 1.0f;     // chassis rotation of a GAIT_PHI_RUNTIME table times this (phi_scale; 0 = none)
+  float phiRef = 1.0f;       // share of that rotation the balance takes as its pitch reference (phi_ref). On the robot the legs
+                             // take the rotation and the chassis stays near level (2026-11-30), so 0 may be the truer value.
   float kScale = 1.0f, maxOut = LQR_MAX, wn = SERVO_WN, zeta = SERVO_ZETA;
   uint32_t kSet = 0;          // gain table: 0 = LQR_K (main), 1 = LQR_K_B (backup, lqr_alt.h); param k_set
 
@@ -111,6 +154,25 @@ struct Balance {
     planAt(tau, plan, planD);
     for (int j = 0; j < 4; j++) planD[j] *= s;
     float x[10] = {pitch, pitchRate};
+#ifdef GAIT_PHI_N
+    {
+      float ph, phd; phiAt(tau, ph, phd);
+#ifdef GAIT_PHI_RUNTIME
+      // the rotation is applied HERE to a plan made with the chassis level: both hips turn by it (th = level - phi). It is
+      // multiplied by the clock speed, so standing (s = 0) is level and a stop takes it out with the gait.
+      // The gate follows the clock speed quickly upward and SLOWLY downward (1.5 s for all of it): on 2026-11-30 19:25 a stop
+      // took the whole 18 deg out in 0.6 s, as fast as the gait stopped, and that threw the robot forward after its first landing.
+      { const float dt = 1.0f / CTRL_HZ;
+        if (gateTarget >= 0) phiGate += constrain(gateTarget - phiGate, -dt / phiOutS, dt / phiOutS);   // finishing a step: slowly toward phi_fin, never the fast rise
+        else phiGate += constrain(s - phiGate, -dt / phiOutS, dt / 0.3f); }
+      float g = phiScale * phiGate; ph *= g; phd *= g * s;
+      plan[0] -= ph; plan[2] -= ph; planD[0] -= phd; planD[2] -= phd;
+      x[0] -= phiRef * ph; x[1] -= phiRef * phd;
+#else
+      x[0] -= ph; x[1] -= s * phd;   // rotation baked into the table: the pitch error is measured from the planned tilt
+#endif
+    }
+#endif
     for (int j = 0; j < 4; j++) { x[2 + j] = qO[j] - plan[j]; x[6 + j] = qdO[j] - planD[j]; }
     int ik = (int)(tau * LQR_N / GAIT_TC + 0.5f); if (ik >= LQR_N) ik = LQR_N - 1; if (ik < 0) ik = 0;
     for (int j = 0; j < 4; j++) {
@@ -122,6 +184,7 @@ struct Balance {
 #endif
       for (int k = 0; k < 10; k++) a += Kt[ik][j][k] * x[k];
       a = -a * gain * kScale;
+      if ((j == 1 || j == 3) && fmodf(tau, GAIT_TS) >= GAIT_TDS) a *= kKnee;
       du[j] = constrain(a, -maxOut, maxOut);
       u[j] = plan[j] + du[j];
     }

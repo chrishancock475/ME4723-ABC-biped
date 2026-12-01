@@ -1,0 +1,9 @@
+﻿started a hidden SolidWorks
+opened the part
+feature 'Part number 108-C': sketch text '108 C' -> '108 D', feature renamed 'Part number 108-D'
+rebuild ok
+0 feature errors
+saved the part: True
+STL written: C:\Users\drago\Documents\GitHub\ABC-biped\analysis\cad\new_parts\108-D support leg round ring screws moved over 2mm.STL
+STL written: C:\Users\drago\Documents\GitHub\ABC-biped\STL for printing\108-D support leg screws moved 2 mm (print 1).STL
+

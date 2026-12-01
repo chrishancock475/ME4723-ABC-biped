@@ -58,7 +58,23 @@ const uint8_t JOINT_CONNECTOR[4] = {2, 4, 1, 3};
 // {1389, 1533, 1417, 1511} -> {1458, 1555, 1308, 1467} = left hip 6.2 deg back, left knee 2.0 deg forward, right hip
 // 9.8 deg back, right knee 4.0 deg forward. The hips are back near the values from before 2026-11-28, so the rest
 // pose may lean back again as it did then (11 deg): check the standing pitch before balancing.
-const float SERVO_ZERO_US[4] = {1458, 1555, 1308, 1467};   // before 2026-11-29: {1389, 1533, 1417, 1511}; before 2026-11-28: {1478, 1533, 1328, 1511}
+// 2026-11-29 14:55: right hip set again in the app, 1308 -> 1275 (3.0 deg further back); the other three as at 13:54.
+// HIP_BACK_DEG (2026-11-29 evening, user: "shift the chassis center of mass forward ... so that the robot does not fall
+// backwards during the step"): both thighs are set this many degrees BACK from their measured zeros, so the chassis and its
+// weight sit further forward over the feet in every pose. Every one-leg attempt on the loose robot fell backward toward the
+// lifted leg; in the simulation (batch e5) the step that falls with 3 deg of joint play stands with the thighs 4 deg back,
+// for the 47 and the 40 mm step at gain 1.0 and 1.3 (2 deg back: stands with 2 deg of play, not always with 3).
+// It is a trial offset, not a calibration. Since 20:55 the same evening it is NOT in the zeros any more (user: "enact the
+// 4deg shift another way so I can still manually zero the robot out with the matlab app and have the rest pose at
+// equilibrium"): it is parameter hip_back, applied to the hip pulses only while the robot is in its walking pose
+// (balancing / walking), faded in and out with the glide from and to the rest pose, and off in calibration, so
+// "leg straight" in the app is straight and the zeros below are the measured ones. 0 = off.
+// 21:00: DEFAULT 0. On from the unlock (4 and 2 deg) the robot tipped FORWARD on two feet before any step, three times in
+// three; the trials bring it in from the PC after the walk command (first_walk.py --back-walk / --back-auto).
+#define HIP_BACK_DEG 0.0f
+// 2026-11-30 14:57: set again in the app (pc_controller/zeros_for_firmware.txt): left hip
+// -110 us (9.9 deg forward), left knee +110 us (9.9 deg forward), right hip -77 us (6.9 deg back), right knee unchanged.
+const float SERVO_ZERO_US[4] = {1348, 1665, 1198, 1467};   // 2026-11-29 14:55 to 2026-11-30: {1458, 1555, 1275, 1467}; 13:54 on 2026-11-29: {1458, 1555, 1308, 1467}; before 2026-11-29: {1389, 1533, 1417, 1511}; before 2026-11-28: {1478, 1533, 1328, 1511}
 const int8_t SERVO_DIR[4] = {-1, +1, +1, -1};      // 2026-11-25: left hip reversed (webcam); right leg reversed (its morning
                                                    // webcam test assumed the wrong facing, so its signs were flipped)
 const float SERVO_US_PER_DEG = 2000.0f / 180.0f;   // 500-2500 us = 180 deg (check: command +-45 deg)
@@ -90,6 +106,22 @@ const float Q_MAX_DEG[4] = { 75,   15,  75,   15};
 // Measured 2026-11-25 on the assembled robot (rev J chassis, replacement Nano) with the PC app's IMU calibration window:
 // level, then laid on its front (90 deg); check passed (pitch +89.7 lying on its front, ~0 standing).
 #define IMU_ORIENTATION_SET 1
+// Pitch trim [deg], parameter p_trim: taken off the IMU pitch before the BALANCE uses it (telemetry and the fall
+// detection keep the true pitch). The gain tables are designed on a model that stands at pitch 0 in the start pose;
+// the robot stands at about +3.5 there (2026-11-29). Left untrimmed, the balance pulls the robot back toward 0 as
+// soon as it is on one foot, the contact runs off the rear end of the foot's tab and it falls backward toward the
+// lifted leg (first walk, 2026-11-29 15:01). Set it to the pitch the robot reads standing in the start pose with
+// the balance off (stand_test.py --k-scale 0). 0 until that is measured.
+#define PITCH_TRIM_DEG 0.0f
+// STANDING AUTO-TRIM (2026-11-30): while the robot stands with the balance fully on and no walk asked for, both knee
+// zeros are moved at STAND_TRIM_GAIN x pitch [deg/s per deg] until the standing pitch is 0, and stay there for the walk
+// (parameters s_trim = the gain, 0 = off; k_trim = the trim found). In the simulation (batch w1, gait K20, feet as
+// built) it finds knee zero errors of 3 and 5 deg exactly and the walk then survives them; hip zero errors are only
+// partly covered (one measurement, all of it put on the knees). NOT yet tried on the robot.
+// 2026-11-30 15:05: DEFAULT 0 (OFF). On the robot at 1.5 it took the forward lean left by the unlock (+6 deg for a second) for a
+// zero error, moved both shins several degrees within a second and threw the robot backward. Do not turn it on as it is.
+#define STAND_TRIM_GAIN 0.0f
+#define STAND_TRIM_MAX_DEG 6.0f
 // Checked 2026-11-25 evening with the robot held in the air and tilted by hand: toes-down reads + pitch (a flipped
 // version read -52 deg toes-down, so these original axes are the right ones).
 // 2026-11-29: forward re-measured with the robot lying FLAT ON ITS FRONT, servos limp (the user: the robot cannot be

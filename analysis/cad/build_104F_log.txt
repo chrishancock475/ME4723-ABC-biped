@@ -1,0 +1,29 @@
+﻿build_revK_parts 2026-11-29T15:33:55  only: 104F
+started a hidden SolidWorks
+104 F from 104-C thigh linkage M2 horn: volume 19.34 cm3, solid mass 0.0 g | box x[-20.1,20.1] y[-8.0,5.1] z[-20.0,120.0] mm
+Part number 104-C: deleted True
+Hub rim: ok, added 9207.4 mm3 (faces Y -8.00..0.00)
+Neck centre rib: ok, added 2262.3 mm3 (faces Y -8.00..0.00)
+Knee end rail +x: ok, added 1580.0 mm3 (faces Y -8.00..0.06)
+Knee end rail -x: ok, added 1580.0 mm3 (faces Y -8.00..0.06)
+Knee end cross bar: ok, added 1196.0 mm3 (faces Y -8.00..0.06)
+Ring well: ok (cut faces Y -8.00..-2.00 mm)
+104 F: ring well removed 2077 mm3 (a full well would be 2078)
+Hub rim pocket +x: ok, removed 854.49 mm3 (faces X 7.50..16.50 Y -8.00..0.00 Z 85.30..114.70)
+Hub rim pocket -x: ok, removed 854.49 mm3 (faces X -16.50..-7.50 Y -8.00..0.00 Z 85.30..114.70)
+104 F: the two hub rim pockets removed 1709 mm3
+Horn screw access 13.5: ok, removed 269.54 mm3 (faces X -3.30..3.30 Y -8.00..0.00 Z 110.20..116.80)
+Horn screw access -13.5: ok, removed 269.54 mm3 (faces X -3.30..3.30 Y -8.00..0.00 Z 83.20..89.80)
+Pivot journal: ok, added 1357.22 mm3 (faces Y -14.00..-2.00)
+Horn screw access bore: ok, removed 395.84 mm3 (faces Y -14.00..2.00)
+104 F: no bearing collar: the inboard face is flat (print it on that face)
+Part number 104-F: ok '104 F' 16.20 mm3 removed, faces X -7.6..7.6 Y 4.4..5.0 Z 23.2..27.8 mm, off-centre 0.00/0.00 mm (c0:-16.2 mm3 | recentre c0:-16.2 mm3)
+104 F: volume 31.80 cm3, solid mass 0.0 g | box x[-20.1,20.1] y[-14.0,5.1] z[-20.0,120.0] mm | added in all 12.46 cm3; expected box y[-14.0,8.8]
+saved: True (err 0)
+  image label_104-F_isometric.png ok
+  image label_104-F_bottom.png ok
+  image label_104-F_front.png ok
+  image label_104-F_right.png ok
+
+  stl 104-F thigh linkage flat face light (print 2).STL ok
+

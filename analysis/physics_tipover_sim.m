@@ -26,7 +26,7 @@ base = struct('dt', 4e-5, 'Tstep', 1.6, 'mu', 0.5, 'rollDeg', 0, 'pitchDeg', 0, 
               'legScale', 1, 'kneeAtHip', false, 'thighMass', 0, ...
               'balKp', 0, 'balKd', 0, 'balKnee', 1, 'balHip', 0, 'balMax', deg2rad(25), ...
               'lqrOn', false, 'lqrScale', 1, 'servoWn', 2*pi*6, 'servoZeta', 0.8, 'lqrArcMM', 5, 'lqrPitchDeg', 10, ...
-              'lqrRateDeg', 60, 'lqrJointDeg', 20, 'lqrInDeg', 10, 'lqrSwingPen', 10, 'lqrMaxDeg', 25, 'lqrFixed', '', 'imuTau', 0.01, 'padT', 0, 'padMass', 0, 'padTab', true, 'padMu', NaN, 'padCy', -15.8, ...
+              'lqrRateDeg', 60, 'lqrJointDeg', 20, 'lqrInDeg', 10, 'lqrSwingPen', 10, 'lqrTiltPen', 0, 'lqrMaxDeg', 25, 'lqrFixed', '', 'imuTau', 0.01, 'padT', 0, 'padMass', 0, 'padTab', true, 'padMu', NaN, 'padCy', -15.8, ...
               'cmd', [], 'tEnd', 0, 'ctrlHz', inf, 'pwmHz', inf, 'linkHz', inf, 'linkPhase', 0.5, 'quantDeg', 0, 'decelD', 0.4, 'rampT', 1.0, 'standFrac', 0, ...
               'pidOn', false, 'pidKp', [-0.11205 0.00054], 'pidKi', [-0.0036 -0.0034], 'pidKd', [-0.1035 0.1883], 'pidIMaxDeg', 10, 'pidLegs', 'stance');
 % PID balance controller (pidOn, instead of lqrOn; same IMU filter, servo model and firmware timing):
@@ -70,6 +70,19 @@ base.jointPlayDeg = 0; base.jointSagDegNm = 0; base.jointPlayT0 = 0.01; base.joi
 % tabLoad: share of the model's contact stiffness that the feet's inward tabs really have (1 = rigid tab as modelled,
 % 0 = the tab carries nothing). The tab is a thin cantilever and only spans the middle of the sole (about +-5 deg of arc).
 base.tabLoad = 1;
+base.tabShiftMM = 0;
+% standTrim: STANDING AUTO-TRIM (2026-11-30). A knee zero error shows as a steady pitch while the robot stands with the
+% balance on (sim: knees 3 deg back -> -3.8 deg, 2 back -> -2.5, 3 forward -> +6.8; joint play alone -> 0). While it
+% stands (balance fully faded in, no walk command yet) both knee zeros are moved at standTrim x pitch [1/s] until the
+% pitch is 0, then frozen when the walk starts. 0 = off. Limit standTrimMax [deg].
+base.standTrim = 0; base.standTrimMax = 6;
+% Servo realism (2026-11-30, after the robot's left knee swung at 4 Hz with set 7 at k_scale 1, which the plain model does
+% not show): servoRateDps = top speed of the true servo [deg/s] (inf = none); servoDelayMs = dead time between the pulse
+% and the servo starting to follow it [ms]. Both act on the TRUE servo only; the controller's observer does not know.
+base.servoRateDps = inf; base.servoDelayMs = 0;
+% lqrKneeScale: the balance corrections of the two KNEES times this (hips unchanged). On the robot (2026-11-30) the standing
+% knee's correction swings at 5 Hz, at k_scale 1 while standing and at 0.75 as soon as it is on one leg.
+base.lqrKneeScale = 1;   % test of a foot design: the inward tabs moved this far along the sole [mm, + = toward the toe, - = toward the heel]
 % hipRollDegNm: sideways give of each leg at its hip [deg per N m] (0 = rigid, as the model always was). The whole leg turns
 % about the fore-aft axis through its hip joint by (load moment about that axis) x hipRollDegNm, with a first-order lag
 % hipRollLag [s] (quasi-static: no leg inertia about this axis). Measured 2026-11-26: standing on one foot the chassis rolls
@@ -688,6 +701,11 @@ function exportFirmware(here, Mdl, G, o)
   p('};\nconst float GAIT_THD[%d][4] = {\n', N);
   for i = 1:N, p('  {%.6ff, %.6ff, %.6ff, %.6ff},\n', THD(i, :)); end
   p('};\n\n');
+  if any(abs(G.phiRef) > 1e-6)   % planned chassis tilt (make_balanced_gait tilt / tiltDown): the balance measures pitch from it
+    NP = 128; ph = interp1(G.tg, G.phiRef, (0:NP - 1)'*G.Tc/NP);
+    p('#define GAIT_PHI_N %d\n// planned chassis pitch [rad, + = top forward] at tau = i*GAIT_TC/GAIT_PHI_N (linear between)\n', NP);
+    p('const float GAIT_PHI[%d] = {%s};\n\n', NP, strjoin(compose('%.5ff', ph), ', '));
+  end
   NK = numel(G.Ktau);
   p('const int LQR_N = %d;\n', NK);
   p('// gain-scheduled LQR, phase tau = i*GAIT_TC/LQR_N. du[j] = -sum_k K[i][j][k]*x[k],\n');
@@ -935,6 +953,11 @@ function Mdl = buildModel(here, shinMass, battDrop, o)
     legX = mean(pts(:, 1)); inward = -sign(legX - H0(1));
     xc0 = median(pts(abs(Mdl.footArc{L}) > 0.03, 1));   % foot centre line (from the arc ends, where there is no tab)
     Mdl.footTab{L} = inward*(pts(:, 1)' - xc0) > 0.0125;
+    if isfield(o, 'tabShiftMM') && o.tabShiftMM ~= 0   % design test (2026-11-30): the tab's contact points turned about the sole's centre
+      tb = Mdl.footTab{L}'; be = atan2(pts(tb, 3) - zc, -(pts(tb, 2) - yc)) + o.tabShiftMM/1000/Rf; rr = hypot(pts(tb, 2) - yc, pts(tb, 3) - zc);
+      pts(tb, 3) = zc + rr.*sin(be); pts(tb, 2) = yc - rr.*cos(be);
+      Mdl.foot{L} = pts' - H0; Mdl.footArc{L} = Rf*atan2(pts(:, 3) - zc, -(pts(:, 2) - yc))';
+    end
     Mdl.footX0(L) = xc0 - H0(1); Mdl.fwd = fwd;
     Mdl.arcC{L} = [xc0; yc; zc] - H0; Mdl.Rf = Rf;      % rocker centre (torso frame, CAD pose) and radius
     rep = [rep sprintf('Foot %s: centre line %.1f mm from the midline, tab tip %.1f mm past the midline\n', ...
@@ -1046,6 +1069,12 @@ function G = loadGait(here, Mdl, gaitDir)
   cad = [Mdl.q1cad Mdl.q2cad Mdl.q1cad Mdl.q2cad];
   G.tg = tg; G.th = -(q - cad); G.thd = -qd; G.Tc = Tc; G.dtg = Tc/Ng;
   G.supp = col('supp'); G.tdata = col('t');
+  % planned chassis tilt (make_balanced_gait options 'tilt' / 'tilt0', 2026-11-30): the balance controller holds the torso
+  % at this pitch instead of level (+ = top forward). Gait files without the column: level.
+  G.phiRef = zeros(size(tg)); G.phiRefd = G.phiRef;
+  if any(strcmp(cols, 'pitch_deg'))
+    Cp = fft(deg2rad(col('pitch_deg')))/N; G.phiRef = real(E*Cp); G.phiRefd = real(E*(Cp.*(1i*2*pi*k/Tc)));
+  end
   Ts = Tc/2; Sst = J.params.step; e = 0.008; if isfield(J.params, 'e'), e = J.params.e; end
   TdsS = Ts*e/Sst; G.step = Sst; G.T = (Sst - e)/2;
   G.tMidDS = TdsS/2; G.tMidSS = TdsS + (Ts - TdsS)/2;   % step 0 = left foot stance
@@ -1068,6 +1097,12 @@ end
 function [p, pd] = ffAt(G, tau)
   x = mod(tau, G.Tc)/G.dtg; i = floor(x); f = x - i; i = min(i, numel(G.tg) - 2) + 1;
   p = G.phiFF(i)*(1 - f) + G.phiFF(i + 1)*f; pd = G.phiFFd(i)*(1 - f) + G.phiFFd(i + 1)*f;
+end
+
+function [p, pd] = pitchRefAt(G, tau)
+% planned chassis tilt and its rate (per second of gait time) at gait time tau
+  x = mod(tau, G.Tc)/G.dtg; i = floor(x); f = x - i; i = min(i, numel(G.tg) - 2) + 1;
+  p = G.phiRef(i)*(1 - f) + G.phiRef(i + 1)*f; pd = G.phiRefd(i)*(1 - f) + G.phiRefd(i + 1)*f;
 end
 
 function phi = eqPitch(C, m)
@@ -1126,6 +1161,7 @@ function S = simulate(Mdl, G, o)
   fw = useClock && isfield(o, 'fwStart') && ~isempty(o.fwStart); tBal = 0; thRest = th; zE = zeros(1, 4); imuOff = 0;
   if isfield(o, 'zeroErrDeg'), zE = -deg2rad(o.zeroErrDeg); end          % q = cad - th, so a +q error is -th
   if isfield(o, 'imuOffDeg'), imuOff = deg2rad(o.imuOffDeg); end
+  trimK = 0; trimDone = false; walkReq = 0; stillT = 0; trimOn = isfield(o, 'standTrim') && o.standTrim > 0;
   if fw   % firmware unlock sequence: start in the rest pose (team angles restQ), glide to the plan, fade the balance in
     thRest = [Mdl.q1cad Mdl.q2cad Mdl.q1cad Mdl.q2cad] - deg2rad(o.restQ); tBal = o.fwStart(1) + o.fwStart(2);
   end
@@ -1153,12 +1189,16 @@ function S = simulate(Mdl, G, o)
     qS = thRest + zE; qdS = zeros(1, 4); imuP = R0pitch(R) + imuOff; imuR = 0;
     qO = thRest; qdO = qdS; uSend = thRest; uHeld = thRest; uLink = thRest;   % controller's servo observer, last command, command at the servo
     pidI = 0; Lg.du = zeros(nl, 4); duLog = zeros(1, 4);
+    nDel = 0; dI = 1; dBuf = []; rateLim = inf;
+    if isfield(o, 'servoDelayMs') && o.servoDelayMs > 0, nDel = max(1, round(o.servoDelayMs/1000/dt)); dBuf = repmat(thRest, nDel, 1); end
+    if isfield(o, 'servoRateDps'), rateLim = deg2rad(o.servoRateDps); end
   end
   Lg.mode = zeros(nl, 1); Lg.s = zeros(nl, 1); Lg.walk = zeros(nl, 1); walkReq = 0;
   % joint play / give: offset pJ of each real joint from its servo angle, driven by the joint's load torque tauJ
   jplay = zeros(1, 4); jsag = zeros(1, 4);
   if isfield(o, 'jointPlayDeg'), jplay = deg2rad(o.jointPlayDeg).*ones(1, 4)/2; end
   if isfield(o, 'jointSagDegNm'), jsag = deg2rad(o.jointSagDegNm).*ones(1, 4); end
+  sagT = 0.01; if isfield(o, 'jointSagT'), sagT = o.jointSagT; end    % filter on the load torque [s] (2026-11-30: an option)
   usePlay = any(jplay > 0) || any(jsag > 0); pJ = zeros(1, 4); pJd = zeros(1, 4); tauJ = zeros(1, 4);
   pG = zeros(1, 4); tauF = zeros(1, 4);        % position in the gap, filtered load torque
   kRoll = 0; if isfield(o, 'hipRollDegNm'), kRoll = deg2rad(o.hipRollDegNm); end   % sideways give of each leg [rad per N m]
@@ -1237,8 +1277,18 @@ function S = simulate(Mdl, G, o)
           du = [lw(1)*vv, lw(2)*vv]';
         else
           [~, ik] = min(abs(G.Ktau - mod(tau, G.Tc)));
-          dX = [imuP; imuR; (qO - th)'; (qdO - thd)'];
+          [pRef, pRefd] = pitchRefAt(G, tau);              % planned chassis tilt: the pitch error is measured from it
+          dX = [imuP - pRef; imuR - s*pRefd; (qO - th)'; (qdO - thd)'];
           du = -G.K(:, :, ik)*dX*o.lqrScale;      % lqrScale = the firmware's k_scale
+          if isfield(o, 'lqrKneeScale'), du([2 4]) = du([2 4])*o.lqrKneeScale; end
+        end
+        if trimOn && fw && ~trimDone && t > tBal + o.fwStart(3)   % standing auto-trim of the knee zeros
+          if walkReq > 0, trimDone = true; fprintf('stand trim: both knees %+.2f deg (th), frozen at t = %.2f s\n', rad2deg(trimK), t);
+          else   % only while the robot is STILL (pitch within 5 deg, rate within 10 deg/s, for 1 s): the unlock leaves a lean of
+                 % several degrees for a second or two, and a trim that follows that throws the robot over (robot, 2026-11-30)
+            if abs(imuP) < deg2rad(5) && abs(imuR) < deg2rad(10), stillT = stillT + dtC; else, stillT = 0; end
+            if stillT > 1, lim = deg2rad(o.standTrimMax); trimK = max(min(trimK + o.standTrim*imuP*dtC, lim), -lim); end
+          end
         end
         gainNow = 1; bl = 0;
         if fw   % as the firmware: no balance while gliding from the rest pose, then a linear fade-in
@@ -1254,8 +1304,9 @@ function S = simulate(Mdl, G, o)
       if nLink == 1, uLink = uSend; elseif mod(k + kLink, nLink) == 0, uLink = uSend; end   % I2C send (linkHz)
       if mod(k, nPwm) == 0, uHeld = uLink; end
       wnT = o.servoWn; if isfield(o, 'servoWnTrue'), wnT = o.servoWnTrue; end   % real servo faster/slower than the model
-      qdd = wnT^2*(uHeld + zE - qS) - 2*o.servoZeta*wnT*qdS;
-      qdS = qdS + dt*qdd; qS = qS + dt*qdS;
+      uTrue = uHeld; if nDel > 0, uTrue = dBuf(dI, :); dBuf(dI, :) = uHeld; dI = mod(dI, nDel) + 1; end   % dead time
+      qdd = wnT^2*(uTrue + zE + [0 trimK 0 trimK] - qS) - 2*o.servoZeta*wnT*qdS;
+      qdS = qdS + dt*qdd; qdS = max(min(qdS, rateLim), -rateLim); qS = qS + dt*qdS;
       if nCtrl == 1 && nPwm == 1 && o.quantDeg == 0 && wnT == o.servoWn, qO = qS; qdO = qdS; end
       th = qS; thd = qdS;
     end
@@ -1274,7 +1325,7 @@ function S = simulate(Mdl, G, o)
       end
     end
     if usePlay
-      dtauF = (tauJ - tauF)/0.01; tauF = tauF + dt*dtauF;
+      dtauF = (tauJ - tauF)/sagT; tauF = tauF + dt*dtauF;
       ex = sign(tauF).*max(abs(tauF) - o.jointPlayT0, 0);              % load beyond the friction in the gear train
       pNew = max(min(pG + dt*ex/o.jointPlayB, jplay), -jplay);         % moves across the gap, stops at its ends
       pJd = (pNew - pG)/dt + jsag.*dtauF; pG = pNew; pJ = pG + jsag.*tauF;
@@ -1597,7 +1648,8 @@ function [K, Ktau, info] = lqrTable(Mdl, G, o)
   for i = 1:N
     tau = Ktau(i); [th, thd] = gaitAt(G, tau); thd = thd*sf;
     L = 1 + mod(floor(tau/G.Ts), 2);                     % stance (or loading) leg in this step
-    x0 = [0; 0; th(:); thd(:)]; u0 = th(:);
+    [pRef, pRefd] = pitchRefAt(G, tau);
+    x0 = [pRef; pRefd*sf; th(:); thd(:)]; u0 = th(:);
     f = @(x, u) planarF(Mdl, x, u, L, o);
     A = zeros(10); B = zeros(10, 4); e = 1e-6;
     for j = 1:10, dx = zeros(10, 1); dx(j) = e; A(:, j) = (f(x0 + dx, u0) - f(x0 - dx, u0))/(2*e); end
@@ -1608,6 +1660,15 @@ function [K, Ktau, info] = lqrTable(Mdl, G, o)
         ones(1, 4)/deg2rad(o.lqrJointDeg)^2, ones(1, 4)/deg2rad(10*o.lqrJointDeg)^2]);
     pen = ones(1, 4); pen(2*(3 - L) - 1:2*(3 - L)) = o.lqrSwingPen;
     Rw = diag(pen/deg2rad(o.lqrInDeg)^2);
+    if o.lqrTiltPen > 0
+      % CHASSIS TILT AS THE BALANCE INPUT (2026-11-30): the cheap command is both hips TOGETHER, which turns the chassis
+      % against the legs and leaves the swing leg where it is over the floor. Turning the hips against each other costs
+      % lqrTiltPen times more; stance knee 1, swing knee lqrSwingPen. (Without this the cheap command is the stance hip
+      % alone, which swings the chassis AND the folded swing leg.)
+      hs = 2*L - 1; hw = 2*(3 - L) - 1; Tm = zeros(4);
+      Tm(1, [hs hw]) = 0.5; Tm(2, hs) = -1; Tm(2, hw) = 1; Tm(3, 2*L) = 1; Tm(4, 2*(3 - L)) = 1;
+      Rw = Tm'*diag([1 o.lqrTiltPen 1 o.lqrSwingPen])*Tm/deg2rad(o.lqrInDeg)^2;
+    end
     K(:, :, i) = lqr(A, B, Q, Rw);
     slow = min(slow, min(abs(real(eig(A - B*K(:, :, i)))))); ounst = max(ounst, max(real(eig(A))));
     kn(i) = norm(K(:, :, i));

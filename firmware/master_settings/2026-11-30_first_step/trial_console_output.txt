@@ -1,0 +1,45 @@
+  # connected over Bluetooth
+  pset k_scale 0.75 -> ok pset
+  pset fade 0.15 (was 0.5) -> ok pset
+  pset k_knee 0.5 (was 1) -> ok pset
+  pset s_trim 0.6 (was 0) -> ok pset
+  pset phi_scale 1 (was 1) -> ok pset
+  pset stop_ph 3.1 (was 0.318546) -> ok pset
+  pset phi_out 4 (was 1.5) -> ok pset
+  pset phi_fin 0.5 (was 0) -> ok pset
+  start: battery 3.87 V, state HOLD, pitch +2.4
+  upright and still after 5 s: pitch +2.4, roll -1.5
+  u -> ok u
+  standing, balance on: state RUN, pitch +1.5, roll -1.1, peak tilt 3.8 deg
+  standing: auto-trim of the knee zeros: state RUN, pitch +0.6, roll -1.1, peak tilt 2.7 deg
+  auto-trim after 8 s of standing: pv k_trim 0.848057; pitch now +0.6 deg
+  w -> ok w
+  walked 1 s, then stop: state RUN, pitch +0.6, roll -3.0, peak tilt 3.0 deg
+  coming to the stop inside the loading: state RUN, pitch +2.0, roll -6.9, peak tilt 6.9 deg
+  coming to the stop inside the loading: state RUN, pitch +2.3, roll -7.7, peak tilt 6.9 deg
+  coming to the stop inside the loading: state RUN, pitch +2.4, roll -7.4, peak tilt 7.7 deg
+  coming to the stop inside the loading: state RUN, pitch +2.9, roll -7.7, peak tilt 7.4 deg
+  coming to the stop inside the loading: state RUN, pitch +2.4, roll -7.9, peak tilt 7.7 deg
+  coming to the stop inside the loading: state RUN, pitch -2.4, roll -7.5, peak tilt 7.9 deg
+  coming to the stop inside the loading: state RUN, pitch -10.8, roll -7.8, peak tilt 7.9 deg
+  coming to the stop inside the loading: state RUN, pitch -9.9, roll -8.3, peak tilt 10.8 deg
+  coming to the stop inside the loading: state RUN, pitch -5.4, roll -9.8, peak tilt 9.9 deg
+  coming to the stop inside the loading: state RUN, pitch -5.4, roll -9.8, peak tilt 9.8 deg
+  coming to the stop inside the loading: state RUN, pitch -6.9, roll -9.9, peak tilt 10.1 deg
+  coming to the stop inside the loading: state RUN, pitch -6.5, roll -9.5, peak tilt 9.9 deg
+  coming to the stop inside the loading: state RUN, pitch -7.4, roll -9.2, peak tilt 9.5 deg
+  coming to the stop inside the loading: state RUN, pitch -8.1, roll -8.1, peak tilt 9.2 deg
+  coming to the stop inside the loading: state RUN, pitch -9.0, roll -7.2, peak tilt 8.1 deg
+  coming to the stop inside the loading: state RUN, pitch -12.1, roll -6.1, peak tilt 9.0 deg
+  coming to the stop inside the loading: state RUN, pitch -13.8, roll -6.5, peak tilt 13.4 deg
+  coming to the stop inside the loading: state RUN, pitch -13.8, roll -6.5, peak tilt 13.8 deg
+  stopped at the landing, balancing: state RUN, pitch -7.7, roll -5.5, peak tilt 13.8 deg
+  on to the standing pose with the landed foot ahead: f -> ok f
+  finishing the step: moving to the standing pose, landed foot ahead: state RUN, pitch -1.9, roll -1.2, peak tilt 11.8 deg
+  standing, landed foot ahead: state RUN, pitch -0.9, roll -0.9, peak tilt 2.9 deg
+  recorder: 256 samples, 2.55 s, robot ms 53981..56531
+  recorder: pitch -1.8..+3.0 deg, roll -1.2..-0.8 deg
+  recorder: balance starts to fade in at t = 0.00 s (pitch -0.8 deg)
+  recorder: largest balance correction 1.9 deg
+  robot events: ['ev locked lock command']
+  log base: C:\Users\drago\Documents\GitHub\ABC-biped\pc_controller\tests\logs_cam\first_walk_20261130_225452

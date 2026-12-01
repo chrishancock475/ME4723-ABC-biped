@@ -1,0 +1,102 @@
+﻿build_revK_parts 2026-11-29T16:12:01  only: 106,107,106C,107C
+started a hidden SolidWorks
+saved 106-B hip support body left.SLDPRT: True (err 0)
+Foot plate: ok
+Upright: ok (merged)
+Arch: ok (merged)
+Tab pocket rear: ok (closed end at Y -2.10 mm)
+Tab pocket front: ok (closed end at Y -2.10 mm)
+Servo case window: ok, removed 1570.80 mm3
+Tab screw hole M2 z9.07: ok, removed 13.12 mm3 (faces Y -5.00..-2.10)
+Tab screw hole M2 z-19.93: ok, removed 13.12 mm3 (faces Y -5.00..-2.10)
+Pilot hole M2 x53.5: ok, removed 12.72 mm3 (faces X 22.50..27.50)
+Pilot hole M2 x59: ok, removed 12.72 mm3 (faces X 22.50..27.50)
+Inner bearing pad: ok (merged)
+106-B: pad added 471 mm3 beyond rev A (rev A is this part without the pad)
+Part number 106-B: text direction must run along this face's sketch x axis = model (1.00, 0.00, 0.00) | retry: Part number 106-B: ok '106 B' 11.80 mm3 removed, faces X 6.6..17.1 Y -5.5..-4.9 Z 0.2..4.3 mm, off-centre 0.35/0.00 mm (c0:-13.7 mm3 | recentre c0:-13.1 mm3 | recentre c0:-11.8 mm3)
+material: ABS
+106-B: volume 5.85 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-24.5,14.0] mm | expected box x[-8.0,27.5] y[-16.0,0.0]
+saved: True (err 0)
+  image hip_support_106-B_isometric.png ok
+  image hip_support_106-B_bottom.png ok
+  image hip_support_106-B_front.png ok
+  image hip_support_106-B_right.png ok
+
+  stl 106-B hip support body left (print 1).STL ok
+
+saved 107-B hip support body right.SLDPRT: True (err 0)
+Foot plate: ok (merged)
+Upright: ok (merged)
+Arch: ok (merged)
+Tab pocket rear: ok (closed end at Y -2.10 mm)
+Tab pocket front: ok (closed end at Y -2.10 mm)
+Servo case window: ok, removed 1570.80 mm3
+Tab screw hole M2 z9.07: ok, removed 13.12 mm3 (faces Y -5.00..-2.10)
+Tab screw hole M2 z-19.93: ok, removed 13.12 mm3 (faces Y -5.00..-2.10)
+Pilot hole M2 x53.5: ok, removed 12.72 mm3 (faces X 22.50..27.50)
+Pilot hole M2 x59: ok, removed 12.72 mm3 (faces X 22.50..27.50)
+Inner bearing pad: ok (merged)
+107-B: pad added 471 mm3 beyond rev A (rev A is this part without the pad)
+Part number 107-B: text direction must run along this face's sketch x axis = model (1.00, 0.00, 0.00) | retry: Part number 107-B: ok '107 B' 10.52 mm3 removed, faces X 6.6..17.1 Y -5.5..-4.9 Z -4.3..-0.2 mm, off-centre 0.35/0.00 mm (c0:-12.4 mm3 | recentre c0:-11.8 mm3 | recentre c0:-10.5 mm3)
+material: ABS
+107-B: volume 5.85 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-14.0,24.5] mm | expected box x[-8.0,27.5] y[-16.0,0.0]
+saved: True (err 0)
+  image hip_support_107-B_isometric.png ok
+  image hip_support_107-B_bottom.png ok
+  image hip_support_107-B_front.png ok
+  image hip_support_107-B_right.png ok
+
+  stl 107-B hip support body right (print 1).STL ok
+
+saved 106-C hip support body left.SLDPRT: True (err 0)
+Foot plate: ok (merged)
+Upright: ok (merged)
+Arch: ok (merged)
+Tab pocket rear: ok (closed end at Y -2.10 mm)
+Tab pocket front: ok (closed end at Y -2.10 mm)
+Servo case window: ok, removed 1570.80 mm3
+Tab screw hole M2 z9.07: ok, removed 13.12 mm3 (faces Y -5.00..-2.10)
+Tab screw hole M2 z-19.93: ok, removed 13.12 mm3 (faces Y -5.00..-2.10)
+Pilot hole M2 x53.5: ok, removed 12.72 mm3 (faces X 22.50..27.50)
+Pilot hole M2 x59: ok, removed 12.72 mm3 (faces X 22.50..27.50)
+Inner bearing pad: ok (merged)
+106-C: pad added 471 mm3 beyond rev A (rev A is this part without the pad)
+Bearing pad over the thigh plate: ok (merged)
+106-C: second pad added 340 mm3 beyond rev B (x 56.4..62, about 5.6 mm x 19.5 mm x 2.6 mm)
+Part number 106-C: text direction must run along this face's sketch x axis = model (1.00, 0.00, 0.00) | retry: Part number 106-C: ok '106 C' 10.10 mm3 removed, faces X 6.6..17.1 Y -5.5..-4.9 Z 0.2..4.3 mm, off-centre 0.35/0.00 mm (c0:-12.0 mm3 | recentre c0:-11.4 mm3 | recentre c0:-10.1 mm3)
+material: ABS
+106-C: volume 6.19 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-24.5,14.0] mm | expected box x[-8.0,27.5] y[-16.0,0.0]
+saved: True (err 0)
+  image hip_support_106-C_isometric.png ok
+  image hip_support_106-C_bottom.png ok
+  image hip_support_106-C_front.png ok
+  image hip_support_106-C_right.png ok
+
+  stl 106-C hip support body left (print 1).STL ok
+
+saved 107-C hip support body right.SLDPRT: True (err 0)
+Foot plate: ok (merged)
+Upright: ok (merged)
+Arch: ok (merged)
+Tab pocket rear: ok (closed end at Y -2.10 mm)
+Tab pocket front: ok (closed end at Y -2.10 mm)
+Servo case window: ok, removed 1570.80 mm3
+Tab screw hole M2 z9.07: ok, removed 13.12 mm3 (faces Y -5.00..-2.10)
+Tab screw hole M2 z-19.93: ok, removed 13.12 mm3 (faces Y -5.00..-2.10)
+Pilot hole M2 x53.5: ok, removed 12.72 mm3 (faces X 22.50..27.50)
+Pilot hole M2 x59: ok, removed 12.72 mm3 (faces X 22.50..27.50)
+Inner bearing pad: ok (merged)
+107-C: pad added 471 mm3 beyond rev A (rev A is this part without the pad)
+Bearing pad over the thigh plate: ok (merged)
+107-C: second pad added 340 mm3 beyond rev B (x 56.4..62, about 5.6 mm x 19.5 mm x 2.6 mm)
+Part number 107-C: text direction must run along this face's sketch x axis = model (1.00, 0.00, 0.00) | retry: Part number 107-C: ok '107 C' 8.80 mm3 removed, faces X 6.6..17.1 Y -5.5..-4.9 Z -4.3..-0.2 mm, off-centre 0.35/0.00 mm (c0:-10.7 mm3 | recentre c0:-10.1 mm3 | recentre c0:-8.8 mm3)
+material: ABS
+107-C: volume 6.19 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-14.0,24.5] mm | expected box x[-8.0,27.5] y[-16.0,0.0]
+saved: True (err 0)
+  image hip_support_107-C_isometric.png ok
+  image hip_support_107-C_bottom.png ok
+  image hip_support_107-C_front.png ok
+  image hip_support_107-C_right.png ok
+
+  stl 107-C hip support body right (print 1).STL ok
+

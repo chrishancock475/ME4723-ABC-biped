@@ -1,0 +1,35 @@
+﻿build_revK_parts 2026-11-29T21:48:36  only: 105J
+started a hidden SolidWorks
+105 J from 105-C shin and foot M2 horn: volume 61.33 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm
+Part number 105-C: deleted True
+Shoulder relief +x: ok, removed 114.00 mm3
+Shoulder relief -x: ok, removed 114.00 mm3
+Hub rim: ok, added 8139.3 mm3 (faces Y -8.00..0.00)
+Neck centre rib: ok, added 3092.3 mm3 (faces Y -8.00..0.00)
+Neck bars joined to the hub rim: ok, added 421.8 mm3 (faces Y -8.00..0.00)
+Ring well: ok (cut faces Y -8.00..-2.00 mm)
+105 J: ring well removed 2077 mm3 (a full well would be 2078)
+Hub rim pocket +x: ok, removed 449.31 mm3 (faces X 7.50..15.00 Y -8.00..0.00 Z 87.01..112.99)
+Hub rim pocket -x: ok, removed 449.31 mm3 (faces X -15.00..-7.50 Y -8.00..0.00 Z 87.01..112.99)
+105 J: the two hub rim pockets removed 899 mm3
+Horn screw access 13.5: ok, removed 269.54 mm3 (faces X -3.30..3.30 Y -8.00..0.00 Z 110.20..116.80)
+Horn screw access -13.5: ok, removed 269.54 mm3 (faces X -3.30..3.30 Y -8.00..0.00 Z 83.20..89.80)
+Pivot journal: ok, added 1357.17 mm3 (faces Y -14.00..-2.00)
+Horn screw access bore: ok, removed 395.84 mm3 (faces Y -14.00..2.00)
+Collar disc: ok, added 4584.0 mm3 (faces Y 5.00..8.80)
+Collar inside: ok, removed 3448.5 mm3 (faces Y 5.00..8.80)
+Collar slot, pocket tip up: ok, removed 47.6 mm3 (faces Y 5.00..8.80)
+Collar slot, pocket tip down: ok, removed 47.6 mm3 (faces Y 5.00..8.80)
+105 J: collar added 1040 mm3 (expected about 1041)
+Horn hub hole 7.6 mm: ok (closed end at Y -2.00 mm)
+105 J: horn hub hole removed 71 mm3 (7.6 mm through 7 mm, less the 7.2 mm pocket and the 6 mm bore that were there: about 60 to 120)
+Part number 105-J: ok '105 J' 19.42 mm3 removed, faces X -8.0..8.3 Y 14.4..15.0 Z 5.0..10.1 mm, off-centre 0.15/-0.03 mm (c0:-19.4 mm3)
+105 J: volume 71.18 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm | added in all 9.84 cm3; expected box y[-14.0,8.8]
+saved: True (err 0)
+  image label_105-J_isometric.png ok
+  image label_105-J_bottom.png ok
+  image label_105-J_front.png ok
+  image label_105-J_right.png ok
+
+  stl 105-J shin and foot continuous bar (print 1).STL ok
+

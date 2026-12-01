@@ -69,6 +69,7 @@ class Robot:
             if m:
                 c = m.group(1)
                 self.state = STATE_LETTER.get(c, "RUN") if not (c == "L" and self.state == "RUN") else "RUN"
+                self.code = c                # the raw letter: S standing, A starting, W walking, P stopping (also while finishing a step), ...
                 self.pitch, self.roll = int(m.group(3)) / 10.0, int(m.group(4)) / 10.0
                 if int(m.group(5)) > 0:
                     self.batt.append(int(m.group(5)) / 100.0)

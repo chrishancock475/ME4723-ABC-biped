@@ -15,13 +15,78 @@
 //                             the swing foot goes through the standing foot's inward tab when the hips are as loose as measured
 //                             (analysis/check_leg_contact.py; analysis/results_physics/walk_tuning.md section 9). The stance knee
 //                             bends up to about 10 deg FORWARD in this gait.
+//   4  gait_tables_walk_S13d47s.h  WALKING set for the robot WITH the hip and knee supports (423 g model): balanced gait S13d47s
+//                             (47 mm steps, 5.8 s each), gains input weight 5, contact weight 30 mm (walk_tuning.md section 10).
+//                             In the simulation it walks without the legs touching ONLY on hips that give 6 to 12 deg/N m
+//                             (a one-foot lean of about 2 deg or less). The robot leaned 7 deg on 2026-11-29: at that the swing
+//                             foot meets the standing foot's tab. Exported 2026-11-29 at the user's request for a watched trial.
+//   5  gait_tables_walk_S13d40s.h  as 4 with a 40 mm step (gait S13d40s): the standing foot's contact stays 11.7 mm from the
+//                             rear end of its tab at lift-off (set 4: 3.6 mm), which is where the robot fell backward on one leg
+//                             (2026-11-29). ITS PLAN HAS THE TWO FOOT TABS OVERLAPPING AT THE LANDING: a one-leg balance trial
+//                             at the user's request, not a walking set.
+//   6  gait_tables_walk_F60.h  FASTER walking set (2026-11-29, user: "make a faster gait that does not need exact stability"):
+//                             gait F60 = set 4's 47 mm step with every phase at 0.6 of its time: 3.48 s per step, 1.8 s on one
+//                             leg (set 4: 5.8 / 3.0 s), fastest joint speed 351 deg/s. Same gains (input 5, contact 30). In the
+//                             simulation on hips of 25 deg/N m it is the first set that still walks with 3 deg of free play in
+//                             every joint (batch f1); it falls on hips of 47 deg/N m. Not checked: the legs touching.
+//   7  gait_tables_walk_K20.h  PLANNED-LEAN walking set on the rev K model (104-J, 105-J, supports, hardware; 472 g), 2026-11-30:
+//                             gait K20 = F60's timing (3.48 s per step, 47 mm) with the weight carried 20 mm further forward on
+//                             the standing foot through the lift and carry; gains input 6, contact 30 (batch g3). Chassis level.
+//                             In the simulation (hips 12 deg/N m) it walks with 3 deg of joint play, and with the standing
+//                             auto-trim (s_trim) with knee zero errors of 3 and 5 deg back and 3 forward. With joint play its
+//                             foot tabs touch while both feet are down (leg-contact check). Not tried on the robot.
+//   8  gait_tables_walk_K20Dm18.h  set 7's gait with the CHASSIS ROTATED 18 deg TOP-BACK while the lifted leg stretches out
+//                             (user, 2026-11-30: "use the rotation of the chassis to balance out the leg"); it comes in as the knee
+//                             unfolds and goes out while the weight settles on two feet. The table carries the planned pitch
+//                             (GAIT_PHI) and the balance measures its pitch error from it. In the simulation at k_scale 0.75,
+//                             k_knee 0.5 it is the only version that walks on hips as loose as the robot's (47 deg/N m; set 7
+//                             falls backward there as the robot did), and it walks on 30 and 12 too. Not tried on the robot.
+//   9  gait_tables_walk_K20Cm18.h  as 8 with the rotation EARLIER: it comes in over the carry and is full when the coming-down starts.
+//                             With set 8 on the robot (2026-11-30 18:46) the pitch was already running backward when the tilt began
+//                             (user: "the tilt came in too late"): the lifted knee does most of its unfolding in the carry. In the
+//                             simulation it walks on hips of 12, 30 and 47 deg/N m, with the standing contact off its tab more of
+//                             the time than set 8 (0 / 14 / 8 %). Not tried on the robot.
+//  10  gait_tables_walk_K20.h + gait_phi_K20R18.h  set 7's level plan with the 18 deg top-back rotation applied BY THE FIRMWARE
+//                             (Gait.h, GAIT_PHI_RUNTIME): in over the carry, HELD through the coming-down and the loading, out over
+//                             the next step's rock; times the clock speed (standing is level) and parameter phi_scale; phi_ref =
+//                             how much of it the balance takes as its pitch reference. Set 9 on the robot (19:04): the foot landed
+//                             for the first time, and the robot fell backward while the rotation was going out over the loading.
+//  11  gait_tables_walk_K20F51.h + gait_phi_K20F51R18.h  as 10 with the landing foot 4 mm further forward (51 mm step; user after the
+//                             19:25 trial, where it fell forward after the landing: "maybe put the foot slightly more forward").
+//                             The planner's price: the standing contact starts the lift 1.6 mm BEHIND the rear end of its tab
+//                             (47 mm step: 2.8 mm inside). Not simulated with the firmware's rotation; not tried on the robot.
+//  12  gait_tables_walk_K20F51s10.h + gait_phi_K20F51s10R18.h  as 11, planned with the unloaded side 10 mm low instead of 15.
+//                             The robot leans 5 to 7 deg on one leg now (about 8 to 11 mm); with 15 the landing foot is down before the
+//                             plan thinks so, and the rest of the planned coming-down pushed the robot up and backward in the loading
+//                             (robot 2026-11-30 19:04, 19:58, 22:35: the landing knee's command ran to its +15 deg limit each time).
 #pragma once
 #include "config.h"
-#if GAIT_TABLES == 1 || GAIT_TABLES == 2 || GAIT_TABLES == 3
+#if GAIT_TABLES >= 1 && GAIT_TABLES <= 12
 #if USE_LQR_BACKUP
-#error "lqr_alt.h (USE_LQR_BACKUP 1) belongs to gait_tables.h only: set USE_LQR_BACKUP 0 with GAIT_TABLES 1, 2 or 3"
+#error "lqr_alt.h (USE_LQR_BACKUP 1) belongs to gait_tables.h only: set USE_LQR_BACKUP 0 with GAIT_TABLES 1 to 4"
 #endif
-#if GAIT_TABLES == 3
+#if GAIT_TABLES == 12
+#include "gait_tables_walk_K20F51s10.h"
+#include "gait_phi_K20F51s10R18.h"
+#elif GAIT_TABLES == 11
+#include "gait_tables_walk_K20F51.h"
+#include "gait_phi_K20F51R18.h"
+#elif GAIT_TABLES == 10
+#include "gait_tables_walk_K20.h"
+#include "gait_phi_K20R18.h"
+#elif GAIT_TABLES == 9
+#include "gait_tables_walk_K20Cm18.h"
+#elif GAIT_TABLES == 8
+#include "gait_tables_walk_K20Dm18.h"
+#elif GAIT_TABLES == 7
+#include "gait_tables_walk_K20.h"
+#elif GAIT_TABLES == 6
+#include "gait_tables_walk_F60.h"
+#elif GAIT_TABLES == 5
+#include "gait_tables_walk_S13d40s.h"
+#elif GAIT_TABLES == 4
+#include "gait_tables_walk_S13d47s.h"
+#elif GAIT_TABLES == 3
 #include "gait_tables_walk_S13.h"
 #elif GAIT_TABLES == 2
 #include "gait_tables_asbuilt_smooth.h"

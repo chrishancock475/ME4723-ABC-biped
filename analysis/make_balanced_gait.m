@@ -49,11 +49,32 @@ o = struct('model', 'model_asbuilt', ...   % results_physics/<model>/planar_mode
            ...                   % not stable in pitch), the rest slowly (the foot unloads and the robot leans over to that side: done
            ...                   % fast, that lean arrives as a sideways kick; batch b7). Empty = one minimum-jerk move.
            'tuckH', 0, ...       % extra hip flex in mid carry [deg]
+           'leanM', 0, ...       % purposeful lean: the standing foot's contact (= where the weight is) is put this much further
+           ...                   % FORWARD along its sole through the lift and carry [m]. Without it the lift starts with the contact
+           ...                   % 3.6 mm from the rear end of the tab (47 mm step): about 1 deg of backward pitch error drops it off.
+           'leanIn', 0.3, ...    % ... reached after this share of the lift + carry time, then taken out again by the end of the carry
+           'tilt', 0, ...        % planned CHASSIS TILT through the lift and carry [deg, + = top forward] (2026-11-30). Same shape in
+           ...                   % time as leanM (in over leanIn, out by the end of the carry). The torso's weight (53 % of the robot)
+           ...                   % sits 26 mm BELOW the hip axis, so tilting the top BACK swings it forward: 0.24 mm of the whole
+           ...                   % robot's weight per degree. The legs keep their angles to the FLOOR; the hip servos turn by the tilt.
+           'tiltDown', 0, ...    % chassis rotation while the lifted leg STRETCHES OUT [deg, + = top forward] (2026-11-30, user: "use the
+           ...                   % rotation of the chassis to balance out the leg"): comes in over the coming-down (as the knee unfolds), goes
+           ...                   % out over the loading on two feet. The legs keep their angles to the floor (planned with the chassis
+           ...                   % level: the weight target is then off by 0.24 mm per degree, neglected); the hip servos turn by the tilt.
+           'tiltDownFrom', 'down', ...   % where tiltDown comes in: 'down' = over the coming-down (the first version), 'carry' = over the
+           ...                   % carry, full when the coming-down starts, 'lift' = from the middle of the lift to the end of the carry.
+           ...                   % Robot 2026-11-30 18:46 with 'down': the pitch was already running backward when the tilt started
+           ...                   % (user: "the tilt came in too late"); the knee does most of its unfolding in the carry.
+           'tiltDownOut', 0, ... % where tiltDown goes out: 0 = over the loading (the first version). x > 0 = it is HELD through the loading
+           ...                   % and goes out over the first x of the next step's rock (x <= standFrac keeps the standing pose level).
+           ...                   % Robot 2026-11-30 19:04: the foot landed, and the robot fell backward while the tilt was going out.
+           'tilt0', 0, ...       % constant chassis tilt through the whole gait, standing included [deg, + = top forward]
            'carryLag', 0.35, ... % carry: the thigh moves over the first (1 - carryLag) of it, the knee unfolds over the last (1 - carryLag)
            'N', 640, 'out', '');
 for k = 1:2:numel(varargin), o.(varargin{k}) = varargin{k + 1}; end
 here = fileparts(mfilename('fullpath'));
 PM = load(fullfile(here, 'results_physics', o.model, 'planar_model.mat'));
+PM.phi = deg2rad(o.tilt0);            % chassis tilt used by kin(); inside the planner all four angles are measured from the LEVEL frame
 PM.sLo = PM.arcEnds(:, 1) + 0.0015; PM.sHi = PM.arcEnds(:, 2) - 0.0015;      % usable sole, clear of the tip rounding
 outDir = fullfile(here, ['results_bal_' name]); if ~isempty(o.out), outDir = o.out; end
 if ~exist(outDir, 'dir'), mkdir(outDir); end
@@ -74,6 +95,7 @@ TDS = o.Tload + o.Trock; Rf = PM.Rf;
 rkA = rockPath(PM, o, 1, 2); LA = dsLaw(PM, o, descend(PM, o, 2, 1, rkA.y(1, :)), rkA, 2);
 uu = linspace(0, 1, 4001); tb = TDS*interp1(mj(uu), uu, (LA.xb - LA.x0)/(LA.x1 - LA.x0));       % the loading takes tb
 Ts = TDS + o.Tlift + o.Tcarry + o.Tdown; Tds = TDS - tb; N = o.N; Nh = N/2;
+PM0 = PM; PHI = PM.phi*ones(N, 1);
 tt = (0:Nh - 1)'*Ts/Nh; TH = zeros(N, 4); G = zeros(N, 1); SEP = nan(N, 1); CLR = nan(N, 1); TAB = nan(N, 1); SST = nan(N, 1);
 for stp = 1:2
   F = stp; B = 3 - stp;
@@ -111,28 +133,42 @@ for stp = 1:2
     if t < Tds                          % rock
       xi = L1.x0 + (L1.x1 - L1.x0)*mj((tb + t)/TDS); xi = min(max(xi, L1.xr(1)), L1.xr(end));
       th = interp1(L1.xr, rk.y, xi, 'pchip');
+      if o.tiltDownOut > 0, PHI((stp - 1)*Nh + i) = PM0.phi + deg2rad(o.tiltDown)*(1 - mj(t/(o.tiltDownOut*Tds))); end
     else
-      sst = sLift + (sDown - sLift)*mj((t - Tds)/Tgl);                               % F's contact glides to where the coming-down wants it
+      ug = (t - Tds)/Tgl;
+      sst = sLift + (sDown - sLift)*mj(ug);                                          % F's contact glides to where the coming-down wants it
+      % purposeful lean (2026-11-29): the weight is carried leanM further FORWARD on the standing foot through the lift and
+      % the carry. It comes in over the first leanIn of that time (the leaving toe is still on the floor then) and goes
+      % out over the rest, so the coming-down starts where it always did.
+      if o.leanM ~= 0, sst = sst + o.leanM*mj(ug/o.leanIn)*(1 - mj((ug - o.leanIn)/(1 - o.leanIn))); end
+      PM = PM0; if ug < 1, PM.phi = PM0.phi + deg2rad(o.tilt)*mj(ug/o.leanIn)*(1 - mj((ug - o.leanIn)/(1 - o.leanIn))); end   % planned chassis tilt
+      PHI((stp - 1)*Nh + i) = PM.phi;
       if t < Tds + o.Tlift              % lift: B folds, its floor point does not slide
         kB = k0 + (k1 - k0)*liftShare((t - Tds)/o.Tlift, o.liftSplit);
         xl = newton(@(x) liftRes(PM, o, F, B, x, kB, sst), xl); th = put(F, xl(1), sst/Rf - xl(1), B, xl(2), kB);
         [~, gl(i)] = liftRes(PM, o, F, B, xl, kB, sst);
+        if strcmp(o.tiltDownFrom, 'lift'), PHI((stp - 1)*Nh + i) = PHI((stp - 1)*Nh + i) + deg2rad(o.tiltDown)*mj((t - Tds - 0.5*o.Tlift)/(0.5*o.Tlift + o.Tcarry)); end
       elseif t < Tds + Tgl              % carry: smooth in the joint angles, zero end speeds, the knee stays folded while the thigh goes forward
         if isempty(carry), carry.a = [xl(2) k1]; carry.b = dsn.x(end, 3:4); xc = xl(1); end
         u = (t - Tds - o.Tlift)/o.Tcarry; w = 1 - o.carryLag;
         hb = carry.a(1) + (carry.b(1) - carry.a(1))*mj(u/w) - deg2rad(o.tuckH)*sin(pi*u)^2; kb = carry.a(2) + (carry.b(2) - carry.a(2))*mj((u - o.carryLag)/w);
         xc = newton(@(x) balRes(PM, F, B, x, hb, kb, sst), xc); th = put(F, xc, sst/Rf - xc, B, hb, kb);
+        if strcmp(o.tiltDownFrom, 'carry'), PHI((stp - 1)*Nh + i) = PHI((stp - 1)*Nh + i) + deg2rad(o.tiltDown)*mj(u);
+        elseif strcmp(o.tiltDownFrom, 'lift'), PHI((stp - 1)*Nh + i) = PHI((stp - 1)*Nh + i) + deg2rad(o.tiltDown)*mj((t - Tds - 0.5*o.Tlift)/(0.5*o.Tlift + o.Tcarry)); end
       elseif t < Tds + Tgl + o.Tdown    % down: B comes down to sag above the floor; stance F
         u = mj((t - Tds - Tgl)/o.Tdown); g = o.H + u*(o.sag - o.H); x = interp1(dsn.g, dsn.x, g, 'pchip');
         th = put(F, x(1), x(2), B, x(3), x(4));
+        PHI((stp - 1)*Nh + i) = PM0.phi + deg2rad(o.tiltDown)*ternN(strcmp(o.tiltDownFrom, 'down'), u, 1);
       else                              % load: B comes down the last sag and takes half the weight
         xi = L2.x0 + (L2.x1 - L2.x0)*mj((t - (Ts - tb))/TDS); xi = min(max(xi, L2.xl(1)), L2.xl(end));
         x = interp1(dsn.g, dsn.x, interp1(L2.xl, L2.gl, xi, 'pchip'), 'pchip');
         th = put(F, x(1), x(2), B, x(3), x(4));
+        PHI((stp - 1)*Nh + i) = PM0.phi + deg2rad(o.tiltDown)*ternN(o.tiltDownOut > 0, 1, 1 - mj((t - (Ts - tb))/tb));
       end
     end
     thS(i, :) = th;
   end
+  PM = PM0;
   TH((stp - 1)*Nh + (1:Nh), :) = thS;
   if stp == 1
     iL = find(tt >= Tds & tt < Tds + o.Tlift); iu = iL(find(gl(iL) > o.sag, 1));
@@ -142,7 +178,7 @@ for stp = 1:2
   end
   % ---- checks along the step
   for i = 1:Nh
-    k = kin(PM, thS(i, :)); r = (stp - 1)*Nh + i; t = tt(i);
+    r = (stp - 1)*Nh + i; t = tt(i); PMc = PM0; PMc.phi = PHI(r); k = kin(PMc, thS(i, :));
     st = F; sw = B;
     floorY = k.C(1, st) - Rf; G(r) = k.low(1, sw) - floorY; SST(r) = Rf*k.ths(st);
     if t >= Tds + o.Tlift
@@ -158,6 +194,7 @@ for stp = 1:2
   end
 end
 % ---- joint angles in the gait convention, speeds
+TH(:, [1 3]) = TH(:, [1 3]) - PHI;     % from the level frame to the hip SERVO angle: the thigh's angle to the floor is tilt + servo angle
 cad = [PM.q1cad PM.q2cad PM.q1cad PM.q2cad]; Q = rad2deg(cad - TH); dt = Ts/Nh;
 Qd = (circshift(Q, -1) - circshift(Q, 1))/(2*dt); Qdd = (circshift(Q, -1) - 2*Q + circshift(Q, 1))/dt^2;
 t = (0:N - 1)'*Ts/Nh; tl = mod(t, Ts); ss = tl >= Tds;
@@ -176,8 +213,9 @@ supp = zeros(N, 1); supp(ss) = 1 + (t(ss) >= Ts);
 J = struct();
 J.params = struct('L1', 0.1, 'L2', 0.1, 'R', Rf, 'Tc', 2*Ts, 'step', o.D, 'e', o.D*Tds/Ts, 'Tss', Ts - Tds, 'Tds', Tds, ...
                   'mass', sum(PM.m), 'balanced', true, 'standFrac', 0.5, 'options', o);
-J.cols = {'t', 'pct', 'supp', 'qLh', 'qLk', 'qRh', 'qRk', 'gap_mm'};
-J.data = [t, 100*t/(2*Ts), supp, Q, 1e3*G];
+J.cols = {'t', 'pct', 'supp', 'qLh', 'qLk', 'qRh', 'qRk', 'gap_mm', 'pitch_deg'};      % pitch_deg: the planned chassis tilt (+ = top forward)
+J.data = [t, 100*t/(2*Ts), supp, Q, 1e3*G, rad2deg(PHI)];
+if any(PHI ~= 0), say('  planned chassis tilt: %.1f..%.1f deg (+ = top forward), fastest %.0f deg/s\n', rad2deg(min(PHI)), rad2deg(max(PHI)), rad2deg(max(abs(diff(PHI))))/dt); end
 f = fopen(fullfile(outDir, 'viewer_data.json'), 'w'); fwrite(f, jsonencode(J)); fclose(f);
 say('  standing pose: the middle of the rock; sim option ''standFrac'', %.4f\n', J.params.standFrac);
 say('  written: %s\n', fullfile(outDir, 'viewer_data.json'));
@@ -307,7 +345,7 @@ end
 function k = kin(PM, th)
 % planar kinematics, hip frame, torso level: rows are [y up; z forward]
   rot = @(a) [cos(a) -sin(a); sin(a) cos(a)];
-  d = zeros(2, 5); d(:, 1) = PM.c0(:, 1); k.C = zeros(2, 2); k.low = zeros(2, 2); k.ths = zeros(1, 2); k.sc = zeros(1, 2);
+  d = zeros(2, 5); d(:, 1) = rot(PM.phi)*PM.c0(:, 1); k.C = zeros(2, 2); k.low = zeros(2, 2); k.ths = zeros(1, 2); k.sc = zeros(1, 2);
   for j = 1:2
     Rh = rot(th(2*j - 1)); ts = th(2*j - 1) + th(2*j); Rs = rot(ts); kp = Rh*PM.K;
     d(:, 1 + j) = Rh*PM.c0(:, 1 + j); d(:, 3 + j) = kp + Rs*(PM.c0(:, 3 + j) - PM.K);
@@ -365,6 +403,8 @@ function y = liftShare(u, sp)
 end
 
 function y = mj(x), x = min(1, max(0, x)); y = 10*x.^3 - 15*x.^4 + 6*x.^5; end
+
+function v = ternN(c, a, b), if c, v = a; else, v = b; end, end
 
 function s = ternS(c, a, b), if c, s = a; else, s = b; end, end
 

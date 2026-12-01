@@ -27,6 +27,11 @@ class Joints {
   bool rev[4] = {false, false, false, false};
   float dir(int j) const { return rev[j] ? -(float)SERVO_DIR[j] : (float)SERVO_DIR[j]; }
   float lastUs[4] = {1500, 1500, 1500, 1500};
+  float hipBackDeg = 0;      // both thighs this far BACK of the commanded angle [deg] (walking pose only: biped_walker.ino sets it
+                             // every tick, 0 in the rest pose and in calibration). It shifts the pulse, not the angle recorded
+  float kneeTrimDeg = 0;     // both shins this far BACK of the commanded angle [deg]: the standing auto-trim (biped_walker.ino, s_trim).
+                             // Like hipBackDeg it shifts the pulse only, so the balance's observer stays in plan coordinates.
+  float zeroEff(int j) const { return zeroUs[j] - dir(j) * ((j == 0 || j == 2) ? hipBackDeg : kneeTrimDeg) * SERVO_US_PER_DEG; }
   float sentTh[4];           // what was actually sent, back in simulation coordinates (after limits/rounding)
 
   void begin() { for (int j = 0; j < 4; j++) zeroUs[j] = SERVO_ZERO_US[j]; }
@@ -92,17 +97,17 @@ class Joints {
 #if KNEE_SERVO_ON_TORSO
       if (j == 1 || j == 3) servoDeg += q[j - 1] * RAD_TO_DEG;
 #endif
-      float us = zeroUs[j] + dir(j) * servoDeg * SERVO_US_PER_DEG;
+      float us = zeroEff(j) + dir(j) * servoDeg * SERVO_US_PER_DEG;
       us = constrain(us, SERVO_MIN_US, SERVO_MAX_US);
       us = output(j, us);
       lastUs[j] = us;
     }
     // convert the pulses actually sent back to joint angles, for the servo observer
     for (int j = 0; j < 4; j++) {
-      float servoDeg = (lastUs[j] - zeroUs[j]) / (dir(j) * SERVO_US_PER_DEG);
+      float servoDeg = (lastUs[j] - zeroEff(j)) / (dir(j) * SERVO_US_PER_DEG);
       float qj = servoDeg * DEG_TO_RAD;
 #if KNEE_SERVO_ON_TORSO
-      if (j == 1 || j == 3) qj -= (lastUs[j - 1] - zeroUs[j - 1]) / (dir(j - 1) * SERVO_US_PER_DEG) * DEG_TO_RAD;
+      if (j == 1 || j == 3) qj -= (lastUs[j - 1] - zeroEff(j - 1)) / (dir(j - 1) * SERVO_US_PER_DEG) * DEG_TO_RAD;
 #endif
       sentTh[j] = thFromQ(j, qj);
     }
