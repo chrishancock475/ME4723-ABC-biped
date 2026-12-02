@@ -74,7 +74,7 @@ const uint8_t JOINT_CONNECTOR[4] = {2, 4, 1, 3};
 #define HIP_BACK_DEG 0.0f
 // 2026-11-30 14:57: set again in the app (pc_controller/zeros_for_firmware.txt): left hip
 // -110 us (9.9 deg forward), left knee +110 us (9.9 deg forward), right hip -77 us (6.9 deg back), right knee unchanged.
-const float SERVO_ZERO_US[4] = {1348, 1665, 1198, 1467};   // 2026-11-29 14:55 to 2026-11-30: {1458, 1555, 1275, 1467}; 13:54 on 2026-11-29: {1458, 1555, 1308, 1467}; before 2026-11-29: {1389, 1533, 1417, 1511}; before 2026-11-28: {1478, 1533, 1328, 1511}
+const float SERVO_ZERO_US[4] = {1282, 1467, 1198, 1467};   // app 2026-12-01 16:54. 2026-11-30 14:57 to 2026-12-01: {1348, 1665, 1198, 1467}; 2026-11-29 14:55 to 2026-11-30: {1458, 1555, 1275, 1467}; 13:54 on 2026-11-29: {1458, 1555, 1308, 1467}; before 2026-11-29: {1389, 1533, 1417, 1511}; before 2026-11-28: {1478, 1533, 1328, 1511}
 const int8_t SERVO_DIR[4] = {-1, +1, +1, -1};      // 2026-11-25: left hip reversed (webcam); right leg reversed (its morning
                                                    // webcam test assumed the wrong facing, so its signs were flipped)
 const float SERVO_US_PER_DEG = 2000.0f / 180.0f;   // 500-2500 us = 180 deg (check: command +-45 deg)

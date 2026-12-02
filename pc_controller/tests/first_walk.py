@@ -11,6 +11,7 @@ robot's flight recorder is downloaded (the last 2.56 s at 100 Hz: the end of the
 """
 import argparse
 import asyncio
+import re
 import subprocess
 import sys
 import time
@@ -74,14 +75,21 @@ async def run(a):
         if a.back_walk is not None or a.back_auto:  # the weight-forward shift comes in after w only: none while standing
             print("  pset hip_back 0 (for the unlock and the standing) ->", await R.ask("pset hip_back 0", r"^(ok pset|err pset)"))
         print(f"  start: battery {R.batt[-1] if R.batt else '?'} V, state {R.state}, pitch {R.pitch:+.1f}", flush=True)
+        up = [int(m.group(1)) for _, e in R.events for m in [re.match(r"ev up (\d+)", e)] if m]
+        if up and up[-1] > 100 and not a.no_cycle_check:
+            # 2026-12-01 22:45: after a run that fell in the finish move the firmware keeps the chassis-rotation gate (phiGate) where it was;
+            # the next unlock then stands with both thighs about 4.6 deg back and falls forward within a second. The recorder is also
+            # stale after a start from the right-foot-forward hold. Until the firmware resets both: one power cycle per run.
+            print(f"  the robot has been on for {up[-1]} s: SWITCH IT OFF AND ON, then run again (nothing started). --no-cycle-check skips this.", flush=True)
+            stopped = True
         # wait until the robot stands upright and still for 3 s (it may still be lying down or in the operator's hands
         # after the last fall; 2026-11-29: a trial started 10 s after a fall fell again at the unlock)
         t0 = time.time(); hist = []; ok_since = None
-        while time.time() - t0 < 180:
+        while not stopped and time.time() - t0 < 180:
             await asyncio.sleep(0.1)
             hist.append((time.time(), R.pitch, R.roll)); hist = [h for h in hist if h[0] > time.time() - 3.0]
             ps = [h[1] for h in hist]; rs = [h[2] for h in hist]
-            still = len(hist) > 20 and max(ps) - min(ps) < 0.6 and max(rs) - min(rs) < 0.6 and abs(R.pitch) < 2.5 and abs(R.roll) < 4      # 2.5: unlocked from a rest pose leaning +3.6 deg it fell forward at once (2026-11-30 22:32)
+            still = len(hist) > 20 and max(ps) - min(ps) < 0.6 and max(rs) - min(rs) < 0.6 and abs(R.pitch) < a.upright_deg and abs(R.roll) < 4      # 2.5: unlocked from a rest pose leaning +3.6 deg it fell forward at once (2026-11-30 22:32)
             ok_since = (ok_since or time.time()) if still else None
             if ok_since and time.time() - ok_since > 3.0:
                 break
@@ -112,12 +120,14 @@ async def run(a):
             await watch(a.auto_trim, "standing: auto-trim of the knee zeros")
             r = await R.ask("pget k_trim", r"^pv k_trim ")
             print(f"  auto-trim after {a.auto_trim:g} s of standing: {r}; pitch now {R.pitch:+.1f} deg", flush=True)
+        if a.stand_only and a.stand_max is None:
+            a.stand_max = 0.0
         if not stopped and a.stand_max is not None:   # only step off from a level stand: the outcome follows the standing pitch
             ps = []
             for _ in range(10):
                 await asyncio.sleep(0.1); ps.append(R.pitch)
             p0 = sum(ps) / len(ps)
-            if abs(p0) > a.stand_max:
+            if a.stand_only or abs(p0) > a.stand_max:      # --stand-only: never walk (stand_max 0 alone walked when the pitch read exactly 0.0, 2026-12-01 19:32)
                 print(f"  standing pitch {p0:+.1f} deg is outside +-{a.stand_max:g}: NOT walking this time (rest pose, lock). Set it down again.", flush=True)
                 await R.send("h"); await asyncio.sleep(2.5); await R.send("l"); await asyncio.sleep(0.5)
                 stopped = True
@@ -135,6 +145,10 @@ async def run(a):
         if not stopped and a.knee_walk is not None:   # stand (and trim) at the full knee gain, walk at this one (2026-11-30)
             r = await R.ask(f"pset k_knee {a.knee_walk:g}", r"^(ok pset|err pset)")
             print(f"  pset k_knee {a.knee_walk:g} for the walk -> {r}", flush=True); await watch(1.0, "standing at the walking knee gain")
+        if not stopped and a.notch_walk is not None:   # gyro-rate notch moved onto the one-leg shake only from here: the unlock and the
+            r = await R.ask(f"pset notch_f {a.notch_walk:g}", r"^(ok pset|err pset)")   # standing keep the firmware's notch (28 Hz). 2026-12-01 22:24:
+            print(f"  pset notch_f {a.notch_walk:g} for the step -> {r}", flush=True)      # with 5.45 Hz from the start it fell forward at the unlock
+            await watch(0.5, "standing with the notch for the step")
         if not stopped:
             r = await R.ask("w", r"^(ok w|err w)")
             print("  w ->", r, flush=True); t_w = time.time()
@@ -169,7 +183,17 @@ async def run(a):
             t_s = time.time()                 # the pause counts from when the gait has really halted (22:47: f was sent 1.5 s
             while not stopped and time.time() - t_s < 8 and getattr(R, "code", "") != "S":   # after s, the clock was still walking: refused)
                 await watch(0.1, "coming to the stop inside the loading")
-            await watch(a.pause_s, "stopped at the landing, balancing")
+            if a.knee_land is not None and not stopped:       # both feet are down from here: full knee corrections for the pause and the finish move
+                await R.send(f"pset k_knee {a.knee_land:g}")   # (firmware halves them by gait PHASE, lift to end of loading, and the stop is inside the loading)
+            if a.trim_walk is not None and not a.trim_keep:   # the forward lean was for the lift only: take it out in the pause, before the
+                for k in (3, 2, 1, 0):                       # finish move (21:22 on 2026-12-01: kept, the robot went forward at the end of it)
+                    await R.send(f"pset p_trim {a.trim_walk * k / 4:g}")
+                    await watch(a.pause_s / 4, f"at the landing, lean back out, p_trim {a.trim_walk * k / 4:g}")
+            else:
+                await watch(a.pause_s, "stopped at the landing, balancing")
+            if not stopped and a.hold_lock:   # measurement: lock while it is still holding where the gait stopped, so that the flight
+                await R.send("l")               # recorder (the last 2.55 s at 100 Hz) holds the hold itself. No finish move: HOLD THE ROBOT.
+                await asyncio.sleep(0.5); stopped = True
             if not stopped:
                 if a.move_level:      # 19:58: with the rotation taken out here the robot fell backward in the move; default: leave it in
                     await R.ask("pset phi_scale 0", r"^(ok pset|err pset)")
@@ -202,11 +226,15 @@ async def run(a):
                 bb_fetch.save(info, str(base) + "_bb")
                 for ln in info["summary"]:
                     print("  recorder: " + ln, flush=True)
+                winsound.Beep(600, 400)        # one long low beep: the recording is on the PC, the robot may be switched off now
+                                               # (2026-11-30: two recordings were lost because the robot restarted in mid download)
             except Exception as e:      # noqa: BLE001
                 print("  no flight recording:", e, flush=True)
         try:
             await R.ask("pset k_scale 1", r"^(ok pset|err pset)")
             await R.ask("pset p_trim 0", r"^(ok pset|err pset)")
+            if a.notch_walk is not None:
+                await R.ask("pset notch_f 28", r"^(ok pset|err pset)")   # config.h RATE_NOTCH_HZ
             if a.back_walk is not None or a.back_auto:
                 await R.ask("pset hip_back 0", r"^(ok pset|err pset)")
             for name, old in restore:
@@ -233,6 +261,14 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cycles", type=int, default=3)
     ap.add_argument("--max-tilt", type=float, default=30.0)
+    ap.add_argument("--upright-deg", type=float, default=2.5, help="start only when the rest pitch is within +- this [deg] (2.5: from "
+                    "+3.6 deg it fell forward at the unlock, 2026-11-30 22:32)")
+    ap.add_argument("--stand-only", action="store_true", help="unlock, stand (and trim), go to the rest pose and lock: no walk command, whatever the pitch")
+    ap.add_argument("--trim-keep", action="store_true", help="with --trim-walk and --pause-s: keep the forward lean through the finish move (default: taken out during the pause)")
+    ap.add_argument("--knee-land", type=float, default=None, help="with --pause-s: firmware k_knee set when the gait has halted at the landing (1 = full knee corrections for the pause and the finish move)")
+    ap.add_argument("--hold-lock", action="store_true", help="with --pause-s: lock at the end of the pause, where the gait stopped (no finish move), so the recorder holds the last 2.55 s of the hold. The robot must be held by hand")
+    ap.add_argument("--notch-walk", type=float, default=None, help="firmware notch_f [Hz] set just before w (5.45 = on the one-leg shake); put back to 28 at the end")
+    ap.add_argument("--no-cycle-check", action="store_true", help="run although the robot was not power-cycled just before (see the note in the code)")
     ap.add_argument("--no-bb", action="store_true", help="skip the flight recorder download")
     ap.add_argument("--no-video", action="store_true", help="do not record the camera")
     ap.add_argument("--k-walk", type=float, default=None, help="balance gain set after the 3 s of standing, for the walk only (unlocking "

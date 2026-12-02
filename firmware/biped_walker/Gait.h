@@ -139,6 +139,8 @@ struct Balance {
   float kKnee = 1.0f;        // the two KNEES' corrections times this (k_knee) while ONE foot carries the robot (from the lift to the
                              // end of the loading); on two feet in the rock they are full. The hips keep k_scale alone.
   float phiOutS = 1.5f;      // seconds the whole rotation takes to leave once the gait has stopped (phi_out)
+  float tbKp = 0, tbKd = 0, tbMaxDeg = 4, tbRateDps = 20, tbTau = 0.1f;   // tilt balance loop (tb_kp, tb_kd, tb_max, tb_rate); see step
+  float tbE = 0, tbTilt = 0;
   float gateTarget = -1;     // >= 0: the gate goes slowly to this (set while a step is being finished); < 0: it follows the clock speed
   float phiGate = 0;         // 0..1, follows the clock speed (see step)
   float phiScale = 1.0f;     // chassis rotation of a GAIT_PHI_RUNTIME table times this (phi_scale; 0 = none)
@@ -147,7 +149,7 @@ struct Balance {
   float kScale = 1.0f, maxOut = LQR_MAX, wn = SERVO_WN, zeta = SERVO_ZETA;
   uint32_t kSet = 0;          // gain table: 0 = LQR_K (main), 1 = LQR_K_B (backup, lqr_alt.h); param k_set
 
-  void reset(const float th[4]) { for (int j = 0; j < 4; j++) { qO[j] = th[j]; qdO[j] = 0; u[j] = th[j]; du[j] = 0; } }
+  void reset(const float th[4]) { for (int j = 0; j < 4; j++) { qO[j] = th[j]; qdO[j] = 0; u[j] = th[j]; du[j] = 0; } tbE = 0; tbTilt = 0; }
 
   // one control step. gain = 0..1 (fades the balance corrections in/out; 0 = play the plan only)
   void step(float tau, float s, float pitch, float pitchRate, float gain) {
@@ -173,6 +175,19 @@ struct Balance {
 #endif
     }
 #endif
+    // TILT BALANCE LOOP (2026-12-01, docs/SPEC_tilt_balance_controller.md; user: "use the chassis tilt for fine balance
+    // adjustments"): small slow turns of both hips together from the pitch error the balance sees. A forward error turns both
+    // thighs forward under the chassis. Low-passed, limited and slewed so that it stays far below the 5 Hz at which the
+    // standing knee has swung. Off while the balance is off (it then returns to 0 at the slew rate). tb_kp 0 = off.
+    {
+      const float dt = 1.0f / CTRL_HZ;
+      tbE += dt * (x[0] - tbE) / max(tbTau, dt);
+      float want = (gain > 0 && tbKp > 0) ? -(tbKp * tbE + tbKd * x[1]) : 0.0f;
+      float lim = tbMaxDeg * DEG_TO_RAD, st = tbRateDps * DEG_TO_RAD * dt;
+      want = constrain(want, -lim, lim);
+      float stp = constrain(want - tbTilt, -st, st);
+      tbTilt += stp; plan[0] += tbTilt; plan[2] += tbTilt; planD[0] += stp / dt; planD[2] += stp / dt;
+    }
     for (int j = 0; j < 4; j++) { x[2 + j] = qO[j] - plan[j]; x[6 + j] = qdO[j] - planD[j]; }
     int ik = (int)(tau * LQR_N / GAIT_TC + 0.5f); if (ik >= LQR_N) ik = LQR_N - 1; if (ik < 0) ik = 0;
     for (int j = 0; j < 4; j++) {

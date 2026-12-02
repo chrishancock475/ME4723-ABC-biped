@@ -82,7 +82,25 @@ base.standTrim = 0; base.standTrimMax = 6;
 base.servoRateDps = inf; base.servoDelayMs = 0;
 % lqrKneeScale: the balance corrections of the two KNEES times this (hips unchanged). On the robot (2026-11-30) the standing
 % knee's correction swings at 5 Hz, at k_scale 1 while standing and at 0.75 as soon as it is on one leg.
-base.lqrKneeScale = 1;   % test of a foot design: the inward tabs moved this far along the sole [mm, + = toward the toe, - = toward the heel]
+base.lqrKneeScale = 1;
+% ---- firmware-in-the-loop additions of 2026-11-30 (docs/SPEC_tilt_balance_controller.md) ----
+% soleFacets  true: the sole's contact points stay on the shin mesh's facets (straight edges of about 10 mm, as printed:
+%             the user's g-code shows 8 to 10 mm edges, 0.06 mm proud at the corners) instead of being put on the R200 circle.
+% kneeSsOnly  true: lqrKneeScale acts only from the lift to the end of the loading (gait time in the step >= the double
+%             support), as the firmware's k_knee; in the rock the knees keep the full gain.
+% fwSeq       struct: the firmware's step sequence, driven here instead of 'cmd' (cmd must still be non-empty: [0 0]):
+%             steps (number), standS (standing before the first step, after the balance is in), walkS (walk request
+%             held this long), stopPh (gait time in the step where the stop lands; [] = the standing phase), pauseS
+%             (balance there), finS (finish move), betweenS (standing between steps), fin (false = no finish move:
+%             a plain stop at the standing phase).
+% phiRun      struct: chassis rotation applied at run time on top of a level plan, as Gait.h GAIT_PHI_RUNTIME: deg
+%             (-18 = top back), out (s for the gate to fall), fin (gate target in the finish move), ref (share used as
+%             the balance's pitch reference), scale. Schedule per step: 0 in the lift, in over the carry, held, out over
+%             the next rock. Use it with a gait planned WITHOUT tilt.
+% tiltFb      struct: the tilt balance loop: both hips together by -(kp*e + kd*de + ki*int e) [rad per rad, s, 1/s],
+%             limited to maxDeg, slewed at rateDps, e low-passed with tau [s]; sig 'pitch' (pitch error) or 'contact'
+%             (pitch error + the standing leg's hip and knee deviations = where the contact is on the sole).
+base.soleFacets = false; base.kneeSsOnly = false; base.fwSeq = []; base.phiRun = []; base.tiltFb = [];   % test of a foot design: the inward tabs moved this far along the sole [mm, + = toward the toe, - = toward the heel]
 % hipRollDegNm: sideways give of each leg at its hip [deg per N m] (0 = rigid, as the model always was). The whole leg turns
 % about the fore-aft axis through its hip joint by (load moment about that axis) x hipRollDegNm, with a first-order lag
 % hipRollLag [s] (quasi-static: no leg inertia about this axis). Measured 2026-11-26: standing on one foot the chassis rolls
@@ -929,7 +947,9 @@ function Mdl = buildModel(here, shinMass, battDrop, o)
     [~, ~, ~, res] = fitCircle(pts(low, 2), pts(low, 3));
     dr = hypot(pts(:, 2) - yc, pts(:, 3) - zc);
     on = abs(dr - Rf) < 0.0012 & pts(:, 2) < yc;
-    pts(on, 2) = yc + (pts(on, 2) - yc).*Rf./dr(on); pts(on, 3) = zc + (pts(on, 3) - zc).*Rf./dr(on);
+    if ~(isfield(o, 'soleFacets') && o.soleFacets)   % soleFacets: leave the points on the mesh's straight facets (the printed shape)
+      pts(on, 2) = yc + (pts(on, 2) - yc).*Rf./dr(on); pts(on, 3) = zc + (pts(on, 3) - zc).*Rf./dr(on);
+    end
     if s ~= 1   % shortened leg: the stretched sole is an ellipse; put the sole and tab bottoms back on the circle
       on = pts(:, 2) < min(pts(:, 2)) + 0.008 & abs(pts(:, 3) - zc) < Rf;
       pts(on, 2) = yc - sqrt(Rf^2 - (pts(on, 3) - zc).^2);
@@ -1079,6 +1099,8 @@ function G = loadGait(here, Mdl, gaitDir)
   TdsS = Ts*e/Sst; G.step = Sst; G.T = (Sst - e)/2;
   G.tMidDS = TdsS/2; G.tMidSS = TdsS + (Ts - TdsS)/2;   % step 0 = left foot stance
   G.TdsS = TdsS; G.Ts = Ts;
+  G.Tlift = NaN; G.Tcarry = NaN; G.Tdown = NaN;
+  if isfield(J.params, 'options') && isfield(J.params.options, 'Tlift'), G.Tlift = J.params.options.Tlift; G.Tcarry = J.params.options.Tcarry; G.Tdown = J.params.options.Tdown; end
   % Feedforward torso tilt: with straight stance legs the floor contact is always under the hip (rocker
   % centred on the hip), so static balance needs the total COM over the hip. Keep the LEGS at their
   % planned angles to the floor and find the torso tilt phi that balances them:
@@ -1161,7 +1183,23 @@ function S = simulate(Mdl, G, o)
   fw = useClock && isfield(o, 'fwStart') && ~isempty(o.fwStart); tBal = 0; thRest = th; zE = zeros(1, 4); imuOff = 0;
   if isfield(o, 'zeroErrDeg'), zE = -deg2rad(o.zeroErrDeg); end          % q = cad - th, so a +q error is -th
   if isfield(o, 'imuOffDeg'), imuOff = deg2rad(o.imuOffDeg); end
-  trimK = 0; trimDone = false; walkReq = 0; stillT = 0; trimOn = isfield(o, 'standTrim') && o.standTrim > 0;
+  trimK = 0; trimDone = false; walkReq = 0; stillT = 0;
+  sq = struct('on', isfield(o, 'fwSeq') && ~isempty(o.fwSeq), 'st', 0, 't0', NaN, 'n', 0, 'tDone', NaN);
+  if sq.on
+    dflt = struct('steps', 4, 'standS', 4, 'walkS', 1.0, 'stopPh', [], 'pauseS', 1.5, 'finS', 3, 'betweenS', 1.0, 'fin', true);
+    fn = fieldnames(dflt); for ii = 1:numel(fn), if ~isfield(o.fwSeq, fn{ii}), o.fwSeq.(fn{ii}) = dflt.(fn{ii}); end, end
+  end
+  phiGate = 0; phE = 0; phEd = 0; dTilt = 0; tfI = 0; eF = 0; phiOn = isfield(o, 'phiRun') && ~isempty(o.phiRun); tfOn = isfield(o, 'tiltFb') && ~isempty(o.tiltFb);
+  if phiOn
+    dflt = struct('deg', -18, 'out', 4, 'fin', 0.5, 'ref', 1, 'scale', 1, 'from', 'carry');
+    fn = fieldnames(dflt); for ii = 1:numel(fn), if ~isfield(o.phiRun, fn{ii}), o.phiRun.(fn{ii}) = dflt.(fn{ii}); end, end
+    if isnan(G.Tlift), error('phiRun needs a gait from make_balanced_gait (phase times)'); end
+  end
+  if tfOn
+    dflt = struct('kp', 0, 'kd', 0, 'ki', 0, 'maxDeg', 8, 'rateDps', 20, 'tau', 0.1, 'sig', 'pitch');
+    fn = fieldnames(dflt); for ii = 1:numel(fn), if ~isfield(o.tiltFb, fn{ii}), o.tiltFb.(fn{ii}) = dflt.(fn{ii}); end, end
+  end
+  trimOn = isfield(o, 'standTrim') && o.standTrim > 0;
   if fw   % firmware unlock sequence: start in the rest pose (team angles restQ), glide to the plan, fade the balance in
     thRest = [Mdl.q1cad Mdl.q2cad Mdl.q1cad Mdl.q2cad] - deg2rad(o.restQ); tBal = o.fwStart(1) + o.fwStart(2);
   end
@@ -1216,6 +1254,29 @@ function S = simulate(Mdl, G, o)
       if tick
         walkReq = o.cmd(find(o.cmd(:, 1) <= t, 1, 'last'), 2); if isempty(walkReq), walkReq = 0; end
         if fw && t < tBal, walkReq = 0; end
+        if sq.on   % the firmware's step sequence: stand, walk request, stop inside the step, pause, finish move, repeat
+          q = o.fwSeq; tReady = 0; if fw, tReady = tBal + o.fwStart(3); end
+          switch sq.st
+            case 0   % standing in a standing pose
+              walkReq = 0; if isnan(sq.t0), sq.t0 = tReady + q.standS; end
+              if t >= sq.t0 && gc.mode == 0, sq.st = 1; sq.t0 = t; walkReq = 1; end
+            case 1   % walk requested
+              walkReq = 1; if t - sq.t0 >= q.walkS, sq.st = 2; walkReq = 0; end
+            case 2   % stopping: the clock runs on to the stop phase
+              walkReq = 0; if gc.mode == 0, sq.st = 3; sq.t0 = t; end
+            case 3   % pause where it stopped, balance on
+              walkReq = 0;
+              if t - sq.t0 >= q.pauseS
+                if q.fin, [gc, okf] = clockFinish(gc, q.finS); else, okf = false; end
+                if okf, sq.st = 4; else, sq.n = sq.n + 1; sq.st = 0; sq.t0 = t + q.betweenS; if sq.n >= q.steps, sq.st = 5; sq.tDone = t; fprintf('seq: %d steps done at t = %.2f s\n', sq.n, t); end, end
+              end
+            case 4   % finish move
+              walkReq = 0;
+              if gc.mode == 0, sq.n = sq.n + 1; sq.st = 0; sq.t0 = t + q.betweenS; if sq.n >= q.steps, sq.st = 5; sq.tDone = t; fprintf('seq: %d steps done at t = %.2f s\n', sq.n, t); end, end
+            otherwise
+              walkReq = 0;
+          end
+        end
         gc = clockStep(gc, dtC, walkReq); tau = gc.tau; s = gc.s;
       end
     elseif tick
@@ -1278,11 +1339,41 @@ function S = simulate(Mdl, G, o)
         else
           [~, ik] = min(abs(G.Ktau - mod(tau, G.Tc)));
           [pRef, pRefd] = pitchRefAt(G, tau);              % planned chassis tilt: the pitch error is measured from it
-          dX = [imuP - pRef; imuR - s*pRefd; (qO - th)'; (qdO - thd)'];
+          pRefd = s*pRefd;
+          if phiOn   % rotation applied here to a level plan, as Gait.h (GAIT_PHI_RUNTIME): both hips turn by it
+            tl = mod(tau, G.Ts); mjq = @(x) 10*min(1, max(0, x))^3 - 15*min(1, max(0, x))^4 + 6*min(1, max(0, x))^5;
+            if tl < G.TdsS, shp = 1 - mjq(tl/G.TdsS);
+            elseif strcmp(o.phiRun.from, 'lift'), shp = mjq((tl - G.TdsS - 0.5*G.Tlift)/(0.5*G.Tlift + G.Tcarry));   % from the middle of the lift
+            elseif tl < G.TdsS + G.Tlift, shp = 0; else, shp = mjq((tl - G.TdsS - G.Tlift)/G.Tcarry); end
+            if useClock && gc.fin, phiGate = phiGate + max(min(o.phiRun.fin - phiGate, dtC/o.phiRun.out), -dtC/o.phiRun.out);
+            else, phiGate = phiGate + max(min(s - phiGate, dtC/0.3), -dtC/o.phiRun.out); end
+            phNew = deg2rad(o.phiRun.deg)*o.phiRun.scale*phiGate*shp; phEd = (phNew - phE)/dtC; phE = phNew;
+            th([1 3]) = th([1 3]) - phE; thd([1 3]) = thd([1 3]) - phEd;
+            pRef = pRef + o.phiRun.ref*phE; pRefd = pRefd + o.phiRun.ref*phEd;
+          end
+          if tfOn   % TILT BALANCE LOOP: small slow turns of both hips together, from the robot's fore-aft balance
+            q = o.tiltFb; e = imuP - pRef; ed = imuR - pRefd;
+            if strcmp(q.sig, 'contact')   % where the contact is on the standing sole: pitch + that leg's hip and knee deviations
+              Ls = 1 + mod(floor(mod(tau, G.Tc)/G.Ts), 2);
+              e = e + (qO(2*Ls - 1) - th(2*Ls - 1)) + (qO(2*Ls) - th(2*Ls)); ed = ed + (qdO(2*Ls - 1) - thd(2*Ls - 1)) + (qdO(2*Ls) - thd(2*Ls));
+            end
+            eF = eF + dtC*(e - eF)/max(q.tau, dtC);
+            want = -(q.kp*eF + q.kd*ed + q.ki*tfI); lim = deg2rad(q.maxDeg);
+            if abs(want) < lim || sign(want) ~= sign(-eF), tfI = tfI + eF*dtC; end           % no wind-up at the limit
+            want = max(min(want, lim), -lim); stp = max(min(want - dTilt, deg2rad(q.rateDps)*dtC), -deg2rad(q.rateDps)*dtC);
+            if fw && t < tBal, stp = -dTilt; tfI = 0; end                                    % not while gliding from the rest pose
+            dTilt = dTilt + stp; th([1 3]) = th([1 3]) + dTilt; thd([1 3]) = thd([1 3]) + stp/dtC;
+          end
+          dX = [imuP - pRef; imuR - pRefd; (qO - th)'; (qdO - thd)'];
           du = -G.K(:, :, ik)*dX*o.lqrScale;      % lqrScale = the firmware's k_scale
-          if isfield(o, 'lqrKneeScale'), du([2 4]) = du([2 4])*o.lqrKneeScale; end
+          if isfield(o, 'lqrKneeScale') && ~(isfield(o, 'kneeSsOnly') && o.kneeSsOnly && mod(tau, G.Ts) < G.TdsS), du([2 4]) = du([2 4])*o.lqrKneeScale; end
         end
-        if trimOn && fw && ~trimDone && t > tBal + o.fwStart(3)   % standing auto-trim of the knee zeros
+        if trimOn && fw && sq.on && t > tBal + o.fwStart(3)        % with the step sequence: whenever it stands in a standing pose
+          if gc.mode == 0 && clockAtStand(gc) && walkReq == 0
+            if abs(imuP) < deg2rad(5) && abs(imuR) < deg2rad(10), stillT = stillT + dtC; else, stillT = 0; end
+            if stillT > 1, lim = deg2rad(o.standTrimMax); trimK = max(min(trimK + o.standTrim*imuP*dtC, lim), -lim); end
+          else, stillT = 0; end
+        elseif trimOn && fw && ~trimDone && t > tBal + o.fwStart(3)   % standing auto-trim of the knee zeros
           if walkReq > 0, trimDone = true; fprintf('stand trim: both knees %+.2f deg (th), frozen at t = %.2f s\n', rad2deg(trimK), t);
           else   % only while the robot is STILL (pitch within 5 deg, rate within 10 deg/s, for 1 s): the unlock leaves a lean of
                  % several degrees for a second or two, and a trim that follows that throws the robot over (robot, 2026-11-30)
@@ -1534,7 +1625,24 @@ end
 function gc = clockInit(G, o)
   tS0 = o.standFrac*G.TdsS;      % standing phase: fraction of the double support (0.5 = mid)
   gc = struct('Tc', G.Tc, 'Ts', G.Ts, 'tS0', tS0, 'Tr', o.rampT, 'Dd', o.decelD, ...
-              'mode', 0, 'tau', tS0, 's', 0, 'u', 0, 'tau0', 0, 'Td', 1, 'target', NaN);
+              'mode', 0, 'tau', tS0, 's', 0, 'u', 0, 'tau0', 0, 'Td', 1, 'target', NaN, 'stopPh', tS0, 'fin', false);
+  if isfield(o, 'fwSeq') && ~isempty(o.fwSeq) && isfield(o.fwSeq, 'stopPh') && ~isempty(o.fwSeq.stopPh), gc.stopPh = o.fwSeq.stopPh; end
+  if isfield(o, 'fwSeq') && ~isempty(o.fwSeq) && isfield(o.fwSeq, 'stopFrac') && ~isempty(o.fwSeq.stopFrac)   % stop this share of the way through the loading
+    tTd = G.TdsS + G.Tlift + G.Tcarry + G.Tdown; gc.stopPh = tTd + o.fwSeq.stopFrac*(G.Ts - tTd);
+  end
+end
+
+function tf = clockAtStand(gc)
+  d = mod(gc.tau - gc.tS0, gc.Ts); tf = d < 1e-3 || d > gc.Ts - 1e-3;
+end
+
+function [gc, ok] = clockFinish(gc, Tf)
+% the firmware's finish move (GaitClock::finish): from a stop inside a step, one minimum-jerk move to the next standing phase
+  ok = gc.mode == 0 && ~clockAtStand(gc);
+  if ok
+    gc.target = gc.tS0 + ceil((gc.tau - gc.tS0)/gc.Ts)*gc.Ts;
+    gc.mode = 3; gc.fin = true; gc.u = 0; gc.tau0 = gc.tau; gc.Td = max(0.2, Tf);
+  end
 end
 
 function gc = clockStep(gc, dt, walk)
@@ -1552,15 +1660,16 @@ function gc = clockStep(gc, dt, walk)
       if walk
         gc.target = NaN;
       else
-        if isnan(gc.target), x = gc.tau + gc.Dd; gc.target = gc.tS0 + ceil((x - gc.tS0)/gc.Ts)*gc.Ts; end
+        if isnan(gc.target), x = gc.tau + gc.Dd; gc.target = gc.stopPh + ceil((x - gc.stopPh)/gc.Ts)*gc.Ts; end
         if gc.tau >= gc.target - gc.Dd
           gc.mode = 3; gc.u = 0; gc.tau0 = gc.tau; gc.Td = 2*(gc.target - gc.tau);
         end
       end
     case 3
       gc.u = min(1, gc.u + dt/gc.Td); u = gc.u;
-      gc.s = 1 - mjf(u); gc.tau = gc.tau0 + gc.Td*(u - mji(u));
-      if u >= 1, gc.mode = 0; gc.tau = gc.target; gc.s = 0; gc.target = NaN; end
+      if gc.fin, gc.tau = gc.tau0 + (gc.target - gc.tau0)*mjf(u); gc.s = (gc.target - gc.tau0)*30*u^2*(1 - u)^2/gc.Td;
+      else, gc.s = 1 - mjf(u); gc.tau = gc.tau0 + gc.Td*(u - mji(u)); end
+      if u >= 1, gc.mode = 0; gc.tau = gc.target; gc.s = 0; gc.target = NaN; gc.fin = false; end
   end
   if gc.tau >= gc.Tc, gc.tau = gc.tau - gc.Tc; gc.tau0 = gc.tau0 - gc.Tc; gc.target = gc.target - gc.Tc; end
 end

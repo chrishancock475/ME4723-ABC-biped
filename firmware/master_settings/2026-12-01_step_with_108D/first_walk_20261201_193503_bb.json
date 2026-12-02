@@ -1,0 +1,17 @@
+{
+ "status": "bb 256 1 556498 556491",
+ "pc_time_at_status": 1796171745.259787,
+ "robot_ms_at_status": 556498,
+ "robot_ms_newest_sample": 556491,
+ "mode_before": 1,
+ "samples_on_robot": 256,
+ "gap_ms": 30,
+ "k_scale": 0.75,
+ "missing": [],
+ "summary": [
+  "256 samples, 2.55 s, robot ms 553941..556491",
+  "pitch -0.5..+0.4 deg, roll -0.9..-0.8 deg",
+  "balance starts to fade in at t = 0.00 s (pitch -0.1 deg)",
+  "largest balance correction 1.2 deg"
+ ]
+}

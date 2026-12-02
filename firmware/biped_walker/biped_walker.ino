@@ -74,6 +74,14 @@ const float DT = 1.0f / CTRL_HZ;
 // ---- PC controller link (pc_controller/SPEC.md)
 Remote remote;
 bool bleOk = false, bleWasConnected = false;
+// Why the board last restarted (PM RCAUSE, read at start-up) and the numbers of the last fall, for the PC's log (2026-11-30:
+// after some falls the PC lost the robot in mid download and the robot's clock had restarted; the cause was not known).
+uint8_t resetCause = 0; bool upSent = false;
+volatile int16_t fallP10 = 0, fallR10 = 0, fallRate = 0, fallTauMs = 0; volatile uint8_t fallMode = 0;
+const char* resetWord() {
+  return (resetCause & 0x01) ? "power_on" : (resetCause & 0x06) ? "brown_out" : (resetCause & 0x10) ? "reset_pin" :
+         (resetCause & 0x20) ? "watchdog" : (resetCause & 0x40) ? "software" : "unknown";
+}
 bool locked = true;                // boots LOCKED: motion commands are refused until 'u' (unlock)
 bool armedByBle = false;           // unlocked from the PC -> the keep-alive timeout applies
 uint32_t lastBleRx = 0, lastBleTele = 0, lastBatt = 0;
@@ -117,6 +125,10 @@ ParamDef PARAMS[] = {
   {"phi_out", &bal.phiOutS,          'f', 0.2f,    30,     true},    // seconds for the rotation to leave after the gait stops
   {"fin_s",   &finS,                 'f', 0.5f,    20,     true},    // duration of the finish-the-step move (command f) [s]
   {"phi_fin", &phiFin,               'f', 0,       1,      true},    // rotation share kept while finishing a step
+  {"tb_kp",   &bal.tbKp,             'f', 0,       3,      true},    // tilt balance loop: hips together per rad of pitch error (0 = off)
+  {"tb_kd",   &bal.tbKd,             'f', 0,       0.5f,   true},    //   per rad/s of pitch rate error [s]
+  {"tb_max",  &bal.tbMaxDeg,         'f', 0,       12,     true},    //   limit [deg]
+  {"tb_rate", &bal.tbRateDps,        'f', 1,       100,    true},    //   slew [deg/s]
   {"out_max", &outMaxDeg,            'f', 0,       45,     true},    // correction limit per joint [deg]
   {"srv_wn",  &bal.wn,               'f', 5,       200,    true},    // servo observer: natural frequency [rad/s]
   {"srv_z",   &bal.zeta,             'f', 0.1f,    3,      true},    //                 damping ratio
@@ -374,7 +386,7 @@ void status() {
   if (!imuOriented) say("IMU orientation NOT calibrated");
   if (imu.ok && !imu.gyroCalOk) say("gyro NOT calibrated (the robot moved at switch-on): tilt readings can be off until u or g with the robot still");
   say(String(locked ? "LOCKED" : "UNLOCKED") + (armedByBle ? " (by the PC)" : "") + ", Bluetooth " + (bleOk ? (bleWasConnected ? "connected" : "advertising") : "off") +
-      ", battery " + (isnan(battV) ? String("?") : String(battV, 2) + " V"));
+      ", battery " + (isnan(battV) ? String("?") : String(battV, 2) + " V") + ", up " + (millis() / 1000) + " s since " + resetWord());
 }
 
 void printZeros() {
@@ -732,9 +744,16 @@ void pollBle() {
     bleWasConnected = c;
     say(c ? "Bluetooth: PC connected" : "Bluetooth: PC disconnected");
     if (!c && armedByBle) lockRobot("link lost");
+    if (!c) BLE.advertise();       // be findable again at once, whatever state the robot is in (fallen, limp, locked)
+    upSent = false;
   }
   String line;
-  while (remote.readLine(line)) { lastBleRx = millis(); cmdSrc = SRC_BLE; command(line); cmdSrc = SRC_SERIAL; }
+  while (remote.readLine(line)) {
+    lastBleRx = millis(); cmdSrc = SRC_BLE; command(line); cmdSrc = SRC_SERIAL;
+    // once per connection, after the PC's first line (it is listening by then): how long the robot has been up and why it
+    // last restarted. A restart between two trials (power switch, brown-out, reset pin) then shows in the PC's log.
+    if (!upSent) { upSent = true; notify(String("ev up ") + (millis() / 1000) + " " + resetWord()); }
+  }
   // plist: one value per packet slot, so telemetry and replies still get through
   if (dumpIdx >= 0 && c && remote.room() >= 4) {
     if (dumpIdx < params.n) remote.send(params.line(dumpIdx++));
@@ -763,6 +782,7 @@ void pollButton() {
 }
 
 void setup() {
+  resetCause = PM->RCAUSE.reg;
   Serial.begin(SERIAL_BAUD);
 #if USE_SERIAL1
   Serial1.begin(SERIAL_BAUD);
@@ -771,6 +791,7 @@ void setup() {
   if (BUTTON_PIN >= 0) pinMode(BUTTON_PIN, INPUT_PULLUP);
   pinMode(LED_BUILTIN, OUTPUT);
   say("Team ABC biped walker - LQR balance, walk/stand on command");
+  say(String("last restart: ") + resetWord());
   Wire.begin();
   startCarrier();
   if (!imu.begin()) say("ERROR: LSM6DS3 IMU not found - balance disabled");
@@ -838,6 +859,8 @@ void controlTick() {
     bool tipped = fabsf(imu.pitch) > fallPitchDeg * DEG_TO_RAD || fabsf(imu.roll) > fallRollDeg * DEG_TO_RAD;
     fallTimer = tipped ? fallTimer + DT : 0;
     if (fallTimer > fallTimeS) {
+      fallP10 = (int16_t)(imu.pitch * RAD_TO_DEG * 10); fallR10 = (int16_t)(imu.roll * RAD_TO_DEG * 10);
+      fallRate = (int16_t)(imu.pitchRate * RAD_TO_DEG); fallTauMs = (int16_t)(clk.tau * 1000); fallMode = clk.mode;
       state = ST_FALLEN; walkReq = false; clk.reset(); fallTimer = 0;
       if (FALL_GOES_LIMP) joints.detach();
       homing = false; isrEv |= ISR_EV_FALL; lockNowIsr(ISR_EV_LOCK_FALL);
@@ -968,7 +991,10 @@ void flushIsrEvents() {
   if (!ev) return;
   if (ev & ISR_EV_FALL) say("FALL detected - stopped. Stand the robot up and send r");
   if (ev & ISR_EV_LOCK_FALL) { say("LOCKED: fall"); notify("ev locked fall"); }
-  if (ev & ISR_EV_FALL) notify("ev fallen");
+  if (ev & ISR_EV_FALL) {          // the fall in one line, sent at once: it reaches the PC even if the recorder download does not
+    notify("ev fallen");
+    notify(String("ev fall ") + fallP10 + " " + fallR10 + " " + fallRate + " " + fallTauMs + " " + fallMode + " " + (millis() / 1000));
+  }
   if (ev & ISR_EV_LOCK_KEEPALIVE) { say("LOCKED: no keep-alive"); notify("ev locked no keep-alive"); }
   if (ev & ISR_EV_HOME) { say("home pose reached"); notify("ev home_done"); }
   if (ev & ISR_EV_HOLD) say("holding the rest pose, balance off");

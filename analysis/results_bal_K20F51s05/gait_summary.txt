@@ -1,0 +1,21 @@
+Balanced gait K20F51s05 (2026-12-01 17:33)
+  step 51 mm, sag 5.0 mm, knee fold 82 deg, coming down from 24 mm
+  touch-down:  stance contact +28.6 mm along its sole, landing heel at -35.2 mm; knees stance -4.5, lander +2.9 deg; contacts -12.8 mm apart
+  lift-off:    stance contact -24.5 mm, leaving toe at +39.3 mm; knees stance +5.4, leaving -1.9 deg; contacts 12.8 mm apart   (+ knee = bent forward)
+  share of the weight on the front foot through the rock: 0.48..0.50
+  coming down: the path meets the start of the rock within 0.00 deg
+  loading: stance contact 12.1..28.6 mm along its sole; off the front of its tab only while the landing foot carries more than 43 %; stance knee -4.5..-1.8 deg
+  first touch (lander 5 mm above the floor before the sag): stance contact +12.5 mm, lander's contact 13.4 mm ahead of it; lander knee -12.3 deg
+  tab of the stance foot: -22.9..18.7 mm, so the margins are -1.6 mm (lift-off) and -9.9 mm (touch-down)
+  lift: press 5.0 mm at most; the foot is free of the floor at knee fold 62 deg; at the end (82 deg) it is 22.7 mm up, 17.7 mm with the sag off
+  one step 3.48 s (rock 0.83, lift 0.78, carry 0.54, down 0.48, load 0.85), 14.7 mm/s
+  two-foot part: the hip travels 30.9 mm over the old stance foot in 1.68 s, peak 35 mm/s, peak acceleration 0.06 m/s^2
+  joint range [deg]: hips -12.7..43.9, knees -82.0..12.1 (servo allows -85.5..+15)
+  peak joint speed 352 deg/s (hip 213, knee 352), peak acceleration 9522 deg/s^2
+  stance contact from the lift to the end of the loading: -24.5..35.2 mm along the sole
+  swing foot over the floor during the carry, sag taken off: lowest 13.0 mm
+  swing tab over the stance tab, sag taken off: lowest 27.2 mm (negative = they touch)
+  deepest press of a loaded foot below the floor: 5.0 mm
+  the two contacts while both carry load: -12.5 to 17.7 mm apart fore-aft
+  standing pose: the middle of the rock; sim option 'standFrac', 0.5000
+  written: C:\Users\drago\Documents\GitHub\ABC-biped\analysis\results_bal_K20F51s05\viewer_data.json

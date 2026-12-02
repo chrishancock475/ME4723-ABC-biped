@@ -59,13 +59,45 @@
 //                             The robot leans 5 to 7 deg on one leg now (about 8 to 11 mm); with 15 the landing foot is down before the
 //                             plan thinks so, and the rest of the planned coming-down pushed the robot up and backward in the loading
 //                             (robot 2026-11-30 19:04, 19:58, 22:35: the landing knee's command ran to its +15 deg limit each time).
+//  13  gait_tables_walk_K20F51x80.h + gait_phi_K20F51x80R18.h  as 11 with every phase at 0.8 of its time (2.78 s per step; the knee's
+//                             fastest planned move is 434 deg/s). The "balanced" (stability and speed) tuning of
+//                             docs/SPEC_tilt_balance_controller.md: with tb_kp 0.75, tb_kd 0.0375, tb_max 4, stop_ph 2.48, no pause,
+//                             fin_s 1.5 the sim completed 27 of 30 random error combinations at 7.1 mm/s (set 11, stable sequence:
+//                             25 of 30 at 4.6 mm/s). The sim does not predict this robot (gate V1 failed). NOT tried on the robot.
+//  14  gait_tables_walk_K20F51s07.h + gait_phi_K20F51s07R18.h  as 11, planned with the unloaded side 7 mm low instead of 15, for the
+//                             robot with hip supports 108-D (2026-12-01): it leans 3 to 5 deg on one leg now (5 to 10 before) and
+//                             set 11 fell forward in mid step (17:28). Trial values: stop_ph 3.15, --stand-ph 0.380648.
+//  15  gait_tables_walk_K20F51s05.h + gait_phi_K20F51s05R18.h  the same with 5 mm. stop_ph 3.17, --stand-ph 0.414630.
+//  16  gait_tables_walk_Lt1.h + gait_phi_Lt1R18.h  as 11 with the rock running to 1 mm from the rear foot's toe end (toeM 1 mm, was 5):
+//                             the weight starts the lift 1.5 mm INSIDE the rear end of the standing tab (set 11: 1.6 mm behind it);
+//                             the landing is unchanged. Made after the robot tipped back over its heel at the lift (2026-12-01 19:41).
+//                             Sim (hips 30, 2 deg play, tilt loop off, nine error cases): 7 completed, set 11 three. It loses knees
+//                             3 deg forward (falls forward at the unlock). Leg-contact check failed as for set 11. NOT tried on the robot.
+//  17  gait_tables_walk_Lt3.h + gait_phi_Lt3R18.h  as 16 with toeM 3 mm (between sets 11 and 16). Made after set 16 fell FORWARD at the
+//                             lift on the robot (2026-12-01 21:01) where set 11 had tipped back over the heel (19:41). NOT simulated,
+//                             NOT tried on the robot.
 #pragma once
 #include "config.h"
-#if GAIT_TABLES >= 1 && GAIT_TABLES <= 12
+#if GAIT_TABLES >= 1 && GAIT_TABLES <= 17
 #if USE_LQR_BACKUP
 #error "lqr_alt.h (USE_LQR_BACKUP 1) belongs to gait_tables.h only: set USE_LQR_BACKUP 0 with GAIT_TABLES 1 to 4"
 #endif
-#if GAIT_TABLES == 12
+#if GAIT_TABLES == 17
+#include "gait_tables_walk_Lt3.h"
+#include "gait_phi_Lt3R18.h"
+#elif GAIT_TABLES == 16
+#include "gait_tables_walk_Lt1.h"
+#include "gait_phi_Lt1R18.h"
+#elif GAIT_TABLES == 15
+#include "gait_tables_walk_K20F51s05.h"
+#include "gait_phi_K20F51s05R18.h"
+#elif GAIT_TABLES == 14
+#include "gait_tables_walk_K20F51s07.h"
+#include "gait_phi_K20F51s07R18.h"
+#elif GAIT_TABLES == 13
+#include "gait_tables_walk_K20F51x80.h"
+#include "gait_phi_K20F51x80R18.h"
+#elif GAIT_TABLES == 12
 #include "gait_tables_walk_K20F51s10.h"
 #include "gait_phi_K20F51s10R18.h"
 #elif GAIT_TABLES == 11

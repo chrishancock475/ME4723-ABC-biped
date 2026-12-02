@@ -1,0 +1,21 @@
+Balanced gait K20F64 (2026-12-01 10:10)
+  step 64 mm, sag 15.0 mm, knee fold 82 deg, coming down from 24 mm
+  touch-down:  stance contact +38.9 mm along its sole, landing heel at -35.2 mm; knees stance -2.6, lander +3.3 deg; contacts -10.1 mm apart
+  lift-off:    stance contact -34.8 mm, leaving toe at +39.3 mm; knees stance +3.4, leaving -2.5 deg; contacts 10.1 mm apart   (+ knee = bent forward)
+  share of the weight on the front foot through the rock: 0.50..0.50
+  coming down: the path meets the start of the rock within 0.00 deg
+  loading: stance contact 9.4..38.9 mm along its sole; off the front of its tab only while the landing foot carries more than 43 %; stance knee -7.6..0.5 deg
+  first touch (lander 15 mm above the floor before the sag): stance contact +9.8 mm, lander's contact 29.1 mm ahead of it; lander knee -25.9 deg
+  tab of the stance foot: -22.9..18.7 mm, so the margins are -12.0 mm (lift-off) and -20.2 mm (touch-down)
+  lift: press 4.2 mm at most; the foot is free of the floor at knee fold 76 deg; at the end (82 deg) it is 22.2 mm up, 7.2 mm with the sag off
+  one step 3.48 s (rock 0.19, lift 0.78, carry 0.54, down 0.48, load 1.49), 18.4 mm/s
+  two-foot part: the hip travels 38.4 mm over the old stance foot in 1.68 s, peak 43 mm/s, peak acceleration 0.08 m/s^2
+  joint range [deg]: hips -9.6..40.4, knees -82.0..5.6 (servo allows -85.5..+15)
+  peak joint speed 345 deg/s (hip 186, knee 345), peak acceleration 11497 deg/s^2
+  stance contact from the lift to the end of the loading: -34.8..38.9 mm along the sole
+  swing foot over the floor during the carry, sag taken off: lowest 3.4 mm
+  swing tab over the stance tab, sag taken off: lowest 14.5 mm (negative = they touch)
+  deepest press of a loaded foot below the floor: 4.2 mm
+  the two contacts while both carry load: -20.8 to 29.1 mm apart fore-aft
+  standing pose: the middle of the rock; sim option 'standFrac', 0.5000
+  written: C:\Users\drago\Documents\GitHub\ABC-biped\analysis\results_bal_K20F64\viewer_data.json
