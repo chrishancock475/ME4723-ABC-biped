@@ -71,6 +71,7 @@ base.jointPlayDeg = 0; base.jointSagDegNm = 0; base.jointPlayT0 = 0.01; base.joi
 % 0 = the tab carries nothing). The tab is a thin cantilever and only spans the middle of the sole (about +-5 deg of arc).
 base.tabLoad = 1;
 base.tabShiftMM = 0;
+base.flatMM = 0; base.flatAtMM = 0;   % design test: flat patch in the sole and tab [mm long, mm along the sole, - = heel]
 % standTrim: STANDING AUTO-TRIM (2026-11-30). A knee zero error shows as a steady pitch while the robot stands with the
 % balance on (sim: knees 3 deg back -> -3.8 deg, 2 back -> -2.5, 3 forward -> +6.8; joint play alone -> 0). While it
 % stands (balance fully faded in, no walk command yet) both knee zeros are moved at standTrim x pitch [1/s] until the
@@ -100,7 +101,7 @@ base.lqrKneeScale = 1;
 % tiltFb      struct: the tilt balance loop: both hips together by -(kp*e + kd*de + ki*int e) [rad per rad, s, 1/s],
 %             limited to maxDeg, slewed at rateDps, e low-passed with tau [s]; sig 'pitch' (pitch error) or 'contact'
 %             (pitch error + the standing leg's hip and knee deviations = where the contact is on the sole).
-base.soleFacets = false; base.kneeSsOnly = false; base.fwSeq = []; base.phiRun = []; base.tiltFb = [];   % test of a foot design: the inward tabs moved this far along the sole [mm, + = toward the toe, - = toward the heel]
+base.soleFacets = false; base.kneeSsOnly = false; base.fwSeq = []; base.phiRun = []; base.tiltFb = []; base.ccFb = []; base.ldFb = []; base.ctFb = [];   % test of a foot design: the inward tabs moved this far along the sole [mm, + = toward the toe, - = toward the heel]
 % hipRollDegNm: sideways give of each leg at its hip [deg per N m] (0 = rigid, as the model always was). The whole leg turns
 % about the fore-aft axis through its hip joint by (load moment about that axis) x hipRollDegNm, with a first-order lag
 % hipRollLag [s] (quasi-static: no leg inertia about this axis). Measured 2026-11-26: standing on one foot the chassis rolls
@@ -978,6 +979,15 @@ function Mdl = buildModel(here, shinMass, battDrop, o)
       pts(tb, 3) = zc + rr.*sin(be); pts(tb, 2) = yc - rr.*cos(be);
       Mdl.foot{L} = pts' - H0; Mdl.footArc{L} = Rf*atan2(pts(:, 3) - zc, -(pts(:, 2) - yc))';
     end
+    if isfield(o, 'flatMM') && o.flatMM > 0   % design test (2026-12-02): a flat patch cut into the sole and tab, flatMM long, centred flatAtMM along the arc (- = heel)
+      bc = 0; if isfield(o, 'flatAtMM'), bc = o.flatAtMM/1000/Rf; end
+      hf = o.flatMM/2000/Rf; be = atan2(pts(:, 3) - zc, -(pts(:, 2) - yc)); rr = hypot(pts(:, 2) - yc, pts(:, 3) - zc);
+      fl = abs(be - bc) < hf & abs(rr - Rf) < 0.0015 & pts(:, 2) < yc;
+      rr(fl) = min(rr(fl), Rf*cos(hf)./cos(be(fl) - bc));
+      pts(fl, 3) = zc + rr(fl).*sin(be(fl)); pts(fl, 2) = yc - rr(fl).*cos(be(fl));
+      Mdl.foot{L} = pts' - H0;
+      rep = [rep sprintf('Foot %s: flat patch %.0f mm long at %.0f mm on the sole, %d points, %.2f mm deep\n', char('L' + 6*(L == 2)), o.flatMM, 1e3*bc*Rf, nnz(fl), 1e3*Rf*(1 - cos(hf)))]; %#ok<AGROW>
+    end
     Mdl.footX0(L) = xc0 - H0(1); Mdl.fwd = fwd;
     Mdl.arcC{L} = [xc0; yc; zc] - H0; Mdl.Rf = Rf;      % rocker centre (torso frame, CAD pose) and radius
     rep = [rep sprintf('Foot %s: centre line %.1f mm from the midline, tab tip %.1f mm past the midline\n', ...
@@ -1189,6 +1199,7 @@ function S = simulate(Mdl, G, o)
     dflt = struct('steps', 4, 'standS', 4, 'walkS', 1.0, 'stopPh', [], 'pauseS', 1.5, 'finS', 3, 'betweenS', 1.0, 'fin', true);
     fn = fieldnames(dflt); for ii = 1:numel(fn), if ~isfield(o.fwSeq, fn{ii}), o.fwSeq.(fn{ii}) = dflt.(fn{ii}); end, end
   end
+  ccOff = 0; ccLeg = 0; ccBoth = 0; ldLp = 0; ldOut = 0; ctPhi = 0; ctI = 0; ctSd = 0;   % contact-centring loop and rocking damper (ccFb, ldFb)
   phiGate = 0; phE = 0; phEd = 0; dTilt = 0; tfI = 0; eF = 0; phiOn = isfield(o, 'phiRun') && ~isempty(o.phiRun); tfOn = isfield(o, 'tiltFb') && ~isempty(o.tiltFb);
   if phiOn
     dflt = struct('deg', -18, 'out', 4, 'fin', 0.5, 'ref', 1, 'scale', 1, 'from', 'carry');
@@ -1364,6 +1375,37 @@ function S = simulate(Mdl, G, o)
             if fw && t < tBal, stp = -dTilt; tfI = 0; end                                    % not while gliding from the rest pose
             dTilt = dTilt + stp; th([1 3]) = th([1 3]) + dTilt; thd([1 3]) = thd([1 3]) + stp/dtC;
           end
+          % CONTACT-CENTRING LOOP and ROCKING DAMPER, as firmware Gait.h Balance::step (2026-12-02). ccFb: struct T [s], ref [mm],
+          % maxDeg, ds (true: also on two feet, both hips, front foot to ref2), ref2 [mm]. ldFb: struct k, tau [s], maxDeg.
+          gN = 1; if fw, gN = min(1, max(0, (t - tBal)/o.fwStart(3))); end
+          if ~isempty(o.ccFb) || ~isempty(o.ldFb) || ~isempty(o.ctFb)
+            Ls = 1 + mod(floor(mod(tau, G.Tc)/G.Ts), 2); sgl = mod(tau, G.Ts) >= G.TdsS; cadQ = [Mdl.q1cad Mdl.q2cad];
+            ccS = -200*((cadQ(1) - qO(2*Ls - 1)) + (cadQ(2) - qO(2*Ls)) - imuP);      % [mm], + = toe
+            if ~isempty(o.ctFb)   % CHASSIS TILT AS THE BALANCER, as Gait.h (ct): struct T [s], ref, ref2 [mm], maxDeg
+              q = o.ctFb; tl = deg2rad(q.maxDeg); rf = q.ref; if ~sgl, rf = q.ref2; end
+              sd = -200*(-qdO(2*Ls - 1) - qdO(2*Ls) - imuR); ctSd = ctSd + dtC*(sd - ctSd)/0.1;
+              if q.T > 0 && gN >= 1, ctI = max(min(ctI + dtC*(ccS - rf)*deg2rad(0.45)/q.T, tl), -tl); wantT = ctI + deg2rad(q.d)*ctSd;
+              else, ctI = ctI - max(min(ctI, dtC*0.1), -dtC*0.1); wantT = ctI; end
+              wantT = max(min(wantT, tl), -tl); ctPhi = ctPhi + max(min(wantT - ctPhi, dtC*1.0), -dtC*1.0);
+              th([1 3]) = th([1 3]) - ctPhi; pRef = pRef + ctPhi;
+            end
+            if ~isempty(o.ccFb)
+              q = o.ccFb; clim = deg2rad(q.maxDeg); dsOn = ~sgl && q.ds;
+              if q.T > 0 && gN > 0 && ((sgl && ~(useClock && gc.fin)) || dsOn)   % not while a step is being finished (the foot coming down)
+                if ccLeg ~= Ls, ccLeg = Ls; if ccBoth < 0.5, ccOff = 0; end, end
+                rf = q.ref; if ~sgl, rf = q.ref2; end
+                ccOff = max(min(ccOff + dtC*(ccS - rf)*deg2rad(0.4)/q.T, clim), -clim);
+              else, ccOff = ccOff - max(min(ccOff, dtC*0.2), -dtC*0.2); end
+              ccBoth = ccBoth + max(min(double(dsOn) - ccBoth, dtC*3), -dtC*3);
+              if ccLeg > 0, th(2*ccLeg - 1) = th(2*ccLeg - 1) - ccOff; th(5 - 2*ccLeg) = th(5 - 2*ccLeg) - ccOff*ccBoth; end
+            end
+            if ~isempty(o.ldFb)
+              q = o.ldFb; in = (imuP - pRef) - ldOut; ldLp = ldLp + dtC*(in - ldLp)/max(q.tau, dtC); llim = deg2rad(q.maxDeg);
+              want = 0; if q.k > 0 && gN > 0 && ~sgl, want = max(min(q.k*(in - ldLp), llim), -llim); end
+              stp = max(min(want - ldOut, dtC*1.5), -dtC*1.5); ldOut = ldOut + stp;
+              th([1 3]) = th([1 3]) + ldOut; thd([1 3]) = thd([1 3]) + stp/dtC;
+            end
+          end
           dX = [imuP - pRef; imuR - pRefd; (qO - th)'; (qdO - thd)'];
           du = -G.K(:, :, ik)*dX*o.lqrScale;      % lqrScale = the firmware's k_scale
           if isfield(o, 'lqrKneeScale') && ~(isfield(o, 'kneeSsOnly') && o.kneeSsOnly && mod(tau, G.Ts) < G.TdsS), du([2 4]) = du([2 4])*o.lqrKneeScale; end
@@ -1371,14 +1413,14 @@ function S = simulate(Mdl, G, o)
         if trimOn && fw && sq.on && t > tBal + o.fwStart(3)        % with the step sequence: whenever it stands in a standing pose
           if gc.mode == 0 && clockAtStand(gc) && walkReq == 0
             if abs(imuP) < deg2rad(5) && abs(imuR) < deg2rad(10), stillT = stillT + dtC; else, stillT = 0; end
-            if stillT > 1, lim = deg2rad(o.standTrimMax); trimK = max(min(trimK + o.standTrim*imuP*dtC, lim), -lim); end
+            if stillT > 1 && isempty(o.ctFb), lim = deg2rad(o.standTrimMax); trimK = max(min(trimK + o.standTrim*imuP*dtC, lim), -lim); end
           else, stillT = 0; end
         elseif trimOn && fw && ~trimDone && t > tBal + o.fwStart(3)   % standing auto-trim of the knee zeros
           if walkReq > 0, trimDone = true; fprintf('stand trim: both knees %+.2f deg (th), frozen at t = %.2f s\n', rad2deg(trimK), t);
           else   % only while the robot is STILL (pitch within 5 deg, rate within 10 deg/s, for 1 s): the unlock leaves a lean of
                  % several degrees for a second or two, and a trim that follows that throws the robot over (robot, 2026-11-30)
             if abs(imuP) < deg2rad(5) && abs(imuR) < deg2rad(10), stillT = stillT + dtC; else, stillT = 0; end
-            if stillT > 1, lim = deg2rad(o.standTrimMax); trimK = max(min(trimK + o.standTrim*imuP*dtC, lim), -lim); end
+            if stillT > 1 && isempty(o.ctFb), lim = deg2rad(o.standTrimMax); trimK = max(min(trimK + o.standTrim*imuP*dtC, lim), -lim); end
           end
         end
         gainNow = 1; bl = 0;

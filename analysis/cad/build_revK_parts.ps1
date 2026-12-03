@@ -1,4 +1,4 @@
-# build_revK_parts.ps1 - stiffer leg links held on BOTH sides of each joint, and supports the links turn freely in
+﻿# build_revK_parts.ps1 - stiffer leg links held on BOTH sides of each joint, and supports the links turn freely in
 # (2026-11-29, user: "I think the linkages themselves are bending. redesign them so that they are more resistant to
 # bending and mate with the supports on the inside and outside. also ... redesign the supports to rotate freely so remove
 # the pointed part from them ... make new revs of each part you change and put it in a new rev of the assembly").
@@ -28,7 +28,7 @@
 #       Print it lying on its outside face (ring axis upright): the bore comes out round and needs no support.
 # Frames as before: thigh / shin part Y 0 = the face with the boss, +Y 5 = the horn pocket face, hub at x 0, z 100;
 #   Top Plane sketch coordinates there are (x, -z). Bodies and leg: build_hip_support.ps1 / build_knee_support.ps1.
-# -Only 104,105,106,107,108,109,110 builds just those. 105K and 111A (shins with the tab toward the heel) only when named. Works in an open SolidWorks or starts a hidden one.
+# -Only 104,105,106,107,108,109,110 builds just those. 105K and 111A (tab 8 mm toward the heel), 105L and 111B (4 mm) only when named. Works in an open SolidWorks or starts a hidden one.
 param([string[]]$Only = @())
 $swDir = "C:\Program Files\SOLIDWORKS Corp\SOLIDWORKS"
 $refs = @("$swDir\SolidWorks.Interop.sldworks.dll", "$swDir\SolidWorks.Interop.swconst.dll")
@@ -380,7 +380,12 @@ try {
   # Built only when asked for: -Only 105K,111A. 105-J stays as it is (the robot's shins until these are printed and tried).
   $heel = @(
     @{ n = "105K"; file = "105-K shin and foot left tab 8 mm to heel"; stl = "105-K shin and foot tab 8 mm to heel"; text = "105 K"; shift = -8.0 },
-    @{ n = "111A"; file = "111-A shin and foot right tab 8 mm to heel"; stl = "111-A shin and foot right tab 8 mm to heel"; text = "111 A"; shift = 8.0 })
+    @{ n = "111A"; file = "111-A shin and foot right tab 8 mm to heel"; stl = "111-A shin and foot right tab 8 mm to heel"; text = "111 A"; shift = 8.0 },
+    # 2026-12-02: the same with 4 mm. Robot recordings of 2026-12-01: on one leg the contact sits at -4 to -8 mm on the sole and the
+    # backward falls are the contact leaving the tab's rear end (-22.9); 4 mm centres the tab (-26.9..+14.7) on where the robot holds
+    # and keeps the front end ahead of where the sim (and a robot brought to the planned posture) holds (+6..+14). Sim: run_tab_shift.ps1.
+    @{ n = "105L"; file = "105-L shin and foot left tab 4 mm to heel"; stl = "105-L shin and foot left tab 4 mm to heel"; text = "105 L"; shift = -4.0 },
+    @{ n = "111B"; file = "111-B shin and foot right tab 4 mm to heel"; stl = "111-B shin and foot right tab 4 mm to heel"; text = "111 B"; shift = 4.0 })
   foreach ($K in $heel) {
     if (-not ($Only -contains $K.n)) { continue }
     $path = Join-Path $np "$($K.file).SLDPRT"; if (Test-Path $path) { Remove-Item $path -Force }     # this script's own output

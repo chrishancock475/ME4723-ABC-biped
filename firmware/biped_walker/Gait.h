@@ -141,6 +141,10 @@ struct Balance {
   float phiOutS = 1.5f;      // seconds the whole rotation takes to leave once the gait has stopped (phi_out)
   float tbKp = 0, tbKd = 0, tbMaxDeg = 4, tbRateDps = 20, tbTau = 0.1f;   // tilt balance loop (tb_kp, tb_kd, tb_max, tb_rate); see step
   float tbE = 0, tbTilt = 0;
+  float ccT = 0, ccRefMM = -2, ccMaxDeg = 6, ccOff = 0, ccS = 0; int ccLeg = -1;
+  float ctT = 0, ctRefMM = -2, ctRef2MM = -17.3f, ctMaxDeg = 12, ctPhi = 0, ctD = 0, ctI = 0, ctSd = 0;   // chassis tilt as the balancer (ct_t, ct_ref, ct_ref2, ct_max); see step
+  float ccDs = 0, ccRef2MM = -15, ccBoth = 0;      // the same on two feet (cc_ds, cc_ref2)   // contact-centring loop (cc_t, cc_ref, cc_max; cc_s = the contact now); see step
+  float ldK = 0, ldTau = 0.3f, ldMaxDeg = 8, ldLp = 0, ldOut = 0;                  // rocking damper on two feet (ld_k, ld_tau, ld_max); see step
   float gateTarget = -1;     // >= 0: the gate goes slowly to this (set while a step is being finished); < 0: it follows the clock speed
   float phiGate = 0;         // 0..1, follows the clock speed (see step)
   float phiScale = 1.0f;     // chassis rotation of a GAIT_PHI_RUNTIME table times this (phi_scale; 0 = none)
@@ -149,7 +153,10 @@ struct Balance {
   float kScale = 1.0f, maxOut = LQR_MAX, wn = SERVO_WN, zeta = SERVO_ZETA;
   uint32_t kSet = 0;          // gain table: 0 = LQR_K (main), 1 = LQR_K_B (backup, lqr_alt.h); param k_set
 
-  void reset(const float th[4]) { for (int j = 0; j < 4; j++) { qO[j] = th[j]; qdO[j] = 0; u[j] = th[j]; du[j] = 0; } tbE = 0; tbTilt = 0; }
+  void reset(const float th[4]) { for (int j = 0; j < 4; j++) { qO[j] = th[j]; qdO[j] = 0; u[j] = th[j]; du[j] = 0; } tbE = 0; tbTilt = 0;
+    ccOff = 0; ccLeg = -1; ccBoth = 0; ldLp = 0; ldOut = 0; ctPhi = 0; ctI = 0; ctSd = 0;
+    phiGate = 0; gateTarget = -1; }   // 2026-12-02: the rotation gate must not survive a lock (after a run that fell in the finish move the next
+                                      // unlock stood with both thighs 4.6 deg back and fell forward, 2026-12-01 22:45)
 
   // one control step. gain = 0..1 (fades the balance corrections in/out; 0 = play the plan only)
   void step(float tau, float s, float pitch, float pitchRate, float gain) {
@@ -188,8 +195,76 @@ struct Balance {
       float stp = constrain(want - tbTilt, -st, st);
       tbTilt += stp; plan[0] += tbTilt; plan[2] += tbTilt; planD[0] += stp / dt; planD[2] += stp / dt;
     }
+    // CONTACT-CENTRING LOOP AND ROCKING DAMPER (2026-12-02; user: "implement a control loop to ensure the robot stays balanced
+    // despite inaccuracies in the model"). On these soles (R 200 about the hip, weight below the hip) the robot is a rocker and
+    // rights itself in pitch; what fails is the CONTACT of the standing foot leaving its tab (-22.9..+18.7 mm), which has no
+    // sideways support outside it. Six hands-off lifts of 2026-12-02 sorted by that contact alone. So:
+    //  (1) cc: while one foot carries the robot, the standing foot's contact s = -200 mm x (hip q + knee q - pitch), from the
+    //      measured pitch and the servo observer, is brought to cc_ref by a slow turn of the STANDING HIP (integral, time
+    //      constant cc_t; +1 deg of hip q moves the contact about -3.5 mm at once and -1.9 mm once the pitch has answered).
+    //      It needs no mass model: whatever pitch the robot hangs at, the contact is put back under the tab's middle.
+    //  (2) ld: while both feet are down, both hips take a share ld_k of the pitch SWING (pitch minus its own slow mean, time
+    //      constant ld_tau) the way that keeps the chassis upright over the rocking legs: thighs back as it rocks forward.
+    //      The hips' own part is taken out of the measured pitch first (the IMU is on the chassis), otherwise this feeds
+    //      itself. After a touch-down the robot came down 5 deg back and rocked over forward in 1 s (three runs).
+    // Both are off at 0 (cc_t, ld_k), limited (cc_max, ld_max) and return to 0 when their condition ends.
+    {
+      const float dt = 1.0f / CTRL_HZ;
+      float ph = fmodf(tau, GAIT_TC); if (ph < 0) ph += GAIT_TC;
+      int st = ph < GAIT_TS ? 0 : 2;                                  // the leg that stands in this step: left, then right
+      bool single = fmodf(tau, GAIT_TS) >= GAIT_TDS;
+      ccS = -200.0f * ((TH_CAD[st] - qO[st]) + (TH_CAD[st + 1] - qO[st + 1]) - pitch);      // [mm], + = toward the toe
+      // CHASSIS TILT AS THE BALANCER (ct; user 2026-12-02: "use the tilt of the chassis as a balancer ... take into account
+      // the tilt when you get to the desired position. I want you to make this a feature of the gait"). The chassis is turned
+      // on both hips while the legs keep their angles to the floor, and the balance is told to expect that tilt (its pitch
+      // reference moves with it), exactly as the gait's own rotation (phi) is applied. Turning the chassis does not move the
+      // contact by itself: the contact is worked out from hip + knee - pitch, and both change together, so this loop does
+      // not see its own motion (the fault of cc on two feet). What it does: the torso's weight hangs about 26 mm below the hip
+      // axis, so the top tilted BACK swings weight forward, about 0.24 mm of the whole robot's weight per degree, and the
+      // rocker then rolls until that weight is over the contact: about 0.8 mm of contact per degree, slowly (the rocking
+      // period is 1.4 s). So the tilt is an integral of the contact error with a time constant ct_t of that order or longer.
+      // Targets: ct_ref on one foot, ct_ref2 for the front foot while both are down. Limit ct_max. 0 = off.
+      {
+        float tl = ctMaxDeg * DEG_TO_RAD;
+        // ct_d: the rocking itself has almost no damping (0.94 per half swing measured), and an integral alone pushing on it
+        // makes it swing (sim batch ct1: the mean contact right, the swing three times as wide, the fast setting fell; an
+        // integral is only stable there with ct_t above about 6 s). So the tilt also follows the contact's SPEED: as the
+        // robot rolls forward (contact moving toe-ward) the top tilts forward, which is the way that slows a rocker.
+        // ct_d [deg per mm/s], on the speed low-passed over 0.1 s.
+        float sd = -200.0f * (-(qdO[st]) - qdO[st + 1] - pitchRate);     // d(ccS)/dt [mm/s]: q = TH_CAD - th
+        ctSd += dt * (sd - ctSd) / 0.1f;
+        if (ctT > 0 && gain >= 1.0f) ctI = constrain(ctI + dt * (ccS - (single ? ctRefMM : ctRef2MM)) * 0.45f * DEG_TO_RAD / ctT, -tl, tl);
+        else ctI -= constrain(ctI, -dt * 0.1f, dt * 0.1f);            // back to level at 6 deg/s
+        float want = constrain(ctI + ((ctT > 0 && gain >= 1.0f) ? ctD * DEG_TO_RAD * ctSd : 0.0f), -tl, tl);
+        ctPhi += constrain(want - ctPhi, -dt * 1.0f, dt * 1.0f);      // 57 deg/s at most
+        plan[0] -= ctPhi; plan[2] -= ctPhi; x[0] -= ctPhi;            // + = top forward, as phi
+      }
+      float clim = ccMaxDeg * DEG_TO_RAD;
+      // On two feet too (cc_ds 1, 2026-12-02 21:11: an unlock from +3.3 deg crept forward while the balance turned the thighs
+      // and shins BACK, which ran both feet's contacts to their toe ends, +68 mm in 0.8 s, and the robot went over the toes):
+      // there BOTH hips turn together, so that the feet keep their spacing, until the FRONT foot's contact is at cc_ref2.
+      bool ds = !single && ccDs > 0.5f;
+      // Not while a step is being FINISHED (the foot coming down after a stop, gateTarget >= 0): the turn then goes back to 0
+      // at 11 deg/s, about half a second, so that the standing foot is where the plan has it when the other foot lands.
+      if (ccT > 0 && gain > 0 && ((single && gateTarget < 0) || ds)) {
+        if (ccLeg != st) { ccLeg = st; if (ccBoth < 0.5f) ccOff = 0; }
+        ccOff = constrain(ccOff + dt * (ccS - (single ? ccRefMM : ccRef2MM)) * 0.4f * DEG_TO_RAD / ccT, -clim, clim);
+      } else ccOff -= constrain(ccOff, -dt * 0.2f, dt * 0.2f);        // back to 0 at 11 deg/s
+      // BOTH hips also on one foot (2026-12-03 00:36: with the standing hip alone turned 6 deg forward the lifted foot came down
+      // about 20 mm closer to the standing foot than planned and its tab hit the standing foot's tab; user: 'it collided with
+      // the other foot tab'). The lifted leg now turns with the standing one, so the feet keep the plan's spacing.
+      // (Turning the lifted leg's hip as well was tried in the sim, batch cc2: the legs were through each other 65 % of the
+      // one-foot time against 9 % without the loop. Not used.)
+      ccBoth += constrain((ds ? 1.0f : 0.0f) - ccBoth, -dt * 3.0f, dt * 3.0f);       // the other hip's share on two feet: in or out in 0.33 s
+      if (ccLeg >= 0) { plan[ccLeg] -= ccOff; plan[2 - ccLeg] -= ccOff * ccBoth; }   // th = TH_CAD - q
+      float in = x[0] - ldOut;                                        // the legs' part of the pitch
+      ldLp += dt * (in - ldLp) / max(ldTau, dt);
+      float llim = ldMaxDeg * DEG_TO_RAD, want = (ldK > 0 && gain > 0 && !single) ? constrain(ldK * (in - ldLp), -llim, llim) : 0.0f;
+      float stp = constrain(want - ldOut, -dt * 1.5f, dt * 1.5f);     // 86 deg/s
+      ldOut += stp; plan[0] += ldOut; plan[2] += ldOut; planD[0] += stp / dt; planD[2] += stp / dt;
+    }
     for (int j = 0; j < 4; j++) { x[2 + j] = qO[j] - plan[j]; x[6 + j] = qdO[j] - planD[j]; }
-    int ik = (int)(tau * LQR_N / GAIT_TC + 0.5f); if (ik >= LQR_N) ik = LQR_N - 1; if (ik < 0) ik = 0;
+    int ik =(int)(tau * LQR_N / GAIT_TC + 0.5f); if (ik >= LQR_N) ik = LQR_N - 1; if (ik < 0) ik = 0;
     for (int j = 0; j < 4; j++) {
       float a = 0;
 #if USE_LQR_BACKUP

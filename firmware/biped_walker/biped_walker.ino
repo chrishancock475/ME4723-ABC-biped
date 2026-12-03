@@ -58,8 +58,15 @@ float standTrimGain = STAND_TRIM_GAIN; // standing auto-trim of the knee zeros [
 float trimStillS = 0;                   // how long the robot has stood still [s] (the auto-trim waits for 1 s of it)
 float kneeTrimDeg = 0;                 // what it has found [deg, + = shins back] (k_trim); starts from 0 at every glide out of the rest pose
 float pitchTrimDeg = PITCH_TRIM_DEG;   // taken off the pitch the BALANCE sees (p_trim): the robot's standing pitch minus the model's
-Biquad rateNotch, rateLp;          // on the gyro pitch rate, before rF (RateFilter.h): notch_f / notch_q, rate_lp
+Biquad rateNotch, rateNotch2, rateLp;          // on the gyro pitch rate, before rF (RateFilter.h): notch_f / notch_q, rate_lp
 float rateLpHz = RATE_LP_HZ, rateNotchHz = RATE_NOTCH_HZ, rateNotchQ = RATE_NOTCH_Q;
+// 2026-12-02: second notch, used only while a step is under way (not in the two-foot stand): the standing knee shakes at
+// 5.45 Hz on one leg with the knee corrections at full strength, because the 8 Hz low-pass delays the rate term about 60 deg
+// there (recorded 2026-12-01 22:15; with a notch on it the knee correction fell from 14.6 to 3.4 deg p-p). 0 = off.
+float rateNotch2Hz = 0, rateNotch2Q = 2.0f;
+// accelerometer time constant of the angle filter while the robot balances (0 = acc_tau all the time). With 1 s the angle
+// read 1 to 3 deg back by the end of the rock (the chassis' own acceleration); with 5 s it did not (2026-12-01 22:40).
+float accRunS = 0;
 float fallTimer = 0;
 float calQ[4] = {0, 0, 0, 0};      // calibration pose (team joint angles, rad)
 float oriUp[3]; bool oriHaveUp = false;
@@ -129,6 +136,21 @@ ParamDef PARAMS[] = {
   {"tb_kd",   &bal.tbKd,             'f', 0,       0.5f,   true},    //   per rad/s of pitch rate error [s]
   {"tb_max",  &bal.tbMaxDeg,         'f', 0,       12,     true},    //   limit [deg]
   {"tb_rate", &bal.tbRateDps,        'f', 1,       100,    true},    //   slew [deg/s]
+  {"ct_t",    &bal.ctT,              'f', 0,       20,     true},    // chassis tilt as the balancer: time constant [s], 0 = off (Gait.h). It also stops the knee auto-trim
+  {"ct_ref",  &bal.ctRefMM,          'f', -25,     20,     true},    //   where the standing foot should touch on one foot [mm on the sole, + = toe]
+  {"ct_ref2", &bal.ctRef2MM,         'f', -25,     20,     true},    //   where the front foot should touch while both are down [mm]
+  {"ct_d",    &bal.ctD,              'f', 0,       2,      true},    //   damping: tilt per speed of the contact [deg per mm/s]
+  {"ct_max",  &bal.ctMaxDeg,         'f', 0,       20,     true},    //   limit of the tilt [deg]
+  {"ct_phi",  &bal.ctPhi,            'f', -1,      1,      true},    //   the tilt now [rad, + = top forward] (read with pget)
+  {"cc_t",    &bal.ccT,              'f', 0,       10,     true},    // contact-centring loop on one foot: time constant [s], 0 = off (Gait.h)
+  {"cc_ref",  &bal.ccRefMM,          'f', -25,     20,     true},    //   where the standing foot should touch [mm on the sole, + = toe]
+  {"cc_max",  &bal.ccMaxDeg,         'f', 0,       12,     true},    //   limit of the standing hip's turn [deg]
+  {"cc_ds",   &bal.ccDs,             'f', 0,       1,      true},    //   1 = also while both feet are down (both hips together, front foot to cc_ref2)
+  {"cc_ref2", &bal.ccRef2MM,         'f', -25,     20,     true},    //   where the front foot should touch on two feet [mm]
+  {"cc_s",    &bal.ccS,              'f', -400,    400,    true},    //   the contact now [mm] (read with pget; writing has no effect)
+  {"ld_k",    &bal.ldK,              'f', 0,       1.2f,   true},    // rocking damper on two feet: share of the pitch swing the hips take, 0 = off
+  {"ld_tau",  &bal.ldTau,            'f', 0.05f,   3,      true},    //   the swing is the pitch minus its mean over this time [s]
+  {"ld_max",  &bal.ldMaxDeg,         'f', 0,       15,     true},    //   limit [deg]
   {"out_max", &outMaxDeg,            'f', 0,       45,     true},    // correction limit per joint [deg]
   {"srv_wn",  &bal.wn,               'f', 5,       200,    true},    // servo observer: natural frequency [rad/s]
   {"srv_z",   &bal.zeta,             'f', 0.1f,    3,      true},    //                 damping ratio
@@ -177,11 +199,14 @@ ParamDef PARAMS[] = {
   {"rate_lp", &rateLpHz,             'f', 0,       60,     true},    // gyro rate low-pass before the balance [Hz], 0 = off (RateFilter.h)
   {"notch_f", &rateNotchHz,          'f', 0,       60,     true},    // gyro rate notch [Hz], 0 = off: the 27-30 Hz mode of the servos and legs
   {"notch_q", &rateNotchQ,           'f', 0.5f,    10,     true},    //   notch sharpness
+  {"notch2_f", &rateNotch2Hz,        'f', 0,       60,     true},    // second gyro rate notch, only during a step [Hz], 0 = off (5.45: the one-leg knee shake)
+  {"notch2_q", &rateNotch2Q,         'f', 0.5f,    10,     true},    //   its sharpness
+  {"acc_run", &accRunS,              'f', 0,       20,     true},    // accelerometer time constant while balancing [s], 0 = acc_tau
 };
 // copy values that are stored in other units into the controller
 void applyParams() {
   bal.maxOut = outMaxDeg * DEG_TO_RAD;
-  rateNotch.notch(rateNotchHz, rateNotchQ, CTRL_HZ); rateLp.lowpass(rateLpHz, CTRL_HZ);
+  rateNotch.notch(rateNotchHz, rateNotchQ, CTRL_HZ); rateNotch2.notch(rateNotch2Hz, rateNotch2Q, CTRL_HZ); rateLp.lowpass(rateLpHz, CTRL_HZ);
 }
 
 void notify(const String& s) {
@@ -844,9 +869,11 @@ void controlTick() {
   lastTick = now;
   uint32_t tStart = now;
 
-  { uint32_t t0 = micros(); if (imu.ok) imu.update(DT); ltNote(LT_IMU, t0); }
+  { uint32_t t0 = micros(); if (imu.ok) { float keep = imu.accTau; if (accRunS > 0 && state == ST_RUN) imu.accTau = accRunS; imu.update(DT); imu.accTau = keep; } ltNote(LT_IMU, t0); }
   pF += DT * (imu.pitch - pitchTrimDeg * DEG_TO_RAD - pF) / IMU_TAU;
-  rF += DT * (rateLp.step(rateNotch.step(imu.pitchRate)) - rF) / IMU_TAU;
+  { float r1 = rateNotch.step(imu.pitchRate), r2 = rateNotch2.step(r1);   // the second notch runs all the time (warm state) and is used while a step is under way
+    bool stepping = state == ST_RUN && (clk.moving() || !clk.atStandPose());
+    rF += DT * (rateLp.step(stepping ? r2 : r1) - rF) / IMU_TAU; }
   {   // shake meter: mean square of the pitch rate above about 12 Hz, over 0.5 s
     const float k = min(1.0f, DT * 75.0f);                 // 12 Hz
     float r = imu.pitchRate * RAD_TO_DEG; shakeLp += k * (r - shakeLp);
@@ -893,7 +920,8 @@ void controlTick() {
       // the value stays while it walks. Give it about 4 s of standing before w.
       // Only while the robot is STILL (pitch within 5 deg and rate within 10 deg/s for 1 s): on 2026-11-30 the first version
       // took the forward lean left by the unlock for a zero error and threw the robot backward.
-      if (standTrimGain > 0 && gainNow >= 1.0f && clk.mode == CLK_STAND && clk.atStandPose() && !walkReq && !homing) {
+      // (not while the chassis-tilt balancer is on, ct_t > 0: two slow loops on the same lean chased each other, 2026-12-02 23:33)
+      if (standTrimGain > 0 && bal.ctT <= 0 && gainNow >= 1.0f && clk.mode == CLK_STAND && clk.atStandPose() && !walkReq && !homing) {
         trimStillS = (fabsf(pF) < 5.0f * DEG_TO_RAD && fabsf(rF) < 10.0f * DEG_TO_RAD) ? trimStillS + DT : 0.0f;
         if (trimStillS > 1.0f) kneeTrimDeg = constrain(kneeTrimDeg + standTrimGain * pF * RAD_TO_DEG * DT, -STAND_TRIM_MAX_DEG, STAND_TRIM_MAX_DEG);
       } else trimStillS = 0;

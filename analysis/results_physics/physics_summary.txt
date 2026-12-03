@@ -1,4 +1,5 @@
-Team ABC biped - 3D physics tip-over check (2026-11-07 19:07)
+Team ABC biped - 3D physics tip-over check (2026-12-01 05:14)
+Gait: results_bal_K20F51x80 (step 51 mm, single-support roll +-21 mm, tab covers +-21 mm)
 
 Part              mass g  vol cm3   COM in assembly frame [mm]
 chassis rev B       51.7    66.28   (687.9, 900.0, 1303.5)
@@ -14,33 +15,13 @@ knee servo R        13.0     7.52   (626.5, 815.6, 1300.5)
 shin/foot L         44.7    61.27   (726.0, 734.3, 1299.7)
 shin/foot R         44.7    61.27   (649.8, 734.3, 1299.7)
 regulator etc.      30.0            (687.9, 893.0, 1303.2)
-Body masses [g]: torso 195.7, thighs 30.3, shins 44.7; total 345.6 g
+supports etc.      100.9            added point masses (addMass): torso 26.9, thigh L 28.3, thigh R 28.3, shin L 8.7, shin R 8.7 g
+Pendulum strength (mass x depth below hip): torso 3.7 g m, both legs 25.8 g m (straight)
+Body masses [g]: torso 222.6, thighs 58.6, shins 53.4; total 446.4 g
+Foot L: centre line 43.5 mm from the midline, tab tip 19.4 mm past the midline
 Foot L: 899 contact points (846 on the rocker arc), sole radius 200.0 mm (STL facets deviate 0.07 mm rms), centre -0.0 mm above / -1.9 mm ahead of the hip
+Foot R: centre line 43.6 mm from the midline, tab tip 19.1 mm past the midline
 Foot R: 915 contact points (849 on the rocker arc), sole radius 200.0 mm (STL facets deviate 0.07 mm rms), centre -0.0 mm above / -1.9 mm ahead of the hip
 
-Torso tilt needed for static balance (legs at their planned angles to the floor): -218.6 to 67.4 deg (double support -7.3 to 3.9 deg)
-
-=== Open loop (servos play the Gait B angles, no sensor feedback) ===
-  FELL at t = 1.90 s (torso tilted past 35 deg, fore-aft). Max torso tilt: sideways 24.5 deg, fore-aft 28.0 deg. Walked -4 mm, heading drift -9.6 deg, foot slip 9.0 mm.
-  Servo torque the motion needed: hip 1.006 N m, knee 0.445 N m peak (allowable 0.120).
-  At the start of single support the left (stance) foot touches -27 mm along its sole (plan -21 mm; tab covers -21..+21).
-  Torso pitch change during the first double-support roll: -2.2 deg; body moved 0.7 mm (plan 8 mm).
-
-=== IMU correction on the swing leg (stance hip rigid, swing leg follows the floor) ===
-  FELL at t = 1.65 s (torso tilted past 35 deg, sideways). Max torso tilt: sideways 27.0 deg, fore-aft 25.7 deg. Walked -20 mm, heading drift 85.5 deg, foot slip 3.7 mm.
-  Servo torque the motion needed: hip 1.142 N m, knee 1.180 N m peak (allowable 0.120).
-  At the start of single support the left (stance) foot touches -27 mm along its sole (plan -21 mm; tab covers -21..+21).
-  Torso pitch change during the first double-support roll: -2.2 deg; body moved 0.7 mm (plan 8 mm).
-
-=== IMU levelling of both hips (legs follow the floor) ===
-  FELL at t = 1.11 s (torso tilted past 35 deg, fore-aft). Max torso tilt: sideways 0.0 deg, fore-aft 35.0 deg. Walked 24 mm, heading drift 0.0 deg, foot slip 0.2 mm.
-  Servo torque the motion needed: hip  N m, knee  N m peak (allowable 0.120).
-  At the start of single support the left (stance) foot touches 15 mm along its sole (plan -21 mm; tab covers -21..+21).
-  Torso pitch change during the first double-support roll: 30.0 deg; body moved 30.9 mm (plan 8 mm).
-
-=== Feedforward torso tilt + IMU swing correction ===
-  FELL at t = 1.39 s (torso tilted past 35 deg, fore-aft). Max torso tilt: sideways 11.9 deg, fore-aft 33.8 deg. Walked 10 mm, heading drift 19.0 deg, foot slip 1.9 mm.
-  Servo torque the motion needed: hip  N m, knee  N m peak (allowable 0.120).
-  At the start of single support the left (stance) foot touches -29 mm along its sole (plan -21 mm; tab covers -21..+21).
-  Torso pitch change during the first double-support roll: -12.9 deg; body moved 3.9 mm (plan 8 mm).
+Torso tilt needed for static balance (legs at their planned angles to the floor): -349810.9 to 1159217.1 deg (double support -23.7 to 12.2 deg)
 

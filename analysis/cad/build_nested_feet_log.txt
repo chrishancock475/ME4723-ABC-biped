@@ -1,0 +1,37 @@
+﻿build_nested_feet 2026-12-02T00:11:53
+started a hidden SolidWorks
+112 A from 105-J: volume 71.18 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm
+Old tab off: ok, removed 8576 mm3, the part now starts at y -14.00 (the knee boss; the tab reached -61.1)
+  after the tab cut: volume change -8576 mm3 (the tab was 42 x 51 x 4 = about 8600 mm3 with its fillets)
+Frame rail: ok, added 7463.4 mm3 (faces Y -10.00..15.00)
+Frame toe bar: ok, added 2830.8 mm3 (faces Y -53.95..15.00, shared with the body)
+Frame heel bar: ok, added 2829.3 mm3 (faces Y -53.95..15.00, shared with the body)
+Part number 105-J: deleted True
+Part number 112-A: ok '112 A' 19.05 mm3 removed, faces X -8.9..8.9 Y 14.4..15.0 Z 5.0..10.0 mm, off-centre 0.00/0.00 mm (c0:-19.1 mm3 | recentre c0:-19.1 mm3)
+material: ABS
+112 A: volume 75.72 cm3, solid mass 0.1 g | box x[-58.0,58.0] y[-54.0,17.0] z[0.0,120.0] mm | expected box x[-58.0,58.0] y[-54.0,17.0] z[0.0,120.0] | volume change against 105-J 4544 mm3
+saved: True (err 0)
+  image label_112-A_isometric.png ok
+  image label_112-A_bottom.png ok
+  image label_112-A_front.png ok
+  image label_112-A_right.png ok
+
+  stl 112-A shin left frame foot (print 1).STL ok
+
+113 A from 105-J: volume 71.18 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm
+Old tab off: ok, removed 8576 mm3, the part now starts at y -14.00 (the knee boss; the tab reached -61.1)
+  after the tab cut: volume change -8576 mm3 (the tab was 42 x 51 x 4 = about 8600 mm3 with its fillets)
+Pad strip: ok, added 2461.8 mm3 (faces Y -10.00..15.00)
+Pad tongue: ok, added 10802.2 mm3 (faces Y -53.95..15.00, shared with the body)
+Part number 105-J: deleted True
+Part number 113-A: ok '113 A' 18.65 mm3 removed, faces X -8.9..8.9 Y 14.4..15.0 Z 5.0..10.0 mm, off-centre 0.00/0.00 mm (c0:-18.7 mm3 | recentre c0:-18.7 mm3)
+material: ABS
+113 A: volume 75.86 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-54.0,17.0] z[0.0,120.0] mm | expected box x[-46.8,46.8] y[-54.0,17.0] z[0.0,120.0] | volume change against 105-J 4685 mm3
+saved: True (err 0)
+  image label_113-A_isometric.png ok
+  image label_113-A_bottom.png ok
+  image label_113-A_front.png ok
+  image label_113-A_right.png ok
+
+  stl 113-A shin right pad foot (print 1).STL ok
+

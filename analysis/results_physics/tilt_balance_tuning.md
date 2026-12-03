@@ -287,3 +287,59 @@ User: "find a way to stabalize the robot when it is balancing on one leg so that
 - 22:40, `acc_tau` 5, strong knee, notch for the step, lean 1.15°: the stand was quiet hands-off for 17 s; the backward dip of 1 to 3° that every earlier trial showed by 0.8 s after the walk command was gone; the lift went forward (the lean was now too much).
 - 22:43, the same with **no lean**: standing pitch 0.0 ± 0.1°, lift through, then about **6 s on one leg hands-off** (video: no hand on the robot from 0.8 to 6.5 s after the walk command), pitch −1 to −5°, roll −3 to −5°, no growing swing. The finish move from the hold then fell backward in the loading and was caught.
 - Settings: `k_scale` 0.75, `k_knee` 1, `acc_tau` 5, rate notch 5.45 Hz / Q 2 from just before the walk command (`--notch-walk`), `stop_ph` 1.7, set 17. One trial; the three changes are not separated.
+
+## 13. Which tab position to print (2026-12-02, overnight)
+
+**Where the contact sits on the sole.** `s = −200 mm × (hip q + knee q − pitch)` in radians, + toward the toe (the R 200 sole arc is centred on the hip of the straight leg; against the sim's own contact column the formula is within 1 to 5 mm). The pitch enters with a minus: a backward lean puts the contact toward the heel. Tab as built: −22.9 to +18.7 mm.
+
+| Robot recording (2026-12-01) | Contact of the standing foot |
+|---|---|
+| standing, front foot | −22 to −25 (the tab's rear end) |
+| heel falls at the lift, 19:41 and 21:14 | −32 to −43, from 0.8 s on |
+| forward fall at the lift, lean 2°, 21:20 | −14 to −19 |
+| held hold at pitch 0 (lean 1.15°), 22:18 | +2 to +8 |
+| hands-off holds 22:43, 22:48 | −4 to −8 at pitch −3°, then −16 to −38 as it drifted back and fell |
+
+These use the commanded joint angles: ±7 mm for 2° of joint play. The sim's hold sits at +6 to +14 mm for the same pitch: the robot stands 10 to 20 mm further toward the heel than the sim.
+
+**Sim, batch `ts1`** (`analysis/run_tab_shift.ps1`; gait `Lt3`, `k_scale` 0.75, knee corrections full on one leg, no lean, hips 30, 1° play):
+
+| Tab moved toward the heel | Two steps, completed of 8 | One-leg hold 6 s, held of 4 |
+|---|---|---|
+| 0 mm | 5 | 4 |
+| 4 mm | 6 | 3 |
+| 6 mm | 6 | 1 |
+| 8 mm | 6 | 0 |
+| 12 mm | 5 | 0 |
+
+The hold falls in the sim are forward, within about 1 s on one leg: the sim's contact is past the moved tab's front end. Leg contact: every completed step run still has the tabs into each other on this model (25 to 34 % of the run).
+
+**Choice: 4 mm (105-L left, 111-B right).** It centres the tab (−26.9 to +14.7) on where the robot held hands-off, gains 4 mm at the end the robot fell off, and is the most the sim's hold accepts. 8 mm (105-K / 111-A) fits the robot's present sit-back posture better and is the second choice; it leaves 3 mm at the front if the robot is brought to the planned posture.
+
+A longer tab is not available: the two tabs share the strip under the midline and the step is 51 mm.
+
+**Sim with the robot's sit-back posture, batch `tl1`** (`analysis/run_tab_shift_lean.ps1`, 2026-12-02; the same as `ts1` with the IMU offset set so the sim leans back 2°, 3° or 5°):
+
+| Tab moved toward the heel | Two steps (lean 2° / 3° / 5°) | One-leg hold (lean 2° / 3° / 5°) | Pitch range in the hold at 5° |
+|---|---|---|---|
+| 0 mm | done / done / **fell backward at 7.2 s** | held / held / **fell at 7.3 s** | −33.6 to −9.4° |
+| 4 mm | done / done / done (pitch to 25.9°, 68 % of the time off the tab) | held / held / held | −17.7 to −2.7° |
+| 8 mm | done / done / done (pitch to 19.9°, 30 % off the tab) | held / held / held | −10.8 to −3.3° |
+
+The as-built tab falls backward at 5° of sit-back, the way the robot did. Both moved tabs survive it; 8 mm is calmer at 5°. With `ts1` (no lean: 4 mm holds 3 of 4, 8 mm 0 of 4), **4 mm is the only position that passes in both postures, so the choice stands**; 8 mm is the one to print next if the robot still sits back 5° with 4 mm fitted. Leg contact: all eight completed step runs have the tabs through each other on this model (24 to 38 % of the run), so none counts as a walk. One MATLAB process hung at exit after writing its results and held the batch open until 09:13; its run (`tl1_hd_s00_imu5`) is complete.
+
+## 14. A flat patch in the curved sole (2026-12-02, batch `fp1`)
+
+Asked: does the present controller work on a sole with a flat patch? Sim option `flatMM` / `flatAtMM` (a chord cut into the R 200 sole and tab: 20 mm is 0.25 mm deep, 30 mm is 0.56 mm). `analysis/run_flat_patch.ps1`; settings as `tl1`; lean = IMU offset 3° (the robot's sit-back).
+
+| Sole | Two steps, upright / lean 3° | One-leg hold, upright / lean 3° | Roll shake 3 to 8 Hz in the hold [° p-p] |
+|---|---|---|---|
+| curved, tab as built (`ts1`, `tl1`) | done / done | held / held | 1.7 |
+| curved, tab 4 mm to heel = 105-L (`tl1`) | done / done | held / held | 0.6 to 1.0 (with lean) |
+| flat 20 mm under the hip | done / done | held / held | 1.8 / 1.9 |
+| flat 20 mm, 6 mm to heel | done / done | held / held | 2.7 / 1.8 |
+| flat 30 mm under the hip | done / **fell backward 16.8 s** | held / held | 3.1 / 2.3 |
+| flat 30 mm, 6 mm to heel | done / **fell backward 7.5 s** | held / **fell 7.5 s** | 2.7 / - |
+| flat 30 mm, 6 mm to heel, tab 4 mm to heel | done / done | held / held (pitch to -15.9°) | 2.9 / 1.7 |
+
+The controller is not upset by a 20 mm patch, and gains nothing from it. A 30 mm patch is worse: it falls backward with the sit-back lean where the curved sole does not, and the roll shake in the hold is up to twice as large. Leg contact: all eight completed step runs have the tabs through each other (31 to 52 % of the run). **No flat patch; 105-L / 111-B stay the parts to print.**

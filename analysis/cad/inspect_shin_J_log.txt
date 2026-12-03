@@ -1,0 +1,5 @@
+﻿=== 105-J shin and foot continuous bar.SLDPRT
+  mass 72.6 g | volume 71.18 cm3 | density 1020 kg/m3 | COM (0.0, -3.0, 32.2) mm
+  material: ABS
+  box 93.6 x 78.1 x 120.0 mm  [min (-46.8,-61.1,0.0) max (46.8,17.0,120.0)]
+

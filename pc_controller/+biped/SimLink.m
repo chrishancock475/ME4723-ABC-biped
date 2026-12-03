@@ -15,6 +15,7 @@ classdef SimLink < handle
         OriSign = 1          % -1: the simulated o gets the forward axis backwards (pitch reads the wrong way after o)
         GyroTrue = [1.02 0.98 1.00]   % gt: the gyro scale the sensor really needs (the robot's gs_* are relative to it)
         TurnPlan = [1 1 2 2 3 3]      % gt: sensor axis of each simulated turn (0 = a mixed turn, rejected), used in order
+        BbDrop = []          % flight recorder: sample numbers lost on the way in the first download (tests the asking again)
     end
     properties (SetAccess = private)
         % the "running program" (firmware Ota.h: ver reports its size and CRC)
@@ -38,6 +39,10 @@ classdef SimLink < handle
     end
     properties (Access = private)
         conn = false
+        joints = false       % tq: also send the commanded joint angles (Q lines)
+        bbLines = strings(0) % flight recorder: the made-up recording, one line per sample (filled when the robot balances)
+        bbOut = strings(0)   % bb get: lines still to send (a few per tick, as the firmware paces them)
+        bbFirst = true       % the first bb get of a recording (BbDrop applies to it)
         tmr = []
         t0
         modeT = 0
@@ -183,13 +188,15 @@ classdef SimLink < handle
                     if any(obj.State == ["FALLEN" "LIMP"]), obj.reply(false, "u", "reset_first");
                     elseif obj.ota.st ~= "idle", obj.reply(false, "u", "updating");
                     else
-                        if obj.State == "HOLD", obj.State = "RUN"; obj.walkReq = false; end
+                        if obj.State == "HOLD", obj.State = "RUN"; obj.walkReq = false; obj.bbRecord(); end
                         obj.Locked = false; obj.armed = true; obj.lastRx = t; obj.reply(true, "u", "");
                     end
                 case "l"
                     obj.lockRobot("lock command"); obj.reply(true, "l", "");
                 case "k"
                     obj.reply(true, "k", "");
+                case "tq"
+                    obj.joints = ~obj.joints; obj.reply(true, "tq", "");
                 case "home"
                     if obj.Locked, obj.reply(false, "home", "locked");
                     elseif obj.State ~= "RUN", obj.reply(false, "home", obj.stateWord());
@@ -233,6 +240,7 @@ classdef SimLink < handle
                         end
                     end
                 otherwise
+                    if obj.bbCmd(lc), return, end
                     obj.reply(false, string(strtok(lc)), "unknown");
             end
         end
@@ -275,6 +283,41 @@ classdef SimLink < handle
                     obj.emit(sprintf('wig 10.00 deg in 0.40 s, shake 0.1 dps, auto %.2f tries 0 gyro ok', obj.ShakeAuto)); obj.reply(true, "wig", "");
                 otherwise
                     tf = false;
+            end
+        end
+
+        function bbRecord(obj)
+            % the flight recorder's content: 2.56 s of standing with a slow rock (0.7 Hz) and a 5.45 Hz shake on the
+            % knees, as the real robot once had. Made-up numbers in the firmware's format (Blackbox.h).
+            n = 256; t = (0:n - 1)'*0.01; ms0 = round(1000*obj.now()); L = strings(n, 1);
+            w1 = 2*pi*0.7; w2 = 2*pi*5.45; gain = min(1, t/0.5);
+            pitch = 1.2*sin(w1*t) + 0.25*sin(w2*t) + 0.03*randn(n, 1);
+            rate = 1.2*w1*cos(w1*t) + 0.25*w2*cos(w2*t) + 0.3*randn(n, 1);
+            roll = 0.4*sin(2*pi*0.4*t) + 0.03*randn(n, 1);
+            for i = 1:n
+                du = gain(i)*[-0.6*pitch(i), 1.8*sin(w2*t(i) - 1.0), -0.6*pitch(i), 1.8*sin(w2*t(i) - 1.0)];
+                q = [1.3 -2 -9.5 -2] + du;
+                L(i) = biped.RecorderTab.encodeSample(i - 1, 1, 0, 0, ms0 + 10*(i - 1), pitch(i), rate(i), roll(i), q, du, gain(i), 0);
+            end
+            obj.bbLines = L; obj.bbFirst = true;
+        end
+
+        function tf = bbCmd(obj, lc)
+            % flight recorder, as the firmware: bb | bb arm | bb stop | bb get [from [n [gap]]] (get: locked only)
+            f = split(string(lc)); tf = f(1) == "bb";
+            if ~tf, return, end
+            a = ""; if numel(f) > 1, a = f(2); end
+            if a == "get" && ~obj.Locked, obj.reply(false, "bb", "lock_first"); return, end
+            if a == "arm", obj.bbRecord(); end
+            n = numel(obj.bbLines); ms = round(1000*obj.now());
+            obj.emit(sprintf('bb %d %d %d %d', n, 0, ms, ms - 500));
+            obj.reply(true, "bb", "");
+            if a == "get"
+                v = [0 n 70]; for k = 3:min(5, numel(f)), v(k - 2) = str2double(f(k)); end
+                from = min(max(v(1), 0), n); to = from + min(max(v(2), 0), n - from);
+                idx = from:to - 1;
+                if obj.bbFirst, idx = setdiff(idx, obj.BbDrop); obj.bbFirst = false; end
+                obj.bbOut = [obj.bbLines(idx + 1); "bbend " + to];
             end
         end
 
@@ -428,6 +471,10 @@ classdef SimLink < handle
                 if t >= obj.applyAt, obj.applyUpdate(); end
                 if t >= obj.gyroDoneAt, obj.gyroDoneAt = inf; obj.emit("done"); end
                 if t >= obj.turnAt, obj.turnAt = inf; obj.emitTurn(); end
+                if ~isempty(obj.bbOut)                 % bb get: about 20 lines a tick (the robot takes 60 ms a line)
+                    k = min(20, numel(obj.bbOut)); out = obj.bbOut(1:k); obj.bbOut(1:k) = [];
+                    for j = 1:k, obj.emit(out(j)); end
+                end
                 if obj.ota.st == "receiving" && t - obj.ota.last > 30, obj.ota.st = "idle"; end
                 while ~isempty(obj.queue)
                     c = obj.queue(1); obj.queue(1) = []; obj.handle(c);
@@ -463,6 +510,17 @@ classdef SimLink < handle
                     st = obj.teleState(); codes = struct('STARTING', 'A', 'STOPPING', 'P', 'LIMP', 'X', 'HOLD', 'O');
                     if isfield(codes, st), c = codes.(st); else, c = extractBefore(st, 2); end
                     obj.emit(sprintf('T%s%d,%d,%d,%d', c, obj.Locked, round(10*pitch), round(10*roll), round(100*obj.Batt)));
+                    if obj.joints            % Q<ms>,<qLh x10>,<qLk x10>,<qRh x10>,<qRk x10>,<gait>, as the firmware
+                        if obj.State == "CAL", q = obj.CalQ;
+                        elseif obj.State ~= "RUN", q = [7.5 0 -7.5 0];                 % rest pose
+                        elseif ~moving, q = [1.3 -2 -9.5 -2];                           % walking start pose (about)
+                        else                                                            % a plain step: one knee folds, then the other
+                            ph = mod(t/3.2, 1); sw = sin(pi*mod(2*ph, 1))^2; hs = 12*cos(2*pi*ph);
+                            if ph < 0.5, q = [-hs, -3, hs + 6*sw, -70*sw]; else, q = [-hs + 6*sw, -70*sw, hs, -3]; end
+                        end
+                        gl = struct('STAND', 'S', 'START', 'A', 'WALK', 'W', 'STOP', 'P');
+                        obj.emit(sprintf('Q%d,%d,%d,%d,%d,%s', round(1000*t), round(10*q(1)), round(10*q(2)), round(10*q(3)), round(10*q(4)), gl.(obj.Mode)));
+                    end
                 end
             catch err
                 fprintf(2, 'SimLink: %s\n', err.message);

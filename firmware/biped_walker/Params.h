@@ -31,7 +31,9 @@ static const volatile uint8_t* const PARAM_FLASH = (const volatile uint8_t*)0x3F
 
 class ParamStore {
  public:
-  static const int MAXP = 62;                 // (512 - 16) / 8
+  static const int MAXP = 62;                 // (512 - 16) / 8: how many values the flash block holds
+  static const int MAXT = 96;                 // how many the table may hold (2026-12-02: it had grown to 71 and the last 9, notch_q among
+                                              // them, answered unknown_name). Entries past MAXP work with pset / pget and are NOT saved by psave.
   static const uint32_t MAGIC = 0x50434241;   // "ABCP"
   const ParamDef* tab = nullptr;
   int n = 0;
@@ -39,7 +41,7 @@ class ParamStore {
   bool fromFlash = false;    // the start-up values came from flash
 
   void begin(const ParamDef* t, int count) {
-    tab = t; n = min(count, MAXP);
+    tab = t; n = min(count, MAXT);
     for (int i = 0; i < n; i++) def[i] = get(i);   // the values right now = config.h defaults
   }
   int find(String name) const {
@@ -98,8 +100,8 @@ class ParamStore {
   // takes ~25 ms with the CPU stalled: call only while the robot is not walking
   bool save() {
     Block b; memset(&b, 0, sizeof b);
-    b.magic = MAGIC; b.count = n;
-    for (int i = 0; i < n; i++) { b.e[i].h = hash(tab[i].name); b.e[i].v = get(i); }
+    b.magic = MAGIC; b.count = min(n, MAXP);
+    for (int i = 0; i < (int)b.count; i++) { b.e[i].h = hash(tab[i].name); b.e[i].v = get(i); }
     b.crc = crc(b);
     nvmErase(PARAM_FLASH); nvmErase(PARAM_FLASH + 256);
     nvmWrite(PARAM_FLASH, (const uint32_t*)&b, sizeof(Block) / 4);
@@ -114,7 +116,7 @@ class ParamStore {
   struct Entry { uint32_t h; float v; };
   struct Block { uint32_t magic, count, crc, spare; Entry e[MAXP]; };
   static_assert(sizeof(Block) == 512, "parameter block must be 2 flash rows");
-  float def[MAXP];
+  float def[MAXT];
 
   static uint32_t hash(const char* s) {     // FNV-1a
     uint32_t h = 2166136261u; while (*s) { h ^= (uint8_t)*s++; h *= 16777619u; } return h;

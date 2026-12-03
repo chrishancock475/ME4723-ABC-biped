@@ -1,28 +1,28 @@
-﻿build_revK_parts 2026-11-30T10:16:16  only: 105K,111A
+﻿build_revK_parts 2026-12-02T02:17:27  only: 105L,111B
 started a hidden SolidWorks
-105 K from 105-J: volume 71.18 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm
-Tab shift -8.0 mm: ok by RotateOrCopy | was centre (0.00, -200.00) mm, points x -21.00..21.00 | now points x -28.94..13.03, centre moved 0.000 mm, worst point miss 0.0000 mm | no feature errors
+105 L from 105-J: volume 71.18 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm
+Tab shift -4.0 mm: ok by RotateOrCopy | was centre (0.00, -200.00) mm, points x -21.00..21.00 | now points x -24.97..17.02, centre moved 0.000 mm, worst point miss 0.0000 mm | no feature errors
 Part number 105-J: deleted True
-Part number 105-K: ok '105 K' 22.42 mm3 removed, faces X -9.0..9.0 Y 14.4..15.0 Z 5.0..10.0 mm, off-centre 0.00/0.00 mm (c0:-22.4 mm3 | recentre c0:-22.4 mm3)
-105 K: volume 71.17 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm | volume change against 105-J -3.0 mm3 (the tab only moves: expect a few mm3)
+Part number 105-L: ok '105 L' 19.52 mm3 removed, faces X -8.5..8.5 Y 14.4..15.0 Z 5.0..10.0 mm, off-centre 0.00/0.00 mm (c0:-19.5 mm3 | recentre c0:-19.5 mm3)
+105 L: volume 71.18 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm | volume change against 105-J -0.1 mm3 (the tab only moves: expect a few mm3)
 saved: True (err 0)
-  image label_105-K_isometric.png ok
-  image label_105-K_bottom.png ok
-  image label_105-K_front.png ok
-  image label_105-K_right.png ok
+  image label_105-L_isometric.png ok
+  image label_105-L_bottom.png ok
+  image label_105-L_front.png ok
+  image label_105-L_right.png ok
 
-  stl 105-K shin and foot tab 8 mm to heel (print 1).STL ok
+  stl 105-L shin and foot left tab 4 mm to heel (print 1).STL ok
 
-111 A from 105-J: volume 71.18 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm
-Tab shift 8.0 mm: ok by RotateOrCopy | was centre (0.00, -200.00) mm, points x -21.00..21.00 | now points x -13.03..28.94, centre moved 0.000 mm, worst point miss 0.0000 mm | no feature errors
+111 B from 105-J: volume 71.18 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm
+Tab shift 4.0 mm: ok by RotateOrCopy | was centre (0.00, -200.00) mm, points x -21.00..21.00 | now points x -17.02..24.97, centre moved 0.000 mm, worst point miss 0.0000 mm | no feature errors
 Part number 105-J: deleted True
-Part number 111-A: ok '111 A' 17.24 mm3 removed, faces X -8.9..8.9 Y 14.4..15.0 Z 5.0..10.0 mm, off-centre 0.00/0.00 mm (c0:-17.2 mm3 | recentre c0:-17.2 mm3)
-111 A: volume 71.18 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm | volume change against 105-J 2.2 mm3 (the tab only moves: expect a few mm3)
+Part number 111-B: ok '111 B' 19.22 mm3 removed, faces X -8.8..8.8 Y 14.4..15.0 Z 5.0..10.0 mm, off-centre 0.00/0.00 mm (c0:-19.2 mm3 | recentre c0:-19.2 mm3)
+111 B: volume 71.18 cm3, solid mass 0.1 g | box x[-46.8,46.8] y[-61.1,17.0] z[0.0,120.0] mm | volume change against 105-J 0.2 mm3 (the tab only moves: expect a few mm3)
 saved: True (err 0)
-  image label_111-A_isometric.png ok
-  image label_111-A_bottom.png ok
-  image label_111-A_front.png ok
-  image label_111-A_right.png ok
+  image label_111-B_isometric.png ok
+  image label_111-B_bottom.png ok
+  image label_111-B_front.png ok
+  image label_111-B_right.png ok
 
-  stl 111-A shin and foot right tab 8 mm to heel (print 1).STL ok
+  stl 111-B shin and foot right tab 4 mm to heel (print 1).STL ok
 

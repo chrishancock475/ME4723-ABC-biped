@@ -78,11 +78,14 @@
 //                             NOT tried on the robot.
 #pragma once
 #include "config.h"
-#if GAIT_TABLES >= 1 && GAIT_TABLES <= 17
+#if GAIT_TABLES >= 1 && GAIT_TABLES <= 18
 #if USE_LQR_BACKUP
 #error "lqr_alt.h (USE_LQR_BACKUP 1) belongs to gait_tables.h only: set USE_LQR_BACKUP 0 with GAIT_TABLES 1 to 4"
 #endif
-#if GAIT_TABLES == 17
+#if GAIT_TABLES == 18
+#include "gait_tables_walk_Bd48.h"   // 2026-12-02: as Lt3 with the step cut from 51 to 48 mm (lift-off 2.4 mm inside the tab as built, 6.5 mm with the tab 4 mm to the heel)
+#include "gait_phi_Bd48R18.h"
+#elif GAIT_TABLES == 17
 #include "gait_tables_walk_Lt3.h"
 #include "gait_phi_Lt3R18.h"
 #elif GAIT_TABLES == 16

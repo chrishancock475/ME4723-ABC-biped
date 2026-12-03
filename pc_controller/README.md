@@ -60,7 +60,7 @@ Any terminal that talks to the Nordic UART Service (for example nRF Connect on a
 
 ## Tests tab and Servo zeros tab (2026-11-29)
 
-The main window has three tabs: **Drive** (the buttons and the tilt chart), **Tests** and **Servo zeros**. The **E-STOP** button in the top bar and the Esc key work on every tab; the other drive keys (U, L, W, S, H, R, P) work on the Drive tab only, because the other tabs have text boxes.
+The main window has six tabs: **Drive** (the buttons and the tilt chart), **Tests**, **Servo zeros**, **Robot view**, **Recorder** and **Trial log** (the last three are described further down). The **E-STOP** button in the top bar and the Esc key work on every tab; the other drive keys (U, L, W, S, H, R, P) work on the Drive tab only, because the other tabs have text boxes.
 
 ### Tests
 
@@ -96,6 +96,28 @@ The zero of a joint is the servo pulse at which that part of the leg hangs strai
 
 The zeros change on the robot at once (`pset zero0` .. `zero3`) but are **lost when the robot restarts**. They become permanent when they are in the firmware: ask Claude to "upload the firmware with the zeros from the app", which puts the line from `zeros_for_firmware.txt` into `firmware/biped_walker/config.h`, builds and uploads. (**Save on robot** in the Tuning window is not used for this: `psave` has hung the Nano.) The *From config.h* column shows how far each zero is from the value in `config.h`; **Back to config.h** undoes the changes.
 
+## Robot view tab (2026-12-02)
+
+A fourth tab, **Robot view**, draws the robot in 2D (side view and front view) from the telemetry: the IMU's pitch and roll and the four commanded joint angles.
+
+- **Joint angles:** the firmware's joint stream (`tq` toggles it; `Q<ms>,<qLh x10>,<qLk x10>,<qRh x10>,<qRk x10>,<gait>` lines at the telemetry rate). The app sends `tq` when the tab is opened and no `Q` line has come for 1 s, and again when the tab is left and the lines still come; at most one `tq` every 2 s. Without `Q` lines the legs are drawn in the rest pose and the text says so.
+- **Kinematics:** `biped.RobotView.solve(pitch, roll, q)`, the same forward kinematics as `analysis/foot_contact_fk.py` (thigh 100, shin 100, sole R 200 centred 200 mm up the shin line; the hip of the lifted side lower by 60 mm x sin(roll)). The lower foot stands; the other foot's height above the floor is its clearance, on the ground under 3 mm.
+- **Checked:** `tests/screenshot_view.m` compares `solve` with the Python script on a robot recording (largest difference 0.01 mm before 2026-12-03; 0.8 mm at a lifted foot's corner since the sole's zero point was moved 1.68 mm, see the teaching tabs below), runs the tab with the simulated robot (the stream starts on opening the tab and stops on leaving it) and writes `tabs_view.png`. The method was checked against the simulation's true foot loads (95 to 99 % agreement; it calls a touch-down late, not early). **Not yet tried with the real robot connected.**
+- **Limits:** commanded angles and rigid links, no joint play; the 60 mm roll lever is fitted to the simulation.
+
+## Teaching tabs: gait plan, sandbox, Recorder, Trial log (2026-12-03)
+
+Added for the curriculum (`docs/curriculum`, `docs/site_slides/curriculum.html`). None of them adds a motion command: the plan player and the sandbox send nothing, the Recorder sends only `bb` and `bb get` (the robot answers those only while locked), the Trial log sends nothing. Lock, the 3 s keep-alive and E-STOP are unchanged.
+
+- **Robot view, foot tabs and margins.** Each sole's tab is drawn in black, and the text gives the contact's distance to the tab's rear and front ends. On one foot and off the tab the text turns red. A drop-down switches between the shins on the robot (tab -22.9 .. +18.7 mm) and 105-L / 111-B (tab 4 mm toward the heel).
+- **The contact's zero point (found while checking this).** The contact is now given in the gait planner's own coordinate, the one the tab ends are quoted in: `-200 mm x (hip + knee - pitch) - 1.68 mm`. The 1.68 mm is the 0.48 deg between the CAD shin line and the sole's centre line (`q2cad` in `physics_tipover_sim.m`). `analysis/foot_contact_fk.py`, `tests/first_walk.py --contact-target` and the firmware's `cc` loop leave it out, so their contact numbers are 1.7 mm toe-ward of the tab's numbers.
+- **Robot view, Gait plan.** Plays a `viewer_data.json` of `analysis/make_balanced_gait.m` (Bd48 by default) at real, 1/2, 1/4 or 1/10 speed, with a slider for the time. The standing foot is the one the plan names. Check: the smallest margin over the one-foot part reads 2.4 mm at -20.4 mm, as the planner's summary.
+- **Robot view, Sandbox.** Six spinners (pitch, roll, four joints) and an inverse-kinematics box (`biped.RobotView.ik`, the same as `docs/curriculum/matlab/leg_ik.m`). Drawing only: it does not move the robot.
+- **Recorder tab** (`+biped/RecorderTab.m`). Fetches the firmware's flight recorder (256 samples at 100 Hz, `Blackbox.h`) over the app's own link, asks again for lost samples, plots tilt, tilt rate, joint angles and balance corrections, and shows the frequencies in a chosen signal with the strongest one above 1 Hz marked. Every fetch is saved as `logs/bb_<date>_<time>.csv`, the same columns as `tests/bb_fetch.py`; **Open file** reads those and the `tests/logs_cam/*_bb.csv` files.
+- **Trial log tab** (`+biped/TrialLogTab.m`). One row per trial in `logs/trial_log.csv`: what is tested, the prediction, the outcome picked from a list by the person who watched, a "hand touched the robot" box, the video file, notes. The app adds the time, the program on the robot, battery, tilt and the constants changed from the app this session (not those a test script changed). The count is "n of m hands-off"; touched runs never count as a success.
+- **Checked:** `tests/test_teaching.m`, 39 checks against the simulated robot, 39 pass (`tests/test_teaching_results.txt`). The simulated robot's recording is made up (a 0.7 Hz rock and a 5.45 Hz shake). **Not yet tried with the real robot connected**: the Recorder's download in particular has only met the simulated robot and the line format (checked against `bb_fetch.py`).
+- **Not built:** a live plot of chosen channels beyond the Drive tab's tilt chart, the capture point in the Robot view, moving the real robot from the sandbox, and a student mode that hides the firmware update and the dangerous constants.
+
 ## Updating the robot's firmware over Bluetooth
 
 New program code goes over Bluetooth too, so the robot never needs USB once it's assembled. This needs the 2026-11-17 firmware or later (with `Ota.h`); it has to go on **once over USB**.
@@ -127,6 +149,11 @@ From any Bluetooth terminal: `ver` prints the running program's name, size, CRC-
 | `+biped/ControllerApp.m` | The window: buttons, keys, status, tilt chart, log |
 | `+biped/BleLink.m` | Bluetooth LE link (Nordic UART Service), MATLAB's built-in `ble` |
 | `+biped/SimLink.m` | Simulated robot with the same protocol and rules as the firmware |
+| `+biped/RobotView.m` | Robot view tab: forward kinematics (`solve`) and the 2D drawing |
+| `tests/screenshot_view.m` | Robot view: kinematics check against `analysis/foot_contact_fk.py`, and the tab's picture |
+| `+biped/RecorderTab.m` | Recorder tab: the flight recorder fetched, decoded, plotted; its frequencies |
+| `+biped/TrialLogTab.m` | Trial log tab: one row per trial, outcome picked by hand, counts |
+| `tests/test_teaching.m`, `tests/screenshot_teaching.m` | Checks and pictures of the plan player, sandbox, Recorder and Trial log |
 | `+biped/testList.m` | The tests offered on the Tests tab: name, script, default options, set-up, description |
 | `zeros_for_firmware.txt` | Written by the Servo zeros tab: the `SERVO_ZERO_US` line for `config.h` (appears after the first Save for firmware) |
 | `+biped/paramInfo.m`, `+biped/configLines.m` | Tuning window: descriptions of the constants, and the `config.h` export |

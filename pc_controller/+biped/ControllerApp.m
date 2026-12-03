@@ -53,7 +53,13 @@ classdef ControllerApp < handle
         Mot = struct()             % Motors window handles
         MotorDeg = nan(1, 4)       % Motors window: last angle sent to each motor [deg from mid travel] (NaN = not set / limp)
         Imu = []                   % IMU calibration window (biped.ImuCalWindow)
-        Tabs = struct()            % main window tabs: Group, Drive, Tests, Zeros
+        Tabs = struct()            % main window tabs: Group, Drive, Tests, Zeros, View, Rec, Log
+        Rec = []                   % Recorder tab (biped.RecorderTab): the robot's 100 Hz flight recorder, plotted
+        Trials = []                % Trial log tab (biped.TrialLogTab): one row per robot trial, with the outcome picked by hand
+        PsetSent                   % containers.Map name -> value: control constants changed from this app since it started
+        View = []                  % Robot view tab (biped.RobotView): the robot drawn from the IMU and the joint angles
+        JointQ = nan(1, 4)         % commanded joint angles [deg], lh lk rh rk, from the robot's Q lines (command tq)
+        JointT = -inf              % when the last Q line came [s since the app started]
         Tests                      % the robot tests on the Tests tab (biped.testList)
         Tst = struct()             % Tests tab handles
         TestRunning = false        % a test (an external Python script) is running; the app is disconnected meanwhile
@@ -89,6 +95,8 @@ classdef ControllerApp < handle
         hPitch
         hRoll
         lastDraw = 0
+        tqT = -inf                 % when tq (joint angle stream on / off) was last sent
+        viewT = -inf               % when the Robot view was last drawn
         logBox
         editVals                   % containers.Map name -> value typed in the table
         connShown = nan(1, 4)      % robot wiring last copied into the drop-downs (so a user's pick is not overwritten)
@@ -104,6 +112,7 @@ classdef ControllerApp < handle
             app.Link = link; app.t0 = tic;
             app.Params = containers.Map('KeyType', 'char', 'ValueType', 'double');
             app.editVals = containers.Map('KeyType', 'char', 'ValueType', 'double');
+            app.PsetSent = containers.Map('KeyType', 'char', 'ValueType', 'double');
             link.LineFcn = @(line) app.onLine(line);
             app.Tests = biped.testList(); app.LogDir = string(logDir);
             [app.ZeroCfg, app.ServoDir] = app.readFirmwareConfig();
@@ -127,6 +136,7 @@ classdef ControllerApp < handle
             if isfield(app.Tune, 'Fig') && isvalid(app.Tune.Fig), delete(app.Tune.Fig); end
             if isfield(app.Mot, 'Fig') && isvalid(app.Mot.Fig), delete(app.Mot.Fig); end
             if ~isempty(app.Imu) && isvalid(app.Imu), delete(app.Imu); end
+            if ~isempty(app.View) && isvalid(app.View), delete(app.View); end      % stops its playback timer
             if ~isempty(app.Fig) && isvalid(app.Fig), delete(app.Fig); end
         end
 
@@ -169,6 +179,10 @@ classdef ControllerApp < handle
                 app.lastTx = toc(app.t0);
                 app.log('tx', cmd);
                 w = lower(strtok(cmd));          % replies name the command word only ("ok pset")
+                if w == "pset"                    % remembered for the Trial log (which settings this session changed)
+                    f = split(strtrim(cmd)); if numel(f) >= 3 && ~isnan(str2double(f(3))), app.PsetSent(char(f(2))) = str2double(f(3)); end
+                elseif any(w == ["pdef" "pload"]), remove(app.PsetSent, keys(app.PsetSent));
+                end
                 if w ~= "k" && ~any(w == app.NO_REPLY), app.pending = struct('cmd', w, 't', toc(app.t0)); end
             catch err
                 app.linkLost("send failed: " + err.message);
@@ -656,7 +670,15 @@ classdef ControllerApp < handle
                 app.refresh(false);
                 return
             end
+            if startsWith(line, "Q") && ~isempty(regexp(line, '^Q\d+(,-?\d+){4}', 'once'))   % Q<ms>,<qLh x10>,<qLk x10>,<qRh x10>,<qRk x10>,<gait>
+                f = split(extractAfter(line, 1), ",");
+                app.JointQ = str2double(f(2:5))'/10; app.JointT = toc(app.t0);
+                app.log('rx', line);
+                app.refreshView();
+                return
+            end
             app.log('rx', line);
+            if ~isempty(app.Rec) && isvalid(app.Rec) && app.Rec.onLine(line), return, end   % flight recorder samples and status
             if ~isempty(app.Imu) && isvalid(app.Imu), app.Imu.onLine(line); end
             if startsWith(line, "pv ")                 % pv <name> <value>: one control constant
                 f = split(line);
@@ -853,6 +875,13 @@ classdef ControllerApp < handle
                     app.pending.cmd = "";
                 end
                 if ~app.Connected && app.wantConnected && t - app.lastReconnect > 3, app.connect(); end   % auto reconnect
+                % Robot view: the joint angles come only while asked for (tq toggles the stream). Ask while the tab is open,
+                % stop it when the tab is left; at most one tq every 2 s.
+                if app.Connected && t - app.tqT > 2 && t - app.lastReconnect > 2
+                    want = app.viewOpen(); have = t - app.JointT < 1;
+                    if want ~= have && ~any(app.RobotState == ["-" "CAL"]), app.tqT = t; app.send('tq'); end
+                end
+                if ~isempty(app.Rec) && isvalid(app.Rec), app.Rec.onTick(); end
                 if app.Connected && t - app.lastDraw > 0.2, app.refresh(true); end
             catch err
                 fprintf(2, 'ControllerApp timer: %s\n', err.message);
@@ -901,11 +930,39 @@ classdef ControllerApp < handle
             app.Lbl.Batt.FontColor = ternary(low, [0.85 0 0], [0 0 0]);
             app.Lbl.Batt.FontWeight = ternary(low, "bold", "normal");
             app.Lbl.Tilt.Text = sprintf('pitch %+.1f deg   roll %+.1f deg', app.Pitch, app.Roll);
+            if drawChart, app.refreshView(); end
             if drawChart && ~isempty(app.hist)
                 tt = app.hist(:, 1) - app.hist(end, 1);
                 set(app.hPitch, 'XData', tt, 'YData', app.hist(:, 2)); set(app.hRoll, 'XData', tt, 'YData', app.hist(:, 3));
                 app.lastDraw = toc(app.t0);
             end
+        end
+
+        function tf = viewOpen(app)
+            tf = ~isempty(app.View) && isvalid(app.Fig) && app.Tabs.Group.SelectedTab == app.Tabs.View && app.View.isLive();
+        end
+
+        function [q, src] = viewPose(app)
+            % joint angles for the Robot view: the robot's own (Q lines) when they are fresh, else what the state implies
+            if toc(app.t0) - app.JointT < 1
+                q = app.JointQ; src = "Joint angles: live from the robot (commanded angles). Tilt: the robot's IMU."; return
+            end
+            q = [7.5 0 -7.5 0];                                   % rest pose (config.h REST_POSE_Q_DEG)
+            nm = ["rp_lh" "rp_lk" "rp_rh" "rp_rk"];
+            for k = 1:4, if isKey(app.Params, char(nm(k))), q(k) = app.Params(char(nm(k))); end, end
+            if any(app.RobotState == ["LOCKED" "HOLD"])
+                src = "Joint angles: the rest pose (the robot is holding it); waiting for the robot's own angles. Tilt: the robot's IMU.";
+            else
+                src = "Joint angles NOT known yet (drawn in the rest pose): waiting for the robot's own angles. Tilt: the robot's IMU.";
+            end
+        end
+
+        function refreshView(app)
+            if ~app.viewOpen() || ~app.Connected, return, end
+            t = toc(app.t0); if t - app.viewT < 0.09, return, end      % at most about 10 pictures a second
+            app.viewT = t;
+            [q, src] = app.viewPose();
+            app.View.update(app.Pitch, app.Roll, q, src);
         end
 
         function c = stateColour(~, st)
@@ -964,6 +1021,12 @@ classdef ControllerApp < handle
             app.Tabs.Drive = uitab(tg, 'Title', 'Drive');
             app.Tabs.Tests = uitab(tg, 'Title', 'Tests');
             app.Tabs.Zeros = uitab(tg, 'Title', 'Servo zeros');
+            app.Tabs.View = uitab(tg, 'Title', 'Robot view');
+            app.View = biped.RobotView(app.Tabs.View);
+            app.Tabs.Rec = uitab(tg, 'Title', 'Recorder');
+            app.Rec = biped.RecorderTab(app.Tabs.Rec, app);
+            app.Tabs.Log = uitab(tg, 'Title', 'Trial log');
+            app.Trials = biped.TrialLogTab(app.Tabs.Log, app);
             dg = uigridlayout(app.Tabs.Drive, [1 2]); dg.ColumnWidth = {340, '1x'}; dg.Padding = [4 4 4 4];
             app.buildTests(app.Tabs.Tests);
             app.buildZeros(app.Tabs.Zeros);

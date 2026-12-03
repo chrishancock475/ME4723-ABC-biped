@@ -104,6 +104,53 @@ Sets which servo position is "leg straight down" for each joint.
 
 The new zeros work at once but are **lost when the robot is switched off**. **Save for firmware** writes them to `pc_controller/zeros_for_firmware.txt`; ask whoever maintains the firmware (or Claude: "upload the firmware with the zeros from the app") to build them in.
 
+### Robot view tab
+
+A live 2D picture of the robot, worked out from its own sensors: a side view and a front view.
+
+![Robot view tab](tabs_view.png)
+
+- **Tilt** comes from the robot's motion sensor (IMU): pitch tips the side view, roll tips the front view.
+- **Legs** come from the joint angles the robot is commanding. The app asks the robot to send them while this tab is open and stops when you leave the tab.
+- **Feet:** the lower foot is taken as standing on the floor. For the other foot the picture and the text show how many millimetres it is above the ground; under 3 mm it counts as on the ground. A triangle under the floor line marks where a standing foot touches.
+- The last text line says where the joint angles come from. If it says the angles are "not known yet", the legs are drawn in the rest pose and only the tilt is live.
+
+It is a calculation, not a camera: it uses the angles the robot is asking for, not where the legs really are, so loose joints or a robot held in the air will not show. It tends to report a foot landing slightly late, not early.
+
+**Foot tabs.** The black part of each sole is its tab, the only part of the foot under the middle of the robot. On one foot the robot can balance sideways only while it touches the floor on that tab. The text gives the distance from the touching point to the tab's two ends, and turns red when the robot is on one foot and off the tab.
+
+**Three sources** (the drop-down at the top left):
+
+- **Live robot:** as above.
+- **Gait plan (playback):** plays a planned step so you can watch where the contact goes. It opens the gait on the robot (`Bd48`); **Open plan...** takes any `viewer_data.json` from `analysis/results_bal_*`. Play, pause, pick a speed, or drag the time slider. Nothing is sent to the robot.
+- **Sandbox (set by hand):** set the tilt and the four joint angles with the arrows and see where the feet go. The inverse-kinematics box does the opposite: type where a foot should be and it works out the angles. Nothing is sent to the robot.
+
+![Gait plan in the Robot view](tabs_view_plan.png)
+
+### Recorder tab
+
+The robot records the last 2.5 seconds of its own balancing, 100 times a second: far more detail than the 10 readings a second on the Drive tab.
+
+![Recorder tab](tabs_recorder.png)
+
+1. Let the robot balance (Unlock). The recording stops half a second after it stops balancing.
+2. Press **Rest** (the robot must be locked to send it).
+3. Press **Get from robot**. It takes about 20 seconds. Do this before the next Unlock, which clears the recording.
+
+The plots show the tilt, how fast it changes, the joint angles and the balance corrections. The top right plot shows which frequencies are in the signal you pick: a tall peak means something is swinging at that rate (the knee shake of November was at 5.45 Hz). Every recording is saved in `pc_controller/logs`; **Open file...** shows an older one.
+
+### Trial log tab
+
+One row for every trial on the robot, filled in by the person who watched.
+
+![Trial log tab](tabs_trials.png)
+
+- Write what you are testing, in the same words for every trial of that test, and your prediction **before** the run.
+- After the run, pick what you **saw** from the list, and tick the box if a hand touched the robot, even lightly.
+- The app adds the time, the program on the robot, the battery, the tilt and the constants changed in the app.
+- The bold line counts the trials of that test: "2 of 5 succeeded hands-off". A run with a hand on the robot is never counted as a success, and under five trials the app says it is too few to claim anything.
+
+
 ## 7. Before the first walk: IMU orientation calibration (once)
 
 The robot **refuses to Unlock** (`err u imu_not_calibrated`) until it knows which way is forward. **Do this on the fully assembled robot:**
