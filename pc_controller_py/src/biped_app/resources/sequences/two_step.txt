@@ -1,0 +1,88 @@
+# TWO STEPS: step, mirrored pose, mirrored step, standing at the end.
+# The sequence of tests/first_walk.py as run on 2026-12-03 19:21 and 19:25 (both completed; the same settings also
+# fell on step 2 at 19:28 and 19:32). Gait Bd48 (table set 18), offset shins. Edit freely; "Check" reads it for mistakes.
+# Robot: standing on the floor in its rest pose, switched on, connected. Hands near, not touching.
+
+stage start-up
+camera 150 1                      # film the run (camera 1) into the run folder; delete this line for no video
+reboot                            # each run starts from a freshly started robot
+pset k_scale 0.75                 # balance gain
+pset fade 0.15
+pset k_knee 1
+pset s_trim 0.6                   # knee auto-trim on while it stands
+pset acc_tau 5
+pset notch_q 2
+pset phi_scale 0.5                # half the chassis rotation (step 1)
+pset stop_ph 3.38                 # a stop halts the gait here in the step [s]: late in the landing
+pset phi_out 4
+pset phi_fin 0
+wait_still 2 0.6 40 90            # steady for 2 s, whatever it reads
+g                                 # gyro bias
+wait 1.5
+wait_still 3 0.6 180 4            # upright (within 4 deg) and still for 3 s
+beep 3                            # hands ready
+
+stage unlock and stand
+u
+wait 3
+ramp p_trim 1 2 4                 # lean 1 deg forward for the lift, in 4 parts over 2 s
+wait 1.5
+wait 6                            # the knee auto-trim settles
+pset s_trim 0
+contact -20.5 qsum=6.16 gain=0.6 rounds=14     # front foot's contact to -20.5 mm, by the knee trim
+pset notch_f 5.45                 # gyro notch onto the one-leg shake, for the steps only
+wait 0.5
+
+stage step 1 (standing on the left leg): lift, carry, landing
+on_lift 3 pset p_trim 0.667 ; pset p_trim 0.333 ; pset p_trim 0     # the lean out when the foot is seen off the floor
+w
+wait 1.0
+s                                 # the gait halts at stop_ph, inside the landing
+wait_state STANDING 8
+stage step 1: balancing at the landing
+wait 4
+
+stage move to the mirrored pose (landed foot ahead)
+f
+wait 4.5
+
+stage standing in the mirrored pose, lean correction for step 2
+wait 2
+ramp p_trim 1 1.2 4
+pset s_trim 0.6
+wait 6
+pset s_trim 0
+pset phi_scale 0.25               # a quarter of the chassis rotation on step 2
+contact -23.5 qsum=6.16 gain=0.4 maxstep=0.4 rounds=20 maxpitch=4.5
+
+stage step 2 (standing on the right leg): lift, carry, landing
+after_walk 0.9 pset p_trim -2     # 2 deg backward lean for the one-leg part
+w
+wait 1.0
+s
+wait_state STANDING 8
+ramp p_trim 0 0.75 3              # both feet down: the lean out again
+stage step 2: balancing at the landing
+wait 4
+lean_if_back -1.0 2.5             # rests further back than -1 deg: lean forward by the difference before the move
+
+stage last move to the standing pose
+f
+wait 4.5
+
+stage standing at the end
+wait 4
+l
+wait 1
+recorder                          # the last 2.56 s of the control loop, into the run folder
+
+stage settings back to the firmware's own
+pset k_scale 1
+pset p_trim 0
+pset notch_f 28
+pset fade 0.5
+pset acc_tau 1
+pset notch_q 2.5
+pset phi_scale 1
+pset stop_ph 0.353517
+pset phi_out 1.5

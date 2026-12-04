@@ -1,0 +1,5 @@
+PASS  UI1 the app started with the simulated robot and quit by itself (exit 0)
+PASS  UI2 no screen error while every tab was shown
+PASS  UI3 a picture of every screen (12 of 12) in tests/ui_shots
+PASS  UI4 from the screens: a walk sequence ran (summary.txt) and the recorder was fetched (bb_*.csv), in the app's data folder
+4 checks, 0 failed

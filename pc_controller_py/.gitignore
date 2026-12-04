@@ -1,0 +1,15 @@
+tests/logs_test/
+tests/last_run.txt
+__pycache__/
+build/
+dist/
+logs/
+.venv*/
+tests/ui_shots/
+shots/
+briefcase_create.log
+tests/pytest_run.txt
+briefcase_build.log
+briefcase_update.log
+briefcase_run.log
+tests/last_run_tc.txt

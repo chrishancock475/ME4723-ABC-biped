@@ -6,6 +6,7 @@ classdef ControllerApp < handle
     properties (Constant)
         KEEPALIVE_S = 1.0          % 'k' to the robot while connected (SPEC 5: 1 s; robot locks after 3 s of silence)
         REPLY_TIMEOUT_S = 0.5      % no ok / err within this -> "no reply"
+        UNLOCK_REPLY_S = 4.0       % u: the robot measures its gyro (2 s) before "ok u" (seen 2.1 s on the robot, 2026-12-04)
         BATT_WARN_V = 3.5          % battery warning level (single 18650 cell)
         CHART_S = 10               % strip chart length
         % commands the robot answers only with printout (no ok / err): never wait for a reply to these
@@ -869,6 +870,7 @@ classdef ControllerApp < handle
                 if app.TestRunning, app.pollTest(); return, end      % a test has the radio: nothing else to do
                 if app.Connected && t - app.lastTx >= app.KEEPALIVE_S, app.send('k'); end
                 tmo = app.REPLY_TIMEOUT_S; if app.pending.cmd == "r", tmo = 1.5; end   % reset re-attaches the servos (~0.7 s)
+                if app.pending.cmd == "u", tmo = app.UNLOCK_REPLY_S; end   % unlock measures the gyro first (robot 2026-12-04: ok u after 2.1 s)
                 if any(app.pending.cmd == app.SLOW), tmo = 3.0; end
                 if app.pending.cmd ~= "" && t - app.pending.t > tmo
                     app.setReply("no reply to '" + app.pending.cmd + "'"); app.log('info', "no reply to " + app.pending.cmd);

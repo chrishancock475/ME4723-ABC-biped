@@ -1,0 +1,27 @@
+PASS  P3 lines re-assembled from 20-byte packets: ['ok w', 'TL1,74,-4,395', 'pv kp_h -0.100845', 'ev locked no keep-alive']
+PASS  P3b junk without a line end (>500 bytes) is dropped
+PASS  P6 compact telemetry decoded
+PASS  P6b state letter O = HOLD, battery -1 = none
+PASS  P7 long telemetry decoded
+PASS  P6c compact line encoded as the firmware (half away from zero)
+PASS  P8 joint lines decoded
+PASS  P4 writes are spaced at least 40 ms apart (gaps [41, 41, 41] ms)
+PASS  P4b a command is one line + newline, written without response to RX
+PASS  P5 firmware data goes to the DATA characteristic, with response
+PASS  P3c the BLE notification handler re-assembles lines
+PASS  P3d a packet delivered twice at once is taken once; the same packet 80 ms later is kept (['TL1,1,2,390', 'TL1,1,2,390'])
+PASS  P5b a firmware without the update channel gives the MATLAB app's message
+PASS  P14 disconnect: not connected afterwards
+PASS  P14b sending while disconnected raises (the app then reports the link lost)
+PASS  F10 CRC-32 check value (IEEE 802.3)
+PASS  F11 LZSS round trip (25120 -> 14220 bytes)
+PASS  F12 LZSS output byte for byte as lzssPack.m's format (flag, literals, 2-byte match): 1861626302f00230
+PASS  F13 a broken stream is refused by the reference decoder
+PASS  T14 config.h export lines (7 lines)
+PASS  PATH1 in the repository the Python app uses pc_controller/ (logs, sequences, zeros file) like the MATLAB app
+PASS  PATH2 firmware/biped_walker/config.h is found
+PASS  PATH3 the phone app's copies of the sequences and the default gait plan match the repository (run tools/sync_resources.py): all match
+PASS  P13b one connect attempt at a time (link.connect called 1 time(s))
+PASS  P11b Unlock answered after 2.1 s: no false 'no reply' (last reply 'ok u')
+PASS  P11c a command left unanswered is still reported after 0.5 s ("no reply to 'w'")
+26 checks, 0 failed

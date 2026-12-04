@@ -1,0 +1,22 @@
+PASS  I1 opened before Connect: says not connected
+PASS  I1b after Connect: Hold enabled, note cleared
+PASS  I1c opens at step 1 (Get ready)
+PASS  I2 Hold (h) -> step 2
+PASS  I2b gyro bias (g) done -> step 3 (gyro scale)
+PASS  I3 six good 90 deg turns, two per axis (a mixed turn ignored)
+PASS  I3b turns sorted onto X, Y, Z
+PASS  I3c Use new scale -> pset gs_* -> step 4
+PASS  I3d robot gyro scale now X 1.0200 Y 0.9800 Z 1.0000 (want 1.02 0.98 1.00)
+PASS  I4 upright recorded -> step 5
+PASS  I4b front down recorded (o f), orientation set -> step 6
+PASS  I4c check: upright reads near 0 (5 deg accepted)
+PASS  I4d check: forward lean reads positive
+PASS  I4e saved on the robot (l, psave)
+PASS  I4f robot param ori = 1
+PASS  I5 skip to Level
+PASS  I5b level recorded
+PASS  I5c tilt too small -> back to Level
+PASS  I5d says the tilt was too small
+PASS  I6 wrong sign: forward check not passed
+PASS  I6b wrong sign: warns pitch reads NEGATIVE
+21 checks, 0 failed

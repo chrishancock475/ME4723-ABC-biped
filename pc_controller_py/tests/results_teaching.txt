@@ -1,0 +1,40 @@
+PASS  V1 gait plan Bd48 read: 640 rows, cycle 6.96 s, step 48 mm
+PASS  V2 plan, on the left foot: the contact goes back to -20.4 mm (the planner's summary: -20.4)
+PASS  V3 smallest margin to the rear end of the tab 2.5 mm (summary: 2.4)
+PASS  V4 plan touch-down: the standing foot's contact is +24.7 mm (summary: +25.5)
+PASS  V5 inverse kinematics (0, -173.2) -> hip +30.0, knee -60.0 deg
+PASS  V6 forward kinematics gives the same point back
+PASS  V7 a point 205 mm away is reported out of reach
+PASS  V8 contact = -200 mm x (hip + knee - pitch) - 1.68 mm: -20.88 mm
+PASS  V9 live: the robot's joint angles arrive and the picture is drawn
+PASS  V10 live: the text gives the contact's margin to the foot tab
+PASS  V11 Gait plan: the default plan (Bd48) loads by itself
+PASS  V12 Gait plan in the lift: on the left foot only, 14.9 mm inside its tab
+PASS  V13 shins with the tab 4 mm to the heel: rear margin 26.7 -> 30.7 mm
+PASS  V14 Play moves the plan on (1.14 -> 1.72 s) and Pause holds it
+PASS  V15 while a plan is shown the live robot does not overwrite the picture
+PASS  V16 Sandbox: left leg folded -> left foot 16 mm up, right foot on the ground
+PASS  V17 Sandbox inverse kinematics: left foot put at (29.8, -170.0) mm
+PASS  V18 Sandbox: a point out of reach is refused
+PASS  V19 plan and sandbox sent no command to the robot (only keep-alives)
+PASS  V20 back to Live: the robot's own pose is drawn again
+PASS  V21 E-STOP stays in the top bar over every tab (top-bar button enabled)
+PASS  R1 a sample line decodes to the values that were encoded
+PASS  R2 tests/bb_fetch.py reads the same line the same way: 37 -3.21 45.6 -4.0 0.3 RUN walking 0.5
+PASS  R3 spectrum of a 3 deg, 5.45 Hz sine: peak 5.47 Hz, 3.00 deg
+PASS  R4 unlocked robot: the app does not ask for the recording
+PASS  R5 locked: the download runs and ends
+PASS  R6 all 256 samples arrived although 21 were lost in the first pass (256 rows, 0 missing)
+PASS  R7 the tilt rate's strongest frequency is found: 5.47 Hz (the simulated shake is 5.45 Hz)
+PASS  R8 the fetched recording is saved next to the session log
+PASS  R9 the file has the columns of tests/bb_fetch.py
+PASS  R10 the saved file opens again with the same result
+PASS  R11 a recording from the real robot opens (256 samples; strongest frequency 1.86 Hz)
+PASS  R12 the link and the telemetry carry on after the download
+PASS  L1 a constant changed in the app is noted for the log: fade=0.15
+PASS  L2 tally: This test: 1 of 3 trials succeeded hands-off.  stood / held for the planned time: 2; fell forward: 1.  1 with a hand on the robot: those do not count as a success.  Fewer than 5 trials: too few to claim anything.
+PASS  L3 the file reads back as written (5 rows, quotes kept, battery and settings filled in)
+PASS  L4 an outcome that is not on the list is refused
+PASS  L5 the tab's rows and count: This test: 1 of 3 trials succeeded hands-off.  stood / held for the planned time: 2; fell forward: 1.  1 with a hand on the robot: those do not count as a success.  Fewer than 5 trials: too few to claim anything.
+PASS  L6 the log is still there when the app is opened again
+39 checks, 0 failed

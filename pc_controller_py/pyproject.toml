@@ -1,0 +1,55 @@
+# Team ABC biped controller: the Python port of pc_controller/ (MATLAB). One codebase, built by Briefcase for the
+# Windows desktop and for Android. See README.md (how to run / build) and PARITY.md (what is ported).
+[tool.briefcase]
+project_name = "Biped Controller"
+bundle = "edu.teamabc"
+version = "0.1.0"
+url = "https://github.com/chrishancock475/ME4723-ABC-biped"
+license.text = "Team ABC (ME 4723 capstone), not for redistribution"
+author = "Team ABC (ME 4723)"
+
+[tool.briefcase.app.biped_app]
+formal_name = "Biped Controller"
+description = "Drive the Team ABC biped over Bluetooth LE: drive, tuning, servo zeros, recorder, trial log, walk sequences."
+long_description = "Python port of the team's MATLAB app (pc_controller). Robot safety stays in the firmware: it boots locked, locks after 3 s without the keep-alive, and E-STOP is on every screen."
+sources = ["src/biped_app"]
+test_sources = ["tests"]
+requires = [
+    "bleak>=3.1",
+    "numpy",
+]
+test_requires = ["pytest"]
+# Bluetooth: scan and connect to "ABC-Biped" (Briefcase maps this to the Android BLUETOOTH_SCAN / CONNECT permissions)
+permission.bluetooth = "Connects to the team's biped robot over Bluetooth LE."
+
+[tool.briefcase.app.biped_app.windows]
+requires = ["toga-winforms~=0.5"]
+
+[tool.briefcase.app.biped_app.android]
+requires = ["toga-android~=0.5"]
+base_theme = "Theme.MaterialComponents.Light.DarkActionBar"
+# bleak's Android backend subclasses Java callbacks in Python (Chaquopy static_proxy): their Java side is only
+# generated for the modules listed here. Without it: "ClassNotFoundException bleak.backends.android.scanner_callback"
+# at the first scan (seen on the phone, 2026-12-04).
+build_gradle_extra_content = """
+android {
+    defaultConfig {
+        python {
+            staticProxy("bleak.backends.android.scanner_callback",
+                        "bleak.backends.android.client_callback",
+                        "bleak.backends.android.broadcast")
+        }
+    }
+}
+"""
+build_gradle_dependencies = [
+    "com.google.android.material:material:1.12.0",
+]
+# BLUETOOTH_SCAN without location: the app only looks for the robot by name
+permission."android.permission.BLUETOOTH_SCAN" = { "android:usesPermissionFlags" = "neverForLocation" }
+
+[tool.briefcase.app.biped_app.linux]
+requires = ["toga-gtk~=0.5"]
+
+[tool.briefcase.app.biped_app.macOS]
+requires = ["toga-cocoa~=0.5"]

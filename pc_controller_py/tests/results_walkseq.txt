@@ -1,0 +1,20 @@
+PASS  W1 the shipped two-step sequence reads without mistakes (75 commands)
+PASS  W1b the shipped right-leg hold reads without mistakes (58 commands)
+PASS  W2 mistakes are found with their line numbers (3: line 1: wait <seconds>   (wait) | line 4: wait_state <STATE|STATE> <timeout s>   (wait_state STANDING) | a repeat has no end)
+PASS  W3 trigger commands and plain robot commands are told apart
+PASS  W4 the fall direction is the first of pitch / roll past 12 deg
+PASS  W5 a sequence starts on the connected robot
+PASS  W6 the run completes: completed: every line of the sequence ran
+PASS  W7 the run folder holds the sequence, the log, the telemetry and the summary
+PASS  W8 both triggers fired after the w and sent their commands
+PASS  W9 the contact loop and the auto-trim ran and logged their readings
+PASS  W10 the telemetry has the stage and the state on every line (153 lines)
+PASS  W11 the recorder command saved the flight recording into the run folder
+PASS  W12 a fall ends the run and names the line, the stage and the time since w: FAILED: the robot fell backward (pitch -78 deg first) at line 6 `wait 6` (stage: step 2: lift and carry), 0.7 s into the stage, 0.6 s after the last w
+PASS  W13 a failed run ends the repeats (1 run done of 3 asked)
+PASS  W14 the summary has the tilt of the last 3 s and the flight recorder was fetched after the fall
+PASS  W15 a command the robot refuses fails the run at that line: FAILED: the robot refused: err w locked at line 1 `w` (stage: start), 0.1 s into the stage
+PASS  W16 Repeat runs the whole sequence again after a completed run (2 of 2 completed)
+PASS  W17 a request file starts a run and the status file reports it
+PASS  W18 Check reads a sequence without running it: The sequence reads fine: 2 commands.
+19 checks, 0 failed
