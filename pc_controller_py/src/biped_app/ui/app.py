@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import math
 import os
+import sys
 import threading
 
 import toga
@@ -209,8 +210,18 @@ class BipedApp(toga.App):
         self.request_exit()
 
     def _shot(self, folder, i, name):
+        path = os.path.join(folder, "tab_%02d_%s.png" % (i, name))
+        if sys.platform == "win32":
+            # Toga's as_image copies the screen under the window: with another window in front that is what it saves.
+            # Pillow (self-check only) asks Windows for the window's own picture, covered or not.
+            try:
+                from PIL import ImageGrab
+                ImageGrab.grab(window=int(self.main_window._impl.native.Handle.ToInt64())).save(path)
+                return
+            except Exception as e:
+                print("screenshot %s by window, falling back: %r" % (name, e))
         try:
-            self.main_window.as_image().save(os.path.join(folder, "tab_%02d_%s.png" % (i, name)))
+            self.main_window.as_image().save(path)
         except Exception as e:
             print("screenshot %s: %r" % (name, e))
 
@@ -220,6 +231,11 @@ class BipedApp(toga.App):
         except Exception:
             pass
         return True
+
+    @staticmethod
+    def _bg(f, *a):
+        """Run f off the UI thread (it waits for the robot's answer)."""
+        threading.Thread(target=f, args=a, daemon=True).start()
 
     def _on_pick(self):
         name = str(self.screen_pick.value)
@@ -406,7 +422,8 @@ class BipedApp(toga.App):
         intro = ("The zero of a joint is the servo pulse at which that part of the leg hangs STRAIGHT DOWN. Hang the robot up or "
                  "hold it, put one leg straight, and nudge its hip and knee until the leg really is straight. The changes act at once "
                  "but are lost when the robot restarts: Save for firmware writes them to a file for the next firmware upload.")
-        self.z_btns = [_btn("Left leg straight", lambda: c.leg_straight("L")), _btn("Right leg straight", lambda: c.leg_straight("R")),
+        self.z_btns = [_btn("Left leg straight", lambda: self._bg(c.leg_straight, "L")),
+                       _btn("Right leg straight", lambda: self._bg(c.leg_straight, "R")),
                        _btn("Rest pose", lambda: c.send("h")), _btn("Read from robot", c.read_zeros),
                        _btn("Back to config.h", c.zeros_to_config)]
         self.z_save = _btn("Save for firmware", self._on_save_zeros)
@@ -543,7 +560,9 @@ class BipedApp(toga.App):
                   "Commanded joint angles [deg]", "Balance corrections [deg]"]
         cells = [_col(_lbl(t), cv, flex=1) for t, cv in zip(titles, self.r_cv)]
         self._rec_drawn = None
-        return _col(_row(self.r_fetch, self.r_open, self.r_save, _lbl("Frequencies of:"), self.r_sig), self.r_status,
+        freq = _row(_lbl("Frequencies of:"), self.r_sig, keep=True)          # the label stays with its drop-down
+        top = [_row(self.r_fetch, self.r_open, self.r_save), freq] if PHONE else [_row(self.r_fetch, self.r_open, self.r_save, freq)]
+        return _col(*top, self.r_status,
                     _row(*cells[:3]), _row(cells[3], cells[4], self.r_text))
 
     def _locked(self, fn):
@@ -716,8 +735,19 @@ class BipedApp(toga.App):
         b = self.tu_btns
         return _col(self.tu_status, self.tu_table, _row(self.tu_name, self.tu_val, _btn("Set value", self._on_tune_edit)),
                     _row(b["Read"], b["Send"], b["Save"], b["Load"], b["Def"], b["Export"], b["Fw"]),
-                    _row(*wiring, b["MapBtn"], b["Center"], b["Leave"]),
+                    *self._wiring_rows(wiring, [b["MapBtn"], b["Center"], b["Leave"]]),
                     _row(_lbl("Calibration command:"), self.tu_cmd, b["CmdBtn"]), self.tu_progress, self.tu_log)
+
+    @staticmethod
+    def _wiring_rows(wiring, buttons):
+        """On a phone each joint's name stays on the line of its own drop-down (split in twos, a name ended up beside the
+        next joint's channel: "Left knee" beside the left hip's C1)."""
+        if not PHONE:
+            return [_row(*wiring, *buttons)]
+        pairs = [_row(wiring[i], wiring[i + 1], keep=True) for i in range(1, len(wiring), 2)]
+        for r in pairs:
+            r.children[0].style.width = 90
+        return [wiring[0], *pairs, _row(*buttons)]
 
     def _on_conn_pick(self, k, v):
         try:
@@ -1063,4 +1093,5 @@ class BipedApp(toga.App):
 
 
 def main(mode: str = "ble"):
-    return BipedApp("Biped controller", "edu.teamabc.bipedcontroller", mode=mode)
+    icon = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources", "biped_app")
+    return BipedApp("Biped controller", "edu.teamabc.bipedcontroller", mode=mode, icon=icon)   # the poster's cartoon biped

@@ -1,0 +1,99 @@
+﻿build_revL 2026-12-05T13:02:54
+Connected: SOLIDWORKS 34.4.1
+open documents: 0
+components in the copy of rev K: 86
+mate issues before any change: 0 
+lock mates in the copy: 77
+unmirror: 105-J shin and foot continuous bar-1 taken out of MirrorComponent1: True; still mirrored: 104-J thigh linkage unbroken bars-1; ServoMotor 2-3; ServoMotor 2-2; 
+  105-M shin left nut wells CF-1 put where 105-J shin and foot continuous bar-2 was, locked to 104-J thigh linkage unbroken bars-2: ok
+replace 105-J shin and foot continuous bar-1 (this instance only) -> 111-C shin right nut wells CF.SLDPRT: True
+  105-J shin and foot continuous bar-1 -> 111-C shin right nut wells CF-1 (file 111-C shin right nut wells CF)
+  105-J shin and foot continuous bar-2 -> 105-M shin left nut wells CF-1 (file 105-M shin left nut wells CF)
+replace 104-J thigh linkage unbroken bars-1 (this instance only) -> 104-K thigh linkage nut wells CF.SLDPRT: True
+  after the seed thigh: 104-K: 104-K thigh linkage nut wells CF-1; 104-J left: 104-J thigh linkage unbroken bars-2
+replace 104-J thigh linkage unbroken bars-2 (this instance only) -> 104-K thigh linkage nut wells CF.SLDPRT: True
+  104-J thigh linkage unbroken bars-1 -> 104-K thigh linkage nut wells CF-1
+  104-J thigh linkage unbroken bars-2 -> 104-K thigh linkage nut wells CF-2
+replace 101-J arduino chassis revJ hardware-1 (this instance only) -> 101-K arduino chassis nut pockets.SLDPRT: True
+replace 102-F battery drop bracket v6 70mm-1 (this instance only) -> 102-G battery drop bracket nut bosses.SLDPRT: True
+replace 106-C hip support body left-1 (this instance only) -> 106-D hip support body left nut pockets.SLDPRT: True
+replace 107-C hip support body right-1 (this instance only) -> 107-D hip support body right nut pockets.SLDPRT: True
+replace 109-C knee support body left-1 (this instance only) -> 109-D knee support body left nut pockets.SLDPRT: True
+replace 110-C knee support body right-1 (this instance only) -> 110-D knee support body right nut pockets.SLDPRT: True
+mate issues after the replacements: 0 
+mate issues after the repairs: 0 
+after the replacements, the largest change of any component's place: 0.0000 104-J thigh linkage unbroken bars-1
+links now: 104-K thigh linkage nut wells CF-1, 104-K thigh linkage nut wells CF-2, 105-M shin left nut wells CF-1, 111-C shin right nut wells CF-1
+205-A M2x8 pan head screw-1    horn screw, head on the horn, 104-K thigh linkage nut wells CF-1 z86.5 lock off True, placed (630.86, 897.08, 1302.76) off by 0.0000, locked to 104-K thigh linkage nut wells CF-1
+204-A M2 hex nut-1             horn nut in the well, 104-K thigh linkage nut wells CF-1 z86.5 lock off True, placed (625.86, 897.08, 1302.76) off by 0.0000, locked to 104-K thigh linkage nut wells CF-1
+205-A M2x8 pan head screw-2    horn screw, head on the horn, 104-K thigh linkage nut wells CF-1 z113.5 lock off True, placed (630.86, 924.07, 1303.50) off by 0.0000, locked to 104-K thigh linkage nut wells CF-1
+204-A M2 hex nut-2             horn nut in the well, 104-K thigh linkage nut wells CF-1 z113.5 lock off True, placed (625.86, 924.07, 1303.50) off by 0.0000, locked to 104-K thigh linkage nut wells CF-1
+205-A M2x8 pan head screw-3    horn screw, head on the horn, 104-K thigh linkage nut wells CF-2 z86.5 lock off True, placed (744.86, 897.08, 1302.76) off by 0.0000, locked to 104-K thigh linkage nut wells CF-2
+204-A M2 hex nut-3             horn nut in the well, 104-K thigh linkage nut wells CF-2 z86.5 lock off True, placed (749.86, 897.08, 1302.76) off by 0.0000, locked to 104-K thigh linkage nut wells CF-2
+205-A M2x8 pan head screw-4    horn screw, head on the horn, 104-K thigh linkage nut wells CF-2 z113.5 lock off True, placed (744.86, 924.07, 1303.50) off by 0.0000, locked to 104-K thigh linkage nut wells CF-2
+204-A M2 hex nut-4             horn nut in the well, 104-K thigh linkage nut wells CF-2 z113.5 lock off True, placed (749.86, 924.07, 1303.50) off by 0.0000, locked to 104-K thigh linkage nut wells CF-2
+205-A M2x8 pan head screw-7    horn screw, head on the horn, 105-M shin left nut wells CF-1 z86.5 lock off True, placed (733.86, 797.11, 1300.24) off by 0.0000, locked to 105-M shin left nut wells CF-1
+204-A M2 hex nut-7             horn nut in the well, 105-M shin left nut wells CF-1 z86.5 lock off True, placed (728.86, 797.11, 1300.24) off by 0.0000, locked to 105-M shin left nut wells CF-1
+205-A M2x8 pan head screw-8    horn screw, head on the horn, 105-M shin left nut wells CF-1 z113.5 lock off True, placed (733.86, 824.11, 1300.47) off by 0.0000, locked to 105-M shin left nut wells CF-1
+204-A M2 hex nut-8             horn nut in the well, 105-M shin left nut wells CF-1 z113.5 lock off True, placed (728.86, 824.11, 1300.47) off by 0.0000, locked to 105-M shin left nut wells CF-1
+205-A M2x8 pan head screw-5    horn screw, head on the horn, 111-C shin right nut wells CF-1 z86.5 lock off True, placed (641.86, 797.11, 1300.24) off by 0.0000, locked to 111-C shin right nut wells CF-1
+204-A M2 hex nut-5             horn nut in the well, 111-C shin right nut wells CF-1 z86.5 lock off True, placed (646.86, 797.11, 1300.24) off by 0.0000, locked to 111-C shin right nut wells CF-1
+205-A M2x8 pan head screw-6    horn screw, head on the horn, 111-C shin right nut wells CF-1 z113.5 lock off True, placed (641.86, 824.11, 1300.47) off by 0.0000, locked to 111-C shin right nut wells CF-1
+204-A M2 hex nut-6             horn nut in the well, 111-C shin right nut wells CF-1 z113.5 lock off True, placed (646.86, 824.11, 1300.47) off by 0.0000, locked to 111-C shin right nut wells CF-1
+211-A M2x12 pan head screw-5   knee tab screw, head on the knee body, 104-K thigh linkage nut wells CF-1 z-9.1 lock off True, placed (635.86, 801.51, 1300.11) off by 0.0000, locked to 104-K thigh linkage nut wells CF-1
+204-A M2 hex nut-9             knee tab nut in the thigh's pocket, 104-K thigh linkage nut wells CF-1 z-9.1 lock off True, placed (627.66, 801.51, 1300.11) off by 0.0000, locked to 104-K thigh linkage nut wells CF-1
+211-A M2x12 pan head screw-6   knee tab screw, head on the knee body, 104-K thigh linkage nut wells CF-1 z19.9 lock off True, placed (635.86, 830.50, 1300.91) off by 0.0000, locked to 104-K thigh linkage nut wells CF-1
+204-A M2 hex nut-10            knee tab nut in the thigh's pocket, 104-K thigh linkage nut wells CF-1 z19.9 lock off True, placed (627.66, 830.50, 1300.91) off by 0.0000, locked to 104-K thigh linkage nut wells CF-1
+211-A M2x12 pan head screw-7   knee tab screw, head on the knee body, 104-K thigh linkage nut wells CF-2 z-9.1 lock off True, placed (739.86, 801.51, 1300.11) off by 0.0000, locked to 104-K thigh linkage nut wells CF-2
+204-A M2 hex nut-11            knee tab nut in the thigh's pocket, 104-K thigh linkage nut wells CF-2 z-9.1 lock off True, placed (748.06, 801.51, 1300.11) off by 0.0000, locked to 104-K thigh linkage nut wells CF-2
+211-A M2x12 pan head screw-8   knee tab screw, head on the knee body, 104-K thigh linkage nut wells CF-2 z19.9 lock off True, placed (739.86, 830.50, 1300.91) off by 0.0000, locked to 104-K thigh linkage nut wells CF-2
+204-A M2 hex nut-12            knee tab nut in the thigh's pocket, 104-K thigh linkage nut wells CF-2 z19.9 lock off True, placed (748.06, 830.50, 1300.91) off by 0.0000, locked to 104-K thigh linkage nut wells CF-2
+204-A M2 hex nut-14            hip tab nut in the wall pocket, side 1 z9      lock off True, placed (730.66, 910.57, 1312.23) off by 0.0000, locked to 101-K arduino chassis nut pockets-1
+204-A M2 hex nut-16            hip tab nut in the wall pocket, side 1 z-20    lock off True, placed (730.66, 910.57, 1283.23) off by 0.0000, locked to 101-K arduino chassis nut pockets-1
+204-A M2 hex nut-13            hip tab nut in the wall pocket, side -1 z9     lock off True, placed (645.06, 910.57, 1312.23) off by 0.0000, locked to 101-K arduino chassis nut pockets-1
+204-A M2 hex nut-15            hip tab nut in the wall pocket, side -1 z-20   lock off True, placed (645.06, 910.57, 1283.23) off by 0.0000, locked to 101-K arduino chassis nut pockets-1
+208-A M2.5 hex nut-2           carrier nut in the floor pocket 1 1            lock off True, placed (725.16, 872.67, 1325.53) off by 0.0000, locked to 101-K arduino chassis nut pockets-1
+208-A M2.5 hex nut-1           carrier nut in the floor pocket 1 -1           lock off True, placed (725.16, 872.67, 1280.93) off by 0.0000, locked to 101-K arduino chassis nut pockets-1
+208-A M2.5 hex nut-4           carrier nut in the floor pocket -1 1           lock off True, placed (650.56, 872.67, 1325.53) off by 0.0000, locked to 101-K arduino chassis nut pockets-1
+208-A M2.5 hex nut-3           carrier nut in the floor pocket -1 -1          lock off True, placed (650.56, 872.67, 1280.93) off by 0.0000, locked to 101-K arduino chassis nut pockets-1
+201-A M3 hex nut-13            holder nut in the boss pocket z18              lock off True, placed (687.86, 853.47, 1321.23) off by 0.0000, locked to 101-K arduino chassis nut pockets-1
+201-A M3 hex nut-14            holder nut in the boss pocket z-18             lock off True, placed (687.86, 853.47, 1285.23) off by 0.0000, locked to 101-K arduino chassis nut pockets-1
+deleted 205-A M2x8 pan head screw-9: True
+206-A M2x10 pan head screw-1   M2x10 for 108's screw, 106-D hip support body left nut pockets-1 Y-7.5 in place of 205-A M2x8 pan head screw-9, locked to 101-K arduino chassis nut pockets-1
+204-A M2 hex nut-17            new nut, 108's screw, 106-D hip support body left nut pockets-1 Y-7.5 placed (741.36, 932.97, 1303.13), locked to 101-K arduino chassis nut pockets-1
+deleted 205-A M2x8 pan head screw-10: True
+206-A M2x10 pan head screw-2   M2x10 for 108's screw, 106-D hip support body left nut pockets-1 Y-13 in place of 205-A M2x8 pan head screw-10, locked to 101-K arduino chassis nut pockets-1
+204-A M2 hex nut-18            new nut, 108's screw, 106-D hip support body left nut pockets-1 Y-13 placed (746.86, 932.97, 1303.13), locked to 101-K arduino chassis nut pockets-1
+deleted 205-A M2x8 pan head screw-11: True
+206-A M2x10 pan head screw-3   M2x10 for 108's screw, 107-D hip support body right nut pockets-1 Y-7.5 in place of 205-A M2x8 pan head screw-11, locked to 101-K arduino chassis nut pockets-1
+204-A M2 hex nut-19            new nut, 108's screw, 107-D hip support body right nut pockets-1 Y-7.5 placed (634.36, 932.97, 1303.13), locked to 101-K arduino chassis nut pockets-1
+deleted 205-A M2x8 pan head screw-12: True
+206-A M2x10 pan head screw-4   M2x10 for 108's screw, 107-D hip support body right nut pockets-1 Y-13 in place of 205-A M2x8 pan head screw-12, locked to 101-K arduino chassis nut pockets-1
+204-A M2 hex nut-20            new nut, 108's screw, 107-D hip support body right nut pockets-1 Y-13 placed (628.86, 932.97, 1303.13), locked to 101-K arduino chassis nut pockets-1
+204-A M2 hex nut-21            new nut, 108's screw, 109-D knee support body left nut pockets-1 Y-7.5 placed (737.36, 809.93, 1324.85), locked to 104-K thigh linkage nut wells CF-2
+204-A M2 hex nut-22            new nut, 108's screw, 109-D knee support body left nut pockets-1 Y-13 placed (731.86, 809.93, 1324.85), locked to 104-K thigh linkage nut wells CF-2
+204-A M2 hex nut-23            new nut, 108's screw, 110-D knee support body right nut pockets-1 Y-7.5 placed (638.36, 809.93, 1324.85), locked to 104-K thigh linkage nut wells CF-1
+204-A M2 hex nut-24            new nut, 108's screw, 110-D knee support body right nut pockets-1 Y-13 placed (643.86, 809.93, 1324.85), locked to 104-K thigh linkage nut wells CF-1
+parts not meant to move: largest change of place 0.0000 (mm or direction cosine) 104-J thigh linkage unbroken bars-1
+moved and new parts (50): largest difference from where they were put 0.0000
+parts only placed by their position: 0 
+components now: 94 (rev K 86 + 8 nuts): 101-K x1, 102-G x1, 104-K x2, 105-M x1, 111-C x1, 106-D x1, 107-D x1, 109-D x1, 110-D x1, 204 x24, 205 x12, 206 x4, 211 x8, 208 x4, 201 x4; old revs left: 0
+mate errors/warnings: 0
+
+interferences: 9
+  111-C shin right nut wells CF-1 <-> 105-M shin left nut wells CF-1  volume 6.617 cm3  bbox mm X 667.7..708.0 Y 710.6..716.5 Z 1274.4..1316.7
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> XT30 male plug envelope-1  volume 0.276 cm3  bbox mm X 648.1..653.4 Y 868.9..873.9 Z 1285.8..1296.2
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1305.2..1307.1
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> Arduino Nano 33 IoT ABX00027-1  volume 0.001 cm3  bbox mm X 706.2..708.0 Y 894.9..895.3 Z 1307.8..1309.6
+  ServoMotor 2-6 <-> 209-A M2x4 servo horn screw-2  volume 0.001 cm3  bbox mm X 743.9..745.9 Y 909.6..911.6 Z 1302.1..1304.1
+  ServoMotor 2-3 <-> 209-A M2x4 servo horn screw-3  volume 0.001 cm3  bbox mm X 640.9..642.9 Y 809.6..811.6 Z 1299.4..1301.4
+  ServoMotor 2-2 <-> 209-A M2x4 servo horn screw-1  volume 0.001 cm3  bbox mm X 629.9..631.9 Y 909.6..911.6 Z 1302.1..1304.1
+  ServoMotor 2-5 <-> 209-A M2x4 servo horn screw-4  volume 0.001 cm3  bbox mm X 732.9..734.9 Y 809.6..811.6 Z 1299.4..1301.4
+  Arduino Nano Motor Carrier ABX00041 XT30 under-1 <-> 207-A M2.5x16 pan head screw-2  volume 0.000 cm3  bbox mm X 722.7..722.7 Y 883.1..885.1 Z 1325.2..1325.8
+
+  image assembly_revL_isometric.png ok
+  image assembly_revL_bottom.png ok
+  image assembly_revL_front.png ok
+  image assembly_revL_right.png ok
+
+saved: True (err 0)

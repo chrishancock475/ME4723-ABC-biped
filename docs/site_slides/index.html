@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+HOW TO EDIT THIS DECK
+1. Open this .html file in any text editor (VS Code, Notepad, TextEdit in plain-text mode).
+2. Each slide is a <section class="slide" id="..." data-title="..."> block. Change the text inside it.
+   To add a slide, copy a whole <section> block. The slide number and nav fill in automatically.
+3. Assembly videos: put your clips in the videos/ folder (step1.mp4, step2.mp4, ...).
+   Each assembly step has data-video="videos/stepN.mp4". For YouTube, use data-youtube="VIDEO_ID" instead.
+   Until a file exists, the player shows a placeholder.
+4. Colors are the variables at the top of the <style> block.
+5. Code samples are inside <pre> tags. Use &lt; for < and &gt; for > in them.
+6. Keys: arrow keys move between slides, O opens the slide overview. "One page" shows everything as a scrolling page.
+7. Keep balance_lab.html, assets/ and videos/ in the same folder as this file.
+-->
+<title>Inverted Pendulum Based Balancing Bipedal Robot | Team Autonomous Biped Controls, G02</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+:root{
+/* ===== EDIT COLORS HERE (ABC Humanoid Robotics palette) ===== */
+--bg:#FBF8F3;--card:#FFFFFF;--ink:#16181D;--mute:#555B66;--line:#E3DDD3;
+--primary:#3F6FD8;--onprimary:#FFFFFF;   /* logo blue: links, tabs, table headers */
+--orange:#F2A06B;                         /* logo orange: step numbers, progress */
+--accent:#22AE9C;                         /* logo teal: callout borders, "walks" */
+--lime:#D5DE5B;                           /* logo yellow-green */
+--sky:#EAF1FD;--code:#14161C;--cink:#EDEFF5;--warn:#6B4A00;--warnbg:#F7F8D3;
+--hud:60px;--safeb:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161C;--card:#1D2029;--ink:#F1F2F6;--mute:#A9AFBC;--line:#333845;--primary:#8FB2F7;--onprimary:#10131A;--accent:#3ED6C2;--sky:#1E2A44;--code:#0D0F14;--warn:#E8E27A;--warnbg:#2B2C12}}
+:root[data-theme="dark"]{--bg:#14161C;--card:#1D2029;--ink:#F1F2F6;--mute:#A9AFBC;--line:#333845;--primary:#8FB2F7;--onprimary:#10131A;--accent:#3ED6C2;--sky:#1E2A44;--code:#0D0F14;--warn:#E8E27A;--warnbg:#2B2C12}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif;overflow:hidden}
+
+/* ---------- deck ---------- */
+#deck{position:fixed;top:0;left:0;right:0;bottom:calc(var(--hud) + var(--safeb))}
+.slide{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;opacity:0;visibility:hidden;transform:translateX(56px);
+  transition:opacity .45s ease,transform .6s cubic-bezier(.2,.7,.2,1),visibility 0s linear .6s}
+.slide.past{transform:translateX(-56px)}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s ease,transform .6s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.wrap{max-width:1120px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;
+  padding:calc(env(safe-area-inset-top,0px) + clamp(22px,5vh,56px)) clamp(16px,4vw,48px) 28px}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .5s ease calc(var(--i,0)*70ms + 120ms),transform .6s cubic-bezier(.2,.7,.2,1) calc(var(--i,0)*70ms + 120ms)}
+.slide.on .rv{opacity:1;transform:none}
+
+/* ---------- type ---------- */
+.kick{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.kick b{color:var(--orange);margin-right:8px}
+h1{font-size:clamp(34px,5.2vw,60px);line-height:1.04;margin:6px 0 14px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.3vw,40px);line-height:1.12;margin:0 0 16px;color:var(--primary);letter-spacing:-.01em}
+h3{font-size:19px;margin:18px 0 6px}
+p{margin:0 0 12px}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:60ch}
+a{color:var(--primary)}
+code{font:400 .9em "JetBrains Mono",Consolas,monospace}
+ul,ol{padding-left:22px;margin:0 0 12px}li{margin-bottom:6px}
+
+/* ---------- blocks (same look as the page version) ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:4px 0 14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.two.wide-r{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+@media (max-width:860px){.two,.two.wide-r{grid-template-columns:1fr;gap:12px}}
+.note{background:var(--sky);border-left:5px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.warn{background:var(--warnbg);border-left-color:var(--lime);color:var(--warn)}
+.eq{font:italic 400 20px/1.5 "Cambria Math",Cambria,Georgia,serif;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:0 8px 8px 0;padding:7px 14px;margin:7px 0;overflow-x:auto}
+.codebox{position:relative;margin:8px 0}
+pre{background:var(--code);color:var(--cink);border-radius:10px;padding:14px;overflow-x:auto;font:400 14px/1.5 "JetBrains Mono",Consolas,monospace;margin:0;white-space:pre}
+.copy{position:absolute;top:8px;right:8px;font:600 12px Inter,sans-serif;padding:5px 10px;border-radius:6px;border:1px solid #3a3f4d;background:#22262f;color:#EDEFF5;cursor:pointer;opacity:.85}
+.copy:hover{opacity:1}
+.tw{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;min-width:440px;font-size:15px}
+th{background:var(--primary);color:var(--onprimary);text-align:left;padding:9px 10px}
+td{padding:8px 10px;border-bottom:1px solid var(--line);background:var(--card);vertical-align:middle}
+td:first-child{font-weight:600}
+.btn{display:inline-block;background:var(--primary);color:var(--onprimary);font:700 15px Inter,sans-serif;text-decoration:none;padding:11px 18px;border-radius:8px;border:0;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.stat{text-align:center}.stat b{font-size:34px;color:var(--primary);display:block;font-variant-numeric:tabular-nums}
+.cap{font-size:14px;color:var(--mute);margin:6px 0 0}
+.fig{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#FBF8F3}
+/* placeholder the team must fill or confirm (no project record) */
+.todo{background:#FFE9A8;color:#5A4300;border:1px dashed #B8860B;border-radius:4px;padding:0 5px;font-weight:600;font-size:.92em}
+
+/* ---------- flow (gait pipeline) ---------- */
+.flow{list-style:none;padding:0;margin:8px 0;counter-reset:s}
+.flow li{counter-increment:s;position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px 9px 52px;margin:0 0 14px;transition:border-color .3s,box-shadow .3s,background .3s}
+.flow li::before{content:counter(s);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--orange);color:#16181D;font-weight:700;text-align:center;line-height:30px}
+.flow li::after{content:"";position:absolute;left:24px;bottom:-14px;height:14px;border-left:2px solid var(--accent)}
+.flow li:last-child::after{display:none}
+.flow li.live{background:var(--sky)}
+.flow li.hot{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
+.flow b{display:block}.flow span{color:var(--mute);font-size:15px}
+
+/* ---------- bars ---------- */
+.bar{position:relative;height:22px;border-radius:5px;background:color-mix(in srgb,var(--line) 55%,transparent);min-width:120px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:var(--accent);transition:width 1.1s cubic-bezier(.2,.7,.2,1) .35s}
+.bar i.f{background:var(--orange)}
+.bar i.p{background:var(--primary)}
+.slide.on .bar i{width:var(--w)}
+.bar em{position:absolute;left:8px;top:0;bottom:0;display:flex;align-items:center;line-height:1;font:600 13px Inter,sans-serif;font-style:normal;color:var(--ink)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.tag.ok{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.tag.no{background:color-mix(in srgb,var(--orange) 30%,transparent)}
+.gm{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center;font-size:14px;margin:6px 0 14px}
+
+/* ---------- title ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center}
+@media (max-width:860px){.hero{grid-template-columns:1fr}}
+.logo{height:72px;width:auto;border-radius:10px;background:#fff;display:block;margin-bottom:12px}
+.hint{font-size:14px;color:var(--mute);margin-top:14px}
+canvas{display:block;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px}
+#cvCyc{aspect-ratio:4/3}
+#cvLeg{aspect-ratio:4/3;max-height:44vh}
+.read{display:flex;gap:18px;font-size:15px;margin-top:8px;font-variant-numeric:tabular-nums}
+.read b{color:var(--primary)}
+
+/* ---------- assembly player ---------- */
+.asm{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media (max-width:860px){.asm{grid-template-columns:1fr}}
+.steps{list-style:none;padding:0;margin:0;counter-reset:a}
+.steps li{counter-increment:a;margin:0 0 8px}
+.steps button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px 9px 48px;position:relative;font-size:15px;line-height:1.4}
+.steps button::before{content:counter(a);position:absolute;left:10px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--line);font-weight:700;text-align:center;line-height:26px;font-size:14px}
+.steps button b{display:block;font-size:16px}
+.steps button span{color:var(--mute)}
+body:not(.doc) .steps button span{display:none}
+.steps button[aria-current="step"]{border-color:var(--primary);background:var(--sky)}
+.steps button[aria-current="step"]::before{background:var(--orange);color:#16181D}
+.steps button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.player{margin:0;position:sticky;top:0}
+.screen{position:relative;aspect-ratio:16/9;background:#0d0f14;border-radius:12px;overflow:hidden}
+.screen video,.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0d0f14}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#A9AFBC;text-align:center;padding:16px;font-size:14px}
+.ph b{color:#EDEFF5;font-size:18px}
+.player figcaption{margin-top:10px}
+.player .row{display:flex;gap:8px;margin-top:10px}
+
+/* ---------- lab frame ---------- */
+.lab{width:100%;height:calc(100dvh - var(--hud) - 190px);min-height:520px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+
+/* ---------- HUD ---------- */
+#prog{position:fixed;top:0;left:0;height:4px;width:0;background:var(--orange);z-index:30;transition:width .45s ease}
+#hud{position:fixed;left:0;right:0;bottom:0;height:calc(var(--hud) + var(--safeb));padding:0 12px var(--safeb);background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;gap:8px;z-index:20}
+#hud .brand{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);font-weight:600;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .brand img{height:30px;border-radius:5px;background:#fff}
+#hud button{font:600 14px Inter,sans-serif;height:40px;min-width:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#hud button.main{background:var(--primary);border-color:var(--primary);color:var(--onprimary)}
+#hud button:disabled{opacity:.35;cursor:default}
+#hud button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+#count{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute);min-width:56px;text-align:center}
+@media (max-width:560px){#hud .brand span,#ovBtn .lbl,#modeBtn .lbl{display:none}}
+
+/* ---------- overview ---------- */
+#ov{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);overflow:auto;padding:28px clamp(16px,4vw,48px)}
+#ov[hidden]{display:none}
+#ov h2{margin-bottom:14px}
+.ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;max-width:1120px}
+.ovgrid button{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:86px;font-weight:600;font-size:15px;line-height:1.3}
+.ovgrid button span{display:block;color:var(--orange);font-size:24px;font-weight:800}
+.ovgrid button[aria-current="true"]{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 25%,transparent)}
+.ovgrid button:focus-visible{outline:3px solid var(--primary)}
+
+/* ---------- one-page mode (also the no-JavaScript and print fallback) ---------- */
+body.doc{overflow:auto}
+body.doc #deck{position:static;padding-bottom:calc(var(--hud) + var(--safeb))}
+body.doc .slide{position:relative;opacity:1;visibility:visible;transform:none;overflow:visible;transition:none;border-bottom:1px solid var(--line)}
+body.doc .wrap{min-height:0;padding-top:40px;padding-bottom:40px}
+body.doc .rv{opacity:1;transform:none;transition:none}
+body.doc .bar i{width:var(--w);transition:none}
+body.doc .nav-only,body.doc #prog{display:none}
+body.doc .lab{height:760px}
+@media print{body{overflow:visible}#hud,#prog,#ov,.copy{display:none!important}#deck{position:static}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}.rv{opacity:1;transform:none}.bar i{width:var(--w)}}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on,.rv,.bar i,#prog{transition:none!important}.slide,.slide.past{transform:none}.rv{transform:none}}
+</style>
+</head>
+<body class="doc">
+<div id="prog"></div>
+<main id="deck">
+
+<!-- ===== SLIDE: title ===== -->
+<section class="slide" id="title" data-title="Title">
+<div class="wrap"><div class="hero">
+<div>
+<img class="logo" alt="ABC Humanoid Robotics logo" src="assets/logo.png">
+<p class="kick">Team Autonomous Biped Controls · G02</p>
+<h1>Inverted Pendulum Based Balancing Bipedal Robot</h1>
+<p class="kick" style="margin-top:-4px">Arduino Engineering Kit Rev 2 · Module 7 <span class="todo">TEAM: confirm the module number</span></p>
+<p class="lead">Build a four-servo, rocker-foot biped and work toward walking on a flat floor: plan the step, simulate it, and balance the robot with a gain-scheduled controller that uses the Nano 33 IoT’s onboard IMU. The robot does not walk yet. Its best result so far is one hands-off step with a standing landing.</p>
+<p class="nav-only"><button class="btn" data-go="1">Start the module →</button></p>
+<p class="hint nav-only">Use the arrow keys or swipe to move. Press O for all slides.</p>
+</div>
+<figure style="margin:0"><img class="fig" src="assets/robot_revK.png" alt="Rendered CAD model of the rev K biped: grey chassis, yellow thighs, orange shin-and-foot parts with curved soles, blue servos, beige hip and knee supports, battery hung under the chassis" width="1500" height="1100">
+<figcaption class="cap" style="text-align:center">The robot’s rev K assembly (SolidWorks CAD, rendered), coloured by function. On the robot the hip support legs are 108-D; the CAD has 108-C.</figcaption></figure>
+</div></div></section>
+
+<!-- ===== SLIDE: overview ===== -->
+<section class="slide" id="overview" data-title="Project overview">
+<div class="wrap">
+<h2>Project overview</h2>
+<p class="lead">A four-servo, rocker-foot biped: hip and knee pitch on each leg. You will plan a step with a pendulum model, simulate it in MATLAB, and balance the robot with a controller that uses only the Nano 33 IoT’s onboard IMU. A MATLAB app drives the robot over Bluetooth LE.</p>
+<div class="grid"><div class="card"><b>You will learn</b><ul><li>Why walking is controlled falling</li><li>LIPM, ZMP and the capture point</li><li>Swing-foot paths and inverse kinematics</li><li>Gain-scheduled LQR balance control</li></ul></div>
+<div class="card"><b>Hardware and software needed</b><ul><li>Rev 2 kit: Nano 33 IoT and Nano Motor Carrier</li><li>4 micro servos and one 18650 cell</li><li>3D-printed chassis, thighs, shin-and-foot parts, battery bracket and holder, hip and knee supports</li><li>MATLAB R2024a. The gain design uses the Control System Toolbox (<code>lqr</code>); the PC app needs no toolboxes</li></ul></div></div>
+<p>Before you start, you should know servo control, basic kinematics and IMU basics from the earlier modules.</p>
+<div class="note"><b>Where the project stands (3 December 2026).</b> The robot stands with the balance on, has balanced hands-off on one leg for about 6.5 to 7 s, and has made one hands-off step with a standing landing (1 of 5 tries with that setting). <b>It does not walk.</b> The MATLAB simulation does not match the robot well, so simulated results are comparisons, not predictions.</div>
+</div></section>
+
+<!-- ===== SLIDE: parts ===== -->
+<section class="slide" id="parts" data-title="Parts list">
+<div class="wrap">
+<h2>Project assembly (rev K): parts</h2>
+<div class="two">
+<div class="tw"><table><tr><th>Part (number-rev, engraved)</th><th>Qty</th></tr><tr><td>Chassis 101-J</td><td>1</td></tr><tr><td>Thigh linkage 104-J</td><td>2</td></tr><tr><td>Shin and rocker foot 105-J (R 200 mm sole, inward tab)</td><td>2</td></tr><tr><td>Hip support bodies 106-C (left), 107-C (right)</td><td>1 + 1</td></tr><tr><td>Knee support bodies 109-C (left), 110-C (right)</td><td>1 + 1</td></tr><tr><td>Support legs 108-C (CAD); the robot’s hip supports use 108-D</td><td>4</td></tr><tr><td>Battery drop bracket 102-F (v6, 70 mm)</td><td>1</td></tr><tr><td>18650 holder 103-C</td><td>1</td></tr><tr><td>Micro servo</td><td>4</td></tr><tr><td>Nano 33 IoT</td><td>1</td></tr><tr><td>Nano Motor Carrier (XT30)</td><td>1</td></tr></table></div>
+<div>
+<div class="card"><b>Hardware (per robot)</b><ul><li>M3: 4 hex nuts, 2 × M3×8 socket head (bracket to chassis floor), 2 × M3×10 flat head (holder to bracket)</li><li>M2: 16 hex nuts, 8 × M2×8 pan head (servo horn arms), 8 × M2×12 pan head (servo tabs, through the support bodies)</li><li>M2.5: 4 × M2.5×16 pan head and 4 nuts (Motor Carrier corners)</li><li>4 double-arm servo horns with their M2×4 screws; drill the outer arm holes to 2.2 mm</li></ul></div>
+<div class="note">The bracket’s strength was checked with a beam model (<code>bracket_strength.m</code>) for the earlier brackets and a 0.38 kg robot. <span class="todo">TEAM: no strength check on record for the v6 bracket at the rev K robot’s mass</span></div>
+</div></div>
+</div></section>
+
+<!-- ===== SLIDE: assembly (videos) =====
+     Each step: data-video="videos/stepN.mp4"  or  data-youtube="VIDEO_ID" -->
+<section class="slide" id="assembly" data-title="Assembly">
+<div class="wrap">
+<h2>Project assembly (rev K): step by step</h2>
+<div class="asm">
+<ol class="steps" id="steps">
+<li><button data-video="videos/step1.mp4"><b>Print the parts</b><span>Print the files in “STL for printing” by part number. The thighs and shins need supports; print the support legs lying on their outside face. Print the battery drop bracket at 100% infill.</span></button></li>
+<li><button data-video="videos/step2.mp4"><b>Fit the nuts</b><span>Press the two M3 nuts for the bracket screws into the flush pockets in the chassis floor.</span></button></li>
+<li><button data-video="videos/step3.mp4"><b>Mount the bracket</b><span>Bolt the bracket to the chassis floor from below with two M3×8 socket head screws.</span></button></li>
+<li><button data-video="videos/step4.mp4"><b>Add the battery holder</b><span>Fix the 18650 holder to the bracket with two M3×10 flat head screws and M3 nuts. The cell hangs 70 mm below the hips.</span></button></li>
+<li><button data-video="videos/step5.mp4"><b>Seat the electronics</b><span>Screw the Nano Motor Carrier down with four M2.5×16 screws and nuts under the floor, seat the Nano 33 IoT on it, and fit the XT30 plug through the opening underneath.</span></button></li>
+<li><button data-video="videos/step6.mp4"><b>Fit servos, legs and supports</b><span>Hip servos in the chassis walls, knee servos on the thighs, each held by M2 screws and nuts. Fit each support body on its servo’s tab screws, slide the link onto the spline with its collar under the body’s pad, then fit the support leg last.</span></button></li>
+<li><button data-video="videos/step7.mp4"><b>Center and zero the servos</b><span>Center every servo before tightening the horns, then set each joint’s zero in the app’s Servo zeros tab.</span></button></li>
+</ol>
+<figure class="player">
+<div class="screen" id="screen"><div class="ph" id="ph"><b>Video coming soon</b><span id="phTxt"></span></div></div>
+<figcaption><b id="capT"></b><div id="capD" class="cap"></div></figcaption>
+<div class="row nav-only"><button class="btn ghost" id="stPrev">← Previous step</button><button class="btn" id="stNext">Next step →</button></div>
+</figure>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: model ===== -->
+<section class="slide" id="model" data-title="Modelling approach">
+<div class="wrap">
+<h2>Modelling the biped and designing a gait controller</h2>
+<div class="grid"><div class="card"><b>1  Plan</b><p>Pendulum models (LIPM, ZMP) and a balanced-gait planner decide where the body and the foot contact should be at every moment of the step.</p></div><div class="card"><b>2  Predict</b><p>A MATLAB 3D physics model built from the CAD compares designs and controllers before you print. It does not predict this robot well, and it lets the legs pass through each other, so every simulated step also gets a leg-interference check.</p></div><div class="card"><b>3  Correct</b><p>A gain-scheduled LQR reads the IMU 200 times a second and adds a correction to the planned servo angles.</p></div></div>
+<figure style="margin:6px 0 0"><img class="fig" src="assets/control_loop.png" alt="Block diagram: the IMU measures tilt and tilt rate 200 times a second, the gain-scheduled LQR computes a correction, the gait clock’s planned joint angles are added, and the Motor Carrier co-processor sends servo pulses 50 times a second" width="1920" height="1080" style="max-width:720px">
+<figcaption class="cap">The balance loop on the Nano 33 IoT (diagram from the Expo video, clip 07).</figcaption></figure>
+<div class="note"><b>Why model first.</b> In the simulation the first design fell 1.4 to 1.9 s after it started walking, with every simple control we tried. The legs out-weighed the torso, and the foot tab had no sideways margin.</div>
+</div></section>
+
+<!-- ===== SLIDE: lipm equations ===== -->
+<section class="slide" id="lipm" data-title="LIPM and ZMP">
+<div class="wrap">
+<h2>Equations of motion: LIPM and ZMP</h2>
+<div class="two">
+<div>
+<p>Treat the robot as a point mass m at constant height zc on a massless leg. The ground force acts at the ZMP, p.</p>
+<div class="eq">m·zc·ẍ = m·g·(x − p)</div>
+<div class="eq">ẍ = (g / zc)·(x − p)</div>
+<div class="eq">Tc = √(zc / g)</div>
+</div>
+<div>
+<div class="eq">x(t) = p + (x₀ − p)·cosh(t/Tc) + Tc·ẋ₀·sinh(t/Tc)</div>
+<div class="eq">p = x − (zc / g)·ẍ</div>
+<div class="eq">ξ = x + Tc·ẋ   (capture point)</div>
+<div class="note">Example: zc = 140 mm (the Rev B plan put the CoM about 141 mm above the floor) gives Tc ≈ 119 ms. A lower body falls faster, so there is less time to react.</div>
+</div></div>
+<p>On the rocker feet the contact point moves as the foot rolls. Bending the stance knee shifts the rocker center, so the knee works like an ankle.</p>
+</div></section>
+
+<!-- ===== SLIDE: lipm in matlab ===== -->
+<section class="slide" id="lipm-matlab" data-title="LIPM in MATLAB">
+<div class="wrap">
+<h2>Implement it in MATLAB</h2>
+<div class="two wide-r">
+<div>
+<p>The CoM runs away from the foot exponentially. When the capture point passes the tab edge, the robot has to step.</p>
+<p>Try zc = 0.10 and rerun: Tc shrinks, so the fall is faster.</p>
+<p class="nav-only"><button class="btn" data-go-id="lab">Try it in the Balance Lab →</button></p>
+</div>
+<pre>g  = 9.81;  zc = 0.14;  Tc = sqrt(zc/g);
+p  = 0;                      % ZMP at foot centre (m)
+x0 = -0.015;  v0 = 0.06;     % start position, speed
+
+f = @(t,s) [s(2); (g/zc)*(s(1) - p)];   % s = [x; xdot]
+[t,s] = ode45(f, [0 0.6], [x0; v0]);
+
+cap = s(:,1) + Tc*s(:,2);    % capture point
+plot(t, s(:,1)*1e3, t, cap*1e3)
+yline([-21 21], '--')        % foot tab ends (105-J), mm
+xlabel('time (s)'), ylabel('position (mm)')
+legend('CoM x', 'capture point')</pre>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: balance lab ===== -->
+<section class="slide" id="lab" data-title="Interactive Balance Lab">
+<div class="wrap">
+<h2>Interactive Balance Lab</h2>
+<p>Press Play, then change the CoM height, start speed and support width. Turn on auto-balance to see the ZMP chase the capture point. <a href="balance_lab.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
+<iframe class="lab" title="Balance Lab: interactive LIPM and ZMP simulation" data-src="balance_lab.html"></iframe>
+</div></section>
+
+<!-- ===== SLIDE: gait pipeline ===== -->
+<section class="slide" id="gait" data-title="Gait generation">
+<div class="wrap">
+<h2>Gait generation</h2>
+<div class="two">
+<ol class="flow" id="flow">
+<li><b>Gait parameters</b><span>gait Bd48: 48 mm step, 3.48 s per step</span></li>
+<li><b>Balanced rock plan</b><span>rock onto the standing foot, lift, carry, set down, load (0.71 + 0.78 + 0.54 + 0.48 + 0.97 s)</span></li>
+<li><b>Swing-foot path</b><span>the knee folds to 82° so the rocker sole clears the floor</span></li>
+<li><b>Inverse kinematics</b><span>foot and contact targets to hip and knee angles</span></li>
+<li><b>Planned servo angles</b><span>table of 256 points over the two-step cycle (6.96 s)</span></li>
+<li class="live"><b>LQR correction</b><span>200 times a second, from IMU pitch and pitch rate and the joint angles</span></li>
+<li class="live"><b>Servo commands</b><span>four servos through the Motor Carrier, 50 Hz frames</span></li></ol>
+<div>
+<div class="card"><b>Offline, on your computer</b><p>Steps 1 to 5 are planned in MATLAB (<code>make_balanced_gait.m</code>, <code>physics_tipover_sim.m</code> export) and stored as a table in the firmware (table set 18).</p></div>
+<div class="card" style="margin-top:12px;background:var(--sky)"><b>Live, on the Nano</b><p>Steps 6 and 7 (highlighted) run every control cycle.</p></div>
+<div class="note warn" style="margin-top:12px">The planned standing foot lifts with its contact only 2.4 mm inside the rear end of its foot tab. The earlier 51 mm gait (Lt3) lifted right on that edge.</div>
+</div></div>
+<figure style="margin:8px 0 0"><img class="fig" src="assets/gait_Bd48_keyframes.png" alt="Eight side-view drawings of the planned 48 mm step: stand on two feet, rock onto the left foot, lift with the right knee folding, knee folded 82 degrees, carry the foot forward, set it down, load the front foot, standing mirrored" width="1980" height="594">
+<figcaption class="cap">One step of the planned gait Bd48, drawn from the plan’s joint angles (<code>analysis/results_bal_Bd48</code>). This is the plan, not footage: on the robot this step has worked hands-off once in 5 tries. <a href="assets/gait_Bd48_plan.png" target="_blank" rel="noopener">Joint angles, foot height and contact over the cycle ↗</a></figcaption></figure>
+</div></section>
+
+<!-- ===== SLIDE: cycloid ===== -->
+<section class="slide" id="cycloid" data-title="Swing-foot cycloid">
+<div class="wrap">
+<h2>Swing-foot path: the cycloid</h2>
+<div class="two">
+<div>
+<div class="eq">x(t) = x₀ + D·( s − sin(2πs) / 2π )</div>
+<div class="eq">z(t) = z₀ + (H/2)·( 1 − cos(2πs) ),   s = t / Ts</div>
+<p>Foot speed is zero at lift-off and touchdown, so the foot leaves and lands gently. In the simulation the servo torque spikes for a few milliseconds at each touchdown, so soft landings matter. As an exercise, use D = 48 mm (the robot’s step), Ts = 1.6 s and H near 20 mm.</p>
+<div class="note">A teaching example: the robot’s own gait (Bd48) does not use a cycloid. Its rocker sole would scuff on a straight-legged swing, so the planner folds the knee up to 82° instead (see Gait generation).</div>
+<pre>D = 0.048;  H = 0.02;  Ts = 1.6;
+s  = linspace(0, 1, 64);        % 64 gait phases
+xf = D*(s - sin(2*pi*s)/(2*pi));
+zf = (H/2)*(1 - cos(2*pi*s));
+plot(xf*1e3, zf*1e3), axis equal</pre>
+</div>
+<figure style="margin:0"><canvas id="cvCyc" role="img" aria-label="Animation of the swing foot tracing the cycloid, with a plot of foot speed that is zero at lift-off and touchdown"></canvas>
+<figcaption class="cap">Exercise values: D = 48 mm, H = 20 mm, Ts = 1.6 s. Height is drawn 2× so the arc is easy to see.</figcaption></figure>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: inverse kinematics ===== -->
+<section class="slide" id="ik" data-title="Inverse kinematics">
+<div class="wrap">
+<h2>Inverse kinematics</h2>
+<div class="two">
+<div>
+<p>Two-link leg with the hip at the origin and z below it (negative). The knee bends forward.</p>
+<div class="eq">d = √(x² + z²)</div>
+<div class="eq">θk = π − arccos( (L₁² + L₂² − d²) / 2L₁L₂ )</div>
+<div class="eq">θh = atan2(x, −z) + arccos( (L₁² + d² − L₂²) / 2L₁d )</div>
+<pre>function [th_h, th_k] = ik(x, z, L1, L2)
+d    = hypot(x, z);              % d &lt; L1+L2
+gam  = acos((L1^2 + L2^2 - d^2)/(2*L1*L2));
+th_k = pi - gam;                 % knee bend
+th_h = atan2(x, -z) ...
+     + acos((L1^2 + d^2 - L2^2)/(2*L1*d));
+end</pre>
+</div>
+<div>
+<canvas id="cvLeg" role="img" aria-label="Animated two-link leg solved with the inverse kinematics above, following the swing and stance foot path"></canvas>
+<div class="read" aria-live="off"><span>θh <b id="rH">–</b></span><span>θk <b id="rK">–</b></span><span id="rP" style="color:var(--mute)"></span></div>
+<div class="note">Worked example with the robot’s links, L₁ = L₂ = 100 mm: a foot at (0, −180 mm) gives hip 25.8° and knee bend 51.7°. On the robot the knee servos sit on the thighs and turn the shins directly, so θk is the knee servo’s angle from its zero. In the firmware’s convention a forward-pointing knee bend is negative (+ = shin forward). The animation steps 48 mm with a 20 mm lift.</div>
+</div></div>
+</div></section>
+
+<!-- ===== SLIDE: why it fell ===== -->
+<section class="slide" id="balance" data-title="Why the first design fell">
+<div class="wrap">
+<h2>Designing for balance: why the first design fell</h2>
+<div class="grid"><div class="card"><b>1  The legs out-weigh the torso</b><p>As pendulums from the hips, the legs are 3.6× stronger than the torso (14.7 vs 4.1 g·m), so hip motion tips the torso back.</p></div><div class="card"><b>2  The tab has no margin</b><p>The inward tab covers ±21 mm. The plan uses all of it and the swing leg adds 15 mm more, so the robot topples toward the lifted foot.</p></div></div>
+<p class="cap" style="margin:0 0 8px">All three columns are MATLAB models. The short-leg design walked only in the simulation and was never built; the robot was built with the 100 mm legs. Masses are model values: nobody has weighed the robot.</p>
+<div class="two">
+<div class="tw"><table><tr><th></th><th>First design (sim)</th><th>Short-leg design (sim only, not built)</th><th>Robot as built, rev K (model)</th></tr><tr><td>Leg length</td><td>100 + 100 mm</td><td>75 + 75 mm</td><td>100 + 100 mm</td></tr><tr><td>Rocker radius</td><td>200 mm</td><td>150 mm</td><td>200 mm</td></tr><tr><td>Knee servos</td><td>at the knees</td><td>at the hips</td><td>at the knees, on the thighs</td></tr><tr><td>Thigh / shin mass</td><td>17.3 / 44.7 g</td><td>13 / 22.5 g</td><td>58.6 / 53.4 g (with servo and supports)</td></tr><tr><td>Battery below hip</td><td>45 mm</td><td>110 mm</td><td>70 mm</td></tr><tr><td>Total mass</td><td>346 g</td><td>297 g</td><td>472 g</td></tr><tr><td>Torso vs legs (g·m)</td><td>4.1 vs 14.7</td><td>7.5 vs 7.1</td><td>6.4 vs 25.8</td></tr><tr><td>Swing balance shift</td><td>14.8 mm</td><td>10.2 mm</td><td>not computed</td></tr></table></div>
+<div class="card"><b>Torso vs legs, as pendulums from the hips (g·m)</b>
+<p class="cap" style="margin:4px 0 8px">First design</p>
+<div class="gm"><span>Torso</span><div class="bar"><i class="p" style="--w:15.9%"></i><em>4.1</em></div><span>Legs</span><div class="bar"><i class="f" style="--w:57%"></i><em>14.7</em></div></div>
+<p class="cap" style="margin:4px 0 8px">Short-leg design (sim only)</p>
+<div class="gm"><span>Torso</span><div class="bar"><i class="p" style="--w:29.1%"></i><em>7.5</em></div><span>Legs</span><div class="bar"><i class="f" style="--w:27.5%"></i><em>7.1</em></div></div>
+<p class="cap" style="margin:4px 0 8px">Robot as built (rev K model)</p>
+<div class="gm"><span>Torso</span><div class="bar"><i class="p" style="--w:24.8%"></i><em>6.4</em></div><span>Legs</span><div class="bar"><i class="f" style="--w:100%"></i><em>25.8</em></div></div>
+<p class="cap">Shorter, lighter legs and a lower battery balanced the two in the simulation. The robot kept the 100 mm legs, and the stiffer rev K links and supports made them heavier, so its legs out-weigh the torso about 4 to 1. It relies on the controller and the foot tabs to stay up.</p></div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: lqr ===== -->
+<section class="slide" id="lqr" data-title="Gain-scheduled LQR">
+<div class="wrap">
+<h2>Gain-scheduled LQR</h2>
+<ul><li><b>Why the knees matter:</b> a straight stance leg centers the rocker on the hip. Bending the knee shifts it, so the knee acts like an ankle.</li><li><b>Model:</b> a fore-aft model of the robot rolling on its stance foot, with each servo as a 6 Hz second-order loop. States: torso pitch and pitch rate, four joint angles and four joint rates.</li><li><b>Weights (table set 18):</b> contact position on the sole (30 mm) first, then torso pitch (10°), pitch rate (60°/s), joint deviation (20°) and servo effort (6°). Moving the lifted leg costs 10× more.</li><li><b>On the robot:</b> read pitch and pitch rate, look up the gain for this phase, add the correction, 200 times a second.</li></ul>
+<div class="grid"><div class="card stat"><b data-count="64">64</b>gain matrices</div><div class="card stat"><b>4 × 10</b>servos × states</div><div class="card stat"><b>≈<span data-count="10">10</span> KB</b>of gains</div></div>
+<div class="note">The gains are designed on the simulation model, which does not match the robot well. On the robot they run scaled to 0.75 (<code>k_scale</code>), and the remaining settings were found in hardware trials.</div>
+</div></section>
+
+<!-- ===== SLIDE: lqr code ===== -->
+<section class="slide" id="lqr-code" data-title="Computing the gains">
+<div class="wrap">
+<h2>Computing the gains in MATLAB</h2>
+<div class="two wide-r">
+<div class="note warn">Adapt this. It follows <code>lqrTable</code> in <code>analysis/physics_tipover_sim.m</code>, simplified. <code>linearizeAtPhase</code>, <code>contactRow</code> and <code>swingServos</code> are yours to write from your model; the state is [pitch, pitch rate, 4 joint angles, 4 joint rates]. 64 × 4 × 10 floats is 10,240 bytes, which fits easily in the Nano 33 IoT’s flash.</div>
+<pre>nPh = 64;  nx = 10;  nu = 4;  Rf = 0.200;   % sole radius (m)
+lim = [deg2rad(10); deg2rad(60); deg2rad(20)*ones(4,1); deg2rad(200)*ones(4,1)];
+Qd  = diag(1 ./ lim.^2);               % Bryson weights
+R   = diag(1 ./ (deg2rad(6)*ones(nu,1)).^2);
+
+K = zeros(nu, nx, nPh);
+for i = 1:nPh
+    [A, B] = linearizeAtPhase(model, i);
+    cb = contactRow(i);                % 1x10: stance-foot angle -> contact on the sole
+    Q  = Qd + cb'*cb / (0.030/Rf)^2;   % contact within 30 mm
+    Ri = R;
+    Ri(swingServos(i), swingServos(i)) = ...
+        10 * R(swingServos(i), swingServos(i));
+    K(:,:,i) = lqr(A, B, Q, Ri);
+end
+save gains.mat K</pre>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: results ===== -->
+<section class="slide" id="results" data-title="Results so far">
+<div class="wrap">
+<h2>Results so far: robot and simulation</h2>
+<h3>On the robot (the 2 Dec runs: rev K links, hip supports 108-D)</h3>
+<div class="tw"><table>
+<tr><th>Test</th><th>Result</th><th style="width:34%">Tries</th></tr>
+<tr><td>Stand with the balance on (gait Bd48, 2 Dec)</td><td><span class="tag ok">Stands</span> 12 s, within about 1°, then locked by the script</td><td><div class="bar"><i style="--w:100%"></i><em>first run</em></div></td></tr>
+<tr><td>Balance on one leg, hands off (1 and 2 Dec)</td><td><span class="tag ok">Holds</span> about 6.5 to 7 s. With the earlier gait (Lt3) it then fell after setting the foot down</td><td><div class="bar"><i class="p" style="--w:0%"></i><em>several runs, not every run</em></div></td></tr>
+<tr><td>One whole step with a standing landing (gait Bd48, 2 Dec 23:26)</td><td><span class="tag ok">Once</span>, hands off</td><td><div class="bar"><i style="--w:20%"></i><em>1 of 5</em></div></td></tr>
+<tr><td>The other 4 tries of that step</td><td><span class="tag no">Fell backward</span> 3 at the lift, 1 setting the foot down</td><td><div class="bar"><i class="f" style="--w:80%"></i><em>4 of 5</em></div></td></tr>
+<tr><td>Hand tips while standing (28 Nov, before rev K)</td><td><span class="tag ok">Came back</span> from tips of up to 16.6° forward and 15.7° back, 110 s, no fall</td><td><div class="bar"><i style="--w:100%"></i><em>5 tips, 1 run</em></div></td></tr>
+<tr><td>Second step, walking</td><td><span class="tag no">Not achieved</span></td><td><div class="bar"><i class="f" style="--w:0%"></i><em>not yet tried</em></div></td></tr>
+</table></div>
+<h3>In the simulation (does not match the robot well)</h3>
+<div class="tw"><table>
+<tr><th>Test</th><th>Result</th><th style="width:34%">Runs</th></tr>
+<tr><td>Gait Bd48: one-leg hold and foot down</td><td><span class="tag ok">Held</span></td><td><div class="bar"><i style="--w:100%"></i><em>4 of 4</em></div></td></tr>
+<tr><td>Gait Bd48: two steps</td><td><span class="tag no">Fails the leg check</span> completes, but the foot tabs pass through each other for 37 to 69% of the run</td><td><div class="bar"><i class="f" style="--w:100%"></i><em>4 of 4 fail the check</em></div></td></tr>
+<tr><td>Two steps, 30 random error combinations (gaits K20F51 / K20F51x80)</td><td><span class="tag no">Fails the leg check</span> 25 and 27 of 30 complete; all 60 fail it</td><td><div class="bar"><i class="f" style="--w:100%"></i><em>60 of 60 fail the check</em></div></td></tr>
+</table></div>
+<p class="cap">No simulated walk has passed the leg-interference check (<code>analysis/check_leg_contact.py</code>), so none counts as a walk. Sources: <code>firmware/master_settings/2026-12-02_whole_step_set18</code>, <code>docs/claude_notes/abc-biped-cad-state.md</code> (entries of 1 to 3 Dec), <code>analysis/results_physics/tilt_balance_tuning.md</code>, <code>asbuilt_100mm_legs.md</code> §20.</p>
+</div></section>
+
+<!-- ===== SLIDE: pushes ===== -->
+<section class="slide" id="pushes" data-title="Push recovery">
+<div class="wrap">
+<h2>Largest 0.1 s push survived (simulation of the short-leg design)</h2>
+<p class="lead">As a percentage of body weight, from the November simulation of the short-leg design, which was never built. Not measured on the robot. The pattern still applies: a biped is far more fragile with one foot down, especially to inward and forward pushes.</p>
+<div class="tw"><table>
+<tr><th>Direction</th><th style="width:38%">One foot down</th><th style="width:38%">Both feet down</th></tr>
+<tr><td>Inward</td><td><div class="bar"><i class="f" style="--w:4%"></i><em>3% of body weight</em></div></td><td><div class="bar"><i style="--w:94.7%"></i><em>71%</em></div></td></tr>
+<tr><td>Forward</td><td><div class="bar"><i class="f" style="--w:8%"></i><em>6%</em></div></td><td><div class="bar"><i style="--w:52%"></i><em>39%</em></div></td></tr>
+<tr><td>Backward</td><td><div class="bar"><i class="f" style="--w:25.3%"></i><em>19%</em></div></td><td><div class="bar"><i style="--w:25.3%"></i><em>19%</em></div></td></tr>
+<tr><td>Outward</td><td><div class="bar"><i class="f" style="--w:52%"></i><em>39%</em></div></td><td><div class="bar"><i style="--w:90.7%"></i><em>68%</em></div></td></tr>
+</table></div>
+</div></section>
+
+<!-- ===== SLIDE: nano hardware ===== -->
+<section class="slide" id="nano" data-title="Hardware setup">
+<div class="wrap">
+<h2>Building it on the Nano 33 IoT</h2>
+<h3>Hardware setup</h3>
+<div class="two wide-r">
+<div>
+<ul><li><b>Controller:</b> Nano 33 IoT on the Nano Motor Carrier. Its built-in IMU supplies pitch and pitch rate. The carrier’s co-processor runs the team’s own firmware (0.3v) for 1 µs servo pulses in synced 50 Hz frames.</li><li><b>Servos:</b> on the carrier’s SERVO1–4 headers. The firmware’s joint order is left hip, left knee, right hip, right knee; keep that order in your code.</li><li><b>Power:</b> run the servos from the battery, not from USB.</li><li><b>Battery:</b> one 18650 cell in its holder on the drop bracket, 70 mm below the hips.</li><li><b>PC link:</b> the MATLAB app drives the robot over Bluetooth LE. Its Robot view tab draws the robot from the IMU and the joint angles.</li></ul>
+<div class="note warn"><b>Safety.</b> The robot boots locked: it refuses motion until it is unlocked, refuses to unlock until the IMU orientation is calibrated, and locks itself after 3 s without a keep-alive from the PC. Keep fingers out of the leg joints, power-cycle it before each trial, and be ready to catch it.</div>
+</div>
+<figure style="margin:0"><img class="fig" src="assets/app_robot_view.png" alt="Screenshot of the MATLAB app’s Robot view tab: side and front views of the robot drawn from telemetry, with the left leg standing and the right leg lifted" width="980" height="700">
+<figcaption class="cap">The MATLAB app’s Robot view tab, replaying the robot’s own recording of a one-leg hold (2 Dec).</figcaption></figure>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: sketch ===== -->
+<section class="slide" id="sketch" data-title="Starter sketch">
+<div class="wrap">
+<h2>Starter sketch</h2>
+<div class="two wide-r">
+<div>
+<p><code>readState</code> and <code>setServo</code> are yours to fill in, matching your model state and the Nano Motor Carrier servo calls.</p>
+<p>Use <code>millis()</code> with a fixed loop period, not <code>delay()</code>, so the gait stays on schedule.</p>
+<div class="note">This sketch is a starting structure and has not been compiled. The robot’s real firmware is <code>firmware/biped_walker</code>: it adds the gait clock, the lock and keep-alive safety, Bluetooth and the carrier servo driver, and interpolates a 256-point plan.</div>
+</div>
+<pre>#include &lt;Arduino_LSM6DS3.h&gt;
+const int N = 64;                  // gain phases per two-step cycle
+const float TC = 6.96f;            // cycle: two steps of 3.48 s (Bd48)
+const float K[N][4][10] = { /* from gains.mat */ };
+float plan[N][4];                  // planned angles (deg)
+
+void loop() {
+  float tg = fmod(millis()/1000.0f, TC);
+  int   i  = int(tg/TC*N) % N;
+  float x[10];  readState(x);      // IMU + commanded angles
+  for (int r = 0; r &lt; 4; r++) {
+    float u = 0;
+    for (int c = 0; c &lt; 10; c++) u -= K[i][r][c]*x[c];
+    setServo(r, plan[i][r] + u);
+  }
+}</pre>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: test and tune ===== -->
+<section class="slide" id="tune" data-title="Test and tune">
+<div class="wrap">
+<h2>Test and tune</h2>
+<ol class="flow">
+<li><b>Hang it in the air and play the motion</b><span>Check every joint moves the right way, with a webcam on it.</span></li>
+<li><b>Stand only</b><span>Unlock with the balance on and check that it stands and that the foot tabs clear each other.</span></li>
+<li><b>One leg, then one step</b><span>Hold on one leg hands-off, then a whole step. Power-cycle before each try and film it: telemetry cannot see a catching hand.</span></li>
+<li><b>Change one setting at a time</b><span>Record what happened after each change, and keep the settings of every run that worked.</span></li></ol>
+<p>The gains are designed on the simulation, which does not match the robot, so expect to adjust them on the robot. In the simulation of an earlier 47 mm gait (28 Nov) the servo torque was not a limit: averaged over 0.1 s the peak is about 28% of the micro servo’s rated stall torque (0.275 N·m, a rating, not measured), with spikes of a few milliseconds at touchdown.</p>
+</div></section>
+
+<!-- ===== SLIDE: troubleshooting ===== -->
+<section class="slide" id="fixes" data-title="Troubleshooting">
+<div class="wrap">
+<h2>Troubleshooting</h2>
+<p class="cap" style="margin:0 0 6px">What the team met on the robot, 26 Nov to 3 Dec.</p>
+<div class="tw"><table><tr><th>Symptom</th><th>Likely cause</th><th>What helped, or is being tried</th></tr><tr><td>Falls backward as the leg lifts</td><td>The standing foot’s contact is at the rear end of its tab</td><td>A shorter step (48 mm gait) and a small forward lean before the lift. Shins with the tab 4 mm toward the heel (105-L / 111-B) are designed, not printed</td></tr><tr><td>The foot tabs hit each other</td><td>Both tabs (41.6 mm long) share the strip under the midline, so the feet must stay far enough apart fore-aft</td><td>Keep the step at 44 mm or more; check the tabs clear while standing</td></tr><tr><td>Leans or sags on one leg</td><td>Play and bending in the links and joints</td><td>Rev K links held on both sides of each joint; hip support legs 108-D</td></tr><tr><td>Shakes at about 30 Hz with the balance on</td><td>A lightly damped servo-and-leg mode near 30 Hz, driven by the balance loop’s rate feedback</td><td>A filter on the rate signal (in the firmware)</td></tr><tr><td>Knee swings at about 5 Hz on one leg</td><td>Not in the simulation; cause under study</td><td>A notch filter on the gyro rate at 5.45 Hz</td></tr><tr><td>The simulation stays up but the robot falls</td><td>The model does not match the robot (play, sag, servo behaviour)</td><td>Treat simulation as a comparison only, and test on the robot</td></tr></table></div>
+</div></section>
+
+<!-- ===== SLIDE: next steps ===== -->
+<section class="slide" id="next" data-title="Challenges and next steps">
+<div class="wrap">
+<h2>Challenges and next steps</h2>
+<div class="grid">
+<div class="card"><b>Make the step repeatable</b><p>One whole step worked in 5 tries, and every failure fell backward. The standing contact measured from commanded angles cannot tell the good start from the bad one.</p></div>
+<div class="card"><b>More margin at the lift</b><p>Print and try the shins with the tab 4 mm toward the heel (105-L / 111-B): about 6.5 mm of margin at the lift with the 48 mm gait.</p></div>
+<div class="card"><b>The second step</b><p>Step again from the mirrored stance; then walking.</p></div>
+<div class="card"><b>Hold the contact on the tab</b><p>A one-leg contact-centring loop helped the lift in one hands-off run, then the tabs collided at the landing. A fix that turns both hips is in the simulation, not yet on the robot.</p></div>
+<div class="card"><b>A simulation that matches the robot</b><p>Weigh the parts and model the joint play and sag, so simulated results can predict the robot.</p></div>
+<div class="card"><b>Steering and more joints</b><p>A hip-twist joint to steer. The 8-servo study (hip and ankle roll) still fell from fore-aft rocking in the simulation.</p></div>
+</div>
+<p><a href="curriculum.html" target="_blank" rel="noopener">Full curriculum: learning outcomes, units, capstone challenges ↗</a></p>
+<p class="cap">Team Autonomous Biped Controls (G02) · Inverted Pendulum Based Balancing Bipedal Robot · ME 4723</p>
+</div></section>
+
+</main>
+
+<nav id="hud" aria-label="Slide controls">
+<div class="brand"><img src="assets/logo.png" alt=""><span>G02 · <span id="hudT"></span></span></div>
+<button id="prev" class="nav-only" aria-label="Previous slide">←</button>
+<span id="count" class="nav-only" aria-live="polite"></span>
+<button id="next" class="main nav-only" aria-label="Next slide">→</button>
+<button id="ovBtn" class="nav-only" aria-label="All slides">▦ <span class="lbl">Slides</span></button>
+<button id="modeBtn" aria-label="Switch view">≡ <span class="lbl">One page</span></button>
+</nav>
+
+<div id="ov" hidden role="dialog" aria-label="All slides"><h2>All slides</h2><div class="ovgrid" id="ovGrid"></div></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('.slide'),N=slides.length,body=document.body;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0,doc=false;
+
+/* ----- kickers, reveal order, copy buttons ----- */
+slides.forEach((s,i)=>{
+  const w=s.querySelector('.wrap');
+  if(i>0){const k=document.createElement('p');k.className='kick';k.innerHTML='<b>'+String(i).padStart(2,'0')+'</b>'+s.dataset.title;w.prepend(k);}
+  let n=0;
+  const mark=el=>{el.classList.add('rv');el.style.setProperty('--i',n++);};
+  [...w.children].forEach(ch=>{
+    const parts=ch.matches('.two,.hero,.asm')?[...ch.children]:[ch];
+    parts.forEach(p=>{
+      if(p.matches('.grid'))[...p.children].forEach(mark);
+      else if(p.matches('.flow'))[...p.children].forEach(mark);
+      else if(p.matches('div')&&!p.matches('.tw,.card,.note,.eq,.gm'))[...p.children].forEach(mark);
+      else mark(p);
+    });
+  });
+});
+$$('pre').forEach(pre=>{
+  const box=document.createElement('div');box.className='codebox';pre.replaceWith(box);box.append(pre);
+  const b=document.createElement('button');b.className='copy';b.type='button';b.textContent='Copy';box.append(b);
+  b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(pre.innerText).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400)},()=>{});};
+});
+$$('.slide .rv').forEach(el=>{ if(el.closest('.slide').id==='title') el.style.setProperty('--i',+el.style.getPropertyValue('--i')+1); });
+
+/* ----- overview ----- */
+const ovGrid=$('#ovGrid');
+slides.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML='<span>'+String(i).padStart(2,'0')+'</span>'+s.dataset.title;b.onclick=()=>{closeOv();go(i)};ovGrid.append(b);});
+function openOv(){$('#ov').hidden=false;const b=ovGrid.children[cur];[...ovGrid.children].forEach((x,i)=>x.setAttribute('aria-current',i===cur));b.focus();}
+function closeOv(){$('#ov').hidden=true;}
+$('#ovBtn').onclick=openOv;
+
+/* ----- navigation ----- */
+function go(i,push=true){
+  i=Math.max(0,Math.min(N-1,i));
+  if(doc){slides[i].scrollIntoView({behavior:reduce?'auto':'smooth'});return;}
+  const was=cur;cur=i;
+  slides.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('past',k<i);s.setAttribute('aria-hidden',k!==i);s.inert=k!==i;});
+  if(was!==i)slides[i].scrollTop=0;
+  $('#count').textContent=(i+1)+' / '+N;
+  $('#hudT').textContent=slides[i].dataset.title;
+  $('#prev').disabled=i===0;$('#next').disabled=i===N-1;
+  $('#prog').style.width=((i+1)/N*100)+'%';
+  if(push)history.replaceState(null,'','#'+slides[i].id);
+  enter(slides[i]);
+}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+$$('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$$('[data-go-id]').forEach(b=>b.onclick=()=>go(slides.findIndex(s=>s.id===b.dataset.goId)));
+document.addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea,select,video,[contenteditable]'))return;
+  if(!$('#ov').hidden){if(e.key==='Escape'||e.key==='o'||e.key==='O')closeOv();return;}
+  if(doc)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);
+  else if(e.key==='o'||e.key==='O')openOv();
+});
+let tx=0,ty=0,tOk=false;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tOk=!doc&&!e.target.closest('.tw,pre,canvas,input,video,.screen');},{passive:true});
+document.addEventListener('touchend',e=>{if(!tOk)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>1.5*Math.abs(dy))go(cur+(dx<0?1:-1));},{passive:true});
+addEventListener('hashchange',()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)go(i,false);});
+
+/* ----- one-page mode ----- */
+function setMode(d){
+  doc=d;body.classList.toggle('doc',d);
+  $('#modeBtn').innerHTML=d?'▶ <span class="lbl">Slides</span>':'≡ <span class="lbl">One page</span>';
+  slides.forEach(s=>{s.inert=false;s.removeAttribute('aria-hidden');});
+  if(d){$('#hudT').textContent='One-page view';loadFrames(document);slides.forEach(s=>s.classList.remove('past'));requestAnimationFrame(()=>slides[cur].scrollIntoView());}
+  else{go(cur);}
+}
+$('#modeBtn').onclick=()=>{
+  if(doc){ // pick the slide nearest the top of the page
+    let best=0;slides.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*0.4)best=i});cur=best;
+  }
+  setMode(!doc);
+};
+
+/* ----- per-slide entry effects ----- */
+function loadFrames(root){root.querySelectorAll('iframe[data-src]').forEach(f=>{if(!f.src)f.src=f.dataset.src});}
+function enter(s){
+  loadFrames(s);
+  s.querySelectorAll('[data-count]').forEach(el=>{
+    const end=+el.dataset.count;if(reduce){el.textContent=end;return}
+    const t0=performance.now();(function tick(t){const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(end*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(tick)})(t0);
+  });
+  if(s.id!=='assembly'){const v=$('#screen video');v&&v.pause();}
+}
+
+/* ----- gait pipeline highlight ----- */
+const flowItems=$$('#flow li');let fi=0;
+setInterval(()=>{if(doc||slides[cur].id!=='gait')return;flowItems.forEach((li,k)=>li.classList.toggle('hot',k===fi));fi=(fi+1)%flowItems.length;},900);
+
+/* ----- assembly video player ----- */
+const stepBtns=$$('#steps button'),screen=$('#screen');let si=0;
+function showStep(i){
+  si=(i+stepBtns.length)%stepBtns.length;const b=stepBtns[si];
+  stepBtns.forEach((x,k)=>x.setAttribute('aria-current',k===si?'step':'false'));
+  $('#capT').textContent='Step '+(si+1)+': '+b.querySelector('b').textContent;
+  $('#capD').textContent=b.querySelector('span').textContent;
+  screen.querySelectorAll('video,iframe').forEach(x=>x.remove());
+  const ph=$('#ph');ph.hidden=false;
+  if(b.dataset.youtube){
+    const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(b.dataset.youtube);f.title='Assembly step '+(si+1);f.allow='encrypted-media; picture-in-picture; fullscreen';screen.append(f);ph.hidden=true;
+  }else if(b.dataset.video){
+    $('#phTxt').textContent='Add '+b.dataset.video+' to show this step.';
+    const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.style.visibility='hidden';
+    v.onloadeddata=()=>{v.style.visibility='visible';ph.hidden=true};
+    v.onerror=()=>v.remove();
+    v.src=b.dataset.video;screen.append(v);
+  }
+}
+stepBtns.forEach((b,k)=>b.onclick=()=>showStep(k));
+$('#stPrev').onclick=()=>showStep(si-1);$('#stNext').onclick=()=>showStep(si+1);
+showStep(0);
+
+/* ----- canvases ----- */
+const L1=100,L2=100;   // thigh 104-J and shin 105-J pivot spacing [mm]
+function ik(x,z){const d=Math.min(Math.hypot(x,z),L1+L2-0.01);const gam=Math.acos((L1*L1+L2*L2-d*d)/(2*L1*L2));const k=Math.PI-gam;const h=Math.atan2(x,-z)+Math.acos((L1*L1+d*d-L2*L2)/(2*L1*d));return[h,k];}
+function leg(x,z){const[h,k]=ik(x,z),kx=L1*Math.sin(h),kz=-L1*Math.cos(h),a=h-k;return{kx,kz,fx:kx+L2*Math.sin(a),fz:kz-L2*Math.cos(a),h,k};}
+// foot target in the hip frame. u in [0,1): first half swing (cycloid), second half stance (straight back)
+function foot(u,a,H,z0){u=((u%1)+1)%1;if(u<.5){const s=u/.5;return[-a+2*a*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)),z0+H/2*(1-Math.cos(2*Math.PI*s)),'swing']}const s=(u-.5)/.5;return[a-2*a*s,z0,'stance']}
+function fit(cv,c){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,r.width,r.height);return[r.width,r.height]}
+let C={};function readColors(){const s=getComputedStyle(document.documentElement);['ink','mute','line','primary','orange','accent','card','sky'].forEach(n=>C[n]=s.getPropertyValue('--'+n).trim());}
+function drawLeg(c,P,L,col,wd,alpha){c.globalAlpha=alpha;c.strokeStyle=col;c.lineWidth=wd;c.lineCap='round';c.lineJoin='round';
+  const h=P(0,0),k=P(L.kx,L.kz),f=P(L.fx,L.fz);c.beginPath();c.moveTo(h[0],h[1]);c.lineTo(k[0],k[1]);c.lineTo(f[0],f[1]);c.stroke();
+  c.lineWidth=wd*.7;const a=P(L.fx-16,L.fz+3),b=P(L.fx+16,L.fz+3),m=P(L.fx,L.fz-3);c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(m[0],m[1],b[0],b[1]);c.stroke();
+  c.fillStyle=C.orange;c.beginPath();c.arc(k[0],k[1],wd*.55,0,7);c.fill();c.globalAlpha=1;}
+
+const anims=[];
+// (the title slide shows assets/robot_revK.png; the old walking animation was removed: the robot does not walk)
+
+// cycloid path + speed
+(function(){const cv=$('#cvCyc'),c=cv.getContext('2d'),D=48,H=20,Ts=1.6;anims.push({s:cv.closest('.slide'),f:t=>{
+  const[w,h]=fit(cv,c),pad=34,top=h*.56;c.font='13px Inter,sans-serif';
+  const gy=top-28,sx=Math.min((w-2*pad)/D,(gy-24)/(2*H)),sz=2*sx; // height drawn 2x
+  const x0=(w-D*sx)/2, X=x=>x0+x*sx, Z=z=>gy-z*sz;
+  const cyc=s=>[D*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)),H/2*(1-Math.cos(2*Math.PI*s))];
+  const tt=t%(Ts+0.6),s=Math.min(1,tt/Ts);
+  c.strokeStyle=C.line;c.lineWidth=2;c.beginPath();c.moveTo(X(0)-20,gy);c.lineTo(X(D)+20,gy);c.stroke();
+  c.setLineDash([5,5]);c.strokeStyle=C.mute;c.lineWidth=1.5;c.beginPath();for(let k=0;k<=80;k++){const p=cyc(k/80);k?c.lineTo(X(p[0]),Z(p[1])):c.moveTo(X(p[0]),Z(p[1]))}c.stroke();c.setLineDash([]);
+  c.strokeStyle=C.primary;c.lineWidth=3;c.beginPath();for(let k=0;k<=80*s;k++){const p=cyc(k/80);k?c.lineTo(X(p[0]),Z(p[1])):c.moveTo(X(p[0]),Z(p[1]))}c.stroke();
+  const p=cyc(s);c.fillStyle=C.orange;c.beginPath();c.arc(X(p[0]),Z(p[1]),8,0,7);c.fill();
+  c.fillStyle=C.mute;c.textAlign='center';c.fillText('lift-off',X(0),gy+18);c.fillText('touchdown',X(D),gy+18);
+  c.textAlign='center';c.fillText('H = '+H+' mm',X(D/2),Z(H)-10);
+  // speed plot
+  const y0=h-pad+6,ph=h-top-pad-6,vmax=2*D/Ts,V=v=>y0-v/vmax*ph,T=q=>pad+q*(w-2*pad);
+  c.strokeStyle=C.line;c.lineWidth=1;c.beginPath();c.moveTo(pad,y0);c.lineTo(w-pad,y0);c.stroke();
+  c.strokeStyle=C.accent;c.lineWidth=2.5;c.beginPath();for(let k=0;k<=80;k++){const q=k/80,v=D/Ts*(1-Math.cos(2*Math.PI*q));k?c.lineTo(T(q),V(v)):c.moveTo(T(q),V(v))}c.stroke();
+  const v=D/Ts*(1-Math.cos(2*Math.PI*s));c.fillStyle=C.orange;c.beginPath();c.arc(T(s),V(v),5,0,7);c.fill();
+  c.fillStyle=C.ink;c.textAlign='left';c.fillText('foot speed '+v.toFixed(0)+' mm/s',pad,top+14);
+  c.fillStyle=C.mute;c.textAlign='right';c.fillText('time →',w-pad,y0+16);
+}})})();
+
+// IK leg
+(function(){const cv=$('#cvLeg'),c=cv.getContext('2d'),a=24,H=20,z0=-180,T=3.2;const rH=$('#rH'),rK=$('#rK'),rP=$('#rP');let last=0;anims.push({s:cv.closest('.slide'),f:t=>{
+  const[w,h]=fit(cv,c),s=h/215,hx=w/2,hy=h*.08;const P=(x,z)=>[hx+x*s,hy-z*s];c.font='13px Inter,sans-serif';
+  const g=P(0,z0);c.strokeStyle=C.line;c.lineWidth=2;c.beginPath();c.moveTo(w*.1,g[1]+3*s);c.lineTo(w*.9,g[1]+3*s);c.stroke();
+  c.setLineDash([4,5]);c.strokeStyle=C.mute;c.lineWidth=1.5;c.beginPath();for(let k=0;k<=100;k++){const f=foot(k/100,a,H,z0),q=P(f[0],f[1]);k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke();c.setLineDash([]);
+  const f=foot(t/T,a,H,z0),L=leg(f[0],f[1]);
+  // reach line d
+  const fp=P(L.fx,L.fz);c.strokeStyle=C.accent;c.globalAlpha=.6;c.lineWidth=1.5;c.beginPath();c.moveTo(hx,hy);c.lineTo(fp[0],fp[1]);c.stroke();c.globalAlpha=1;
+  drawLeg(c,P,L,C.ink,10*s,1);
+  c.fillStyle=C.primary;c.beginPath();c.arc(hx,hy,9*s,0,7);c.fill();
+  c.fillStyle=C.orange;c.beginPath();c.arc(fp[0],fp[1],5*s,0,7);c.fill();
+  c.fillStyle=C.mute;c.textAlign='left';c.fillText('hip (0, 0)',hx+12*s,hy-6);c.fillStyle=C.accent;c.fillText('d',(hx+fp[0])/2+6,(hy+fp[1])/2);
+  if(t-last>.08){last=t;rH.textContent=(L.h*180/Math.PI).toFixed(1)+'°';rK.textContent=(L.k*180/Math.PI).toFixed(1)+'°';rP.textContent=f[2]+'  ('+f[0].toFixed(0)+', '+f[1].toFixed(0)+') mm';}
+}})})();
+
+function loop(ms){const t=ms/1000;readColors();anims.forEach(a=>{if(doc||a.s.classList.contains('on'))a.f(t)});requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+
+/* ----- start ----- */
+const start=slides.findIndex(s=>'#'+s.id===location.hash);
+cur=start>=0?start:0;
+if(new URLSearchParams(location.search).get('view')==='page'){setMode(true)}else{setMode(false)}
+})();
+</script>
+</body>
+</html>

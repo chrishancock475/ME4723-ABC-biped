@@ -83,6 +83,9 @@ class Controller:
         self.edit_vals: dict[str, float] = {}
         self.pset_sent: dict[str, float] = {}
         self.fw_version = ""
+        self.start_side = ""                    # "R" / "L": the robot's default stand, which foot is ahead (start_r; "start R now R", 2026-12-05)
+        self.stand_side = ""                    # "R" / "L": the foot ahead in the stand the gait clock is at now (same line)
+        self.side_n = 0                         # how many of those lines have come (leg_straight waits for a fresh one)
         self.conn_shown = [NAN] * 4             # wiring last copied into the drop-downs
         self.conn_pick = [1, 2, 3, 4]           # the Tuning window's wiring drop-downs
         # motors
@@ -330,7 +333,18 @@ class Controller:
         return not math.isnan(self.batt) and self.batt < self.BATT_WARN_V
 
     def batt_text(self) -> str:
-        return "battery: -" if math.isnan(self.batt) else "battery: %.2f V" % self.batt
+        """The top bar's battery label, with which foot the robot stands with ahead."""
+        return ("battery: -" if math.isnan(self.batt) else "battery: %.2f V" % self.batt) + self.side_text()
+
+    def side_text(self) -> str:
+        """Which foot the robot stands with ahead by default (and now, if different); "" before the robot has said."""
+        if not self.start_side:
+            return ""
+        w = {"R": "right", "L": "left"}
+        s = "     stands %s foot ahead" % w[self.start_side]
+        if self.stand_side and self.stand_side != self.start_side:
+            s += " (now %s)" % w[self.stand_side]
+        return s
 
     @staticmethod
     def state_colour(st: str) -> tuple:
@@ -464,10 +478,32 @@ class Controller:
         return d
 
     def leg_straight(self, side: str):
-        if side.upper() == "L":
-            self.send_seq(["cal", "q 2 -15", "q 0 0", "q 1 0"])
+        """Calibration pose with one leg straight down (q = 0 at its hip and knee): side "L" or "R". The other thigh is
+        15 deg away, because the foot tabs collide when both hips are at 0. Hang the robot up or hold it.
+        The robot keeps the hips in the order of the stand it is in (cal starts from that rest pose; q refuses a move that
+        crosses the hips), so the other thigh goes BACK when the straight leg is the one ahead in that stand and FORWARD
+        otherwise. Which foot is ahead is asked first (i -> "start R|L now R|L", firmware 2026-12-05). Waits up to 3 s:
+        call it off the UI thread."""
+        side = side.upper()
+        with self.lock:
+            n0 = self.side_n
+            self.send("i")
+        if self.wait_until(lambda: self.side_n > n0, 3):
+            ahead = self.stand_side
+        elif self.start_side:          # older firmware: no status line; its start_r (plist) is the best guess
+            ahead = self.start_side
+            self.log("info", "leg straight: the robot did not say which foot is ahead now; using its default stand (%s)" % ahead)
         else:
-            self.send_seq(["cal", "q 0 15", "q 2 0", "q 3 0"])
+            ahead = "L"
+            self.log("info", "leg straight: the robot did not say which foot is ahead; assuming the left (the robot refuses a move that crosses the hips)")
+        other = -15 if side == ahead else 15       # the other thigh: back if this leg is the one ahead, else forward
+        if side == "L":
+            cmds = ["cal", "q 2 %g" % other, "q 0 0", "q 1 0"]
+        else:
+            cmds = ["cal", "q 0 %g" % other, "q 2 0", "q 3 0"]
+        self.log("info", "leg straight %s (robot stands %s foot ahead): %s" % (side, ahead, ", ".join(cmds)))
+        with self.lock:
+            self.send_seq(cmds)
 
     def set_zero(self, k: int, us: float):
         with self.lock:
@@ -900,6 +936,8 @@ class Controller:
                 if nm not in self.params:
                     self.param_names.append(nm)
                 self.params[nm] = num(f[2])
+                if nm == "start_r" and not math.isnan(self.params[nm]):
+                    self.start_side = "R" if self.params[nm] > 0 else "L"
                 if nm in self.edited:
                     self.edited.remove(nm)              # the robot confirmed it
                 if nm in self.ZERO_PARAMS:
@@ -916,6 +954,10 @@ class Controller:
             self.ota_status = line
         if line.startswith("ver "):
             self.fw_version = line
+        m = re.match(r"start ([RL]) now ([RL])", line)       # firmware 2026-12-05: answer to i / status
+        if m:
+            self.start_side, self.stand_side = m.group(1), m.group(2)
+            self.side_n += 1
         if line.startswith("ok ") or line.startswith("err "):
             parts = line.split()
             cmd = parts[1] if len(parts) > 1 else ""
@@ -1005,6 +1047,8 @@ class Controller:
         for k, n in enumerate(["rp_lh", "rp_lk", "rp_rh", "rp_rk"]):
             if n in self.params:
                 q[k] = self.params[n]
+        if self.stand_side == "R":        # right foot ahead: the rest pose with the legs swapped (firmware holdBlend)
+            q = q[2:4] + q[0:2]
         if self.robot_state in ("LOCKED", "HOLD"):
             return q, "Joint angles: the rest pose (the robot is holding it); waiting for the robot's own angles. Tilt: the robot's IMU."
         return q, "Joint angles NOT known yet (drawn in the rest pose): waiting for the robot's own angles. Tilt: the robot's IMU."

@@ -72,6 +72,8 @@ base.jointPlayDeg = 0; base.jointSagDegNm = 0; base.jointPlayT0 = 0.01; base.joi
 base.tabLoad = 1;
 base.tabShiftMM = 0;
 base.flatMM = 0; base.flatAtMM = 0;   % design test: flat patch in the sole and tab [mm long, mm along the sole, - = heel]
+base.soleR = 0;                         % design test (2026-12-05): sole radius [mm], 0 = as printed (200)
+base.tabLenScale = 1; base.footOutMM = 0;  % design test (2026-12-05): tab length factor; outer foot edge moved out [mm]
 % standTrim: STANDING AUTO-TRIM (2026-11-30). A knee zero error shows as a steady pitch while the robot stands with the
 % balance on (sim: knees 3 deg back -> -3.8 deg, 2 back -> -2.5, 3 forward -> +6.8; joint play alone -> 0). While it
 % stands (balance fully faded in, no walk command yet) both knee zeros are moved at standTrim x pitch [1/s] until the
@@ -955,6 +957,39 @@ function Mdl = buildModel(here, shinMass, battDrop, o)
       on = pts(:, 2) < min(pts(:, 2)) + 0.008 & abs(pts(:, 3) - zc) < Rf;
       pts(on, 2) = yc - sqrt(Rf^2 - (pts(on, 3) - zc).^2);
     end
+    if isfield(o, 'soleR') && o.soleR > 0 && abs(o.soleR/1000 - Rf) > 1e-6
+      % design test (2026-12-05): sole and tab re-curved to radius soleR [mm]. The lowest point (under the hip, leg straight)
+      % stays where it is and every arc point keeps its distance ALONG the sole, so the tab ends keep their arc positions
+      % (score_seq --tab is unchanged); the centre of curvature moves to soleR above the floor. Other points that the new,
+      % tighter curve would put inside the material below the sole are dropped (that material would be cut away).
+      Rn = o.soleR/1000; dr = hypot(pts(:, 2) - yc, pts(:, 3) - zc); on = abs(dr - Rf) < 0.0015 & pts(:, 2) < yc;
+      be = atan2(pts(on, 3) - zc, -(pts(on, 2) - yc)); ycN = yc - Rf + Rn; beN = be*Rf/Rn;
+      pts(on, 3) = zc + Rn*sin(beN); pts(on, 2) = ycN - Rn*cos(beN);
+      dz = pts(:, 3) - zc; ySurf = ycN - sqrt(max(Rn^2 - dz.^2, 0));
+      drop = ~on & abs(dz) < Rn & pts(:, 2) < ySurf + 0.0005;
+      pts = pts(~drop, :); A = A(~drop);
+      rep = [rep sprintf('Foot %s: sole re-curved R %.0f -> %.0f mm (%d arc points, %d points under the new sole dropped)\n', char('L' + 6*(L == 2)), 1e3*Rf, o.soleR, nnz(on), nnz(drop))]; %#ok<AGROW>
+      yc = ycN; Rf = Rn;
+    end
+    xcFix = NaN;   % foot centre line found before the tab / width design tests move points (they would bias the median below)
+    if (isfield(o, 'tabLenScale') && o.tabLenScale ~= 1) || (isfield(o, 'footOutMM') && o.footOutMM ~= 0)
+      % design test (2026-12-05): tabLenScale stretches the inward tab fore-aft about its own middle (points turned about the
+      % sole's centre, so they stay on the arc; contact area scaled with them). footOutMM moves the foot's OUTER edge out by that
+      % many mm (the outboard half of the foot stretched sideways about the foot centre line; - = narrower).
+      arc0 = Rf*atan2(pts(:, 3) - zc, -(pts(:, 2) - yc)); inw = -sign(mean(pts(:, 1)) - H0(1));
+      xcF = median(pts(abs(arc0) > 0.03, 1)); xcFix = xcF; lat = inw*(pts(:, 1) - xcF);
+      if isfield(o, 'tabLenScale') && o.tabLenScale ~= 1
+        tb = lat > 0.0125; be = atan2(pts(tb, 3) - zc, -(pts(tb, 2) - yc)); rr = hypot(pts(tb, 2) - yc, pts(tb, 3) - zc);
+        bc = (max(be) + min(be))/2; be = bc + o.tabLenScale*(be - bc);
+        pts(tb, 3) = zc + rr.*sin(be); pts(tb, 2) = yc - rr.*cos(be); A(tb) = A(tb)*o.tabLenScale;
+        rep = [rep sprintf('Foot %s: tab stretched x%.2f, now %.1f .. %.1f mm along the sole (before the tab shift)\n', char('L' + 6*(L == 2)), o.tabLenScale, 1e3*Rf*min(be), 1e3*Rf*max(be))]; %#ok<AGROW>
+      end
+      if isfield(o, 'footOutMM') && o.footOutMM ~= 0
+        ob = lat < 0; h0 = max(-lat(ob)); k = (h0 + o.footOutMM/1000)/h0;
+        pts(ob, 1) = xcF + (pts(ob, 1) - xcF)*k; A(ob) = A(ob)*k;
+        rep = [rep sprintf('Foot %s: outer edge %.1f -> %.1f mm from the foot centre line\n', char('L' + 6*(L == 2)), 1e3*h0, 1e3*h0 + o.footOutMM)]; %#ok<AGROW>
+      end
+    end
     padded = false(size(pts, 1), 1);
     if isfield(o, 'padT') && o.padT > 0   % TPU pad: the rolling surface moves out radially by the pad thickness
       dr = hypot(pts(:, 2) - yc, pts(:, 3) - zc); on = abs(dr - Rf) < 0.0015 & pts(:, 2) < yc;
@@ -973,6 +1008,7 @@ function Mdl = buildModel(here, shinMass, battDrop, o)
     Mdl.footArc{L} = Rf*atan2(pts(:, 3) - zc, -(pts(:, 2) - yc))';
     legX = mean(pts(:, 1)); inward = -sign(legX - H0(1));
     xc0 = median(pts(abs(Mdl.footArc{L}) > 0.03, 1));   % foot centre line (from the arc ends, where there is no tab)
+    if ~isnan(xcFix), xc0 = xcFix; end
     Mdl.footTab{L} = inward*(pts(:, 1)' - xc0) > 0.0125;
     if isfield(o, 'tabShiftMM') && o.tabShiftMM ~= 0   % design test (2026-11-30): the tab's contact points turned about the sole's centre
       tb = Mdl.footTab{L}'; be = atan2(pts(tb, 3) - zc, -(pts(tb, 2) - yc)) + o.tabShiftMM/1000/Rf; rr = hypot(pts(tb, 2) - yc, pts(tb, 3) - zc);

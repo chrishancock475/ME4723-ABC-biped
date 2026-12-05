@@ -106,6 +106,138 @@ def test_fall_and_refusal_and_repeat():
     assert_group(chk, n0)
 
 
+def test_reboot_waits_for_ev_up():
+    """W16b (2026-12-04 09:04, first run from the MATLAB app on the robot): after reboot Windows kept the old link and the
+    old LOCKED for about 10 s; the op must wait for the robot's own "ev up <s>" (asking with i every 3 s), not the link."""
+    n0 = len(chk.lines)
+    app, sim = _app()
+    w = app.seq
+    real_send = sim.send
+    sent = []
+
+    def stale_send(line):           # the reboot is answered but nothing restarts: the link and LOCKED stay as they were
+        sent.append(line)
+        if line.strip() == "reboot":
+            with sim._lock:
+                sim._reply(True, "reboot")
+            return
+        real_send(line)
+
+    sim.send = stale_send
+    try:
+        with app.lock:
+            started = w.start("reboot\nwait 0.1", 1)
+        time.sleep(13.5)
+        chk(started and w.running and sent.count("i") >= 2,
+            "W16b a link that still says LOCKED after reboot is not taken for 'back'; i is asked every 3 s (%d i)" % sent.count("i"))
+        with sim._lock:
+            sim._emit("ev up 2.5 software")
+        ok = wait_for(lambda: not w.running, 10, 0)
+        L = open(os.path.join(w.run_dir, "run_log.txt"), encoding="utf-8").read()
+        chk(ok and w.result.startswith("completed") and "the robot is back (up for 2.5 s)" in L,
+            "W16c the robot's own 'ev up 2.5' ends the wait: " + w.result)
+    finally:
+        sim.send = real_send
+    assert_group(chk, n0)
+
+
+def test_gyro_refused_is_asked_again():
+    """W18, W19 (2026-12-04 09:08 on the robot: a hand moved it during the start-up g and the whole run ended there):
+    "err g moving" is asked again 3 s later, up to 4 tries in all; the 4th refusal fails the run."""
+    n0 = len(chk.lines)
+    app, sim = _app()
+    w = app.seq
+    app.send("r")
+    wait_for(lambda: app.robot_state == "LOCKED", 5, 0)
+    sim.gyro_moved = 2
+    with app.lock:
+        w.start("g\nwait 0.2", 1)
+    ok = wait_for(lambda: not w.running, 40, 0)
+    L = open(os.path.join(w.run_dir, "run_log.txt"), encoding="utf-8").read()
+    chk(ok and w.result.startswith("completed") and L.count("> g") == 3 and "try 3 of 4" in L,
+        "W18 a gyro calibration refused twice (robot moved) is asked again and the run goes on: " + w.result)
+    sim.gyro_moved = 4
+    with app.lock:
+        w.start("g", 1)
+    wait_for(lambda: not w.running, 60, 0)
+    sim.gyro_moved = 0
+    chk(w.result.startswith("FAILED") and "err g moving" in w.result, "W19 after four refusals the run fails at the g: " + w.result)
+    assert_group(chk, n0)
+
+
+def test_step_sequencer():
+    """W20-W23 (2026-12-04): the firmware's step sequencer (w N) and wait_event."""
+    n0 = len(chk.lines)
+    app, sim = _app()
+    w = app.seq
+    bad = []
+    for f in ["phase0_hold_right_held.txt", "phase0_hold_left_held.txt", "phase2_stop_and_go.txt"]:
+        _, e = walkseq.parse(open(os.path.join(paths.seq_dir(), f), encoding="utf-8").read())
+        if e:
+            bad.append(f + ": " + e[0])
+    chk(not bad, "W20 the plan's sequences read without mistakes" + "".join(" | " + b for b in bad))
+    with app.lock:
+        w.start(chr(10).join(["u", "wait 0.3", "w 3", "wait_event ev seq done 40", "l", "wait 0.5"]), 1)
+    ok = wait_for(lambda: not w.running, 60, 0)
+    L = open(os.path.join(w.run_dir, "run_log.txt"), encoding="utf-8").read()
+    chk(ok and w.result.startswith("completed") and L.count("ev seq step") == 3 and "seen: ev seq done 3" in L,
+        "W21 w 3 runs three steps and wait_event sees the sequence end: " + w.result)
+    app.send("r")
+    wait_for(lambda: app.robot_state in ("LOCKED", "HOLD"), 5, 0)
+    sim.seq_fail_settle = 2
+    with app.lock:
+        w.start(chr(10).join(["u", "wait 0.3", "w 4", "wait_event ev seq done 40", "l"]), 1)
+    wait_for(lambda: not w.running, 60, 0)
+    sim.seq_fail_settle = 0
+    chk(w.result.startswith("FAILED") and "did not settle" in w.result and "after 1 step(s)" in w.result and "after the last w" in w.result,
+        "W22 a sequence that does not settle fails the run, with the steps done and the time since its last step: " + w.result)
+    app.send("l")
+    time.sleep(0.3)
+    with app.lock:
+        w.start(chr(10).join(["u", "wait 0.3", "wait_event ev never 1"]), 1)
+    wait_for(lambda: not w.running, 20, 0)
+    chk(w.result.startswith("FAILED") and "no 'ev never'" in w.result, "W23 wait_event fails the run when the line does not come: " + w.result)
+    assert_group(chk, n0)
+
+
+def test_stand_side():
+    """W24-W27 (2026-12-05): the robot's default stand side read with i ("start R|L now R|L"), shown in the top bar, and
+    Left / Right leg straight follow the stand the robot is in."""
+    n0 = len(chk.lines)
+    app, sim = _app()
+    app.send("l")
+    time.sleep(0.3)
+    app.send("i")
+    wait_for(lambda: app.start_side == "R", 5, 0)
+    time.sleep(0.3)
+    chk(app.start_side == "R" and app.stand_side == "R" and "right foot ahead" in app.batt_text(),
+        "W24 the app reads the default stand side from the status line and shows it: " + app.batt_text())
+    app.send("pset start_r 0")
+    time.sleep(0.3)
+    app.send("i")
+    wait_for(lambda: app.start_side == "L", 5, 0)
+    time.sleep(0.3)
+    chk(app.start_side == "L" and "left foot ahead" in app.batt_text(), "W25 after start_r 0 the app shows left foot ahead: " + app.batt_text())
+    app.send("l")
+    time.sleep(0.3)
+    app.leg_straight("L")
+    okl = wait_for(lambda: sim.cal_q == [0, 0, -15, 0], 6, 0)
+    app.leg_straight("R")
+    okr = wait_for(lambda: sim.cal_q == [15, 0, 0, 0], 6, 0)
+    chk(okl and okr, "W26 left foot ahead: left leg straight with the right thigh back, right leg straight with the left thigh forward (%s)" % sim.cal_q)
+    app.send("pset start_r 1")
+    time.sleep(0.3)
+    app.leg_straight("L")
+    okl = wait_for(lambda: sim.cal_q == [0, 0, 15, 0], 6, 0)
+    app.leg_straight("R")
+    okr = wait_for(lambda: sim.cal_q == [-15, 0, 0, 0], 6, 0)
+    chk(okl and okr and app.stand_side == "R",
+        "W27 right foot ahead: left leg straight with the right thigh forward, right leg straight with the left thigh back (%s)" % sim.cal_q)
+    app.send("l")
+    time.sleep(0.3)
+    assert_group(chk, n0)
+
+
 def test_request_file():
     n0 = len(chk.lines)
     app, sim = _app()
@@ -122,6 +254,6 @@ def test_request_file():
     chk(ok and w.result.startswith("completed") and not os.path.isfile(req) and "completed" in st,
         "W17 a request file starts a run and the status file reports it")
     ok, status, lines = walkseq.check_text("wait 1\nfoo bar")
-    chk(ok and "2 commands" in status, "W18 Check reads a sequence without running it: " + status)
+    chk(ok and "2 commands" in status, "WP1 (Python only) Check reads a sequence without running it: " + status)
     app.close()
     assert_group(chk, n0)

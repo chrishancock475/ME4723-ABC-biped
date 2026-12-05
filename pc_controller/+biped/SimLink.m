@@ -15,6 +15,8 @@ classdef SimLink < handle
         OriSign = 1          % -1: the simulated o gets the forward axis backwards (pitch reads the wrong way after o)
         GyroTrue = [1.02 0.98 1.00]   % gt: the gyro scale the sensor really needs (the robot's gs_* are relative to it)
         TurnPlan = [1 1 2 2 3 3]      % gt: sensor axis of each simulated turn (0 = a mixed turn, rejected), used in order
+        SeqFailSettle = 0    % w N: the step sequence ends with "ev seq fail settle" before step SeqFailSettle (0 = never)
+        GyroMoved = 0       % g: this many of the next gyro calibrations are refused ("err g moving": the robot moved)
         BbDrop = []          % flight recorder: sample numbers lost on the way in the first download (tests the asking again)
     end
     properties (SetAccess = private)
@@ -74,6 +76,14 @@ classdef SimLink < handle
         ota = struct('st', "idle", 'cs', 0, 'rs', 0, 'cc', 0, 'rc', 0, 'buf', zeros(1, 0, 'uint8'), 'fail', "", 'last', 0)
         awayUntil = -inf     % restarting after an update: not reachable until then
         applyAt = inf        % 'ota apply' accepted: restart at this time
+        % walking constants of the walker firmware that the Walk sequence tab sets (pget / pset only, not in plist)
+        xNames = ["p_trim" "k_trim" "s_trim" "k_scale" "k_knee" "phi_scale" "phi_ref" "phi_out" "phi_fin" "stop_ph" "notch_q" "notch_f" ...
+                  "notch2_f" "notch2_q" "fin_s" "ch_on" "ch_k" "ch_r" "ch_tl" "ch_tr" "ch_qs" "ch_tol" "ch_s" ...
+                  "sq_ws" "sq_land" "sq_to" "sq_lean" "sq_lift" "sq_lout" "sq_hold" "sq_rate" "sq_phl" "sq_phr" "start_r"]
+        xVal = [0 0 0 1 1 1 1 1.5 0 0.353517 2.5 28 ...
+                0 2 3 0 0.2 0.2 -20.5 -20.5 6.16 1 -20.5 ...
+                1 4 20 1 3 0 0.5 5 -1 -1 1]
+        seq = []             % w N (walker firmware's step sequencer): n, done, stage, t, side
     end
 
     methods
@@ -170,6 +180,18 @@ classdef SimLink < handle
             if obj.paramCmd(lc), return, end
             if obj.otaCmd(lc), return, end
             if obj.calCmd(lc), return, end
+            if startsWith(lc, "w ") && ~isnan(str2double(extractAfter(lc, 2)))   % w N: the step sequencer
+                n = round(str2double(extractAfter(lc, 2)));
+                if obj.Locked, obj.reply(false, "w", "locked");
+                elseif obj.State ~= "RUN", obj.reply(false, "w", obj.stateWord());
+                elseif obj.Mode ~= "STAND", obj.reply(false, "w", "not_standing");
+                else
+                    side = "L"; if obj.xVal(obj.xNames == "start_r") > 0, side = "R"; end
+                    obj.seq = struct('n', min(n, 50), 'done', 0, 'stage', "settle", 't', t + 0.8, 'side', side);
+                    obj.emit(sprintf("step sequence: %d steps", obj.seq.n)); obj.reply(true, "w", "");
+                end
+                return
+            end
             switch lc
                 case "w"
                     if obj.Locked, obj.reply(false, "w", "locked");
@@ -180,7 +202,9 @@ classdef SimLink < handle
                         obj.reply(true, "w", "");
                     end
                 case "s"
-                    obj.walkReq = false; obj.reply(true, "s", "");
+                    obj.walkReq = false;
+                    if ~isempty(obj.seq), obj.emit(sprintf("ev seq fail stopped %d", obj.seq.done)); obj.seq = []; end
+                    obj.reply(true, "s", "");
                 case "b"
                     if obj.Locked, obj.reply(false, "b", "locked");
                     else, if obj.State == "HOLD", obj.State = "RUN"; end, obj.reply(true, "b", ""); end
@@ -217,8 +241,14 @@ classdef SimLink < handle
                     if any(obj.State == ["FALLEN" "LIMP"])
                         obj.State = "HOLD"; obj.Locked = true; obj.armed = false; obj.AtHome = true; obj.Powered = true(1, 4); obj.reply(true, "r", "");
                     else, obj.reply(false, "r", "not_fallen"); end
-                case "i"
+                case "i"                 % firmware 2026-12-05: the status printout includes "start R|L now R|L"
+                    side = "L"; if obj.xVal(obj.xNames == "start_r") > 0, side = "R"; end
+                    obj.emit(sprintf("start %s now %s (default stand: %s foot ahead)", side, side, ternary(side == "R", "right", "left")));
                     obj.reply(true, "i", "");
+                case "f"                 % walker firmware: from a stop inside a step, on to the next standing pose
+                    if obj.Locked, obj.reply(false, "f", "locked"); else, obj.reply(true, "f", ""); end
+                case "reboot"            % walker firmware: restart (here: back to HOLD, locked, the link stays)
+                    obj.reply(true, "reboot", ""); obj.restart(); obj.emit("ev up 0 software");
                 case "g"
                     if obj.State == "RUN" && obj.Mode ~= "STAND", obj.emit("stop first (s)");
                     else, obj.emit("gyro bias: keep the robot still..."); obj.gyroDoneAt = t + 2; end
@@ -255,6 +285,7 @@ classdef SimLink < handle
                 case "cal"
                     if obj.State == "RUN" && obj.Mode ~= "STAND", obj.emit("stop first (s)"); return, end
                     obj.CalQ = obj.pVal(find(obj.pNames == "rp_lh") + (0:3)); obj.centering = false; obj.Powered = true(1, 4);
+                    if obj.xVal(obj.xNames == "start_r") > 0, obj.CalQ = obj.CalQ([3 4 1 2]); end   % right foot ahead: legs swapped (the sim stands in its default stand)
                     obj.State = "CAL"; obj.walkReq = false; obj.lockRobot("calibration");
                     obj.emit("CALIBRATION: rest pose (knees straight, hips split). Hang the robot up. q <joint> <deg> moves one joint; hips stay 15 deg apart.");
                 case "q"
@@ -262,7 +293,8 @@ classdef SimLink < handle
                     if obj.State ~= "CAL", obj.reply(false, "q", "unknown"); return, end
                     if numel(parts) ~= 3 || ~ismember(num(2), 0:3) || isnan(num(3)), return, end
                     j = num(2) + 1; q = obj.CalQ; q(j) = num(3);
-                    if q(1) - q(3) < 15 - 1e-4      % the hips keep the rest pose's order, 15 deg apart (the foot tabs)
+                    sgn = 1; if obj.xVal(obj.xNames == "start_r") > 0, sgn = -1; end   % the order of the stand it is in
+                    if sgn*(q(1) - q(3)) < 15 - 1e-4      % the hips keep the rest pose's order, 15 deg apart (the foot tabs)
                         obj.emit("refused: the hips must stay >= 15 deg apart, in the rest pose's order (the foot tabs collide)."); obj.reply(false, "q", "tabs"); return
                     end
                     obj.CalQ = q; obj.centering = false; obj.reply(true, "q", "");
@@ -346,9 +378,16 @@ classdef SimLink < handle
                     obj.emit(sprintf('pend %d %s', numel(obj.pNames), string(ternary(obj.pDirty, 'unsaved', 'saved'))));
                 case "pget"
                     i = []; if numel(parts) >= 2, i = idx(parts(2)); end
+                    if isempty(i) && numel(parts) >= 2 && any(obj.xNames == parts(2))
+                        obj.emit(sprintf('pv %s %.6g', parts(2), obj.xVal(obj.xNames == parts(2)))); obj.reply(true, "pget", ""); return
+                    end
                     if isempty(i), obj.reply(false, "pget", "unknown_name"); else, obj.emit(line(i)); obj.reply(true, "pget", ""); end
                 case "pset"
                     i = []; if numel(parts) >= 3, i = idx(parts(2)); end
+                    if isempty(i) && numel(parts) >= 3 && any(obj.xNames == parts(2)) && ~isnan(str2double(parts(3)))
+                        obj.xVal(obj.xNames == parts(2)) = str2double(parts(3));
+                        obj.emit(sprintf('pv %s %.6g', parts(2), str2double(parts(3)))); obj.reply(true, "pset", ""); return
+                    end
                     if isempty(i), obj.reply(false, "pset", "unknown_name"); return, end
                     if ~obj.pLive(i) && obj.State == "RUN", obj.reply(false, "pset", "balancing_hold_first"); return, end
                     if startsWith(obj.pNames(i), "con_"), obj.reply(false, "pset", "use_map_command"); return, end
@@ -469,7 +508,11 @@ classdef SimLink < handle
             try
                 t = obj.now();
                 if t >= obj.applyAt, obj.applyUpdate(); end
-                if t >= obj.gyroDoneAt, obj.gyroDoneAt = inf; obj.emit("done"); end
+                if t >= obj.gyroDoneAt
+                    obj.gyroDoneAt = inf;
+                    if obj.GyroMoved > 0, obj.GyroMoved = obj.GyroMoved - 1; obj.emit("NOT done: the robot moved. The gyro bias is unchanged; keep it still and send g again"); obj.reply(false, "g", "moving");
+                    else, obj.emit("done"); obj.reply(true, "g", ""); end
+                end   % (the walker firmware ends g with "ok g")
                 if t >= obj.turnAt, obj.turnAt = inf; obj.emitTurn(); end
                 if ~isempty(obj.bbOut)                 % bb get: about 20 lines a tick (the robot takes 60 ms a line)
                     k = min(20, numel(obj.bbOut)); out = obj.bbOut(1:k); obj.bbOut(1:k) = [];
@@ -480,6 +523,27 @@ classdef SimLink < handle
                     c = obj.queue(1); obj.queue(1) = []; obj.handle(c);
                 end
                 if ~obj.Locked && obj.armed && t - obj.lastRx > obj.KeepAliveTimeout, obj.lockRobot("no keep-alive"); end
+                if ~isempty(obj.seq)                    % w N: settle, step (1 s of walking), land, next
+                    q = obj.seq;
+                    if obj.Locked || obj.State ~= "RUN"
+                        obj.emit(sprintf("ev seq fail stopped %d", q.done)); q = [];
+                    elseif q.stage == "settle" && t >= q.t
+                        if obj.SeqFailSettle > 0 && q.done + 1 >= obj.SeqFailSettle
+                            obj.emit(sprintf("ev seq fail settle %d", q.done)); q = [];
+                        else
+                            obj.emit(sprintf("ev seq step %d %s", q.done + 1, q.side));
+                            obj.walkReq = true; obj.Mode = "START"; obj.modeT = t; q.stage = "walk"; q.t = t + 1.0;
+                        end
+                    elseif q.stage == "walk" && t >= q.t
+                        obj.walkReq = false; q.stage = "land";
+                    elseif q.stage == "land" && obj.Mode == "STAND"
+                        q.done = q.done + 1; obj.emit(sprintf("ev seq landed %d", q.done));
+                        if q.side == "L", q.side = "R"; else, q.side = "L"; end
+                        if q.done >= q.n, obj.emit(sprintf("ev seq done %d", q.done)); q = [];
+                        else, q.stage = "settle"; q.t = t + 0.8; end
+                    end
+                    obj.seq = q;
+                end
                 switch obj.Mode
                     case "START"
                         if t - obj.modeT > 1.0, obj.Mode = "WALK"; obj.modeT = t; end

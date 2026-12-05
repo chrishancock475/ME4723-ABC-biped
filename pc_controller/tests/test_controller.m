@@ -180,11 +180,12 @@ app.readZeros();
 check(waitFor(@() isequal(app.zeros4(), [1361 2000 1639 1000]) && app.Zer.Now(1).Text == "1361 us", 4), "Z2 Read from robot shows the robot's four zeros");
 check(numel(app.ZeroCfg) == 4 && all(app.ZeroCfg > 600 & app.ZeroCfg < 2400) && isequal(abs(app.ServoDir), [1 1 1 1]), ...
       sprintf("Z3 zeros and servo directions read from the firmware's config.h ({%d, %d, %d, %d}, dir {%d, %d, %d, %d})", app.ZeroCfg, app.ServoDir));
+app.send("pset start_r 0"); pause(0.3);   % Z4-Z6 are the left-foot-ahead stand (test_walkseq W26-W27 cover both stands)
 app.legStraight("L");
 check(waitFor(@() sim.State == "CAL" && isequal(sim.CalQ, [0 0 -15 0]) && app.RobotState == "CAL", 4), "Z4 Left leg straight -> calibration pose, left hip and knee at 0, right thigh 15 deg back");
 app.legStraight("R");
 check(waitFor(@() isequal(sim.CalQ, [15 0 0 0]), 4), "Z5 Right leg straight -> right hip and knee at 0, left thigh 15 deg forward");
-app.send('q 0 5');
+pause(1.5); app.send('q 0 5');   % after the last queued q of Z5 (legStraight sends one command per 0.25 s)
 check(waitFor(@() app.LastReply == "err q tabs", 2) && isequal(sim.CalQ, [15 0 0 0]), "Z6 (robot rule) hips closer than 15 deg are refused: 'err q tabs'");
 z0 = 1361; d1 = app.jointDir(1);
 app.nudgeZero(1, 1); app.nudgeZero(1, 1);          % two clicks before the robot's first answer

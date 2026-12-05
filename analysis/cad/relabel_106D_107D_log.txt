@@ -1,0 +1,29 @@
+﻿relabel_106D_107D 2026-12-05T13:01:49
+106 D: before volume 6.09 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-24.5,14.0] mm
+Part number 106-D: deleted True
+106 D: Part number 106-D: ok '106 D' 14.60 mm3 removed, faces X -3.1..11.1 Y -4.5..-0.5 Z 13.4..14.0 mm, off-centre 0.00/0.00 mm (c0:-14.6 mm3 | recentre c0:-14.6 mm3)
+106 D: label X -3.1..11.1, Y -4.5..-0.5, Z 13.4..14 | clear strip X -8..13.9, Y 0..-5 on the front face: inside
+106 D: after volume 6.09 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-24.5,14.0] mm
+saved: True (err 0)
+  image revL_106-D_isometric.png ok
+  image revL_106-D_bottom.png ok
+  image revL_106-D_front.png ok
+  image revL_106-D_right.png ok
+
+  stl 106-D hip support body left nut pockets (print 1).STL ok
+
+  copied to STL for printing\rev L assembly
+107 D: before volume 6.09 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-14.0,24.5] mm
+Part number 107-D: deleted True
+107 D: Part number 107-D: ok '107 D' 13.34 mm3 removed, faces X -3.1..11.1 Y -4.5..-0.5 Z -14.0..-13.4 mm, off-centre 0.00/0.00 mm (c0:-13.3 mm3 | recentre c0:-13.3 mm3)
+107 D: label X -3.1..11.1, Y -4.5..-0.5, Z -14..-13.4 | clear strip X -8..13.9, Y 0..-5 on the front face: inside
+107 D: after volume 6.09 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-14.0,24.5] mm
+saved: True (err 0)
+  image revL_107-D_isometric.png ok
+  image revL_107-D_bottom.png ok
+  image revL_107-D_front.png ok
+  image revL_107-D_right.png ok
+
+  stl 107-D hip support body right nut pockets (print 1).STL ok
+
+  copied to STL for printing\rev L assembly

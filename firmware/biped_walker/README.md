@@ -161,6 +161,15 @@ Safety:
 - **Fall detection:** pitch beyond 45° or roll beyond 35° for 60 ms means a fall. Walking stops and the servos go limp, which protects the gears; `FALL_GOES_LIMP` changes this.
 - **LED:** blinks fast while walking, stays on while balancing, and blinks slowly otherwise.
 
+## Start side, contact hold and step sequencer (2026-12-04, not yet run on the robot)
+
+Plan: `docs/PLAN_continuous_walking.html`. All settings are live constants (`pset`, `pget`), off or unchanged by default.
+
+- **`start_r`** (default `START_RIGHT_FOOT_AHEAD` in `config.h`, now 1): 1 = the robot stands RIGHT foot ahead after switch-on and after `r` from LIMP / FALLEN, so its first step stands on the right leg; 0 = left foot ahead. Change it with the robot in the air: `x`, `pset start_r 0`, `r`. `home` still means left foot ahead.
+- **Contact hold** (`ch_on 1`): while both feet are down in a standing pose and the robot is still, the knee trim moves until the front foot's contact `s = -3.49 x (ch_qs + k_trim - pitch)` mm reads `ch_tl` (left foot ahead) or `ch_tr` (right foot ahead). The law of the PC's contact rounds (`first_walk.py --contact-target`), run continuously: `ch_k` 0.2 /s, at most `ch_r` 0.2 deg/s, k_trim within ±4. It replaces the knee auto-trim (`s_trim`) while on. `pget ch_s` = the contact now.
+- **Step sequencer** (`w N`, N = 1..50): settle (contact within `ch_tol` and pitch rate under `sq_rate` for `sq_hold` s; longer than `sq_to` ends the sequence standing), lean to `sq_lean` over 0.5 s, walk, stop request after `sq_ws` s, lean to `sq_lout` once the roll has moved `sq_lift` deg (the foot is off), halt at `stop_ph`, balance `sq_land` s, finish move (`fin_s`), next. `sq_phl` / `sq_phr` set `phi_scale` for steps on the left / right leg (-1 = keep). Events: `ev seq step <n> <L|R>`, `ev seq landed <n>`, `ev seq done <n>`, `ev seq fail settle <n>`, `ev seq fail stopped <n>`. `s`, `l`, `h`, a fall or the keep-alive lock end it.
+- Build with table set 18: 147,260 bytes (USB install only; over the ~139 KB Bluetooth-update limit).
+
 ## Flight recorder (2026-11-26)
 
 Bluetooth telemetry is 10 Hz, about 0.4 s late, and carries no balance corrections. A fall takes 0.7 s. So the firmware keeps the last **2.56 s at 100 Hz** in RAM (256 samples, 7.2 KB), and the PC fetches it afterwards.

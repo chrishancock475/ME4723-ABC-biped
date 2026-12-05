@@ -9,7 +9,7 @@ PASS  3e Stop -> finishes the step and STANDING
 PASS  3f Home -> HOMING, then STANDING with 'ev home_done'
 PASS  3g Home when already home: confirmed at once
 PASS  3h Back up is hidden and refused (stretch goal)
-PASS  4a E-STOP -> LIMP and LOCKED (shown after 0.09 s; the robot acts on receipt)
+PASS  4a E-STOP -> LIMP and LOCKED (shown after 0.05 s; the robot acts on receipt)
 PASS  4b after E-STOP only Reset / Stop / E-STOP are available
 PASS  4c Reset -> LOCKED in the home pose
 PASS  5a link lost while walking: app shows NOT CONNECTED, robot stops and locks
@@ -80,10 +80,10 @@ PASS  X5 quick check 'Auto settle off' -> level 0 on the robot
 PASS  X6 a running test: the app is disconnected, Run greyed out, Stop available
 PASS  X7 the test's output appears while it runs
 PASS  X8 when the test ends: exit code 0, full output shown, the app connected again
-PASS  X9 Stop + E-STOP: the script is stopped, the app reconnects and the robot goes LIMP (1.5 s)
+PASS  X9 Stop + E-STOP: the script is stopped, the app reconnects and the robot goes LIMP (1.4 s)
 PASS  F1 ver: the robot reports its program (name, size, CRC, build)
 PASS  F2 an update is refused while the robot is unlocked
-PASS  F3 update installs the program, the robot restarts and reports it (ver biped_walker_pid 110000 9d3392cf Dec 04 2026 02:02:26; 5 s, 110000 -> 42802 bytes)
+PASS  F3 update installs the program, the robot restarts and reports it (ver biped_walker_pid 110000 9d3392cf Dec 05 2026 16:11:04; 5 s, 110000 -> 42802 bytes)
 PASS  F4 after the update: reconnected, LOCKED, saved control constants kept
 PASS  F5 a corrupted transfer is rejected (bad_crc); the old program keeps running
 PASS  F6 a program too big for the update area is refused (too_big)
@@ -94,5 +94,5 @@ PASS  keys: drive keys do nothing outside the Drive tab
 PASS  keys: Esc = E-STOP (on any tab)
 PASS  keys: U = Unlock on the Drive tab
 PASS  keys: P = Rest on the Drive tab
-PASS  7  session log written (808 lines: commands, replies, telemetry)
+PASS  7  session log written (835 lines: commands, replies, telemetry)
 97 checks, 0 failed

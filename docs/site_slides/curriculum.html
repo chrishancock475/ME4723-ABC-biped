@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+Curriculum built on the Team Autonomous Biped Controls (G02) biped (ME 4723), drafted 2026-12-03.
+Every number in it comes from the project's records (sources are named in each unit).
+Times and grading weights are a proposal for the team to adjust.
+-->
+<title>Learning with the ABC biped: curriculum</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+:root{--bg:#FBF8F3;--card:#FFFFFF;--ink:#16181D;--mute:#555B66;--line:#E3DDD3;--primary:#3F6FD8;--onprimary:#FFFFFF;--orange:#F2A06B;--accent:#22AE9C;--lime:#D5DE5B;--sky:#EAF1FD;--warn:#6B4A00;--warnbg:#F7F8D3}
+@media (prefers-color-scheme:dark){:root{--bg:#14161C;--card:#1D2029;--ink:#F1F2F6;--mute:#A9AFBC;--line:#333845;--primary:#8FB2F7;--onprimary:#10131A;--accent:#3ED6C2;--sky:#1E2A44;--warn:#E8E27A;--warnbg:#2B2C12}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:40px clamp(16px,4vw,40px) 80px}
+.logo{height:64px;border-radius:10px;background:#fff;display:block;margin-bottom:10px}
+.kick{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.kick b{color:var(--orange);margin-right:8px}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:4px 0 12px;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.15;margin:48px 0 12px;color:var(--primary)}
+h3{font-size:19px;margin:20px 0 6px}
+p{margin:0 0 12px}.lead{font-size:19px;color:var(--mute);max-width:64ch}
+a{color:var(--primary)}code{font:400 .9em "JetBrains Mono",Consolas,monospace}
+ul{padding-left:22px;margin:0 0 12px}li{margin-bottom:5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:6px 0 14px}
+.note{background:var(--sky);border-left:5px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+.warn{background:var(--warnbg);border-left-color:var(--lime);color:var(--warn)}
+.tw{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th{background:var(--primary);color:var(--onprimary);text-align:left;padding:9px 10px;vertical-align:bottom}
+td{padding:8px 10px;border-bottom:1px solid var(--line);background:var(--card);vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+.unit{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0}
+.unit h3{margin:0 0 4px;font-size:22px}
+.unit h3 span{display:inline-block;min-width:34px;height:34px;line-height:34px;border-radius:50%;background:var(--orange);color:#16181D;text-align:center;margin-right:10px;font-size:17px}
+.meta{font-size:14px;color:var(--mute);margin:0 0 10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.cols h4{margin:4px 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:color-mix(in srgb,var(--accent) 22%,transparent);margin-right:4px}
+.tag.h{background:color-mix(in srgb,var(--orange) 30%,transparent)}
+.tag.s{background:color-mix(in srgb,var(--primary) 22%,transparent)}
+.src{font-size:13px;color:var(--mute);margin:8px 0 0}
+.todo{background:#FFE9A8;color:#5A4300;border:1px dashed #B8860B;border-radius:4px;padding:0 5px;font-weight:600;font-size:.92em}
+nav.toc{columns:2;column-gap:28px;font-size:15px}@media (max-width:640px){nav.toc{columns:1}}
+nav.toc a{display:block;text-decoration:none;padding:2px 0}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="assets/logo.png" alt="ABC Humanoid Robotics logo">
+<p class="kick">Team Autonomous Biped Controls · G02 · Inverted Pendulum Based Balancing Bipedal Robot</p>
+<h1>Learning with the ABC biped</h1>
+<p class="lead">A curriculum for students aged 17 and up and for hobbyists, built on what this four-servo biped and its tools really do: a robot that stands, balances on one leg and has taken one hands-off step, but does not yet walk. That gap is part of the lesson.</p>
+<p><a href="index.html">← Back to the module slides</a> · <a href="balance_lab.html">Balance Lab</a></p>
+
+<div class="note"><b>Honest by design.</b> Every number in the units below is from the project’s own records (named under each unit). Results from the MATLAB simulation are marked <span class="tag s">Simulation</span>; results measured on the robot are marked <span class="tag h">Robot</span>. Times and grade weights are a proposal.</div>
+
+<nav class="toc" aria-label="Contents">
+<a href="#who">Who it is for, and what you need</a>
+<a href="#outcomes">Learning outcomes</a>
+<a href="#map">Course map and two paths</a>
+<a href="#u0">0 · Safety and lab practice</a>
+<a href="#u1">1 · Build it: parts, revisions, printing</a>
+<a href="#u2">2 · Servos, power and wiring</a>
+<a href="#u3">3 · Leg kinematics and the rocker foot</a>
+<a href="#u4">4 · Sensing: the IMU and digital filters</a>
+<a href="#u5">5 · Balance physics</a>
+<a href="#u6">6 · Planning a step</a>
+<a href="#u7">7 · Feedback control: PID to gain-scheduled LQR</a>
+<a href="#u8">8 · Embedded firmware and the Bluetooth link</a>
+<a href="#u9">9 · Simulation, and where it goes wrong</a>
+<a href="#u10">10 · Experiments, data and honest reporting</a>
+<a href="#capstone">Capstone challenges</a>
+<a href="#assess">Assessment</a>
+<a href="#app">Teaching tools in the MATLAB app</a>
+</nav>
+
+<h2 id="who">Who it is for, and what you need</h2>
+<div class="grid">
+<div class="card"><b>Learners</b><ul><li>Students 17+ (final school year, first or second year of college, technical programmes)</li><li>Hobbyists who have built an Arduino project before</li></ul></div>
+<div class="card"><b>Before you start</b><ul><li>Algebra and trigonometry; vectors help</li><li>Some programming (Arduino C++ or Python or MATLAB)</li><li>Units 5 and 7 use derivatives; the calculus is shown, not assumed</li></ul></div>
+<div class="card"><b>Kit</b><ul><li>The robot (rev K parts, <code>analysis/cad/PART_REGISTER.md</code>), Nano 33 IoT, Nano Motor Carrier, 4 micro servos, one 18650 cell</li><li>A PC with Bluetooth, MATLAB R2024a (the app needs no toolboxes; Unit 7’s gain design needs the Control System Toolbox), Python 3, Arduino CLI</li><li>A webcam, a spirit level, a kitchen scale, a multimeter</li></ul></div>
+</div>
+<p>No robot yet? Units 3, 5, 6, 7 and 9 run without hardware: the app has a simulated robot (<code>biped_controller('sim')</code>), and the Balance Lab runs in a browser.</p>
+
+<h2 id="outcomes">Learning outcomes</h2>
+<p>By the end, a learner can:</p>
+<div class="tw"><table>
+<tr><th>#</th><th>Outcome</th><th>Units</th></tr>
+<tr><td>LO1</td><td>Work safely with a powered robot: use lock, keep-alive, E-stop and fall detection, and plan a test so nobody and nothing gets hurt.</td><td>0, 10</td></tr>
+<tr><td>LO2</td><td>Read and keep a part register: part numbers and revisions, why each revision exists, and how a printed part’s orientation and supports affect it.</td><td>1</td></tr>
+<tr><td>LO3</td><td>Command hobby servos by pulse width, set their zeros and directions, and size a servo and battery from torque, speed and current.</td><td>2</td></tr>
+<tr><td>LO4</td><td>Write the forward and inverse kinematics of a two-link leg, and explain how a curved (rocker) sole moves the ground contact.</td><td>3</td></tr>
+<tr><td>LO5</td><td>Calibrate an IMU, explain a complementary filter, and design and check low-pass and notch filters from a measured spectrum.</td><td>4</td></tr>
+<tr><td>LO6</td><td>Use the inverted-pendulum model (LIPM), the ZMP, the capture point and the support region to say whether a biped can stay up.</td><td>5, 6</td></tr>
+<tr><td>LO7</td><td>Plan a quasi-static step and judge it by its margins: contact on the foot tab at lift-off, foot clearance, and the two feet not hitting each other.</td><td>6</td></tr>
+<tr><td>LO8</td><td>Build a state-space model, linearise it, design an LQR with Bryson weights, schedule gains over a gait, and tune them on hardware one change at a time.</td><td>7</td></tr>
+<tr><td>LO9</td><td>Read and change real-time firmware: a fixed-rate control loop, a state machine, settings stored in flash, a text protocol over Bluetooth LE, safe over-the-air updates and a flight recorder.</td><td>8</td></tr>
+<tr><td>LO10</td><td>Use a physics simulation critically: compare it with the robot, find where it is wrong, and refuse to count a result its checks have not passed.</td><td>9</td></tr>
+<tr><td>LO11</td><td>Run repeatable experiments, log and plot the data, report successes as counts out of tries, and tell a result from a hope.</td><td>10</td></tr>
+</table></div>
+
+<h2 id="map">Course map and two paths</h2>
+<div class="tw"><table>
+<tr><th>Unit</th><th>Topic</th><th>Classroom (12 weeks)</th><th>Hobbyist (self-paced)</th><th>Needs the robot?</th></tr>
+<tr><td>0</td><td>Safety and lab practice</td><td>Week 1</td><td>1 evening</td><td>Yes</td></tr>
+<tr><td>1</td><td>Build it</td><td>Weeks 1 to 2</td><td>a weekend of printing</td><td>Yes</td></tr>
+<tr><td>2</td><td>Servos, power, wiring</td><td>Week 3</td><td>2 evenings</td><td>Yes</td></tr>
+<tr><td>3</td><td>Kinematics and the rocker foot</td><td>Week 4</td><td>2 evenings</td><td>Optional</td></tr>
+<tr><td>4</td><td>IMU and filters</td><td>Week 5</td><td>2 evenings</td><td>Yes</td></tr>
+<tr><td>5</td><td>Balance physics</td><td>Week 6</td><td>1 evening</td><td>Optional</td></tr>
+<tr><td>6</td><td>Planning a step</td><td>Week 7</td><td>2 evenings</td><td>Optional</td></tr>
+<tr><td>7</td><td>Feedback control</td><td>Weeks 8 to 9</td><td>3 evenings</td><td>Yes, for tuning</td></tr>
+<tr><td>8</td><td>Firmware and Bluetooth</td><td>Week 10</td><td>2 evenings</td><td>Yes</td></tr>
+<tr><td>9</td><td>Simulation and its limits</td><td>Week 11</td><td>2 evenings</td><td>No (MATLAB)</td></tr>
+<tr><td>10</td><td>Experiments and reporting, capstone</td><td>runs through; capstone week 12</td><td>ongoing</td><td>Yes</td></tr>
+</table></div>
+<p><b>Short path (hobbyist, about 8 evenings):</b> Units 0, 2, 3, 4, 5, then the one-leg balance challenge from the capstone list.</p>
+
+<!-- ================= UNITS ================= -->
+
+<section class="unit" id="u0"><h3><span>0</span>Safety and lab practice</h3>
+<p class="meta">Outcome LO1 · tools: the app’s Drive tab, E-STOP (Esc), the Tests tab</p>
+<div class="cols"><div><h4>Learn</h4><ul>
+<li>The robot boots <b>locked</b>: it refuses motion until unlocked, and refuses to unlock until its IMU orientation is calibrated.</li>
+<li>It locks itself after 3 s without a keep-alive from the PC, or at once if Bluetooth drops.</li>
+<li>Fall detection: pitch beyond 45° or roll beyond 35° for 60 ms stops walking and makes the servos go limp, to save the gears.</li>
+<li>E-STOP makes every servo limp, acknowledged in about 0.15 s on the real board.</li>
+<li>Telemetry cannot see a hand that catches the robot: a trial’s outcome needs a person or a video.</li></ul></div>
+<div><h4>Do</h4><ul>
+<li>Connect with the app, unlock, lock, then E-STOP and Reset. Write down each state the robot reports.</li>
+<li>Close MATLAB’s window for 4 s while unlocked (robot held) and watch it lock.</li>
+<li>Write a one-page test plan for the floor: who catches, where the camera is, when anyone may call a stop.</li></ul>
+<h4>Show</h4><p>A signed test plan, and the app log of the lock and E-stop checks.</p></div></div>
+<p class="src">Sources: <code>firmware/biped_walker/README.md</code> (Commands, Safety), <code>pc_controller/README.md</code>, <code>docs/SPEC_suspended_motion_validation.md</code> §2.</p>
+</section>
+
+<section class="unit" id="u1"><h3><span>1</span>Build it: parts, revisions, printing</h3>
+<p class="meta">Outcome LO2 · tools: <code>PART_REGISTER.md</code>, “STL for printing”, SolidWorks (optional)</p>
+<div class="cols"><div><h4>Learn</h4><ul>
+<li>Every printed part carries an engraved number and revision (“104 J”); a new revision gets a new letter and a row in the register, and numbers are never reused.</li>
+<li>Design iteration with reasons: the links went from rev C to rev J, and the rev K assembly holds each joint on both sides, because on one foot the chassis leaned about 7° from play and bending in the links.</li>
+<li>Printing for strength: layers are weakest across their bond; some parts need supports, the support legs print on their outside face so the bore comes out round.</li></ul></div>
+<div><h4>Do</h4><ul>
+<li>Print and assemble the rev K robot from the register’s quantities and hardware list.</li>
+<li>Weigh every part and the whole robot. (The project has not done this yet: the 472 g in the simulation is a model value.)</li>
+<li>Pick one revision in the register and explain in five lines what problem it solved.</li></ul>
+<h4>Show</h4><p>The assembled robot, a mass table (measured against the model), one revision write-up.</p></div></div>
+<p class="src">Sources: <code>analysis/cad/PART_REGISTER.md</code> (rev history, rev K section), simulation summaries in <code>analysis/results_physics/</code>.</p>
+</section>
+
+<section class="unit" id="u2"><h3><span>2</span>Servos, power and wiring</h3>
+<p class="meta">Outcome LO3 · tools: Tuning window (wiring, Center servos), Motors window (Reversed), Servo zeros tab, commands <code>map</code>, <code>center</code>, <code>cal</code>, <code>j</code>, <code>q</code></p>
+<div class="cols"><div><h4>Learn</h4><ul>
+<li>A hobby servo holds the angle set by its pulse width; here about 11.1 µs of pulse is 1°, and 1500 µs is mid-travel. The carrier’s co-processor (team firmware 0.3v) makes 1 µs steps in synced 50 Hz frames.</li>
+<li>Zero, direction and connector are three separate settings, each with its own command.</li>
+<li>Sizing: the Rev B plan judged servos by peak torque against stall ÷ 2.28, RMS torque, and speed. The kit-class micro servo is rated about 0.27 N·m stall; the faster gaits needed speed more than torque.</li>
+<li>Power: one 18650 cell feeds the carrier; the servos run from the battery, never from USB.</li></ul></div>
+<div><h4>Do</h4><ul>
+<li>With <code>center &lt;joint&gt;</code>, find which servo is which joint; swap two with <code>map</code>.</li>
+<li>Set the four zeros on the Servo zeros tab until each leg hangs straight down.</li>
+<li>Measure one servo’s stall torque with a 50 mm arm on a kitchen scale, and compare with the rating.</li>
+<li>Read the battery voltage in the app and check it with a multimeter.</li></ul>
+<h4>Show</h4><p>Zero table, torque measurement with its uncertainty, voltage check.</p></div></div>
+<p class="src">Sources: <code>pc_controller/README.md</code> (Servo zeros, Tuning), <code>firmware/biped_walker/README.md</code>, <code>analysis/PROJECT_PLAN.html</code> §4–6, §11.</p>
+</section>
+
+<section class="unit" id="u3"><h3><span>3</span>Leg kinematics and the rocker foot</h3>
+<p class="meta">Outcome LO4 · tools: Robot view tab (with its sandbox), <code>analysis/foot_contact_fk.py</code>, the module slides’ inverse-kinematics animation, command <code>q &lt;joint&gt; &lt;deg&gt;</code></p>
+<div class="cols"><div><h4>Learn</h4><ul>
+<li>Two links of 100 mm (hip to knee, knee to sole); joint angles with + = forward, the knee bend negative.</li>
+<li>Forward kinematics: hip and knee angles → foot position. Inverse kinematics: foot target → angles, and why there are two solutions.</li>
+<li>The sole is an arc of radius 200 mm centred on the hip when the leg is straight, so a straight leg rolls like a wheel and the hip stays level; the ground contact is always under the arc’s centre.</li>
+<li>The Robot view tab draws the robot from the IMU and the joint angles with this same kinematics, and says which foot is on the ground; its sandbox lets you set the angles by hand.</li>
+<li>Coordinates matter: in the planner’s frame (the one the tab ends are quoted in) the contact is −200 mm × (hip + knee − pitch) − 1.68 mm. The 1.68 mm is the 0.48° between the CAD shin line and the sole’s centre line; leave it out and every number reads 1.7 mm toward the toe.</li></ul></div>
+<div><h4>Do</h4><ul>
+<li>Write <code>fk</code> and <code>ik</code> in MATLAB or Python; check that <code>ik(fk(q)) = q</code>.</li>
+<li>Robot held: command a pose with <code>q</code>, photograph it side-on, and compare the measured foot position with your FK.</li>
+<li>For a straight leg tilted by θ, show the contact moves 200 mm × θ along the floor.</li></ul>
+<h4>Show</h4><p>Code with tests, the photo comparison with the error in mm.</p></div></div>
+<p class="src">Sources: <code>pc_controller/README.md</code> (Robot view), <code>analysis/PROJECT_PLAN.html</code> §3.1, <code>analysis/expo_clips/common.py</code>.</p>
+</section>
+
+<section class="unit" id="u4"><h3><span>4</span>Sensing: the IMU and digital filters</h3>
+<p class="meta">Outcome LO5 · tools: the app’s IMU calibration window and Recorder tab, commands <code>g</code>, <code>o</code>, <code>o f</code>, <code>t</code>, flight recorder <code>bb</code>, parameters <code>rate_lp</code>, <code>notch_f</code>, <code>notch_q</code></p>
+<div class="cols"><div><h4>Learn</h4><ul>
+<li>A gyro measures rate and drifts (bias); an accelerometer measures tilt but is noisy when the robot moves. A complementary filter combines them.</li>
+<li>Calibration: the gyro bias at power-up (keep still 2 s), the axes from two poses (upright, then flat on its front), and why a sign error makes the controller push the robot over.</li>
+<li><span class="tag h">Robot</span> The legs and servos have a lightly damped mode near 27 to 30 Hz. The balance loop’s rate feedback drove it: the recorder showed the left knee commanded ±16° at 30 Hz. A 28 Hz notch and an 8 Hz low-pass cut that signal from about 0.5 to 0.01 of its size, for 11° of extra lag at 1 Hz.</li>
+<li><span class="tag h">Robot</span> On one leg a knee swing near 5 Hz appeared; a second notch at 5.45 Hz was used in the one-leg holds.</li></ul></div>
+<div><h4>Do</h4><ul>
+<li>Run the IMU calibration window step by step; check that leaning forward gives positive pitch.</li>
+<li>Record 2.56 s with the flight recorder (100 Hz) while tapping the chassis; plot the spectrum of the pitch rate.</li>
+<li>Switch the filters off and on live (<code>pset rate_lp 0</code>, <code>pset notch_f 0</code>), robot held, and compare spectra.</li>
+<li>Compute the phase lag your filter adds at 1 Hz and at 2 Hz.</li></ul>
+<h4>Show</h4><p>Before and after spectra with the filter’s response drawn on top.</p></div></div>
+<p class="src">Sources: <code>firmware/biped_walker/README.md</code> (calibration, Flight recorder, Gyro rate filter), <code>pc_controller/TEAMMATE_GUIDE.md</code> §7, cad-state notes of 1 to 2 Dec.</p>
+</section>
+
+<section class="unit" id="u5"><h3><span>5</span>Balance physics</h3>
+<p class="meta">Outcome LO6 · tools: Balance Lab, MATLAB (<code>ode45</code>), <code>tilt_release.py</code> on the Tests tab (“rocking test”)</p>
+<div class="cols"><div><h4>Learn</h4><ul>
+<li>Walking is controlled falling. The linear inverted pendulum: ẍ = (g/z<sub>c</sub>)(x − p), time constant T<sub>c</sub> = √(z<sub>c</sub>/g) (about 119 ms for 140 mm).</li>
+<li>ZMP, capture point ξ = x + T<sub>c</sub>ẋ, and the support region. Across the robot the support is the inward tab under each foot (±21 mm fore-aft); without the tab the body midline sits 31 mm outside the standing foot.</li>
+<li>A rocker below its centre of curvature rights itself, like a rocking chair. Pendulum “strength” (mass × depth below the hip) of legs against torso decides who wins: in the rev K model the legs out-weigh the torso about 4 to 1 (25.8 vs 6.4 g·m).</li>
+<li><span class="tag h">Robot</span> Tilted 9° and released it rocks with a period of 1.34 to 1.44 s, each half swing 0.94 of the one before, and goes over backward from 15°.</li></ul></div>
+<div><h4>Do</h4><ul>
+<li>In the Balance Lab, find the largest start speed that auto-balance catches with a 21 mm half-width, then with 10 mm.</li>
+<li>From the decay 0.94 per half cycle, work out the damping ratio (answer: about 0.02). What does that say about how long a wobble lasts?</li>
+<li>Run the rocking test on your robot and compare its period and decay.</li></ul>
+<h4>Show</h4><p>A worked LIPM problem, and your rocking measurement against the project’s.</p></div></div>
+<p class="src">Sources: <code>balance_lab.html</code>, <code>analysis/PROJECT_PLAN.html</code> §1, §9, cad-state note of 26 Nov (rocking test), rev K simulation summary.</p>
+</section>
+
+<section class="unit" id="u6"><h3><span>6</span>Planning a step</h3>
+<p class="meta">Outcome LO7 · tools: Robot view gait playback and tab margins, <code>analysis/make_balanced_gait.m</code>, <code>analysis/results_bal_Bd48</code>, <code>analysis/check_leg_contact.py</code>, the slides’ gait figure</p>
+<div class="cols"><div><h4>Learn</h4><ul>
+<li>A quasi-static rocking step in five phases: rock onto the standing foot, lift, carry, set down, load. Gait Bd48: 48 mm per step, 3.48 s, the knee folds to 82° so the curved sole clears the floor.</li>
+<li>Margins decide everything. <span class="tag h">Robot</span> The earlier 51 mm gait lifted with the standing contact right on the rear end of its tab (−0.1 mm of margin), and the robot fell backward at the lift.</li>
+<li>A trade-off you can prove: with these feet, the margin at lift-off plus the fore-aft gap between the two tabs is about 9.5 mm whatever the step length (51 mm: −0.1 + 9.4; 48: 2.4 + 6.4; 44: 7.1 + 2.4). Below about 44 mm the tabs pass through each other.</li></ul></div>
+<div><h4>Do</h4><ul>
+<li>Plot the Bd48 plan’s joint angles and stance contact (<code>viewer_data.json</code>) and mark the tab ends.</li>
+<li>Derive the 9.5 mm trade-off from the geometry, then say what moving the tab 4 mm toward the heel buys (the project’s answer: about 13.5 mm).</li>
+<li>Write a swing-foot cycloid and explain why it does not suit a straight-legged rocker.</li></ul>
+<h4>Show</h4><p>An annotated plot of one step with its three margins.</p></div></div>
+<p class="src">Sources: <code>analysis/results_bal_Bd48/gait_summary.txt</code>, cad-state notes of 2 Dec (~22:00 to 23:30), <code>analysis/PROJECT_PLAN.html</code> §3.2.</p>
+</section>
+
+<section class="unit" id="u7"><h3><span>7</span>Feedback control: PID to gain-scheduled LQR</h3>
+<p class="meta">Outcome LO8 · tools: <code>analysis/physics_tipover_sim.m</code> (<code>lqrTable</code>), <code>analysis/pid_design.m</code>, Tuning window, parameters <code>k_scale</code>, <code>k_knee</code>, <code>s_trim</code></p>
+<div class="cols"><div><h4>Learn</h4><ul>
+<li>State space: state [torso pitch, pitch rate, four joint angles, four joint rates], inputs four servo commands; each servo modelled as a 6 Hz second-order loop.</li>
+<li>Linearise at 64 points of the gait and compute an LQR gain at each (64 × 4 × 10 numbers, about 10 KB). Bryson weights: contact on the sole 30 mm, pitch 10°, rate 60°/s, joints 20°, effort 6°, the lifted leg 10× dearer.</li>
+<li>Why the knees act like ankles: bending the stance knee moves the rocker’s centre.</li>
+<li><span class="tag h">Robot</span> On the robot the whole gain table runs scaled by 0.75 (<code>k_scale</code>). A second loop (the knee auto-trim) and a PC-side lean servo working on the same quantity chased each other until one was frozen: two slow loops in series.</li>
+<li><span class="tag s">Simulation</span> A chassis-tilt balancer made the swing wider in every setting tried, so it was not installed.</li></ul></div>
+<div><h4>Do</h4><ul>
+<li>Design a PD balance for the Balance Lab’s pendulum, then an LQR for the same model; compare.</li>
+<li>Run <code>lqrTable</code> with your own weights and plot the closed-loop poles over the gait.</li>
+<li>On the robot, standing only: change <code>k_scale</code> in steps (one change per run) and log the pitch wobble.</li></ul>
+<h4>Show</h4><p>A tuning log: setting, outcome, video link, for at least five runs.</p></div></div>
+<p class="src">Sources: <code>firmware/biped_walker/gait_tables_walk_Bd48.h</code> (header), <code>physics_tipover_sim.m</code> lines with <code>lqrTable</code>, cad-state notes of 2 to 3 Dec.</p>
+</section>
+
+<section class="unit" id="u8"><h3><span>8</span>Embedded firmware and the Bluetooth link</h3>
+<p class="meta">Outcome LO9 · tools: <code>firmware/biped_walker</code>, Arduino CLI, the Tuning window (Update firmware), commands <code>i</code>, <code>ver</code>, <code>plist</code>, <code>pset</code>, <code>psave</code></p>
+<div class="cols"><div><h4>Learn</h4><ul>
+<li>A fixed-rate loop: 200 Hz (5 ms per tick); on the assembled robot the worst tick was 2.77 ms with the recorder running.</li>
+<li>A state machine (locked, balancing, walking, limp …) with refusals that give a reason (<code>err w locked</code>).</li>
+<li>Settings in flash, separate from the program: <code>pset</code> live, <code>psave</code> to keep. A USB upload erases them; a Bluetooth update keeps them.</li>
+<li>A text protocol over the Nordic UART Service; lessons from testing: lost packets, overwritten commands, a false “link lost”.</li>
+<li>Safe over-the-air update: compress (about 125 to 100 KB), send in checked pieces, CRC-32, refuse a bad transfer and keep the old program; size limit about 139 KB.</li>
+<li>A flight recorder: the last 2.56 s at 100 Hz kept in RAM, fetched after a fall.</li></ul></div>
+<div><h4>Do</h4><ul>
+<li>Talk to the robot from a phone’s Bluetooth terminal (<code>plist</code>, <code>pget</code>, <code>ver</code>).</li>
+<li>Add a read-only parameter to the firmware, build it, check the size, install it over Bluetooth.</li>
+<li>Read the loop timing (<code>i</code>) before and after your change.</li></ul>
+<h4>Show</h4><p>The diff, the build size, the <code>ver</code> line and the timing read-back.</p></div></div>
+<p class="src">Sources: <code>pc_controller/README.md</code> (protocol, firmware update, hardware tests), <code>firmware/biped_walker/README.md</code>.</p>
+</section>
+
+<section class="unit" id="u9"><h3><span>9</span>Simulation, and where it goes wrong</h3>
+<p class="meta">Outcome LO10 · tools: <code>physics_tipover_sim.m</code>, <code>score_seq.py</code>, <code>score_hold.py</code>, <code>check_leg_contact.py</code></p>
+<div class="cols"><div><h4>Learn</h4><ul>
+<li>A 3D rigid-body simulation built from the CAD: useful to compare designs and controllers.</li>
+<li><span class="tag s">Simulation</span> It does not predict this robot: it did not reproduce the robot’s finish-move trials, has no 5 Hz knee swing, and a rocking test showed the robot’s restoring torque fading from 6 to 9° while the model’s did not.</li>
+<li>It lets the legs pass through each other. With the tab check applied, every simulated two-step run so far fails (Bd48: the tabs overlap for 37 to 69% of the run), so none counts as a walk.</li>
+<li>“Not checked” is not “passed”.</li></ul></div>
+<div><h4>Do</h4><ul>
+<li>Run one simulated step, then the leg-contact check on it. Report both.</li>
+<li>Pick one mismatch (period of rocking, lean on one leg) and change one model parameter (joint play, hip stiffness) to close it. Did anything else get worse?</li></ul>
+<h4>Show</h4><p>A one-page sim-versus-robot comparison with the check results.</p></div></div>
+<p class="src">Sources: <code>analysis/results_physics/tilt_balance_tuning.md</code> (Read this first, §7), cad-state notes of 26 Nov and 2 Dec.</p>
+</section>
+
+<section class="unit" id="u10"><h3><span>10</span>Experiments, data and honest reporting</h3>
+<p class="meta">Outcome LO11 · tools: the Trial log tab, <code>first_walk.py</code> and the Tests tab, webcam logs, the app’s session logs, <code>firmware/master_settings/</code></p>
+<div class="cols"><div><h4>Learn</h4><ul>
+<li>One change per run; power-cycle before each trial; film every floor run.</li>
+<li>Report counts: <span class="tag h">Robot</span> the best result is one hands-off step with a standing landing in 5 tries with that setting, every failure backward.</li>
+<li>Save a “master copy” of what worked (program, settings, command, logs) so it can be repeated.</li>
+<li>Ask what a measurement cannot see: two runs started from the same measured contact had opposite results, because the reading is made from commanded angles and misses joint play.</li></ul></div>
+<div><h4>Do</h4><ul>
+<li>Keep a lab notebook for every unit: date, setting, outcome, files.</li>
+<li>Repeat one of the project’s recorded trials and report your tally.</li></ul>
+<h4>Show</h4><p>The notebook, and a results table where every success has its count of tries.</p></div></div>
+<p class="src">Sources: <code>firmware/master_settings/2026-12-02_whole_step_set18/README.md</code>, cad-state notes of 3 Dec 00:25 to 00:36.</p>
+</section>
+
+<h2 id="capstone">Capstone challenges</h2>
+<p>Pick one; each can end in a demo, a short report and the files to repeat it.</p>
+<div class="grid">
+<div class="card"><b>One-leg balance, 10 s</b><p>Beat the project’s hands-off hold of about 6.5 to 7 s. Report your count of tries.</p></div>
+<div class="card"><b>A repeatable step</b><p>Make the whole step work 4 times in 5. The project’s best is 1 in 5.</p></div>
+<div class="card"><b>More margin at the lift</b><p>Print the shins with the tab moved 4 mm toward the heel (105-L / 111-B, designed, never printed) and measure the change.</p></div>
+<div class="card"><b>Measure the real contact</b><p>Add foot contact sensing (the Rev B plan suggests switches) so the controller knows where the foot really touches.</p></div>
+<div class="card"><b>Close the sim-to-real gap</b><p>Weigh the parts, measure joint play, update the model, and show it now predicts the rocking test.</p></div>
+<div class="card"><b>The second step</b><p>Step again from the mirrored stance. Nobody has tried it yet.</p></div>
+</div>
+
+<h2 id="assess">Assessment</h2>
+<div class="tw"><table>
+<tr><th>Piece</th><th>Weight</th><th>What earns full marks</th></tr>
+<tr><td>Unit evidence (“Show”)</td><td>40%</td><td>Complete, with units, uncertainty and sources</td></tr>
+<tr><td>Lab notebook</td><td>15%</td><td>Every run logged; one change per run; failures recorded as carefully as successes</td></tr>
+<tr><td>Capstone demo</td><td>25%</td><td>Works as claimed, with a count of tries and a video</td></tr>
+<tr><td>Capstone report</td><td>20%</td><td>Separates robot results from simulation; names what was not checked</td></tr>
+</table></div>
+<p class="src">Weights are a proposal. <span class="todo">TEAM: confirm the audience, schedule and grading with the course instructor</span></p>
+
+<h2 id="app">Teaching tools in the MATLAB app</h2>
+<p>Added on 3 December 2026 for this curriculum. <b>Checked only against the app’s simulated robot</b> (<code>tests/test_teaching.m</code> 39 of 39, <code>tests/test_controller.m</code> 95 of 95), not yet with the real robot connected. Details: <code>pc_controller/README.md</code>, section “Teaching tabs”.</p>
+<div class="tw"><table>
+<tr><th>Tool</th><th>For units</th><th>Status</th><th>What it does</th></tr>
+<tr><td>Recorder tab</td><td>4, 7, 10</td><td>Built</td><td>Fetches the flight recorder (<code>bb get</code>) over the app’s own link, plots it, shows the frequency plot with the strongest peak marked, saves <code>logs/bb_*.csv</code> and opens old recordings.</td></tr>
+<tr><td>Tab margins in Robot view</td><td>5, 6</td><td>Built (no capture point)</td><td>Draws each sole’s tab and gives the contact’s margin to both tab ends; a drop-down picks the shins (105-J, or 105-L / 111-B).</td></tr>
+<tr><td>Kinematics sandbox in Robot view</td><td>3</td><td>Built</td><td>Pitch, roll and four joint spinners plus an IK box. It only draws; it does not move the robot.</td></tr>
+<tr><td>Gait plan playback in Robot view</td><td>6</td><td>Built</td><td>Plays a <code>viewer_data.json</code> (Bd48 by default) with play, pause, speed and a time slider. Plan only, no motion.</td></tr>
+<tr><td>Trial log tab</td><td>10</td><td>Built</td><td>Writes <code>logs/trial_log.csv</code>: outcome from a list, a “hand touched” box, the video file, and the count “n of m hands-off”.</td></tr>
+<tr><td>Live plot of chosen channels</td><td>4, 7</td><td>Not built</td><td>Pick channels from the 20 Hz <code>t</code> stream (rate, joints, corrections), not only the tilt.</td></tr>
+<tr><td>Student mode</td><td>0, all</td><td>Not built</td><td>An instructor sets which parameters can change and their safe ranges; risky commands are hidden.</td></tr>
+</table></div>
+<p class="src" style="margin-top:28px">Team Autonomous Biped Controls (G02) · ME 4723 · drafted 3 December 2026 from the repository’s records.</p>
+</main>
+</body>
+</html>

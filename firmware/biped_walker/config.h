@@ -87,7 +87,18 @@ const float SERVO_MIN_US = 550, SERVO_MAX_US = 2450;
 // Unlock / b glide to the walking start pose in REST_MOVE_S before balancing. Params rest, rp_lh..rp_rk, rp_t.
 #define REST_ON 1
 const float REST_POSE_Q_DEG[4] = {7.5f, 0, -7.5f, 0};   // 2026-11-25: back to +-7.5 (10.1 mm in CAD) after the right leg direction fix
+// (For 20 minutes on 2026-12-04 this was {-7.5, 0, 7.5, 0}, program da37a468: the rest pose alone swapped. The legs then
+// passed each other at every unlock and the battery sagged to 3.36 V there. Replaced by START_RIGHT_FOOT_AHEAD.)
+// 2026-12-04, FOR NOW (user: "start the walking pose in the new pose. I want you to focus on the right foot balance and not
+// have to walk a step first"): 1 = after switch-on, a reset or a fall the robot stands in the MIRRORED pose, right foot ahead
+// (gait time STAND_PHASE0 + GAIT_TS), in the rest pose and in the walking pose alike, so the first step stands on the RIGHT
+// leg. The rest pose above is then used with the legs swapped (as after any odd number of steps). 0 = left foot ahead.
+// The `home` command still means the left-foot-ahead pose.
+#define START_RIGHT_FOOT_AHEAD 1
 const float REST_MOVE_S = 1.0f;
+// Unlock glide (rest pose -> walking pose): the balance starts to fade in when this share of the glide is still to go
+// (1 = from the start, 0 = only after the glide, as it was until 2026-12-04). See biped_walker.ino, ST_RUN.
+#define GLIDE_BAL_FROM 0.5f
 
 // Knee drive. 0: the knee servo turns WITH the thigh (servo on the knee, or on the thigh next to the hip
 // with a 1:1 push-rod) -> servo angle = knee angle. 1: the knee servo is fixed to the TORSO and drives

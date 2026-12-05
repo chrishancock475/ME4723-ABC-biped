@@ -208,11 +208,14 @@ def test_servo_zeros():
         "Z2 Read from robot shows the robot's four zeros")
     chk(len(app.zero_cfg) == 4 and all(600 < x < 2400 for x in app.zero_cfg) and [abs(x) for x in app.servo_dir] == [1, 1, 1, 1],
         "Z3 zeros and servo directions read from the firmware's config.h (%s, dir %s)" % (app.zero_cfg, app.servo_dir))
+    app.send("pset start_r 0")     # Z4-Z6 are the left-foot-ahead stand (test_walkseq W26-W27 cover both stands)
+    time.sleep(0.3)
     app.leg_straight("L")
     chk(wait_for(lambda: sim.state == "CAL" and sim.cal_q == [0, 0, -15, 0] and app.robot_state == "CAL", 4),
         "Z4 Left leg straight -> calibration pose, left hip and knee at 0, right thigh 15 deg back")
     app.leg_straight("R")
     chk(wait_for(lambda: sim.cal_q == [15, 0, 0, 0], 4), "Z5 Right leg straight -> right hip and knee at 0, left thigh 15 deg forward")
+    time.sleep(1.5)                # after the last queued q of Z5 (leg straight sends one command per 0.25 s)
     app.send("q 0 5")
     chk(wait_for(lambda: app.last_reply == "err q tabs", 2) and sim.cal_q == [15, 0, 0, 0], "Z6 (robot rule) hips closer than 15 deg are refused: 'err q tabs'")
     z0 = 1361

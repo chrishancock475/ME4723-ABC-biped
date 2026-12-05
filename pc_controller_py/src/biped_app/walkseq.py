@@ -4,10 +4,12 @@ THE SEQUENCE LANGUAGE (one command per line, # starts a comment) - the same file
   stage <text>                    names what follows; a failure is reported with the stage it happened in
   <robot command>                 any other line goes to the robot as it is and its "ok" is waited for; "err" or no
                                   answer (asked twice; a motion command w / f / s is never sent twice) fails the run
-  wait <s> | wait_state <A|B> <timeout> | wait_still <s> <tol> <timeout> [upright] | wait_lift <deg> <timeout>
+  wait <s> | wait_state <A|B> <timeout> | wait_event <text> <timeout> | wait_still <s> <tol> <timeout> [upright] | wait_lift <deg> <timeout>
   ramp <name> <value> <s> [parts] | autotrim <s> [rate] | contact <mm> [name=value ...] | lean_if_back <pitch> <max>
   after_walk <s> <cmd> [; <cmd>] | on_lift <deg> <cmd> [; <cmd>] | repeat <n> ... end | reboot | camera <s> [index]
   recorder | beep [n]
+STEP SEQUENCER (firmware w N, 2026-12-04): "ev seq step <n> <L|R>" counts as a w (triggers, failure report);
+"ev seq fail ..." fails the run; wait_event waits for a robot line starting with <text> (e.g. wait_event ev seq done 120).
 EVERY RUN writes <log folder>/walkseq_<date>_<time>/ : sequence.txt, run_log.txt, telemetry.csv, recorder.csv,
 summary.txt (and video.mp4 with a camera line). A run asked for from outside: <log folder>/walkseq_request.txt
 ("file=<sequence file>" and / or "runs=<n>"); <log folder>/walkseq_status.txt says what the runner is doing.
@@ -27,7 +29,7 @@ from .protocol import command_word, num
 from .recorder import rows as _rows
 from .recorder import summary as _rec_summary
 
-VERBS = ["stage", "wait", "wait_state", "wait_still", "wait_lift", "ramp", "autotrim", "contact", "lean_if_back",
+VERBS = ["stage", "wait", "wait_state", "wait_event", "wait_still", "wait_lift", "ramp", "autotrim", "contact", "lean_if_back",
          "after_walk", "on_lift", "repeat", "end", "reboot", "camera", "recorder", "beep"]
 MAX_TILT = 45
 REPLY_S = 3
@@ -70,6 +72,8 @@ def parse(text: str):
             if not isnum(1): bad = "wait <seconds>"
         elif v == "wait_state":
             if len(a) < 2 or not isnum(2): bad = "wait_state <STATE|STATE> <timeout s>"
+        elif v == "wait_event":
+            if len(a) < 2 or math.isnan(num(a[-1])): bad = "wait_event <text> <timeout s>"
         elif v == "wait_still":
             if not (isnum(1) and isnum(2) and isnum(3)): bad = "wait_still <s> <tol deg> <timeout s> [upright deg]"
         elif v == "wait_lift":
@@ -179,12 +183,14 @@ class WalkSeqRunner:
         self._roll_walk = 0.0
         self._t_stage = 0.0
         self._unlocked = False
+        self.up_s = math.nan          # seconds the robot says it has been up (its last "ev up"), NaN = not heard since the reboot
         self._own_lock = False
         self._link_ok = False
         self._hist: list[tuple] = []
         self._f_log = None
         self._f_tele = None
         self._failing = ""
+        self._evs = []
         self._t_fail = 0.0
         self._cam_stop = ""
         self._t_req = None
@@ -277,9 +283,23 @@ class WalkSeqRunner:
                 else:
                     self._tx["res"] = -1
                     self._tx["cmd"] = "the robot refused: " + line
-        elif line.startswith("ev locked") and self._unlocked and not self._own_lock and not self._failing:
-            if "fall" not in line:
-                self._fail("the robot locked itself (" + line[3:] + ")")
+        elif line.startswith("ev up "):                  # ev up <seconds since the robot started> <cause>
+            f = line.split()
+            if len(f) >= 3:
+                self.up_s = num(f[2])
+        if line.startswith("ev "):
+            self._evs.append((t, line))                     # robot event lines of the run, for wait_event
+            if line.startswith("ev seq step "):            # the firmware's step sequencer started a step: as a w
+                self._t_walk = time.monotonic()
+                self._roll_walk = self.app.roll
+                for g in self._trig:
+                    g["armed"] = g["kind"] != "done"
+            elif line.startswith("ev seq fail") and not self._failing:
+                why = "the robot did not settle before the next step" if "settle" in line else "stopped, locked or fallen"
+                self._fail("the step sequence ended after " + line.split()[-1] + " step(s): " + why)
+            elif line.startswith("ev locked") and self._unlocked and not self._own_lock and not self._failing:
+                if "fall" not in line:
+                    self._fail("the robot locked itself (" + line[3:] + ")")
 
     # ------------------------------------------------------------ one run
     def _begin_run(self):
@@ -317,6 +337,7 @@ class WalkSeqRunner:
         self._hist = []
         self._failing = ""
         self._cam_stop = ""
+        self._evs = []
         self.line = 0
         self.stage = "start"
         self.log = []
@@ -512,6 +533,10 @@ class WalkSeqRunner:
                     self._own_lock = False
                 self._ask(cmd, 8 if word == "g" else REPLY_S)
                 self._op_stage = 1
+            elif s % 2 == 0:                          # g was refused: waiting to ask again
+                if el >= d["t"]:
+                    self._ask(cmd, 8)
+                    self._op_stage = s + 1
             else:
                 r = self._asked()
                 if r == 1:
@@ -523,10 +548,29 @@ class WalkSeqRunner:
                     elif word == "u":
                         self._unlocked = True
                     done = True
+                elif r < 0 and word == "g" and "moving" in self._tx["cmd"] and s < 7:
+                    # the robot moved while it measured the gyro (a hand, a rocking robot): wait 3 s, ask again (3 more times)
+                    self._note("   the gyro calibration was refused (the robot moved; pitch %+.1f, roll %+.1f): again in 3 s (try %d of 4)"
+                               % (a.pitch, a.roll, (s + 3) // 2))
+                    self._op_data["t"] = el + 3
+                    self._op_stage = s + 1
                 elif r < 0:
                     self._fail(self._tx["cmd"])
         elif v == "wait":
             done = el >= nm(1, 0)
+        elif v == "wait_event":
+            if s == 0:
+                self._op_data["t0"] = self._elapsed()
+                self._op_stage = 1
+                d = self._op_data
+            want = " ".join(o.args[:-1])
+            tmo = nm(len(o.args), 30)
+            hit = [e for e in self._evs if e[0] >= d["t0"] and e[1].startswith(want)]
+            if hit:
+                self._note("   seen: " + hit[0][1])
+                done = True
+            elif el > tmo:
+                self._fail("no '%s' from the robot within %g s" % (want, tmo))
         elif v == "wait_state":
             self._link_ok = True
             if a.connected and a.robot_state in o.args[0].upper().split("|"):
@@ -630,12 +674,22 @@ class WalkSeqRunner:
                     self._send_now("reboot")
                     self._op_stage = 3
                     self._op_data["t"] = el + 9
+                    self._op_data["ti"] = el + 9
                     self._unlocked = False
+                    self.up_s = math.nan
             elif s == 3:
-                if el >= d["t"] and a.connected and a.robot_state in ("LOCKED", "HOLD"):
-                    self._note("   the robot is back")
+                # Back = the robot itself says how long it has been up ("ev up <s>", its answer to i) and that is less than
+                # the time since the reboot was sent. (2026-12-04 09:04, first run from the MATLAB app: Windows kept
+                # reporting the old link and the old LOCKED for 10 s after the restart, the op took that for "back" and the
+                # next command went into the dead link.)
+                if (el >= d["t"] and a.connected and not math.isnan(self.up_s) and self.up_s < el - (d["t"] - 9) + 3
+                        and a.robot_state in ("LOCKED", "HOLD")):
+                    self._note("   the robot is back (up for %g s)" % self.up_s)
                     done = True
-                elif el > d["t"] + 40:
+                elif el >= d["ti"] and a.connected:
+                    self._op_data["ti"] = el + 3
+                    self._send_now("i")                 # ask again every 3 s
+                elif el > d["t"] + 60:
                     self._fail("the robot did not come back after the restart")
         elif v == "camera":
             done = True
@@ -696,7 +750,7 @@ class WalkSeqRunner:
         d = self._op_data
         el = time.monotonic() - self._op_t
         if s == 0:
-            P = {"qsum": 6.16, "gain": 0.6, "maxstep": 9, "tol": 0.5, "rounds": 20, "settle": 1.5, "maxpitch": 9}
+            P = {"qsum": 6.16, "gain": 0.6, "maxstep": 0.6, "tol": 0.5, "rounds": 20, "settle": 1.5, "maxpitch": 9}
             for kv in o.args[1:]:
                 f = kv.split("=")
                 if len(f) == 2 and f[0] in P and not math.isnan(num(f[1])):

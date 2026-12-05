@@ -60,7 +60,7 @@ Any terminal that talks to the Nordic UART Service (for example nRF Connect on a
 
 ## Tests tab and Servo zeros tab (2026-11-29)
 
-The main window has six tabs: **Drive** (the buttons and the tilt chart), **Tests**, **Servo zeros**, **Robot view**, **Recorder** and **Trial log** (the last three are described further down). The **E-STOP** button in the top bar and the Esc key work on every tab; the other drive keys (U, L, W, S, H, R, P) work on the Drive tab only, because the other tabs have text boxes.
+The main window has seven tabs: **Drive** (the buttons and the tilt chart), **Tests**, **Servo zeros**, **Robot view**, **Recorder**, **Trial log** and **Walk sequence** (the last four are described further down). The **E-STOP** button in the top bar and the Esc key work on every tab; the other drive keys (U, L, W, S, H, R, P) work on the Drive tab only, because the other tabs have text boxes.
 
 ### Tests
 
@@ -118,6 +118,23 @@ Added for the curriculum (`docs/curriculum`, `docs/site_slides/curriculum.html`)
 - **Checked:** `tests/test_teaching.m`, 39 checks against the simulated robot, 39 pass (`tests/test_teaching_results.txt`). The simulated robot's recording is made up (a 0.7 Hz rock and a 5.45 Hz shake). **Not yet tried with the real robot connected**: the Recorder's download in particular has only met the simulated robot and the line format (checked against `bb_fetch.py`).
 - **Not built:** a live plot of chosen channels beyond the Drive tab's tilt chart, the capture point in the Robot view, moving the real robot from the sandbox, and a student mode that hides the firmware update and the dangerous constants.
 
+## Walk sequence tab: the walking trial as editable text, with a log of every run (2026-12-03)
+
+`+biped/WalkSeqTab.m`. The walking trial (unlock, lean, step, halt, move on, step again) used to live in `tests/first_walk.py` and its command-line options. This tab holds it as plain text, one command a line, that anyone can edit and run from the app.
+
+- **The sequence** is on the left. Lines are robot commands (`u`, `w`, `s`, `f`, `l`, `pset <name> <value>`, ...) or the tab's own words: `stage`, `wait`, `wait_state`, `wait_still`, `wait_lift`, `ramp`, `autotrim`, `contact`, `lean_if_back`, `after_walk`, `on_lift`, `repeat ... end`, `reboot`, `camera`, `recorder`, `beep`. `#` starts a comment. The full list with the arguments is at the top of `WalkSeqTab.m`. **Check** reads the text for mistakes without running it. **Open / Save as** use `pc_controller/sequences/`; `two_step.txt` is the two-step trial and `right_leg_hold.txt` a one-leg hold measurement.
+- **Run it once / Repeat it**: Repeat runs the whole sequence again after each run that completed, as many times as the number beside it. A failed run ends the repeats. Inside a sequence, `repeat <n> ... end` repeats the lines between.
+- **Stop sequence (lock)** ends the sequence and locks the robot where it is. **E-STOP** and Esc work as on every tab.
+- **Every run writes a folder** `logs/walkseq_<date>_<time>/`: `sequence.txt` (the text as it ran), `run_log.txt` (every line started, sent and received, with the time), `telemetry.csv` (state, tilt and battery ten times a second, with the line and the stage being run), `recorder.csv` (the flight recorder, fetched by itself after a fall) and `summary.txt`. With a `camera` line the film is there too (`video.mp4`).
+- **Where it failed**: a run ends as FAILED when the robot reports a fall, the tilt passes 45 deg (E-STOP is sent), the robot locks itself, a command is refused or not answered, a wait runs out or the link is lost. The status line, the log and `summary.txt` then name the line, the stage (the last `stage` line), the seconds since the last `w` and which way it went, for example: `FAILED: the robot fell sideways (roll +14 deg first) at line 58 `wait 1.0` (stage: step 2 ...), 2.1 s into the stage, 2.1 s after the last w`. One exception: a gyro calibration (`g`) refused because the robot moved is asked again after 3 s, up to 4 tries, before the run fails.
+- **What the app cannot know** is whether a hand touched the robot: add the run to the Trial log tab with what you saw.
+- The firmware's safety is unchanged: the robot still boots locked, locks after 3 s without the keep-alive (the app keeps sending it during a run) and refuses what is not allowed; a refusal fails the run.
+- A run can also be asked for from outside the app: a file `logs/walkseq_request.txt` (`file=<sequence file>` and / or `runs=<n>`) starts one, and `logs/walkseq_status.txt` says what the tab is doing. This is how Claude starts runs in the open app once the operator has said the robot is ready.
+- The settings a sequence changes with `pset` stay on the robot until it restarts; the shipped sequences start with `reboot` and end by putting the firmware's own values back.
+- Checked against the simulated robot by `tests/test_walkseq.m` (23 checks). On the real robot: see `docs/claude_notes/abc-biped-cad-state.md`.
+- **Firmware step sequencer (2026-12-04, `docs/PLAN_continuous_walking.html`):** `w N` (firmware built 2026-12-04 or later) takes N steps without the PC. `wait_event <text> <timeout>` waits for a robot line, e.g. `wait_event ev seq done 120`. The firmware's `ev seq step <n> <L|R>` counts as a `w` for the failure report, and `ev seq fail ...` fails the run. The `contact` word now changes the knee trim by at most 0.6° a round (`maxstep`, was unlimited).
+- **The plan's sequences** in `sequences/`: `phase0_hold_right_held.txt` and `phase0_hold_left_held.txt` (one-leg holds on each leg, robot held by hand; the left one switches the robot to left foot ahead with `x`, `pset start_r 0`, `r`, robot in the air), `phase2_stop_and_go.txt` (`w 2` with the contact hold). Compare holds with `python tests/hold_report.py <recorder.csv> ...`.
+
 ## Updating the robot's firmware over Bluetooth
 
 New program code goes over Bluetooth too, so the robot never needs USB once it's assembled. This needs the 2026-11-17 firmware or later (with `Ota.h`); it has to go on **once over USB**.
@@ -154,6 +171,8 @@ From any Bluetooth terminal: `ver` prints the running program's name, size, CRC-
 | `+biped/RecorderTab.m` | Recorder tab: the flight recorder fetched, decoded, plotted; its frequencies |
 | `+biped/TrialLogTab.m` | Trial log tab: one row per trial, outcome picked by hand, counts |
 | `tests/test_teaching.m`, `tests/screenshot_teaching.m` | Checks and pictures of the plan player, sandbox, Recorder and Trial log |
+| `+biped/WalkSeqTab.m`, `sequences/*.txt` | Walk sequence tab: the walking trial as editable text, run from the app, with a log folder per run |
+| `tests/test_walkseq.m` | Checks of the Walk sequence tab against the simulated robot |
 | `+biped/testList.m` | The tests offered on the Tests tab: name, script, default options, set-up, description |
 | `zeros_for_firmware.txt` | Written by the Servo zeros tab: the `SERVO_ZERO_US` line for `config.h` (appears after the first Save for firmware) |
 | `+biped/paramInfo.m`, `+biped/configLines.m` | Tuning window: descriptions of the constants, and the `config.h` export |

@@ -1,0 +1,13 @@
+Robot 0.483 kg, weight W = 4.74 N. Fixture: the servo horn disc (r <= 8 mm) at the link's upper hub.
+
+Shin 105-M (left): 71436 voxels of 1.0 mm (71.4 cm3)
+  A one-foot stance, W on the inward tab               ABS                      max disp   0.440 mm | von Mises 99.5%  0.67 MPa | FoS XY  52.5, Z  30.0 |  74.3 g solid
+  B footfall 2W on the tab (moment-matched)            ABS                      max disp   0.880 mm | von Mises 99.5%  1.33 MPa | FoS XY  26.3, Z  15.0 |  74.3 g solid
+  C fall through the sole 3W                           ABS                      max disp   0.054 mm | von Mises 99.5%  0.22 MPa | FoS XY 160.5, Z  91.7 |  74.3 g solid
+  D side fall 5W on the tab                            ABS                      max disp   2.199 mm | von Mises 99.5%  3.33 MPa | FoS XY  10.5, Z   6.0 |  74.3 g solid
+  A one-foot stance, W on the inward tab               PLA                      max disp   0.251 mm | von Mises 99.5%  0.66 MPa | FoS XY  82.7, Z  45.1 |  88.6 g solid
+  B footfall 2W on the tab (moment-matched)            PLA                      max disp   0.501 mm | von Mises 99.5%  1.33 MPa | FoS XY  41.4, Z  22.6 |  88.6 g solid
+  C fall through the sole 3W                           PLA                      max disp   0.031 mm | von Mises 99.5%  0.22 MPa | FoS XY 252.2, Z 137.6 |  88.6 g solid
+  D side fall 5W on the tab                            PLA                      max disp   1.253 mm | von Mises 99.5%  3.32 MPa | FoS XY  16.5, Z   9.0 |  88.6 g solid
+  A one-foot stance, W on the inward tab               ABS-CF (Inland)          max disp   0.251 mm | von Mises 99.5%  0.67 MPa | FoS XY  60.0, Z  27.0 |  78.6 g solid
+  B footfall 2W on the tab (moment-matched)            ABS-CF (Inland)          max disp   0.503 mm | von Mises 99.5%  1.33 MPa | FoS XY  30.0, Z  13.5 |  78.6 g solid

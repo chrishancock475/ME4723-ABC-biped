@@ -128,6 +128,8 @@ Last full comparison with `pc_controller/+biped/` and `pc_controller/sequences/`
 |---|---|---|---|---|
 | Z1 | Read from robot (plist, and ver if not known) | `read_zeros` | done | tc Z2 |
 | Z2 | Left / Right leg straight (cal, q …) | `leg_straight` | done | tc Z4, Z5, Z6 |
+| Z2b | Leg straight follows the stand the robot is in (2026-12-05): asks `i` and waits up to 3 s for a fresh "start R\|L now R\|L"; the other thigh -15 if this leg is the one ahead, +15 otherwise; no answer: the default stand (start_r), then left. Runs off the UI thread | `leg_straight`; `ui` `_bg` | done | tw W26, W27 |
+| Z2c | Stand side: "start R\|L now R\|L" (and `pv start_r`) read into start_side / stand_side; the top bar's battery label adds "stands right/left foot ahead (now …)"; the Robot view's rest pose swaps the legs when the robot stands right foot ahead. Sim: `i` sends the line from start_r, `cal` swaps the legs and the q guard's sign follows start_r (2026-12-05) | `on_line`, `side_text`, `batt_text`, `view_pose`; `simlink.py` | done | tw W24, W25 |
 | Z3 | Nudge ±1 / ±0.2 deg in the joint's forward direction (config.h SERVO_DIR × rev); quick clicks add up within 1.5 s | `nudge_zero`, `joint_dir` | done | tc Z7, Z8 |
 | Z4 | Set [us], clamped 600..2400 | `set_zero` | done | tc Z9 |
 | Z5 | Back to config.h | `zeros_to_config` | done | tc Z11 |
@@ -186,6 +188,13 @@ Last full comparison with `pc_controller/+biped/` and `pc_controller/sequences/`
 |---|---|---|---|---|
 | W1 | The language: parse every verb with the same argument rules and error messages; `#` comments; `repeat … end` depth | `walkseq.parse` | done | tw W1, W1b, W2, W3 |
 | W2 | Runner verbs: stage, robot command (ok awaited; asked twice except w/f/s; err fails), wait, wait_state, wait_still, wait_lift, ramp, autotrim, contact, lean_if_back, after_walk, on_lift, repeat/end, reboot | `WalkSeqRunner._step_op` | done | tw W5–W9, W15, W16 |
+| W2b | `reboot` waits for the robot's own "ev up <s>" (asking `i` every 3 s after the 9 s wait, back = connected, LOCKED/HOLD and up-time < time since the reboot + 3 s, gives up 60 s later), not the link state (added 2026-12-04 in both apps: Windows kept the old link and LOCKED for 10 s after a restart) | `WalkSeqRunner._step_op`, `on_line` (`up_s`) | done | tw W16b, W16c |
+| W2c | A gyro calibration refused with `err g moving` is asked again 3 s later (reply wait 8 s), up to 4 tries; the 4th refusal fails the run; any other refusal unchanged (added 2026-12-04 in both apps: a hand moved the robot during the start-up g). Sim: `gyro_moved` (MATLAB `GyroMoved`) | `WalkSeqRunner._step_op`, `SimLink.gyro_moved` | done | tw W18, W19 |
+| W2d | `wait_event <text> <timeout s>`: done when a robot line starting with text arrives after the verb starts (every "ev ..." line of the run kept with its time); fails "no '<text>' from the robot within N s" (added 2026-12-04 in both apps, for the firmware step sequencer) | `parse`, `_step_op`, `on_line` (`_evs`) | done | tw W21, W23 |
+| W2e | Step sequencer lines: "ev seq step <n> <L\|R>" counts as a w (time of the last w, roll at w, triggers re-armed); "ev seq fail settle\|stopped <n>" fails the run with the steps done (2026-12-04) | `on_line` | done | tw W21, W22 |
+| W2f | `contact`: default maxstep 0.6 deg of knee trim per round (was 9; the unlimited first round threw the robot over on 2026-12-04 10:03) | `_step_op` | done | (no check in either app) |
+| S1b | Sim: the walker's hidden pget/pset constants (notch2_*, fin_s, ch_*, sq_*, start_r); `w N` step sequencer (refused locked / not RUN / not standing; "ev seq step / landed / done", `s` or a lock gives "ev seq fail stopped"); `seq_fail_settle` (MATLAB `SeqFailSettle`) (2026-12-04) | `simlink.py` | done | tw W21, W22 |
+| W2g | The plan's sequence files phase0_hold_right_held, phase0_hold_left_held, phase2_stop_and_go; right_leg_hold_rest_swapped deleted; `tools/sync_resources.py` now also removes bundled copies of deleted sequences | `resources/sequences` | done | tw W20; tu PATH3 (also flags extra copies) |
 | W3 | Run folder `logs/walkseq_<stamp>/`: sequence.txt, run_log.txt, telemetry.csv (same header), recorder.csv, summary.txt. One difference: two runs started within the same second get `_1`, `_2` added to the name (MATLAB would reuse the folder) | `_begin_run`, `_end_run` | done | tw W7, W10, W11, W14 |
 | W4 | Failure detection: FALLEN/LIMP, tilt over 45° (E-STOP sent), self-lock, refusal, no answer, a wait running out, link lost over 4 s | `tick`, `on_line` | done (fall, refusal); the others are ported but have no check | tw W12, W15 |
 | W5 | "Where" text (line, stage, seconds into the stage, after the last w) and fall direction | `_where`, `fall_way` | done | tw W4, W12 |
@@ -196,7 +205,7 @@ Last full comparison with `pc_controller/+biped/` and `pc_controller/sequences/`
 | W10 | `camera <s> [index]`: `tests/track_joints.py record` into the run folder; a stop file at the end | `_start_camera` | done (desktop only), no check. **Not possible on Android**: the webcam recorder is a PC script | none |
 | W11 | `beep [n]` | `walkseq._beep` (Windows `winsound`) | done (desktop); on a phone it does nothing yet | tw (beep stubbed) |
 | W12 | After a failure: fetch the flight recorder once the robot is locked (1.5 s on), save recorder.csv, then end the run | `_tick_failing`, `_save_recorder` | done | tw W14 |
-| W13 | Check, Open, Save as, the editor, the log, the tally | `check_text`, `open_file`, `save_file`; `ui` | logic done; shown (desktop). On a phone, Open picks from the sequences folder (no file picker) | tw W18 |
+| W13 | Check, Open, Save as, the editor, the log, the tally | `check_text`, `open_file`, `save_file`; `ui` | logic done; shown (desktop). On a phone, Open picks from the sequences folder (no file picker) | tw WP1 |
 
 ## I: IMU calibration (a window in MATLAB, a tab here) (`ImuCalWindow.m`)
 

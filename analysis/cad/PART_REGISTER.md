@@ -148,3 +148,86 @@ Built by `build_revK_parts.ps1` (log `build_revK_parts_log.txt`); assembly `new_
 - **Quantities per robot (as in `walker assy revK.SLDASM` since 2026-11-29 16:30):** 104-J × 2, 105-J × 2 (in the assembly since 22:15), 106-C, 107-C, 108-C × 4, 109-C, 110-C. (First build of the assembly: 104-E, 105-F, 106-B, 107-B; 104-E and 105-F cannot take the horn.) Hip bodies printed from an STL saved before 16:25 that day have their two pilot holes 0.5 mm short: drill them 0.5 mm deeper with 1.8 mm, or reprint. Hardware unchanged (211, 205 as with the supports of 2026-11-28).
 - **Assemble:** as before (body on the servo tabs, link onto the spline, leg on last). The link's collar slides under the pad along the axis.
 - The STLs of 104-D, 105-E, 106-A, 107-A, 108-B, 109-B and 110-B are in `superseded/` (they are the parts on the robot until rev K is printed).
+
+## Rev L: every nut in a pocket, no screw threaded into plastic, leg links in carbon-fibre ABS (2026-12-04, designed, NOT printed)
+
+User, 2026-12-04: "take the most recent assembly make a new revision and run a materials change on some of the parts, i want the main linkages 105 111 and 104 to be made from chopped fiber abs ... and keep all other printed parts abs. I want you to recess all of the nuts in the part like you did with how the battery mount connects to the chassis so the nuts drop in and it is easier to assemble. and replace all tapped holes including but not limited to 106 and 107 with a recessed nut. run interference checks on all of this. update any mass differences between models".
+
+Built by `build_revL_parts.ps1` (every pocket checked by its volume; log `build_revL_parts_log.txt` holds the last run only: 104, 105, 111, 107, 109, 110). Assembly `new_parts/walker assy revL.SLDASM` by `build_revL.ps1` (a copy of `walker assy revK.SLDASM`, which is kept unchanged; log `build_revL_log.txt`).
+
+**Pockets:** M2 nut (204, 4.0 AF × 1.6) → hex 4.2 AF × 1.8 deep; M2.5 (208, 5.0 × 2.0) → 5.2 × 2.2; M3 (201, 5.5 × 2.4) → 5.7 × 2.6, the same clearance as the battery mount's floor pockets (5.7 AF).
+
+**Materials:** ABS = SolidWorks' library ABS (1.02 g/cm³). **ABS-CF** = Inland 1.75 mm ABS-CF (Micro Center SKU 772244, mfr part ABS-CF175B1): material "ABS-CF Inland" in `analysis/cad/materials/team_abc.sldmat`, density **1.10 g/cm³, modulus 3.5 GPa: ASSUMED typical values**, the seller lists none. Weigh a printed link and correct the file. SolidWorks reads custom materials only from its own folders: the build copies the file to `C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2026\Custom Materials\Team ABC.sldmat`. The seller's settings: 250–290 °C nozzle, 60 °C plate. Carbon fibre wears brass nozzles: print it with a hardened nozzle.
+
+| Part no. | Rev | Part | SolidWorks file (`new_parts/`) | STL (`STL for printing/`) | Label |
+|---|---|---|---|---|---|
+| 101 | K | Chassis = 101-J + 4 M2 pockets in the side walls' **inner** faces for the hip-servo tab nuts (41 → 42.8 mm from the midline, 3.2 mm of wall left; 0.5 mm of wall between the front pocket and the servo window) + 4 M2.5 pockets **under the floor** in the Motor Carrier standoffs (2.2 deep). ABS. **Supersedes J** | `101-K arduino chassis nut pockets.SLDPRT` | `101-K arduino chassis nut pockets (print 1).STL` | "101 K" |
+| 102 | G | Battery drop bracket = 102-F + 2 bosses (Ø9.6, 2.6 tall) on the plate's top face, each with an M3 pocket, for the 18650 holder's nuts. The plate is 3 mm: a pocket in it would leave 0.6 mm. ABS. **Supersedes F** | `102-G battery drop bracket nut bosses.SLDPRT` | `102-G battery drop bracket nut bosses (print 1).STL` | "102 G" |
+| 104 | K | Thigh = 104-J + a **hex well** (4.2 AF, through the 8 mm hub rim to the plate) in place of each round horn-screw access hole, + an M2 pocket in the **outer** face at each knee-servo tab hole (3.2 mm of plate left). **ABS-CF.** **Supersedes J** | `104-K thigh linkage nut wells CF.SLDPRT` | `104-K thigh linkage nut wells CF (print 2).STL` | "104 K" |
+| 105 | M | **Left** shin = 105-L + the two horn-screw hex wells. **ABS-CF.** **Supersedes L** | `105-M shin left nut wells CF.SLDPRT` | `105-M shin left nut wells CF (print 1).STL` | "105 M" |
+| 111 | C | **Right** shin = 111-B + the two horn-screw hex wells. **ABS-CF.** **Supersedes B** | `111-C shin right nut wells CF.SLDPRT` | `111-C shin right nut wells CF (print 1).STL` | "111 C" |
+| 106 | D | Hip support body, left = 106-C: the two Ø1.8 pilot holes (108's screws were threaded into them) opened to Ø2.4 and an M2 pocket cut **up into the arch from its underside** (the bearing pad) at each: the screw pulls the nut against the pocket's roof, and the nut sits 0.6 / 1.0 mm above the bearing face, clear of the thigh (changed 2026-12-05 from a pocket in the top face). ABS. **Supersedes C** | `106-D hip support body left nut pockets.SLDPRT` | `106-D hip support body left nut pockets (print 1).STL` | "106 D", 4 mm, on the front face (the print face), moved there 2026-12-05: on the upright's outer face its first digit ran into the servo-case window |
+| 107 | D | Hip support body, right: the same on 107-C. ABS. **Supersedes C** | `107-D hip support body right nut pockets.SLDPRT` | `107-D hip support body right nut pockets (print 1).STL` | "107 D", on the front face, as 106-D |
+| 109 | D | Knee support body, left: the same on 109-C, the pockets cut up into the arch from its **inner** face (the side facing the shin, 2.5 mm from it; nut 0.4 mm inside the face). ABS. **Supersedes C** | `109-D knee support body left nut pockets.SLDPRT` | `109-D knee support body left nut pockets (print 1).STL` | "109 D" |
+| 110 | D | Knee support body, right: the same on 110-C. ABS. **Supersedes C** | `110-D knee support body right nut pockets.SLDPRT` | `110-D knee support body right nut pockets (print 1).STL` | "110 D" |
+
+Unchanged: 103-C (its flat-head screws pass through) and 108-C / 108-D (clearance holes only). The STLs of 101-J, 102-F, 104-J, 105-L, 106-C, 107-C, 109-C, 110-C and 111-B are in `superseded/`. They are the parts on the robot until rev L is printed.
+
+**Where each nut goes now (assembly order)**
+
+- **Hip-servo tab screws (211, M2 × 12):** as before, heads on the hip body's foot plate. Each nut drops into its pocket in the chassis wall's inner face.
+- **Motor Carrier screws (207):** as before, from the top. Each nut (208) sits in its pocket under the floor.
+- **18650 holder screws (203):** as before. Each M3 nut drops into its boss on the bracket.
+- **Horn screws (205, M2 × 8): turned round.** The screw now goes in from the **horn side**: the head sits on the horn arm, between the horn and the servo. The nut drops into the hex well in the link's rim and sits on the plate.
+  - Order: horn into the link's pocket, nuts into the wells, screws through the horn from the pocket side, tighten. The well keeps the nut from turning, so no spanner is needed. Then fit the link and horn onto the spline.
+- **Knee-servo tab screws (211, M2 × 12): turned round.** The head is on the knee body's foot plate. The nut drops into the pocket in the thigh's outer face.
+- **Support-leg screws:** they no longer thread into the plastic. Each gets an **M2 nut (204), 8 more per robot**.
+  - **Where the nut goes (since 2026-12-05):** in a pocket cut up into the support body's arch from the side away from 108's tongue: under the arch at the hip, in the inner face at the knee. The screw pulls the nut into the plastic, and the nut stays below the bearing face.
+  - **Screw length:** at the hip the screws are now **M2 × 10 (206)**, 4 per robot, so they reach the nut. At the knee they stay M2 × 8 (205).
+  - **Order:** fit the nut into its pocket before the body goes on the servo (the pocket faces the thigh / shin), then fit 108 and screw down into the nut.
+
+**Hardware per robot now:** 204 M2 nut × **24** (was 16), 205 M2 × 8 × **12**, 206 M2 × 10 × **4** (108's screws at the hips), 211 × 8, 208 × 4, 201 × 4, the rest unchanged.
+
+**Checks**
+
+- **Assembly** (`build_revL_log.txt`): 94 components (rev K's 86 + 8 nuts); 0 mate errors.
+  - No part moved except the hardware moved on purpose (42 moved or new, each within 0.0001 mm of where it was put).
+  - No loose part; every moved or new part is locked to the body it rides on.
+- **Interference: 9** (rev K: 17). The 8 that went away are 108's screws in the Ø1.8 pilot holes. The 9 left are all from rev K:
+  - the feet's inward tabs overlapping with the legs straight down;
+  - the XT30 envelope;
+  - two Nano header seats;
+  - the 4 horn screws in the servo splines, which are modelled solid;
+  - one carrier screw touching the board.
+  - No nut, pocket or turned screw interferes.
+- **Joint swing** (`check_revK_fit.py --rev L`): no collision with the thigh swung −40° to +60° against 106-D and 108-C, or with the shin swung −70° to +20° against 109-D and 108-C. Smallest gaps are 0.15 to 0.20 mm, the same as rev K.
+
+**The left leg in the assembly:** the team's assembly makes the left thigh, left shin and both left servos as a SolidWorks MirrorComponent of the right leg, so both legs had to carry the same part file. Now the left shin (105-M) and right shin (111-C) differ.
+- **What `build_revL.ps1` did:** it takes the right shin out of `MirrorComponent1`, puts 105-M where the mirrored left shin was, and locks it to the left thigh.
+- **Effect:** the left knee no longer follows the right knee when the right leg is posed. The left hip still follows.
+- **Export gotcha:** SolidWorks' per-component STL export leaves out the mirrored components (the left thigh and both left servos). `fill_mirrored_stls.py` adds them to `cad/renders_revL/stl`:
+  - the thigh from its print file and the assembly transform, checked on the right thigh to 0.000 mm;
+  - the servos as reflections of the right ones.
+
+**Masses**
+
+SolidWorks, solid material:
+
+| Part | Rev K | Rev L |
+|---|---|---|
+| Chassis 101 | 79.9 | 79.7 |
+| Bracket 102 | 9.5 | 9.8 |
+| Thigh 104, each | 34.2 (ABS) | 37.2 (ABS-CF) |
+| Shin 105 / 111, each | 72.6 (ABS) | 78.6 (ABS-CF) |
+| Hip body 106 / 107, each | 6.3 | 6.25 |
+| Knee body 109 / 110, each | 7.4 | 7.3 |
+
+The 8 new nuts add 1.0 g. In all, the printed parts plus nuts are about **+19 g as solid parts**.
+
+**Simulation:**
+- `make_revL_masses.py` writes `revL_masses.m` from `cad/renders_revL/stl` (`export_revL_stls.ps1` + `fill_mirrored_stls.py`). It uses the sim's fill factors (0.85 thighs, 0.70 shins), ABS 1.04 and ABS-CF 1.10 g/cm³.
+- Rev L adds 112.0 g to the sim's base model, against 100.9 g for rev K: **+11.1 g**. Thighs are +2.2 g each, shins +3.2 g each, the torso +0.4 g.
+- Planning model **`results_physics/model_revL`** (`physics_tipover_sim('modelout', ...)` with the robot's options: `revC`, `revCLight`, `revE`, `revG`, `battDrop` 70, `addMass` `revL_masses()`, `tabShiftMM` −4 for the shins' shifted tab):
+  - torso 248.7, thighs 60.7, shins 56.6, **total 483.3 g** after the 2026-12-05 nut change (`model_revK`: 248.1 / 58.6 / 53.4 / 472.0);
+  - tabs L −26.9..14.7, R −27.3..14.8 mm.
+- Use `'addMass', revL_masses()` and `--model model_revL` for sims of rev L. The gaits and gains on the robot were tuned on rev K masses: not re-checked.

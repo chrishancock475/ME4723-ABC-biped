@@ -1,0 +1,66 @@
+﻿build_revL_parts 2026-12-05T12:59:56  only: 106,107,109,110
+started a hidden SolidWorks
+106 D from 106-C hip support body left: volume 6.19 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-24.5,14.0] mm
+label '106 C' -> '106 D' (feature 'Part number 106-D'), 0 feature errors
+Clearance hole M2 Y-7.5: ok, removed 12.2 mm3 (faces along X: 22.00..27.50 mm) | expected 12.2 mm3 ok
+Nut pocket M2 from below Y-7.5: ok, removed 38.6 mm3 (faces along X: 19.00..22.40 mm) | expected 39.1 mm3 ok
+Clearance hole M2 Y-13: ok, removed 12.2 mm3 (faces along X: 22.00..27.50 mm) | expected 12.2 mm3 ok
+Nut pocket M2 from below Y-13: ok, removed 32.3 mm3 (faces along X: 20.05..22.40 mm) | expected 33.0 mm3 ok
+106-D: material: ABS (SOLIDWORKS Materials), density 1020 kg/m3, mass 6.22 g
+106-D: volume 6.09 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-24.5,14.0] mm
+saved: True (err 0)
+  image revL_106-D_isometric.png ok
+  image revL_106-D_bottom.png ok
+  image revL_106-D_front.png ok
+  image revL_106-D_right.png ok
+
+  stl 106-D hip support body left nut pockets (print 1).STL ok
+
+107 D from 107-C hip support body right: volume 6.19 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-14.0,24.5] mm
+label '107 C' -> '107 D' (feature 'Part number 107-D'), 0 feature errors
+Clearance hole M2 Y-7.5: ok, removed 12.2 mm3 (faces along X: 22.00..27.50 mm) | expected 12.2 mm3 ok
+Nut pocket M2 from below Y-7.5: ok, removed 38.6 mm3 (faces along X: 19.00..22.40 mm) | expected 39.1 mm3 ok
+Clearance hole M2 Y-13: ok, removed 12.2 mm3 (faces along X: 22.00..27.50 mm) | expected 12.2 mm3 ok
+Nut pocket M2 from below Y-13: ok, removed 32.3 mm3 (faces along X: 20.05..22.40 mm) | expected 33.0 mm3 ok
+107-D: material: ABS (SOLIDWORKS Materials), density 1020 kg/m3, mass 6.22 g
+107-D: volume 6.09 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-14.0,24.5] mm
+saved: True (err 0)
+  image revL_107-D_isometric.png ok
+  image revL_107-D_bottom.png ok
+  image revL_107-D_front.png ok
+  image revL_107-D_right.png ok
+
+  stl 107-D hip support body right nut pockets (print 1).STL ok
+
+109 D from 109-C knee support body left: volume 7.22 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-24.0,24.5] mm
+label '109 C' -> '109 D' (feature 'Part number 109-D'), 0 feature errors
+Clearance hole M2 Y-7.5: ok, removed 10.0 mm3 (faces along X: 22.50..27.50 mm) | expected 9.9 mm3 ok
+Nut pocket M2 from below Y-7.5: ok, removed 21.7 mm3 (faces along X: 21.50..24.50 mm) | expected 21.5 mm3 ok
+Clearance hole M2 Y-13: ok, removed 10.0 mm3 (faces along X: 22.50..27.50 mm) | expected 9.9 mm3 ok
+Nut pocket M2 from below Y-13: ok, removed 21.4 mm3 (faces along X: 22.50..24.50 mm) | expected 21.5 mm3 ok
+109-D: material: ABS (SOLIDWORKS Materials), density 1020 kg/m3, mass 7.30 g
+109-D: volume 7.15 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-24.0,24.5] mm
+saved: True (err 0)
+  image revL_109-D_isometric.png ok
+  image revL_109-D_bottom.png ok
+  image revL_109-D_front.png ok
+  image revL_109-D_right.png ok
+
+  stl 109-D knee support body left nut pockets (print 1).STL ok
+
+110 D from 110-C knee support body right: volume 7.22 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-24.5,24.0] mm
+label '110 C' -> '110 D' (feature 'Part number 110-D'), 0 feature errors
+Clearance hole M2 Y-7.5: ok, removed 10.0 mm3 (faces along X: 22.50..27.50 mm) | expected 9.9 mm3 ok
+Nut pocket M2 from below Y-7.5: ok, removed 21.7 mm3 (faces along X: 21.50..24.50 mm) | expected 21.5 mm3 ok
+Clearance hole M2 Y-13: ok, removed 10.0 mm3 (faces along X: 22.50..27.50 mm) | expected 9.9 mm3 ok
+Nut pocket M2 from below Y-13: ok, removed 21.4 mm3 (faces along X: 22.50..24.50 mm) | expected 21.5 mm3 ok
+110-D: material: ABS (SOLIDWORKS Materials), density 1020 kg/m3, mass 7.30 g
+110-D: volume 7.16 cm3, solid mass 0.0 g | box x[-8.0,27.5] y[-16.0,0.0] z[-24.5,24.0] mm
+saved: True (err 0)
+  image revL_110-D_isometric.png ok
+  image revL_110-D_bottom.png ok
+  image revL_110-D_front.png ok
+  image revL_110-D_right.png ok
+
+  stl 110-D knee support body right nut pockets (print 1).STL ok
+

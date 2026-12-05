@@ -23,3 +23,8 @@ pc_controller_share_*.zip
 ABC_biped_revE_SolidWorks_*.zip
 # local Claude settings
 .claude/settings.local.json
+# the Walk sequence tab keeps the editor text here between sessions (per PC)
+pc_controller/sequences/last.txt
+# rendered media, kept local (2026-12-05, user: commit all but media): Unity frame dumps and the expo video renders
+unity/ABC_biped_anim/Recordings/frames_*/
+docs/expo_video/

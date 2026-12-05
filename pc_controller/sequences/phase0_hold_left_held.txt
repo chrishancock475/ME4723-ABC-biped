@@ -1,0 +1,60 @@
+# PHASE 0, ONE-LEG HOLD ON THE LEFT LEG, ROBOT HELD BY HAND (docs/PLAN_continuous_walking.html, 2026-12-04).
+# The mirror image of phase0_hold_right_held.txt: the robot is switched to stand LEFT foot ahead (start_r 0) so its first
+# step stands on the left leg. Everything else is the same, so the two holds compare leg against leg.
+# THE SWITCH NEEDS THE ROBOT IN THE AIR: at the 2 beeps lift it (the servos go limp for a moment, then the legs move to
+# the left-foot-ahead rest pose), stand it back on the floor when the legs have stopped. Then as the right-leg hold.
+# Firmware: biped_walker with start_r (built 2026-12-04 or later).
+
+stage start-up
+camera 150 1
+reboot                            # start_r is back to its saved value (1) after this
+pset k_scale 0.75
+pset fade 0.15
+pset k_knee 1
+pset s_trim 0.6
+pset acc_tau 5
+pset notch_q 2
+pset phi_scale 0.5
+pset stop_ph 1.74
+pset phi_out 4
+pset phi_fin 0
+
+stage switch to left foot ahead (robot in the air)
+beep 2                            # LIFT THE ROBOT NOW
+wait 5
+x                                 # servos limp for a moment
+pset start_r 0                    # stand left foot ahead
+r                                 # servos back on, in the left-foot-ahead rest pose
+wait 3
+beep 1                            # stand it on the floor
+
+stage start-up, robot back on the floor
+wait_still 2 0.6 60 90
+g
+wait 1.5
+wait_still 3 0.6 180 4
+beep 3
+
+stage unlock and stand
+u
+wait 3
+ramp p_trim 1 2 4
+wait 1.5
+wait 6
+pset s_trim 0
+contact -20.5 qsum=6.16 gain=0.6 maxstep=0.6 rounds=14
+pset notch_f 5.45                 # CHANGE: keep equal to the right-leg hold it is compared with
+wait 0.5
+
+stage lift on the left leg, then hold
+on_lift 3 pset p_trim 0.667 ; pset p_trim 0.333 ; pset p_trim 0
+w
+wait 1.0
+s
+wait_state STANDING 8
+stage holding on the left leg
+wait 3
+l                                 # catch it now
+wait 1
+recorder
+pset notch_f 28

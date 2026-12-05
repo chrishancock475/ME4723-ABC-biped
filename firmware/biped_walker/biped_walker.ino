@@ -68,6 +68,23 @@ float rateNotch2Hz = 0, rateNotch2Q = 2.0f;
 // read 1 to 3 deg back by the end of the rock (the chassis' own acceleration); with 5 s it did not (2026-12-01 22:40).
 float accRunS = 0;
 float fallTimer = 0;
+// CONTACT HOLD (2026-12-04, docs/PLAN_continuous_walking.html phase 2): the PC's standing-contact rounds (first_walk.py
+// --contact-target) moved into the firmware. While both feet are down in a standing pose, the knee trim is moved until the
+// FRONT foot's contact s = -3.49 x (ch_qs + k_trim - pitch) mm reads its target (ch_tl with the left foot ahead, ch_tr with
+// the right). Same law as the PC loop (k_trim += gain x error / 3.49, limited), run continuously: ch_k [1/s], at most
+// ch_r deg/s, k_trim kept within +-4. Replaces the knee auto-trim while it is on. ch_on 0 = off (default).
+float chOn = 0, chK = 0.2f, chRate = 0.2f, chTgtL = -20.5f, chTgtR = -20.5f, chQs = 6.16f, chTol = 1.0f, chS = 0, chErr = 0;
+// STEP SEQUENCER (2026-12-04, same plan): "w N" takes N steps by itself: settle (contact within ch_tol of its target and
+// pitch rate under sq_rate for sq_hold s), lean to sq_lean, walk, stop request after sq_ws s, lean to sq_lout once the
+// roll has moved sq_lift deg (the foot is off), halt at stop_ph inside the landing, balance sq_land s, finish move
+// (fin_s), next. A settle that takes longer than sq_to ends the sequence standing (ev seq fail settle). s, l, h, a fall
+// or the keep-alive lock end it too. sq_phl / sq_phr: phi_scale for steps standing on the left / right leg (-1 = keep).
+float sqWs = 1.0f, sqLand = 4.0f, sqTo = 20.0f, sqLean = 1.0f, sqLift = 3.0f, sqLout = 0.0f, sqHold = 0.5f, sqRate = 5.0f, sqPhL = -1, sqPhR = -1;
+enum { SQ_OFF = 0, SQ_SETTLE, SQ_LEAN, SQ_WALK, SQ_HALT, SQ_FIN };
+volatile uint8_t sqState = SQ_OFF;
+int sqLeft = 0, sqDone = 0; float sqT = 0, sqHoldT = 0, sqRoll0 = 0, sqP0 = 0; bool sqLifted = false;
+volatile uint8_t sqEv = 0; volatile uint8_t sqEvN = 0; volatile char sqEvSide = 'L';   // the last sequencer event, for loop()
+enum { SQE_STEP = 1, SQE_LANDED, SQE_DONE, SQE_FAIL_SETTLE, SQE_FAIL_STOPPED };
 float calQ[4] = {0, 0, 0, 0};      // calibration pose (team joint angles, rad)
 float oriUp[3]; bool oriHaveUp = false;
 uint32_t lastTick = 0, lastPing = 0, lastTele = 0, overruns = 0, maxLoopUs = 0;
@@ -147,7 +164,26 @@ ParamDef PARAMS[] = {
   {"cc_max",  &bal.ccMaxDeg,         'f', 0,       12,     true},    //   limit of the standing hip's turn [deg]
   {"cc_ds",   &bal.ccDs,             'f', 0,       1,      true},    //   1 = also while both feet are down (both hips together, front foot to cc_ref2)
   {"cc_ref2", &bal.ccRef2MM,         'f', -25,     20,     true},    //   where the front foot should touch on two feet [mm]
-  {"cc_s",    &bal.ccS,              'f', -400,    400,    true},    //   the contact now [mm] (read with pget; writing has no effect)
+  {"cc_s",    &bal.ccS,              'f', -400,    400,    true},
+  {"ch_on",   &chOn,                 'f', 0,       1,      true},    // contact hold while standing (knee trim), 1 = on; replaces the auto-trim
+  {"ch_k",    &chK,                  'f', 0,       2,      true},    //   gain [1/s] on (contact - target) / 3.49
+  {"ch_r",    &chRate,               'f', 0,       2,      true},    //   largest knee-trim speed [deg/s]
+  {"ch_tl",   &chTgtL,               'f', -40,     20,     true},    //   target with the LEFT foot ahead [mm on the sole, + = toe]
+  {"ch_tr",   &chTgtR,               'f', -40,     20,     true},    //   target with the RIGHT foot ahead [mm]
+  {"ch_qs",   &chQs,                 'f', -20,     20,     true},    //   hip + knee of the front leg in the standing pose [deg] (Bd48: 6.16)
+  {"ch_tol",  &chTol,                'f', 0.1f,    10,     true},    //   settled within this [mm] (step sequencer)
+  {"ch_s",    &chS,                  'f', -400,    400,    true},    //   the front foot's contact now [mm] (read with pget)
+  {"sq_ws",   &sqWs,                 'f', 0.2f,    5,      true},    // step sequencer (w N): seconds of walking before the stop request
+  {"sq_land", &sqLand,               'f', 0,       20,     true},    //   seconds of balancing at the landing before the finish move
+  {"sq_to",   &sqTo,                 'f', 2,       120,    true},    //   longest settle before a step [s], then the sequence ends standing
+  {"sq_lean", &sqLean,               'f', -5,      5,      true},    //   lean (p_trim) for the lift [deg]
+  {"sq_lift", &sqLift,               'f', 0.5f,    10,     true},    //   the foot counts as off when the roll has moved this far [deg]
+  {"sq_lout", &sqLout,               'f', -5,      5,      true},    //   lean (p_trim) once the foot is off [deg]
+  {"sq_hold", &sqHold,               'f', 0,       10,     true},    //   settled for this long before a step [s]
+  {"sq_rate", &sqRate,               'f', 0.5f,    50,     true},    //   settled: pitch rate under this [deg/s]
+  {"sq_phl",  &sqPhL,                'f', -1,      2,      true},    //   phi_scale for steps standing on the left leg (-1 = keep)
+  {"sq_phr",  &sqPhR,                'f', -1,      2,      true},    //   and on the right leg
+  {"start_r", &clk.startRight,       'b', 0,       1,      false},   // 1 = stand right foot ahead after switch-on and after r (from LIMP / FALLEN)    //   the contact now [mm] (read with pget; writing has no effect)
   {"ld_k",    &bal.ldK,              'f', 0,       1.2f,   true},    // rocking damper on two feet: share of the pitch swing the hips take, 0 = off
   {"ld_tau",  &bal.ldTau,            'f', 0.05f,   3,      true},    //   the swing is the pitch minus its mean over this time [s]
   {"ld_max",  &bal.ldMaxDeg,         'f', 0,       15,     true},    //   limit [deg]
@@ -368,7 +404,7 @@ void startCarrier() {
 // fromRun: coming from balancing / walking (the servos are at the walking pose): keep restBlend and glide from there.
 // Otherwise (start-up, reset, calibration) go straight to the rest pose.
 void enterHoldPose(bool fromRun = false) {
-  clk.resetNearest(); walkReq = false; pendingHold = false; gainNow = 0; wigJoint = -1;
+  clk.resetNearest(); walkReq = false; pendingHold = false; gainNow = 0; wigJoint = -1; sqState = SQ_OFF;
   if (!fromRun) restBlend = restOn ? 1 : 0;
   float p[4], th[4]; standPose(p); holdBlend(p, th);
   joints.writeTh(th); bal.reset(joints.sentTh);
@@ -408,6 +444,10 @@ void status() {
   say(String("state ") + stateName(state) + ", gait " + clockName(clk.mode) + " (tau " + String(clk.tau, 3) + " s, speed " + String(clk.s, 2) +
       "), walk request " + walkReq + ", pitch " + String(imu.pitch * RAD_TO_DEG, 1) + " deg, roll " + String(imu.roll * RAD_TO_DEG, 1) +
       " deg, balance " + String(100 * gainNow, 0) + "%, overruns " + overruns + ", max loop " + maxLoopUs + " us");
+  // the app reads this line (2026-12-05): "start R|L now R|L": the default stand (start_r: which foot is ahead after
+  // switch-on and after r) and the foot ahead in the stand pose the gait clock is at or heading to now
+  say(String("start ") + (clk.startRight ? "R" : "L") + " now " + (clk.mirrored() ? "R" : "L") + " (default stand: " +
+      (clk.startRight ? "right" : "left") + " foot ahead)");
   if (!imuOriented) say("IMU orientation NOT calibrated");
   if (imu.ok && !imu.gyroCalOk) say("gyro NOT calibrated (the robot moved at switch-on): tilt readings can be off until u or g with the robot still");
   say(String(locked ? "LOCKED" : "UNLOCKED") + (armedByBle ? " (by the PC)" : "") + ", Bluetooth " + (bleOk ? (bleWasConnected ? "connected" : "advertising") : "off") +
@@ -507,7 +547,7 @@ void command(String c) {
   String w = c; int sp = c.indexOf(' '); if (sp > 0) w = c.substring(0, sp);
   w.toLowerCase();
   // calibration / tuning printouts also go back over Bluetooth (the USB port is not reachable on the finished robot)
-  echoBle = w == "cal" || w == "j" || w == "q" || w == "p" || w == "o" || w == "g" || w == "gt" || w == "psave" || w == "pload" || w == "pdef" || w == "map" || w == "center" || w == "centre" || w == "ver" || w == "ota" || w == "lt" || w == "pm" || w == "fr" || w == "wig";
+  echoBle = w == "cal" || w == "j" || w == "q" || w == "p" || w == "o" || w == "g" || w == "gt" || w == "psave" || w == "pload" || w == "pdef" || w == "map" || w == "center" || w == "centre" || w == "ver" || w == "ota" || w == "lt" || w == "pm" || w == "fr" || w == "wig" || w == "i" || w == "status";   // i: the app reads the "start R|L" line (2026-12-05)
   NVIC_DisableIRQ(TC3_IRQn);      // pause the control tick: commands use I2C (IMU, carrier) and the servos
   command2(w, c);
   NVIC_EnableIRQ(TC3_IRQn);
@@ -531,9 +571,16 @@ void command2(const String& w, const String& c) {
     reply(false, "w", "standing_only_tables"); return;    // this gait has not passed the walking tests in the sim
 #endif
     if (state != ST_RUN) { reply(false, "w", stateWord()); return; }
+    int nSteps = c.length() > w.length() ? c.substring(w.length() + 1).toInt() : 0;
+    if (nSteps > 0) {                // w N: the step sequencer
+      if (clk.moving() || !clk.atStandPose() || restBlend > 0) { reply(false, "w", "not_standing"); return; }
+      sqLeft = min(nSteps, 50); sqDone = 0; sqT = 0; sqHoldT = 0; homing = false; pendingHold = false; walkReq = false;
+      sqState = SQ_SETTLE; say(String("step sequence: ") + sqLeft + " steps"); reply(true, "w", ""); return;
+    }
     homing = false; walkReq = true; pendingHold = false; say("walking forward"); reply(true, "w", "");
   } else if (w == "s" || w == "stand" || w == "stop") {
     walkReq = false;                 // always allowed, even when locked
+    if (sqState != SQ_OFF) { sqState = SQ_OFF; sqEvN = sqDone; sqEv = SQE_FAIL_STOPPED; }
     say(clk.moving() ? "stopping: finishing the step, then standing still" : "standing still");
     reply(true, "s", "");
   } else if (w == "b" || w == "balance") {
@@ -576,6 +623,7 @@ void command2(const String& w, const String& c) {
     lockRobot("emergency stop"); say("servos LIMP, LOCKED. r = reset"); reply(true, "x", "");
   } else if (w == "r" || w == "reset") {
     if (state == ST_FALLEN || state == ST_LIMP) {
+      clk.reset();                   // the start side (start_r) as set now
       enterHoldPose(); locked = true; armedByBle = false;
 #if SETTLE_ON_RESET
       settleStart(0, 3);             // a fall or a limp leg snapping back is what starts the servo hunting
@@ -660,7 +708,9 @@ void command2(const String& w, const String& c) {
     help();
   } else if (w == "cal" || (w == "q" && state == ST_HOLD)) {   // q from HOLD enters calibration at the rest pose first
     if (state == ST_RUN && clk.moving()) { say("stop first (s)"); return; }
-    for (int j = 0; j < 4; j++) calQ[j] = restQDeg[j] * DEG_TO_RAD;   // rest split: q = 0 on both hips crashes the foot tabs
+    // rest split: q = 0 on both hips crashes the foot tabs. With the legs swapped when the robot stands right foot ahead
+    // (2026-12-04), as holdBlend does: the calibration pose is the rest pose the robot is in, no legs passing each other.
+    for (int j = 0; j < 4; j++) calQ[j] = restQDeg[clk.mirrored() ? (j + 2) % 4 : j] * DEG_TO_RAD;
     centering = false;
     if (!joints.attached) joints.attach();
     state = ST_CAL; walkReq = false; lockRobot("calibration");
@@ -676,7 +726,7 @@ void command2(const String& w, const String& c) {
       // hips keep the rest pose's order, >= 15 deg apart: in the CAD model the foot tabs are inside each other up to 12 deg
       // of split, 3.3 mm apart at 13 and 10.1 mm at 15 (the rest pose). It was 7 deg until 2026-11-28, which let q 0 0 with
       // the other hip at -7.5 drive the tabs into each other. To set one thigh straight: q 2 -15 first, then q 0 0.
-      if ((restQDeg[0] >= restQDeg[2] ? split : -split) < 15 * DEG_TO_RAD - 1e-4f) {
+      if (((restQDeg[0] >= restQDeg[2]) != clk.mirrored() ? split : -split) < 15 * DEG_TO_RAD - 1e-4f) {   // (the order the robot stands in)
         say("refused: the hips must stay >= 15 deg apart, in the rest pose's order (the foot tabs collide). Move the other hip away first, e.g. q 2 -15 then q 0 0"); reply(false, "q", "tabs"); return;
       }
       calQ[j] = d * DEG_TO_RAD; centering = false; reply(true, "q", "");
@@ -831,7 +881,7 @@ void setup() {
   joints.begin();
   params.begin(PARAMS, sizeof(PARAMS) / sizeof(PARAMS[0]));   // remembers the config.h values (pdef)
   {
-    int k = params.load(); applyParams(); joints.remapped();
+    int k = params.load(); applyParams(); joints.remapped(); clk.reset();   // start_r as saved
     if (k >= 0) say(String("control constants: ") + k + " of " + params.n + " loaded from flash (saved over Bluetooth; pdef = config.h)");
     else say("control constants: config.h (nothing saved in flash)");
   }
@@ -855,9 +905,50 @@ void setup() {
 //  - controlTick() allocates no String and prints nothing: messages go to loop() as ISR_EV_* flags (flushIsrEvents).
 //  - Everything else that uses I2C (IMU, carrier, PMIC) or the servos runs inside command(), which pauses the tick
 //    (NVIC_DisableIRQ(TC3)) while the command runs; otaBeforeApply() stops it for good (the board restarts after).
-enum { ISR_EV_FALL = 1, ISR_EV_HOME = 2, ISR_EV_HOLD = 4, ISR_EV_LOCK_FALL = 8, ISR_EV_LOCK_KEEPALIVE = 16, ISR_EV_SHAKE = 32 };
+enum { ISR_EV_FALL = 1, ISR_EV_HOME = 2, ISR_EV_HOLD = 4, ISR_EV_LOCK_FALL = 8, ISR_EV_LOCK_KEEPALIVE = 16, ISR_EV_SHAKE = 32, ISR_EV_SEQ = 64 };
 volatile uint8_t isrEv = 0;
 inline void lockNowIsr(uint8_t ev) { bool was = locked; walkReq = false; locked = true; armedByBle = false; if (!was) isrEv |= ev; }
+
+// the step sequencer (w N), called from controlTick while the robot balances; see the globals for what it does
+void sqEvent(uint8_t e) { sqEvN = (uint8_t)sqDone; sqEvSide = clk.mirrored() ? 'R' : 'L'; sqEv = e; isrEv |= ISR_EV_SEQ; }
+void stepSequencer() {
+  if (sqState == SQ_OFF) return;
+  if (locked || homing || pendingHold) { sqState = SQ_OFF; sqEvent(SQE_FAIL_STOPPED); return; }
+  sqT += DT;
+  switch (sqState) {
+    case SQ_SETTLE: {
+      bool ok = gainNow >= 1.0f && clk.mode == CLK_STAND && clk.atStandPose() && fabsf(rF) < sqRate * DEG_TO_RAD &&
+                (chOn <= 0 || fabsf(chErr) <= chTol);
+      sqHoldT = ok ? sqHoldT + DT : 0;
+      if (sqHoldT >= sqHold) {
+        if (sqLeft <= 0) { sqState = SQ_OFF; sqEvent(SQE_DONE); break; }
+        float ph = clk.mirrored() ? sqPhR : sqPhL; if (ph >= 0) bal.phiScale = ph;   // the front leg is the one it stands on
+        sqP0 = pitchTrimDeg; sqT = 0; sqState = SQ_LEAN;
+      } else if (sqT > sqTo) { sqState = SQ_OFF; sqEvent(SQE_FAIL_SETTLE); }
+      break; }
+    case SQ_LEAN:                    // the lean for the lift, over 0.5 s, then 0.2 s still
+      pitchTrimDeg = sqP0 + (sqLean - sqP0) * min(1.0f, sqT / 0.5f);
+      if (sqT >= 0.7f) { sqEvent(SQE_STEP); walkReq = true; sqRoll0 = imu.roll; sqLifted = false; sqT = 0; sqState = SQ_WALK; }
+      break;
+    case SQ_WALK:
+      if (!sqLifted && (fabsf(imu.roll - sqRoll0) >= sqLift * DEG_TO_RAD || sqT > 2.5f)) sqLifted = true;
+      if (sqLifted) pitchTrimDeg += constrain(sqLout - pitchTrimDeg, -DT / 0.15f, DT / 0.15f);   // 1 deg per 0.15 s
+      if (sqT >= sqWs) walkReq = false;
+      if (sqT > sqWs && clk.mode == CLK_STAND) {
+        sqT = 0;
+        if (clk.atStandPose()) { sqLeft--; sqDone++; sqEvent(SQE_LANDED); sqHoldT = 0; sqState = SQ_SETTLE; }
+        else sqState = SQ_HALT;
+      }
+      break;
+    case SQ_HALT:                    // halted inside the landing (stop_ph): balance there, then the finish move
+      if (sqLifted) pitchTrimDeg += constrain(sqLout - pitchTrimDeg, -DT / 0.15f, DT / 0.15f);
+      if (sqT >= sqLand) { if (clk.finish(finS)) { sqT = 0; sqState = SQ_FIN; } else { sqState = SQ_OFF; sqEvent(SQE_FAIL_STOPPED); } }
+      break;
+    case SQ_FIN:
+      if (!clk.moving() && clk.atStandPose()) { sqLeft--; sqDone++; sqT = 0; sqHoldT = 0; sqEvent(SQE_LANDED); sqState = SQ_SETTLE; }
+      break;
+  }
+}
 
 void controlTick() {
   uint32_t now = micros();
@@ -889,6 +980,7 @@ void controlTick() {
       fallP10 = (int16_t)(imu.pitch * RAD_TO_DEG * 10); fallR10 = (int16_t)(imu.roll * RAD_TO_DEG * 10);
       fallRate = (int16_t)(imu.pitchRate * RAD_TO_DEG); fallTauMs = (int16_t)(clk.tau * 1000); fallMode = clk.mode;
       state = ST_FALLEN; walkReq = false; clk.reset(); fallTimer = 0;
+      if (sqState != SQ_OFF) { sqState = SQ_OFF; sqEvent(SQE_FAIL_STOPPED); }
       if (FALL_GOES_LIMP) joints.detach();
       homing = false; isrEv |= ISR_EV_FALL; lockNowIsr(ISR_EV_LOCK_FALL);
     }
@@ -907,8 +999,13 @@ void controlTick() {
   switch (state) {
     case ST_RUN:
       if (restBlend > 0) {           // glide from the rest pose to the walking start pose first; balance and gait wait
-        restBlend = max(0.0f, restBlend - DT / restT); gainNow = 0; kneeTrimDeg = 0;
-        bal.step(clk.tau, 0, pF, rF, 0);
+        restBlend = max(0.0f, restBlend - DT / restT); kneeTrimDeg = 0;
+        // 2026-12-04: the balance fades in from the middle of the glide (GLIDE_BAL_FROM), not after it. With the balance off
+        // for the whole glide the robot tipped forward in it (right foot ahead: +5.6 deg by the end of a 1 s glide, +14 deg
+        // in a 2.5 s one) and the balance came on too late: 2 falls in 4 unlocks. holdBlend scales the corrections with the
+        // share of the walking pose already reached, so they grow with the glide.
+        gainNow = restBlend < GLIDE_BAL_FROM ? min(1.0f, gainNow + DT / fadeS) : 0.0f;
+        bal.step(clk.tau, 0, pF, rF, gainNow);
         { float th[4]; holdBlend(bal.u, th); joints.writeTh(th); }
         bal.observe(DT, joints.sentTh);
         if (pendingHold) { enterHoldPose(true); isrEv |= ISR_EV_HOLD; }
@@ -921,7 +1018,16 @@ void controlTick() {
       // Only while the robot is STILL (pitch within 5 deg and rate within 10 deg/s for 1 s): on 2026-11-30 the first version
       // took the forward lean left by the unlock for a zero error and threw the robot backward.
       // (not while the chassis-tilt balancer is on, ct_t > 0: two slow loops on the same lean chased each other, 2026-12-02 23:33)
-      if (standTrimGain > 0 && bal.ctT <= 0 && gainNow >= 1.0f && clk.mode == CLK_STAND && clk.atStandPose() && !walkReq && !homing) {
+      {   // contact of the front foot, always computed (pget ch_s); the hold itself only while standing still
+        float raw = -3.49f * (chQs + kneeTrimDeg - imu.pitch * RAD_TO_DEG);
+        chS += DT * (raw - chS) / 0.5f;                           // 0.5 s low-pass: the PC read it about twice a second
+        chErr = chS - (clk.mirrored() ? chTgtR : chTgtL);
+        bool standing = gainNow >= 1.0f && clk.mode == CLK_STAND && clk.atStandPose() && !walkReq && !homing;
+        if (chOn > 0 && standing && fabsf(rF) < 10.0f * DEG_TO_RAD && fabsf(imu.pitch) < 4.5f * DEG_TO_RAD)
+          kneeTrimDeg = constrain(kneeTrimDeg + constrain(chK * chErr / 3.49f, -chRate, chRate) * DT, -4.0f, 4.0f);
+      }
+      stepSequencer();
+      if (chOn <= 0 && standTrimGain > 0 && bal.ctT <= 0 && gainNow >= 1.0f && clk.mode == CLK_STAND && clk.atStandPose() && !walkReq && !homing) {
         trimStillS = (fabsf(pF) < 5.0f * DEG_TO_RAD && fabsf(rF) < 10.0f * DEG_TO_RAD) ? trimStillS + DT : 0.0f;
         if (trimStillS > 1.0f) kneeTrimDeg = constrain(kneeTrimDeg + standTrimGain * pF * RAD_TO_DEG * DT, -STAND_TRIM_MAX_DEG, STAND_TRIM_MAX_DEG);
       } else trimStillS = 0;
@@ -1027,6 +1133,12 @@ void flushIsrEvents() {
   if (ev & ISR_EV_HOME) { say("home pose reached"); notify("ev home_done"); }
   if (ev & ISR_EV_HOLD) say("holding the rest pose, balance off");
   if (ev & ISR_EV_SHAKE) { say("servo shake: settling"); notify("ev shake"); }
+  if (ev & ISR_EV_SEQ) {           // ev seq step <n> <L|R> (n-th step starts, standing on that leg) | landed <n> | done <n> | fail settle|stopped <n>
+    uint8_t e = sqEv; int n = sqEvN;
+    String m = e == SQE_STEP ? String("ev seq step ") + (n + 1) + " " + (char)sqEvSide : e == SQE_LANDED ? String("ev seq landed ") + n :
+               e == SQE_DONE ? String("ev seq done ") + n : e == SQE_FAIL_SETTLE ? String("ev seq fail settle ") + n : String("ev seq fail stopped ") + n;
+    say(m); notify(m);
+  }
 }
 
 void loop() {

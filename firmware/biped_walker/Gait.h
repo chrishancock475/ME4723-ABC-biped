@@ -28,10 +28,14 @@ enum ClockMode : uint8_t { CLK_STAND = 0, CLK_START = 1, CLK_WALK = 2, CLK_STOP 
 
 struct GaitClock {
   ClockMode mode = CLK_STAND;
-  float tau = STAND_PHASE0, s = 0, u = 0, tau0 = 0, Td = 1, target = 0;
+  // the standing pose the clock starts in and goes back to on reset(): config.h START_RIGHT_FOOT_AHEAD
+  // start_r (2026-12-04): 1 = right foot ahead. Read at switch-on (after the saved values load) and at r from LIMP / FALLEN.
+  bool startRight = START_RIGHT_FOOT_AHEAD;
+  float standStart() const { return STAND_PHASE0 + (startRight ? GAIT_TS : 0.0f); }
+  float tau = STAND_PHASE0 + (START_RIGHT_FOOT_AHEAD ? GAIT_TS : 0.0f), s = 0, u = 0, tau0 = 0, Td = 1, target = 0;
   bool hasTarget = false;
   // spacing of the standing phases the stop may land on: GAIT_TS = either foot ahead (normal stop);
-  // GAIT_TC = only the home pose (STAND_PHASE0, left foot ahead) - used by the PC's "home" command
+  // GAIT_TC = only the home pose (the default stand, start_r; see step()) - used by the PC's "home" command
   float stopPeriod = GAIT_TS;
   // where in the step a stop lands [gait s from the start of the step]. STAND_PHASE0 = the standing pose (normal). Set to
   // the touch-down phase (parameter stop_ph) the robot stops AS THE LIFTED FOOT TOUCHES and balances there, instead of
@@ -48,7 +52,7 @@ struct GaitClock {
   }
   bool atStandPose() const { float d = fmodf(tau - STAND_PHASE0, GAIT_TS); if (d < 0) d += GAIT_TS; return d < 1e-3f || d > GAIT_TS - 1e-3f; }
 
-  void reset() { mode = CLK_STAND; tau = STAND_PHASE0; s = 0; hasTarget = false; stopPeriod = GAIT_TS; fin = false; }
+  void reset() { mode = CLK_STAND; tau = standStart(); s = 0; hasTarget = false; stopPeriod = GAIT_TS; fin = false; }
   // as reset, but to the standing pose NEAREST in gait time: after a step that has put the right foot ahead that is the
   // mirrored pose (STAND_PHASE0 + GAIT_TS), not the home pose. (2026-11-30: the hold after a step put the legs back to the
   // home pose at once and undid the step; user: "shift it to the reverse where the right foot is forward".)
@@ -76,7 +80,9 @@ struct GaitClock {
         else {
           if (!hasTarget) {
             float x = tau + DECEL_D;
-            target = stopPhase + ceilf((x - stopPhase) / stopPeriod) * stopPeriod; hasTarget = true;
+            // home (stopPeriod GAIT_TC): land on the DEFAULT stand (start_r), which is a step further on when that is right foot ahead
+            float b = stopPhase + ((stopPeriod > GAIT_TS + 1e-3f && startRight) ? GAIT_TS : 0.0f);
+            target = b + ceilf((x - b) / stopPeriod) * stopPeriod; hasTarget = true;
           }
           if (tau >= target - DECEL_D) { mode = CLK_STOP; u = 0; tau0 = tau; Td = 2 * (target - tau); }
         }
@@ -91,9 +97,9 @@ struct GaitClock {
     if (tau >= GAIT_TC) { tau -= GAIT_TC; tau0 -= GAIT_TC; target -= GAIT_TC; }
   }
   bool moving() const { return mode != CLK_STAND; }
-  // standing in the home pose (tau = STAND_PHASE0 + k*GAIT_TC)?
+  // standing in the home pose? Home = the default stand (start_r, 2026-12-05): tau = standStart() + k*GAIT_TC
   bool atHome() const {
-    float d = fmodf(tau - STAND_PHASE0, GAIT_TC); if (d < 0) d += GAIT_TC;
+    float d = fmodf(tau - standStart(), GAIT_TC); if (d < 0) d += GAIT_TC;
     return mode == CLK_STAND && (d < 1e-3f || d > GAIT_TC - 1e-3f);
   }
 };

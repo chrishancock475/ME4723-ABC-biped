@@ -1,0 +1,56 @@
+# PHASE 2, STOP-AND-GO WALKING WITH THE FIRMWARE STEP SEQUENCER (docs/PLAN_continuous_walking.html, 2026-12-04).
+# The firmware takes the steps by itself (w N): settle with the contact hold, lean, step, halt in the landing, balance,
+# finish move, settle, next step. The PC only starts it and waits for "ev seq done". No knee-trim rounds from the PC.
+# Start with N = 2 (the 2026-12-03 two-step run) and raise N only after a hands-off success. One change per run.
+# Firmware: biped_walker with the step sequencer (w N, ch_*, sq_*), built 2026-12-04 or later. Starts right foot ahead,
+# so step 1 stands on the RIGHT leg.
+
+stage start-up
+camera 200 1
+reboot
+pset k_scale 0.75
+pset fade 0.15
+pset k_knee 1
+pset s_trim 0.6                   # auto-trim until the contact hold is switched on
+pset acc_tau 5
+pset notch_q 2
+pset notch2_f 5.45                # the step notch, only while a step is under way (the stand keeps notch_f 28)
+pset notch2_q 2
+pset stop_ph 3.38                 # halt late in the landing (as 2026-12-03)
+pset phi_out 4
+pset phi_fin 0
+pset fin_s 3                      # finish move [s]; the plan's first shortening is 1.5
+pset sq_phl 0.5                   # chassis rotation standing on the left leg (half, as step 1 on 12-03)
+pset sq_phr 0.25                  # and on the right leg (a quarter, as step 2)
+pset ch_tl -20.5                  # contact targets [mm] (12-03: -20.5 on the left, -23.5 on the right)
+pset ch_tr -23.5
+pset ch_qs 6.16
+pset ch_tol 1.0
+pset sq_lean 1                    # lean for the lift [deg], out to sq_lout once the foot is off
+pset sq_lout 0
+pset sq_land 4                    # balance at the landing [s] (12-03: 4)
+pset sq_hold 0.5
+pset sq_to 30
+wait_still 2 0.6 40 90
+g
+wait 1.5
+wait_still 3 0.6 180 4
+beep 3
+
+stage unlock and stand
+u
+wait 3
+wait 6                            # the knee auto-trim settles
+pset s_trim 0
+pset ch_on 1                      # the contact hold takes over
+
+stage steps
+w 2
+wait_event ev seq done 120
+
+stage standing after the steps
+wait 4
+l
+wait 1
+recorder
+pset ch_on 0

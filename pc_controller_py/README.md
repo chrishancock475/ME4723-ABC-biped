@@ -55,6 +55,10 @@ src/biped_app/
   paths.py        folders: in the repository the app uses pc_controller/ itself (logs, sequences, zeros file)
   core.py         puts it together            ui/  the Toga screens (app.py) and a canvas painter
   resources/      copies the phone needs: sequences, the Bd48 gait plan (tools/sync_resources.py refreshes them)
+  resources/biped_app.ico, .png  the window icon
+icons/            the app icon: the team's cartoon biped from the poster logo (biped_cartoon.png, cut out by
+                  tools/make_icons.py, which also writes every Windows / Android size; then
+                  `briefcase update android --update-resources` before the build)
 tests/            the MATLAB checks ported (test_controller, test_teaching, test_walkseq, test_imucal) + test_units
 ```
 

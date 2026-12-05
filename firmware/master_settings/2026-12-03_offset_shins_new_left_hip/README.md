@@ -1,6 +1,6 @@
 # Firmware with the zeros of 2026-12-03 10:59 (offset shins, new left hip servo)
 
-Built 2026-12-03 11:02. **Not installed.** The robot still runs `08fe5b14` (the same program with the zeros of 2026-12-02 21:29 as its defaults; the zeros in use are the ones saved on the robot from the app).
+Built 2026-12-03 11:02. **Installed over USB on 2026-12-03** (read back: `ver biped_walker 144124 2d86bbd3`, zeros 1315 / 1467 / 1198 / 1467). Not yet run on the robot.
 
 | | |
 |---|---|

@@ -150,6 +150,8 @@ def test_bundled_resources_match():
     sys.path.insert(0, sys_path)
     import sync_resources
     diff = [os.path.basename(a) for a, b in sync_resources.pairs() if not os.path.isfile(b) or open(a, "rb").read() != open(b, "rb").read()]
+    keep = {os.path.basename(b) for a, b in sync_resources.pairs()}
+    diff += ["extra " + f for f in os.listdir(os.path.join(sync_resources.RES, "sequences")) if f not in keep]
     chk(not diff, "PATH3 the phone app's copies of the sequences and the default gait plan match the repository (run tools/sync_resources.py): %s" % (diff or "all match"))
     assert_group(chk, n0)
 

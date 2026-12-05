@@ -1,0 +1,25 @@
+Robot 0.483 kg, weight W = 4.74 N. Fixture: the servo horn disc (r <= 8 mm) at the link's upper hub.
+
+Thigh 104-K: 65099 voxels of 0.8 mm (33.3 cm3)
+  A one-foot stance, 0.2 N m sideways (the 7 deg lean) ABS                      max disp   0.218 mm (knee end turned 0.09 deg) | von Mises 99.5%  0.52 MPa | FoS XY  66.9, Z  38.2 |  34.7 g solid
+  B footfall 2W sideways (57.5 mm lever)               ABS                      max disp   0.891 mm (knee end turned 0.38 deg) | von Mises 99.5%  2.14 MPa | FoS XY  16.3, Z   9.3 |  34.7 g solid
+  C knee servo stall x1.5 (0.41 N m)                   ABS                      max disp   0.448 mm | von Mises 99.5%  1.32 MPa | FoS XY  26.4, Z  15.1 |  34.7 g solid
+  D side fall 5W sideways at the knee                  ABS                      max disp   2.439 mm (knee end turned 1.05 deg) | von Mises 99.5%  5.87 MPa | FoS XY   6.0, Z   3.4 |  34.7 g solid
+  A one-foot stance, 0.2 N m sideways (the 7 deg lean) PLA                      max disp   0.124 mm (knee end turned 0.05 deg) | von Mises 99.5%  0.52 MPa | FoS XY 105.1, Z  57.3 |  41.3 g solid
+  B footfall 2W sideways (57.5 mm lever)               PLA                      max disp   0.508 mm (knee end turned 0.22 deg) | von Mises 99.5%  2.14 MPa | FoS XY  25.7, Z  14.0 |  41.3 g solid
+  C knee servo stall x1.5 (0.41 N m)                   PLA                      max disp   0.256 mm | von Mises 99.5%  1.32 MPa | FoS XY  41.5, Z  22.6 |  41.3 g solid
+  D side fall 5W sideways at the knee                  PLA                      max disp   1.392 mm (knee end turned 0.60 deg) | von Mises 99.5%  5.86 MPa | FoS XY   9.4, Z   5.1 |  41.3 g solid
+  A one-foot stance, 0.2 N m sideways (the 7 deg lean) ABS-CF (Inland)          max disp   0.124 mm (knee end turned 0.05 deg) | von Mises 99.5%  0.52 MPa | FoS XY  76.4, Z  34.4 |  36.7 g solid
+  B footfall 2W sideways (57.5 mm lever)               ABS-CF (Inland)          max disp   0.509 mm (knee end turned 0.22 deg) | von Mises 99.5%  2.14 MPa | FoS XY  18.7, Z   8.4 |  36.7 g solid
+  C knee servo stall x1.5 (0.41 N m)                   ABS-CF (Inland)          max disp   0.256 mm | von Mises 99.5%  1.32 MPa | FoS XY  30.2, Z  13.6 |  36.7 g solid
+  D side fall 5W sideways at the knee                  ABS-CF (Inland)          max disp   1.394 mm (knee end turned 0.60 deg) | von Mises 99.5%  5.87 MPa | FoS XY   6.8, Z   3.1 |  36.7 g solid
+  A one-foot stance, 0.2 N m sideways (the 7 deg lean) PA-CF (nylon CF, dry)    max disp   0.072 mm (knee end turned 0.03 deg) | von Mises 99.5%  0.52 MPa | FoS XY 172.0, Z  76.5 |  39.0 g solid
+  B footfall 2W sideways (57.5 mm lever)               PA-CF (nylon CF, dry)    max disp   0.296 mm (knee end turned 0.13 deg) | von Mises 99.5%  2.14 MPa | FoS XY  42.1, Z  18.7 |  39.0 g solid
+  C knee servo stall x1.5 (0.41 N m)                   PA-CF (nylon CF, dry)    max disp   0.149 mm | von Mises 99.5%  1.32 MPa | FoS XY  67.9, Z  30.2 |  39.0 g solid
+  D side fall 5W sideways at the knee                  PA-CF (nylon CF, dry)    max disp   0.812 mm (knee end turned 0.35 deg) | von Mises 99.5%  5.86 MPa | FoS XY  15.4, Z   6.8 |  39.0 g solid
+  A one-foot stance, 0.2 N m sideways (the 7 deg lean) PA-CF (nylon CF, humid)  max disp   0.124 mm (knee end turned 0.05 deg) | von Mises 99.5%  0.52 MPa | FoS XY 115.1, Z  57.6 |  39.0 g solid
+  B footfall 2W sideways (57.5 mm lever)               PA-CF (nylon CF, humid)  max disp   0.507 mm (knee end turned 0.22 deg) | von Mises 99.5%  2.13 MPa | FoS XY  28.1, Z  14.1 |  39.0 g solid
+  C knee servo stall x1.5 (0.41 N m)                   PA-CF (nylon CF, humid)  max disp   0.256 mm | von Mises 99.5%  1.33 MPa | FoS XY  45.3, Z  22.6 |  39.0 g solid
+  D side fall 5W sideways at the knee                  PA-CF (nylon CF, humid)  max disp   1.388 mm (knee end turned 0.60 deg) | von Mises 99.5%  5.84 MPa | FoS XY  10.3, Z   5.1 |  39.0 g solid
+
+Shin 105-M (left): 71436 voxels of 1.0 mm (71.4 cm3)

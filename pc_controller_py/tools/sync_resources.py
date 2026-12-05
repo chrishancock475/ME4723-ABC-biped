@@ -23,3 +23,9 @@ if __name__ == "__main__":
         os.makedirs(os.path.dirname(b), exist_ok=True)
         shutil.copyfile(a, b)
         print("copied", os.path.relpath(a, REPO))
+    keep = {os.path.basename(b) for a, b in pairs()}
+    rd = os.path.join(RES, "sequences")
+    for f in sorted(os.listdir(rd)):           # a sequence deleted from the repository goes from the phone app too
+        if f not in keep:
+            os.remove(os.path.join(rd, f))
+            print("removed", os.path.join(rd, f))

@@ -7,10 +7,13 @@ Knee (a inboard from the thigh's inboard face, w forward, v up the thigh from th
 For every pose: points of each part's surface that lie INSIDE the other part (a collision), and the smallest distance
 between the two surfaces (from about one sample point per 0.5 mm2, so good to roughly 0.3 mm).
 Also the bearing numbers: collar radius against pad radius, and the gaps along the axis.
-    python check_revK_fit.py
+    python check_revK_fit.py            the parts of rev K's first build (104-E, 106-B, 105-F, 109-C, 108-C)
+    python check_revK_fit.py --rev L    rev L (2026-12-04): 104-K, 106-D, 105-M, 109-D, 108-C
 """
 import os
 import struct
+
+import sys
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -18,10 +21,18 @@ from scipy.spatial import cKDTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 STL = os.path.join(os.path.dirname(os.path.dirname(HERE)), "STL for printing")
 RNG = np.random.default_rng(1)
+REV = sys.argv[sys.argv.index("--rev") + 1] if "--rev" in sys.argv else "K"
+NAMES = {"K": {"thigh": "104-E thigh linkage stiff hubs (print 1).STL", "body6": "106-B hip support body left (print 1).STL",
+               "shin": "105-F shin and foot stiff hub (print 1).STL", "body9": "109-C knee support body left (print 1).STL"},
+         "L": {"thigh": "104-K thigh linkage nut wells CF (print 2).STL", "body6": "106-D hip support body left nut pockets (print 1).STL",
+               "shin": "105-M shin left nut wells CF (print 1).STL", "body9": "109-D knee support body left nut pockets (print 1).STL"}}[REV]
 
 
 def load(name):
-    b = open(os.path.join(STL, name), "rb").read()
+    f = os.path.join(STL, name)
+    if not os.path.exists(f):
+        f = os.path.join(STL, "superseded", name)          # parts of an older rev
+    b = open(f, "rb").read()
     n = struct.unpack("<I", b[80:84])[0]
     d = np.frombuffer(b, dtype=np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")]), count=n, offset=84)
     return d["v"].astype(float)
@@ -102,12 +113,12 @@ def run(title, link, fixed, angles):
 def main():
     # ---- hip
     hub = lambda p: np.hypot(p[:, 1], p[:, 2]) < 36           # the link near its joint (y, z are the 2nd and 3rd coordinates)
-    thigh = remap(load("104-E thigh linkage stiff hubs (print 1).STL"), [1, 2, 0], [-1, 1, 1], [62, -100, 0])
-    body6 = remap(load("106-B hip support body left (print 1).STL"), [1, 0, 2], [-1, 1, 1], [46, 0, 0])
+    thigh = remap(load(NAMES["thigh"]), [1, 2, 0], [-1, 1, 1], [62, -100, 0])
+    body6 = remap(load(NAMES["body6"]), [1, 0, 2], [-1, 1, 1], [46, 0, 0])
     leg_h = remap(load("108-C support leg round ring (print 4).STL"), [1, 0, 2], [1, 1, -1], [76, 0, 0])
     # ---- knee
-    shin = remap(load("105-F shin and foot stiff hub (print 1).STL"), [1, 2, 0], [-1, 1, 1], [16, -100, 0])
-    body9 = remap(load("109-C knee support body left (print 1).STL"), [1, 2, 0], [-1, 1, 1], [0, 0, 0])    # a = -Y, v = Z, w = X (left body: model Z = v)
+    shin = remap(load(NAMES["shin"]), [1, 2, 0], [-1, 1, 1], [16, -100, 0])
+    body9 = remap(load(NAMES["body9"]), [1, 2, 0], [-1, 1, 1], [0, 0, 0])    # a = -Y, v = Z, w = X (left body: model Z = v)
     leg_k = remap(load("108-C support leg round ring (print 4).STL"), [1, 2, 0], [1, 1, 1], [30, 0, 0])    # a = 30 + Y, v = Z, w = X
     for nm, t in (("thigh", thigh), ("body 106-B", body6), ("leg 108-C at the hip", leg_h), ("shin", shin), ("body 109-C", body9), ("leg 108-C at the knee", leg_k)):
         lo, hi = t.reshape(-1, 3).min(0), t.reshape(-1, 3).max(0)
@@ -132,7 +143,10 @@ def main():
         bs = bs[(bs[:, 0] > pad_lo + 0.3) & (bs[:, 0] < pad_lo + 4.5) & ((bs[:, 1] > 12) if nm == "hip" else (bs[:, 1] < -15))]
         rp = np.hypot(bs[:, 1], bs[:, 2])
         lp = link.reshape(-1, 3); bp = body.reshape(-1, 3)
-        col_end = lp[(np.hypot(lp[:, 1], lp[:, 2]) > 16.5) & (np.hypot(lp[:, 1], lp[:, 2]) < 20) & (lp[:, 0] < face - 0.5)][:, 0].min()
+        sel = lp[(np.hypot(lp[:, 1], lp[:, 2]) > 16.5) & (np.hypot(lp[:, 1], lp[:, 2]) < 20) & (lp[:, 0] < face - 0.5)]
+        if not len(sel):                                         # links from 104-F / 105-H on have no collar
+            print(f"  {nm}: this link has no bearing collar (the plate's round top runs in the body's second pad)"); continue
+        col_end = sel[:, 0].min()
         pad_pts = bp[(np.hypot(bp[:, 1], bp[:, 2]) > 19.5) & (np.hypot(bp[:, 1], bp[:, 2]) < 20.2) & ((bp[:, 1] > 12) if nm == "hip" else (bp[:, 1] < -15))]
         pad_end = pad_pts[:, 0].max()
         print(f"  {nm}: collar outer radius {rc.max():.2f} mm, pad inner radius {rp.min():.2f} mm -> radial play {rp.min() - rc.max():.2f} mm")

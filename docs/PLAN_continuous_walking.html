@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Continuous walking plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: engineering memo, conclusion first, every number with its source
+   IDEA: a lab timing strip — the 39.7 s between two steps, cut down to what the gait itself needs
+   PICTURE: three stacked time bars (today, stop-and-go target, continuous target) on one shared seconds scale
+   COLOUR and TYPE: white, ink #101418, slate, one warm-yellow slab behind the waiting time; Manrope throughout
+   LAYOUT: finding + timing strip first, then why the waits exist, the blockers, phases, gates, rules */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9edf1);--mute:light-dark(#56616d,#9aa6b2);--line:light-dark(#dde2e7,#2a323a);--card:light-dark(#f5f7f9,#171d23);--y:#ffd84a;--yi:#101418;--mv:light-dark(#101418,#e9edf1);--sl:light-dark(#8b97a3,#5d6976);--ok:light-dark(#1f6f4a,#5fc79a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;font-weight:800;text-wrap:balance;margin:0 0 14px;max-width:24ch}
+h2{font-size:26px;line-height:1.15;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h3{font-size:17px;margin:22px 0 6px;font-weight:800}
+p,li{max-width:70ch}.lead{font-size:18px;color:var(--ink)}.mute{color:var(--mute);font-size:14px}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;font-weight:600;border-bottom:1px solid var(--line);padding:10px max(5vw,16px);overflow-x:auto}
+.nav a{color:var(--mute);text-decoration:none;flex:none}.nav a:hover{color:var(--ink)}
+@media(min-width:900px){.nav{position:sticky;top:0;background:var(--bg);z-index:2}}
+.strip{margin:26px 0 8px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;margin:12px 0}
+.row .lab{font-weight:700;font-size:14px;line-height:1.25}.row .lab small{display:block;font-weight:400;color:var(--mute)}
+.row .tot{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:flex;height:34px;border-radius:4px;overflow:hidden;background:var(--card)}
+.bar span{display:block;height:100%;border-right:2px solid var(--bg)}
+.mv{background:var(--mv)}.wt{background:var(--y)}.st{background:var(--sl)}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:4px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.big{display:inline-block;background:var(--y);color:var(--yi);font-weight:800;padding:0 .25em;border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 4px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.phase{border-top:3px solid var(--ink);padding-top:14px;margin-top:30px}
+.phase .tag{font-size:13px;font-weight:700;color:var(--mute)}
+.exit{background:var(--card);border-radius:6px;padding:12px 14px;margin:12px 0}
+.exit b{display:block;font-size:13px;color:var(--mute)}
+.gate{border-left:4px solid var(--y);padding:6px 14px;margin:14px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}
+html{scroll-padding-top:72px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 4.5em}.row .lab{grid-column:1/-1}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="nav scroll" aria-label="Sections">
+<a href="#finding">Finding</a><a href="#waits">Why the waits exist</a><a href="#blockers">What blocks walking</a><a href="#phases">Plan</a><a href="#rules">Rules</a><a href="#sources">Sources</a>
+</nav>
+
+<section class="band" id="finding">
+<p class="mute">Team ABC biped · ME 4723 · plan written 2026-12-04 · hardware: the robot as printed now, all ABS (101-J, 102-F, 104-J, 105-L / 111-B, 106-C, 107-C, 109-C, 110-C), not rev L</p>
+<h1>Of the 39.7 s between two steps, the gait needs 6.4 s. The rest is setup the PC does by hand.</h1>
+<p class="lead">The fastest route to many steps in a row is to move that setup into the firmware and run the steps back to back with a short, checked stop between them (<b>Target A, stop-and-go</b>). Walking without any stop (<b>Target B, continuous</b>) is a harder problem with a go / no-go gate: on this hardware it may not be reachable, and the plan says how we find out before spending floor runs on it.</p>
+
+<div class="strip" role="img" aria-label="Time from one step command to the next: today 39.7 s, of which 6.4 s is motion; Target A about 8.4 s; Target B 3.48 s per step">
+<div id="bars"></div>
+<div class="key"><span><i class="mv"></i>gait motion</span><span><i class="wt"></i>waiting / setup done by the PC script</span><span><i class="st"></i>short checked stop (planned)</span></div>
+</div>
+<p class="mute">Today: the best two-step run, 2026-12-03 19:25 (<code>first_walk_20261203_192540_serial.log</code>), command times from step 1's <code>w</code> to step 2's <code>w</code>. Targets are plan values, not measured. Speed uses the 48 mm planned step (gait Bd48); the step length on the floor was never measured.</p>
+</section>
+
+<section class="band" id="waits">
+<h2>Each wait was added after a fall</h2>
+<p>None of the setup is idle time by accident. Each piece fixed a failure, so it can only go once the firmware does the same job faster.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Piece (19:25 run)</th><th class="n">Seconds</th><th>Why it is there</th><th>How it goes away</th></tr></thead>
+<tbody id="wt"></tbody>
+</table></div>
+</section>
+
+<section class="band" id="blockers">
+<h2>What actually stands between us and walking</h2>
+<p>Cutting the waits gives stop-and-go walking. Walking without stops needs these solved too. They are measured, not guesses; the source is in each row.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Blocker</th><th>Evidence</th><th>Affects</th></tr></thead>
+<tbody id="bl"></tbody>
+</table></div>
+<p class="mute">Hardware limit of the all-ABS robot: the one-foot lean comes mostly from joint play and the servos; the links bend about 1.5° of it (<code>link_bending.py</code>). Stiffer links (rev L, ABS-CF) or shorter tabs are the hardware levers and are outside this plan.</p>
+</section>
+
+<section class="band" id="phases">
+<h2>The plan: four phases, each ends on a count</h2>
+<div id="ph"></div>
+</section>
+
+<section class="band" id="rules">
+<h2>Rules that hold through every phase</h2>
+<ul>
+<li>No floor run until the person at the robot says it is stood up and ready. One change per run.</li>
+<li>A floor run counts only if nobody touched the robot. Telemetry cannot see a hand: ask.</li>
+<li>Every sim run called a pass gets <code>python analysis/check_leg_contact.py &lt;run&gt; --model model_revK</code>; without it the result is "not checked".</li>
+<li>Firmware installs over USB with the Nano out of the carrier. The build is 144.2 KB, over the ~139 KB Bluetooth-update limit.</li>
+<li>Keep the safety behaviour: boots locked, no unlock before the IMU calibration, locks itself after 3 s without the PC.</li>
+<li>Record every run in <code>docs/claude_notes/abc-biped-cad-state.md</code> with its log name, result and the hands answer.</li>
+</ul>
+</section>
+
+<section class="band" id="sources">
+<h2>Sources</h2>
+<ul class="mute">
+<li>Timing: <code>pc_controller/tests/logs_cam/first_walk_20261203_192540_serial.log</code>; options in <code>pc_controller/tests/first_walk.py</code>.</li>
+<li>Margins, two-foot phases, leg contact, swing-pass gap: <code>analysis/results_physics/walk_tuning.md</code> sections 4, 9, 9.1, 9.2.</li>
+<li>Sim vs robot, shake, holds, right-leg results, batches be1 / es1 / eb2: <code>docs/claude_notes/abc-biped-cad-state.md</code> (2026-12-01 to 2026-12-04).</li>
+<li>Firmware settings named here (<code>cc_t</code>, <code>notch2_f</code>, <code>fin_s</code>, <code>phi_out</code>, <code>stop_ph</code>): <code>firmware/biped_walker/biped_walker.ino</code> parameter table.</li>
+</ul>
+</section>
+
+<script>
+{
+const S=(t)=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BARS=[
+ {lab:'Today',sub:'two steps, 1.2 mm/s',tot:'39.7 s',parts:[['mv',3.4,'step 1'],['wt',4.9,'balance at landing'],['mv',3.0,'finish move'],['wt',1.5,'finish wait'],['wt',2.3,'stand'],['wt',1.4,'lean'],['wt',6.2,'knee auto-trim'],['wt',17.0,'contact rounds']]},
+ {lab:'Target A',sub:'stop-and-go, about 5.7 mm/s',tot:'~8.4 s',parts:[['mv',3.4,'step'],['st',1.5,'settle'],['mv',1.5,'finish move'],['st',2.0,'settle + contact']]},
+ {lab:'Target B',sub:'continuous, 13.8 mm/s planned',tot:'3.48 s',parts:[['mv',3.48,'step']]}];
+const MAX=39.7;
+document.getElementById('bars').innerHTML=BARS.map(b=>`<div class="row"><div class="lab">${S(b.lab)}<small>${S(b.sub)}</small></div><div class="bar" style="width:${(b.parts.reduce((a,p)=>a+p[1],0)/MAX*100).toFixed(1)}%">${b.parts.map(p=>`<span class="${p[0]}" style="flex:${p[1]}" title="${S(p[2])}: ${p[1]} s"></span>`).join('')}</div><div class="tot">${S(b.tot)}</div></div>`).join('');
+
+const WT=[
+ ['Step 1: lift, carry, halt in the landing','3.4','The gait itself (Bd48, 3.48 s per step), halted at stop_ph 3.38 s.','Stays. It is the walking.'],
+ ['Balance at the landing','4.9','The chassis rotation fades out over phi_out 4 s before the next move. With a 1.5 s pause the robot fell backward in the move (2026-12-03 17:35).','A firmware "settled" check (contact and pitch rate in a window) instead of a fixed time; a faster fade only if the matched sim and the robot both allow it.'],
+ ['Finish move to the mirrored pose','4.5','A 3 s move (fin_s) plus 1.5 s of script margin. Slow because the robot sits back on one foot during it.','fin_s 1.5 s: walked in the sim, batch eb2, 24 of 29 and 27 of 30 (leg contact not passed). Try on the robot one step at a time.'],
+ ['Stand before the lean','2.3','between-s: lets the move settle.','Folded into the settled check.'],
+ ['Lean 1° forward','1.4','p_trim in four parts, so the balance gets no jolt.','Stays in the firmware sequence, 0.3 s.'],
+ ['Knee auto-trim','6.2','Brings the standing pitch to 0 by moving both knee zeros; needs about 4 s of quiet standing.','Replaced by a firmware contact hold that runs all the time while standing.'],
+ ['Contact rounds','17.0','The PC reads the standing contact, sets k_trim, waits 2 s, repeats until it reads the target twice (here 8 rounds). Lift-off has about 10 mm of contact margin, so the target must be hit to about 1 mm.','The same loop inside the firmware at 200 Hz with a limited rate: settles in seconds, no Bluetooth round trips.']];
+document.getElementById('wt').innerHTML=WT.map(r=>`<tr><td><b>${S(r[0])}</b></td><td class="n">${S(r[1])}</td><td>${S(r[2])}</td><td>${S(r[3])}</td></tr>`).join('');
+
+const BL=[
+ ['Little room at lift-off and landing','The tabs are 41 to 42 mm long and overlap, so the feet stand at least 43 mm apart: about 10 mm of contact margin at lift-off and 7 mm at landing, 2 to 3° of pitch. The pitch at the lift varied about ±5° between runs on 12-03.','A and B'],
+ ['The sim does not match the robot','On one leg the robot\'s contact sits 10 to 20 mm further toward the heel than the sim\'s for the same joint angles. The lift throws the pitch back 4 to 10° on the robot, 0 to 0.7° in the sim.','A (tuning), B (gate)'],
+ ['The right leg balances worse than the left','Same commands, mirrored: right-foot-ahead unlocks fell 2 of 6 (left 0 of 14); one-leg hold on the right shakes at 7.4 Hz and grows, 2 of 3 left holds did not shake; step 2 (right leg) 6 of 13.','A and B'],
+ ['A shake in the balance loop on one leg','6.4 to 7.4 Hz, the stance knee correction growing to 12° in 2 s (12-02, 12-04). The step notch sits at 5.45 Hz. Cause: the servos\' own lag in the loop.','A and B'],
+ ['The legs pass through each other in the sim','Current gaits on model_revK: Bd48 37 / 38 % of the run, short-pause runs 76 to 81 % of two-foot time. One foot on the floor the robot leans 3.5 to 4.7°; the swing leg\'s gap closes 2.7 mm per degree from 13.5 mm, so about 1 to 4 mm is left.','B'],
+ ['No controller for the two-foot phases','The LQR is designed for one stance leg. Continuous walking in the sim: 1 of 8 and 3 of 8 runs (batch es1).','B']];
+document.getElementById('bl').innerHTML=BL.map(r=>`<tr><td><b>${S(r[0])}</b></td><td>${S(r[1])}</td><td>${S(r[2])}</td></tr>`).join('');
+
+const PH=[
+ {n:'Phase 0',t:'Make the two legs the same',w:'Robot on the bench or hung in the air. No falls.',steps:[
+  'Right-leg zeros: being nudged in the app now; put the app\'s SERVO_ZERO_US line into config.h and install over USB.',
+  'Servo response, hung in the air: the same 10° move and back on each of the four joints (smv_ble.py probe, camera + joint stream). Compare delay, speed, overshoot and play, left against right.',
+  'One-leg hold held by hand, both legs, recorder on: roll, pitch, shake frequency. Put the step notch (notch2_f) on the measured frequency, one change per hold.'],
+  exit:'Left and right holds within 1° of each other in roll and pitch, and no growing oscillation over a 3 s held hold. Or a named, measured cause for the difference.'},
+ {n:'Phase 1',t:'Make the sim predict the robot',w:'Sim only, in parallel with Phase 2.',steps:[
+  'Add to model_revK what the robot has and the sim does not: joint play and give (the planned joint-sag item), servo lag fitted to Phase 0 (now 6 Hz, damping 0.8), the 50 Hz servo frame, the measured one-foot lean.',
+  'Replay three recorded runs (12-03 19:25 two steps, 12-03 17:22 left hold, 12-04 09:45 right hold) with their exact settings.'],
+  exit:'The sim reproduces the pitch at the lift within 2°, the hold shake within 1 Hz and the direction of the forward creep, on all three runs.'},
+ {n:'Phase 2',t:'Target A: stop-and-go walking',w:'Firmware + floor runs.',steps:[
+  'Contact hold in the firmware: the PC\'s knee-trim rounds become a 200 Hz loop with a rate limit while both feet are down (cc_t covers one foot today). Remove the 6 s auto-trim and the 17 s of rounds from the script.',
+  'Step sequencer in the firmware: "w N" runs N steps. Each: lift, carry, halt in the landing, wait until settled (contact within 1.5 mm of target and pitch rate under 5°/s for 0.3 s, with a timeout that locks), finish move, settle, next. Keep-alive and lock rules unchanged.',
+  'Shorten one setting per run: fin_s 3 → 1.5 s, then the landing wait, then phi_out. Each backed by the Phase 1 sim plus the leg-contact check before the robot sees it.'],
+  exit:'6 steps in a row (3 on each leg), hands-off, in 4 of 5 tries, at 10 s or less per step.'},
+ {n:'Phase 3',t:'Target B: continuous walking',w:'Starts with a sim gate. Floor runs only after it passes.',steps:[
+  'Gate, in the Phase 1 sim: does any gait walk 6 or more steps without a halt and pass check_leg_contact at the measured lean? Candidates: Bd48 with the halt removed; S13d47-type balanced gait regenerated for the offset tab (S13d47 walked two minutes with the legs clear on rigid and 12°/N·m hips, failed at 18 to 25); a slower carry.',
+  'If a gait passes: a controller for the two-foot phases (LQR scheduled on a double-support model), re-run the robustness set (servos 5.5 and 9 Hz, friction 0.4, gyro noise, 3° sit-back, play).',
+  'Robot: the suspended test (docs/SPEC_suspended_motion_validation.md) with the continuous gait, then the floor: 2 steps, 4, 8; held first, then hands-off.'],
+  exit:'8 steps without a stop, hands-off, in 3 of 5 tries.',
+  gate:'If no gait passes the gate, Target B is not reachable on the all-ABS robot. Report that with the sim numbers and stay at Target A.'}];
+document.getElementById('ph').innerHTML=PH.map(p=>`<div class="phase"><span class="tag">${S(p.n)} · ${S(p.w)}</span><h3 style="font-size:22px;margin:4px 0 8px">${S(p.t)}</h3><ol>${p.steps.map(s=>`<li>${S(s)}</li>`).join('')}</ol>${p.gate?`<div class="gate"><b>Go / no-go:</b> ${S(p.gate)}</div>`:''}<div class="exit"><b>Done when</b>${S(p.exit)}</div></div>`).join('');
+}
+</script>
+</body>
+</html>

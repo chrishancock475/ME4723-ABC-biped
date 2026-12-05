@@ -1,0 +1,12 @@
+Part no,Rev,Part,Qty per robot,Material,Print file,Volume each cm3,Solid mass each g
+101,K,"Arduino chassis, nut pockets",1,ABS,101-K arduino chassis nut pockets (print 1).STL,78.1,81.2
+102,G,"Battery drop bracket, nut bosses",1,ABS,102-G battery drop bracket nut bosses (print 1).STL,9.6,10.0
+103,C,"18650 holder, screw mount",1,ABS,103-C kit 18650 holder screw mount v3 (print 1).STL,20.1,20.9
+104,K,"Thigh linkage, nut wells",2,ABS-CF,104-K thigh linkage nut wells CF (print 2).STL,33.8,37.1
+105,M,"Shin and foot, left",1,ABS-CF,105-M shin left nut wells CF (print 1).STL,71.4,78.5
+111,C,"Shin and foot, right",1,ABS-CF,111-C shin right nut wells CF (print 1).STL,71.4,78.5
+106,D,"Hip support body, left",1,ABS,106-D hip support body left nut pockets (print 1).STL,6.1,6.4
+107,D,"Hip support body, right",1,ABS,107-D hip support body right nut pockets (print 1).STL,6.1,6.4
+108,D,Support leg (hip outer + knee inner),4,ABS,108-D support leg screws moved 2 mm (print 1).STL,6.9,7.2
+109,D,"Knee support body, left",1,ABS,109-D knee support body left nut pockets (print 1).STL,7.2,7.4
+110,D,"Knee support body, right",1,ABS,110-D knee support body right nut pockets (print 1).STL,7.2,7.4

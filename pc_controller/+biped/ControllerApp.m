@@ -51,12 +51,16 @@ classdef ControllerApp < handle
         Edited = strings(0)        % names edited in the table but not yet confirmed by the robot
         Tune = struct()            % Tuning window handles
         FwVersion = ""             % last "ver <name> <size> <crc> <build>" line from the robot
+        StartSide = ""             % "R" / "L": the robot's default stand, which foot is ahead (firmware start_r; status line "start R now R", 2026-12-05)
+        StandSide = ""             % "R" / "L": the foot ahead in the stand the gait clock is at now (same line; read on connect and with i)
+        SideN = 0                  % how many of those lines have come (legStraight waits for a fresh one)
         Mot = struct()             % Motors window handles
         MotorDeg = nan(1, 4)       % Motors window: last angle sent to each motor [deg from mid travel] (NaN = not set / limp)
         Imu = []                   % IMU calibration window (biped.ImuCalWindow)
         Tabs = struct()            % main window tabs: Group, Drive, Tests, Zeros, View, Rec, Log
         Rec = []                   % Recorder tab (biped.RecorderTab): the robot's 100 Hz flight recorder, plotted
         Trials = []                % Trial log tab (biped.TrialLogTab): one row per robot trial, with the outcome picked by hand
+        Seq = []                   % Walk sequence tab (biped.WalkSeqTab): the walking trial as an editable list of commands, with run logs
         PsetSent                   % containers.Map name -> value: control constants changed from this app since it started
         View = []                  % Robot view tab (biped.RobotView): the robot drawn from the IMU and the joint angles
         JointQ = nan(1, 4)         % commanded joint angles [deg], lh lk rh rk, from the robot's Q lines (command tq)
@@ -138,6 +142,7 @@ classdef ControllerApp < handle
             if isfield(app.Mot, 'Fig') && isvalid(app.Mot.Fig), delete(app.Mot.Fig); end
             if ~isempty(app.Imu) && isvalid(app.Imu), delete(app.Imu); end
             if ~isempty(app.View) && isvalid(app.View), delete(app.View); end      % stops its playback timer
+            if ~isempty(app.Seq) && isvalid(app.Seq), delete(app.Seq); end        % stops its clock, closes its run log
             if ~isempty(app.Fig) && isvalid(app.Fig), delete(app.Fig); end
         end
 
@@ -264,8 +269,22 @@ classdef ControllerApp < handle
         function legStraight(app, side)
             % calibration pose with one leg straight down (q = 0 at its hip and knee): side "L" or "R". The other thigh
             % is 15 deg away, because the foot tabs collide when both hips are at 0. Hang the robot up or hold it.
-            if upper(string(side)) == "L", cmds = ["cal" "q 2 -15" "q 0 0" "q 1 0"];
-            else, cmds = ["cal" "q 0 15" "q 2 0" "q 3 0"]; end
+            % The robot keeps the hips in the order of the stand it is in (cal starts from that rest pose; q refuses a move
+            % that crosses the hips), so the other thigh goes BACK when the straight leg is the one ahead in that stand and
+            % FORWARD otherwise. Which foot is ahead is asked first (i -> "start R|L now R|L", firmware 2026-12-05).
+            side = upper(string(side));
+            n0 = app.SideN; app.send('i');
+            ahead = "";
+            if app.waitUntil(@() app.SideN > n0, 3), ahead = app.StandSide;
+            elseif app.StartSide ~= "", ahead = app.StartSide;      % older firmware: no status line; its start_r (plist) is the best guess
+                app.log('info', "leg straight: the robot did not say which foot is ahead now; using its default stand (" + ahead + ")");
+            else, ahead = "L";
+                app.log('info', "leg straight: the robot did not say which foot is ahead; assuming the left (the robot refuses a move that crosses the hips)");
+            end
+            other = 15*ternary(side == ahead, -1, 1);            % the other thigh: back if this leg is the one ahead, else forward
+            if side == "L", cmds = ["cal" sprintf("q 2 %g", other) "q 0 0" "q 1 0"];
+            else, cmds = ["cal" sprintf("q 0 %g", other) "q 2 0" "q 3 0"]; end
+            app.log('info', sprintf('leg straight %s (robot stands %s foot ahead): %s', side, ahead, strjoin(cmds, ", ")));
             app.sendSeq(cmds);
         end
         function setZero(app, k, us)
@@ -668,6 +687,7 @@ classdef ControllerApp < handle
                     app.hist(app.hist(:, 1) < toc(app.t0) - app.CHART_S, :) = [];
                 end
                 app.log('rx', line);
+                if ~isempty(app.Seq) && isvalid(app.Seq), app.Seq.onLine(line); end     % Walk sequence: telemetry of the run
                 app.refresh(false);
                 return
             end
@@ -679,6 +699,7 @@ classdef ControllerApp < handle
                 return
             end
             app.log('rx', line);
+            if ~isempty(app.Seq) && isvalid(app.Seq), app.Seq.onLine(line); end         % Walk sequence: replies and events of the run
             if ~isempty(app.Rec) && isvalid(app.Rec) && app.Rec.onLine(line), return, end   % flight recorder samples and status
             if ~isempty(app.Imu) && isvalid(app.Imu), app.Imu.onLine(line); end
             if startsWith(line, "pv ")                 % pv <name> <value>: one control constant
@@ -687,6 +708,7 @@ classdef ControllerApp < handle
                     nm = char(f(2));
                     if ~isKey(app.Params, nm), app.ParamNames(end + 1) = string(nm); end
                     app.Params(nm) = str2double(f(3));
+                    if string(nm) == "start_r" && ~isnan(app.Params(nm)), app.StartSide = string(ternary(app.Params(nm) > 0, "R", "L")); end
                     app.Edited(app.Edited == string(nm)) = [];       % the robot confirmed it
                     kz = find(app.ZERO_PARAMS == string(nm), 1);
                     if ~isempty(kz), app.zeroSentT(kz) = -inf; end
@@ -701,6 +723,8 @@ classdef ControllerApp < handle
             if startsWith(line, "ver ")
                 app.FwVersion = line;                     % (shown in the log below)
             end
+            tk = regexp(line, '^start ([RL]) now ([RL])', 'tokens', 'once');   % firmware 2026-12-05: answer to i / status
+            if ~isempty(tk), app.StartSide = string(tk{1}); app.StandSide = string(tk{2}); app.SideN = app.SideN + 1; end
             if startsWith(line, "ok ") || startsWith(line, "err ")
                 parts = split(line); cmd = parts(2);
                 if cmd == "ota", app.otaReply = line; end
@@ -716,6 +740,15 @@ classdef ControllerApp < handle
                 app.addLog("robot: " + line);           % calibration / tuning printout
             end
             app.refresh();
+        end
+
+        function s = sideText(app)
+            % which foot the robot stands with ahead by default (and now, if different); "" before the robot has said
+            s = "";
+            if app.StartSide == "", return, end
+            w = struct('R', "right", 'L', "left");
+            s = "     stands " + w.(char(app.StartSide)) + " foot ahead";
+            if app.StandSide ~= "" && app.StandSide ~= app.StartSide, s = s + " (now " + w.(char(app.StandSide)) + ")"; end
         end
 
         function addLog(app, s)
@@ -928,6 +961,7 @@ classdef ControllerApp < handle
             app.Lbl.Lock.FontColor = ternary(app.Locked, [0.75 0.4 0], [0 0.55 0]);
             if isnan(app.Batt), app.Lbl.Batt.Text = "battery: -";
             else, app.Lbl.Batt.Text = sprintf('battery: %.2f V', app.Batt); end
+            app.Lbl.Batt.Text = app.Lbl.Batt.Text + app.sideText();   % top bar: which foot the robot stands with ahead
             low = ~isnan(app.Batt) && app.Batt < app.BATT_WARN_V;
             app.Lbl.Batt.FontColor = ternary(low, [0.85 0 0], [0 0 0]);
             app.Lbl.Batt.FontWeight = ternary(low, "bold", "normal");
@@ -952,6 +986,7 @@ classdef ControllerApp < handle
             q = [7.5 0 -7.5 0];                                   % rest pose (config.h REST_POSE_Q_DEG)
             nm = ["rp_lh" "rp_lk" "rp_rh" "rp_rk"];
             for k = 1:4, if isKey(app.Params, char(nm(k))), q(k) = app.Params(char(nm(k))); end, end
+            if app.StandSide == "R", q = q([3 4 1 2]); end        % right foot ahead: the rest pose with the legs swapped (firmware holdBlend)
             if any(app.RobotState == ["LOCKED" "HOLD"])
                 src = "Joint angles: the rest pose (the robot is holding it); waiting for the robot's own angles. Tilt: the robot's IMU.";
             else
@@ -1029,6 +1064,8 @@ classdef ControllerApp < handle
             app.Rec = biped.RecorderTab(app.Tabs.Rec, app);
             app.Tabs.Log = uitab(tg, 'Title', 'Trial log');
             app.Trials = biped.TrialLogTab(app.Tabs.Log, app);
+            app.Tabs.Seq = uitab(tg, 'Title', 'Walk sequence');
+            app.Seq = biped.WalkSeqTab(app.Tabs.Seq, app);
             dg = uigridlayout(app.Tabs.Drive, [1 2]); dg.ColumnWidth = {340, '1x'}; dg.Padding = [4 4 4 4];
             app.buildTests(app.Tabs.Tests);
             app.buildZeros(app.Tabs.Zeros);
@@ -1138,11 +1175,13 @@ classdef ControllerApp < handle
                 'restarts: "Save for firmware" writes them to a file for the next firmware upload.']);
             h.Layout.Row = 1; h.Layout.Column = [1 9];
             Z.Left  = uibutton(g, 'Text', 'Left leg straight', 'FontWeight', 'bold', 'Tooltip', ...
-                'Calibration pose: left hip and knee at 0, right thigh 15 deg back (the foot tabs collide if both hips are at 0)', ...
+                ['Calibration pose: left hip and knee at 0, the right thigh 15 deg away (the foot tabs collide if both hips are at 0): ' ...
+                 'back when the robot stands left foot ahead, forward when it stands right foot ahead'], ...
                 'ButtonPushedFcn', @(~, ~) app.legStraight("L"));
             Z.Left.Layout.Row = 2; Z.Left.Layout.Column = [1 2];
             Z.Right = uibutton(g, 'Text', 'Right leg straight', 'FontWeight', 'bold', 'Tooltip', ...
-                'Calibration pose: right hip and knee at 0, left thigh 15 deg forward', 'ButtonPushedFcn', @(~, ~) app.legStraight("R"));
+                ['Calibration pose: right hip and knee at 0, the left thigh 15 deg away: forward when the robot stands left foot ahead, ' ...
+                 'back when it stands right foot ahead'], 'ButtonPushedFcn', @(~, ~) app.legStraight("R"));
             Z.Right.Layout.Row = 2; Z.Right.Layout.Column = [3 4];
             Z.Leave = uibutton(g, 'Text', 'Rest pose', 'Tooltip', 'Leave the calibration pose: every servo into the rest pose (h)', ...
                 'ButtonPushedFcn', @(~, ~) app.send('h'));

@@ -26,8 +26,12 @@ P_LO = [-5, -5, -5, -5, -5, -5, 0, 0, 0, 0.05, 5, 5, 0.005, 0.05, 600, 600, 600,
 P_HI = [5, 5, 5, 5, 5, 5, 45, 45, 1, 5, 90, 90, 1, 20, 2400, 2400, 2400, 2400, 1, 1000, 30000, 4, 4, 4, 4, 1, 1, 1, 1, 1,
         30, 10, 30, 10, 5, 1.2, 1.2, 1.2]
 P_LIVE = [True] * 14 + [False] * 5 + [True, True] + [False] * 4 + [False] * 4 + [True] + [False] * 4 + [True] + [True] * 3
-X_NAMES = ["p_trim", "k_trim", "s_trim", "k_scale", "k_knee", "phi_scale", "phi_ref", "phi_out", "phi_fin", "stop_ph", "notch_q", "notch_f"]
-X_DEF = [0, 0, 0, 1, 1, 1, 1, 1.5, 0, 0.353517, 2.5, 28]
+X_NAMES = ["p_trim", "k_trim", "s_trim", "k_scale", "k_knee", "phi_scale", "phi_ref", "phi_out", "phi_fin", "stop_ph", "notch_q", "notch_f",
+           "notch2_f", "notch2_q", "fin_s", "ch_on", "ch_k", "ch_r", "ch_tl", "ch_tr", "ch_qs", "ch_tol", "ch_s",
+           "sq_ws", "sq_land", "sq_to", "sq_lean", "sq_lift", "sq_lout", "sq_hold", "sq_rate", "sq_phl", "sq_phr", "start_r"]
+X_DEF = [0, 0, 0, 1, 1, 1, 1, 1.5, 0, 0.353517, 2.5, 28,
+         0, 2, 3, 0, 0.2, 0.2, -20.5, -20.5, 6.16, 1, -20.5,
+         1, 4, 20, 1, 3, 0, 0.5, 5, -1, -1, 1]
 CODES = ["lh", "lk", "rh", "rk"]
 JNAMES = ["left hip", "left knee", "right hip", "right knee"]
 
@@ -44,6 +48,9 @@ class SimLink:
         self.rssi = -55
         self.batt = 3.95
         self.mute = False
+        self.seq_fail_settle = 0     # w N: the step sequence ends with "ev seq fail settle" before step seq_fail_settle (0 = never)
+        self._seq = None             # w N (walker firmware's step sequencer): n, done, stage, t, side
+        self.gyro_moved = 0          # g: this many of the next gyro calibrations are refused ("err g moving": the robot moved)
         self.keep_alive_timeout = 3.0
         self.reboot_s = 3.0
         self.tilt = [0.0, 0.0]
@@ -232,6 +239,20 @@ class SimLink:
         lc = c.lower()
         if self._param_cmd(lc) or self._ota_cmd(lc) or self._cal_cmd(lc):
             return
+        if lc.startswith("w ") and not math.isnan(num(lc[2:])):         # w N: the step sequencer
+            n = int(mround(num(lc[2:])))
+            if self.locked:
+                self._reply(False, "w", "locked")
+            elif self.state != "RUN":
+                self._reply(False, "w", self._state_word())
+            elif self.mode != "STAND":
+                self._reply(False, "w", "not_standing")
+            else:
+                side = "R" if self.xparam("start_r") > 0 else "L"
+                self._seq = {"n": min(n, 50), "done": 0, "stage": "settle", "t": t + 0.8, "side": side}
+                self._emit("step sequence: %d steps" % self._seq["n"])
+                self._reply(True, "w")
+            return
         if lc == "w":
             if self.locked:
                 self._reply(False, "w", "locked")
@@ -246,6 +267,9 @@ class SimLink:
                 self._reply(True, "w")
         elif lc == "s":
             self._walk_req = False
+            if self._seq is not None:
+                self._emit("ev seq fail stopped %d" % self._seq["done"])
+                self._seq = None
             self._reply(True, "s")
         elif lc == "b":
             if self.locked:
@@ -319,7 +343,9 @@ class SimLink:
                 self._reply(True, "r")
             else:
                 self._reply(False, "r", "not_fallen")
-        elif lc == "i":
+        elif lc == "i":                 # firmware 2026-12-05: the status printout includes "start R|L now R|L"
+            side = "R" if self.xparam("start_r") > 0 else "L"
+            self._emit("start %s now %s (default stand: %s foot ahead)" % (side, side, "right" if side == "R" else "left"))
             self._reply(True, "i")
         elif lc == "f":
             self._reply(not self.locked, "f", "locked")
@@ -378,6 +404,8 @@ class SimLink:
                 return True
             ri = self._pi("rp_lh")
             self.cal_q = [self._p_val[ri + k] for k in range(4)]
+            if self.xparam("start_r") > 0:      # right foot ahead: legs swapped (the sim stands in its default stand)
+                self.cal_q = self.cal_q[2:4] + self.cal_q[0:2]
             self._centering = False
             self.powered = [True] * 4
             self.state = "CAL"
@@ -395,7 +423,8 @@ class SimLink:
             j = int(n(1))
             q = list(self.cal_q)
             q[j] = n(2)
-            if q[0] - q[2] < 15 - 1e-4:
+            sgn = -1 if self.xparam("start_r") > 0 else 1        # the order of the stand it is in
+            if sgn * (q[0] - q[2]) < 15 - 1e-4:
                 self._emit("refused: the hips must stay >= 15 deg apart, in the rest pose's order (the foot tabs collide).")
                 self._reply(False, "q", "tabs")
                 return True
@@ -762,8 +791,41 @@ class SimLink:
             self._apply_update()
         if t >= self._gyro_done_at:
             self._gyro_done_at = math.inf
-            self._emit("done")
-            self._reply(True, "g")
+            if self.gyro_moved > 0:
+                self.gyro_moved -= 1
+                self._emit("NOT done: the robot moved. The gyro bias is unchanged; keep it still and send g again")
+                self._reply(False, "g", "moving")
+            else:
+                self._emit("done")
+                self._reply(True, "g")
+        if self._seq is not None:                    # w N: settle, step (1 s of walking), land, next
+            q = self._seq
+            if self.locked or self.state != "RUN":
+                self._emit("ev seq fail stopped %d" % q["done"])
+                q = None
+            elif q["stage"] == "settle" and t >= q["t"]:
+                if self.seq_fail_settle > 0 and q["done"] + 1 >= self.seq_fail_settle:
+                    self._emit("ev seq fail settle %d" % q["done"])
+                    q = None
+                else:
+                    self._emit("ev seq step %d %s" % (q["done"] + 1, q["side"]))
+                    self._walk_req = True
+                    self.mode = "START"
+                    self._mode_t = t
+                    q["stage"], q["t"] = "walk", t + 1.0
+            elif q["stage"] == "walk" and t >= q["t"]:
+                self._walk_req = False
+                q["stage"] = "land"
+            elif q["stage"] == "land" and self.mode == "STAND":
+                q["done"] += 1
+                self._emit("ev seq landed %d" % q["done"])
+                q["side"] = "R" if q["side"] == "L" else "L"
+                if q["done"] >= q["n"]:
+                    self._emit("ev seq done %d" % q["done"])
+                    q = None
+                else:
+                    q["stage"], q["t"] = "settle", t + 0.8
+            self._seq = q
         if t >= self._turn_at:
             self._turn_at = math.inf
             self._emit_turn()

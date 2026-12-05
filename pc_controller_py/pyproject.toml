@@ -12,6 +12,8 @@ author = "Team ABC (ME 4723)"
 formal_name = "Biped Controller"
 description = "Drive the Team ABC biped over Bluetooth LE: drive, tuning, servo zeros, recorder, trial log, walk sequences."
 long_description = "Python port of the team's MATLAB app (pc_controller). Robot safety stays in the firmware: it boots locked, locks after 3 s without the keep-alive, and E-STOP is on every screen."
+# the team's cartoon biped from the poster logo; made by tools/make_icons.py
+icon = "icons/biped_app"
 sources = ["src/biped_app"]
 test_sources = ["tests"]
 requires = [
