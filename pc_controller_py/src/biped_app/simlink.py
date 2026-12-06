@@ -28,10 +28,10 @@ P_HI = [5, 5, 5, 5, 5, 5, 45, 45, 1, 5, 90, 90, 1, 20, 2400, 2400, 2400, 2400, 1
 P_LIVE = [True] * 14 + [False] * 5 + [True, True] + [False] * 4 + [False] * 4 + [True] + [False] * 4 + [True] + [True] * 3
 X_NAMES = ["p_trim", "k_trim", "s_trim", "k_scale", "k_knee", "phi_scale", "phi_ref", "phi_out", "phi_fin", "stop_ph", "notch_q", "notch_f",
            "notch2_f", "notch2_q", "fin_s", "ch_on", "ch_k", "ch_r", "ch_tl", "ch_tr", "ch_qs", "ch_tol", "ch_s",
-           "sq_ws", "sq_land", "sq_to", "sq_lean", "sq_lift", "sq_lout", "sq_hold", "sq_rate", "sq_phl", "sq_phr", "start_r"]
+           "sq_ws", "sq_land", "sq_to", "sq_lean", "sq_lift", "sq_lout", "sq_hold", "sq_rate", "sq_phl", "sq_phr", "start_r", "pred_c", "pred_ms"]
 X_DEF = [0, 0, 0, 1, 1, 1, 1, 1.5, 0, 0.353517, 2.5, 28,
          0, 2, 3, 0, 0.2, 0.2, -20.5, -20.5, 6.16, 1, -20.5,
-         1, 4, 20, 1, 3, 0, 0.5, 5, -1, -1, 1]
+         1, 4, 20, 1, 3, 0, 0.5, 5, -1, -1, 1, 0.2, 10]
 CODES = ["lh", "lk", "rh", "rk"]
 JNAMES = ["left hip", "left knee", "right hip", "right knee"]
 

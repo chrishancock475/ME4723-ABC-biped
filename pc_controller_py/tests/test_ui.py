@@ -41,5 +41,18 @@ def test_screens_with_simulated_robot():
     chk(os.path.isdir(os.path.join(data, "logs")) and glob.glob(os.path.join(data, "logs", "walkseq_*", "summary.txt"))
         and glob.glob(os.path.join(data, "logs", "bb_*.csv")),
         "UI4 from the screens: a walk sequence ran (summary.txt) and the recorder was fetched (bb_*.csv), in the app's data folder")
+    facts = {}
+    fp = os.path.join(SHOTS, "ui_facts.txt")
+    if os.path.exists(fp):
+        facts = dict(ln.split("=", 1) for ln in open(fp, encoding="utf-8").read().splitlines() if "=" in ln)
+    from biped_app.controller import Controller as C
+    chk(all(facts.get(k + "_colour") == C.C_ESTOP and facts.get(k + "_text") == "#ffffff" and facts.get(k + "_band") == C.C_ESTOP_SURROUND
+            and facts.get(k + "_margin") in ("4", "4.0", "(4, 4, 4, 4)") and facts.get(k + "_in_band") == "True" for k in ("estop", "estop_top")),
+        "UI5a both E-STOP buttons are red with white text on a 4 px yellow band (UI-SAF-2; MATLAB U2): %s" % {k: v for k, v in facts.items() if k.startswith("estop")})
+    chk(facts.get("title") == "Biped controller (simulated robot)" and facts.get("link") == "CONNECTED (simulated robot)"
+        and facts.get("link_colour") == C.C_NORMAL,
+        "UI5b the simulated robot is named in the window title and the link label (UI-SH-3; MATLAB U4): %s / %s" % (facts.get("title"), facts.get("link")))
+    chk(facts.get("state") == "LOCKED" and facts.get("state_colour") == C.C_CAUTION,
+        "UI5c on the screen LOCKED is shown in the caution colour (MATLAB U5): %s %s" % (facts.get("state"), facts.get("state_colour")))
     shutil.rmtree(data, ignore_errors=True)
     assert_group(chk, n0)

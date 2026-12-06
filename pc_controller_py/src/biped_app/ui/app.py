@@ -19,6 +19,8 @@ from toga.style import Pack
 
 from .. import imucal, paths, recorder, robotview, triallog, walkseq
 from ..core import build, make_link
+from ..controller import Controller
+from ..simlink import SimLink
 from ..testlist import QUICK
 from .painter import Painter
 
@@ -32,7 +34,14 @@ def _pad(n, **kw):
 
 COL = _pad(4, direction="column")
 ROW = _pad(2, direction="row")
-RED = "#d91a1a"
+RED = Controller.C_ESTOP           # (UI_DESIGN_SPEC.md 9.1: red only on buttons that stop the robot)
+YELLOW = Controller.C_ESTOP_SURROUND
+
+
+def _estop_band(button):
+    """UI-SAF-2: an E-STOP button sits on a yellow band 4 px wide."""
+    button.style.update(**({"margin": 4} if hasattr(button.style, "margin") else {"padding": 4}))
+    return toga.Box(children=[button], style=Pack(direction="column", background_color=YELLOW))
 
 
 def _btn(text, fn, **kw):
@@ -102,6 +111,11 @@ def _no_vertical_flex(box, parent_column=True):
         col = True
     for ch in getattr(box, "children", None) or []:
         _no_vertical_flex(ch, col)
+
+
+def _rgb01(hex_colour: str) -> tuple:
+    """"#0072b2" -> (0, 0.447, 0.698), for the painter."""
+    return tuple(int(hex_colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
 
 
 def _set(widget, attr, value):
@@ -177,6 +191,7 @@ class BipedApp(toga.App):
         of each, then quit. Used to check the screens without a mouse."""
         os.makedirs(folder, exist_ok=True)
         await asyncio.sleep(4)
+        self._write_facts(folder)
         self.ctl.send("u")
         await asyncio.sleep(1.5)
         for i, name in enumerate(self.tabs_order):
@@ -208,6 +223,23 @@ class BipedApp(toga.App):
         self.ctl.send("x")
         await asyncio.sleep(0.5)
         self.request_exit()
+
+    def _write_facts(self, folder):
+        """Self-check: what the shell and the Drive screen show, as text, for tests/test_ui.py (UI_DESIGN_SPEC.md)."""
+        def hexc(v):
+            try:
+                return "#%02x%02x%02x" % (v.r, v.g, v.b)
+            except Exception:
+                return str(v)
+        lines = ["title=" + self.main_window.title, "link=" + self.l_link.text, "link_colour=" + hexc(self.l_link.style.color),
+                 "state=" + self.l_state.text, "state_colour=" + hexc(self.l_state.style.color)]
+        for name, b, band in (("estop", self.b_estop, self.estop_band), ("estop_top", self.b_estop_top, self.estop_top_band)):
+            m = getattr(b.style, "margin", None) if hasattr(b.style, "margin") else getattr(b.style, "padding", None)
+            lines += ["%s_colour=%s" % (name, hexc(b.style.background_color)), "%s_text=%s" % (name, hexc(b.style.color)),
+                      "%s_band=%s" % (name, hexc(band.style.background_color)), "%s_margin=%s" % (name, m),
+                      "%s_in_band=%s" % (name, b in band.children)]
+        with open(os.path.join(folder, "ui_facts.txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
 
     def _shot(self, folder, i, name):
         path = os.path.join(folder, "tab_%02d_%s.png" % (i, name))
@@ -308,11 +340,16 @@ class BipedApp(toga.App):
         self.l_batt = _lbl("battery: -", font_size=13)
         self.b_estop_top = toga.Button("E-STOP", on_press=lambda w: c.estop(),
                                        style=Pack(background_color=RED, color="white", font_weight="bold", font_size=14, width=120))
+        self.estop_top_band = _estop_band(self.b_estop_top)
         self.sw_sim = toga.Switch("Simulated robot", value=self.mode == "sim", on_change=lambda w: self._on_sim(w.value))
-        if PHONE:
-            return _col(_row(self.b_connect, self.b_estop_top, keep=True), _row(self.l_link, self.l_batt, keep=True),
+        if PHONE:      # link and battery each on their own line, so they never run together (UI-SH-2)
+            return _col(_row(self.b_connect, self.estop_top_band, keep=True), self.l_link, self.l_batt,
                         _row(self.sw_sim, keep=True), self.l_status)
-        return toga.Box(children=[self.b_connect, self.l_link, self.l_status, self.l_batt, self.sw_sim, self.b_estop_top], style=ROW)
+        # two rows (UI_DESIGN_SPEC.md 5.2): link, status and the switch above; battery and stand side below, with the whole
+        # width to themselves so a long battery warning never pushes anything off; E-STOP spans both rows at the right edge
+        rows = toga.Box(children=[toga.Box(children=[self.b_connect, self.l_link, self.l_status, self.sw_sim], style=ROW),
+                                  toga.Box(children=[self.l_batt], style=ROW)], style=Pack(direction="column", flex=1))
+        return toga.Box(children=[rows, self.estop_top_band], style=ROW)
 
     def _on_sim(self, on: bool):
         """Swap between the real robot (Bluetooth) and the simulated one; only while not connected."""
@@ -329,7 +366,7 @@ class BipedApp(toga.App):
     # ================================================================ Drive
     def _build_drive(self):
         c = self.ctl
-        self.l_state = _lbl("-", font_size=24, font_weight="bold")
+        self.l_state = _lbl(Controller.WAITING, font_size=20, font_weight="bold", color=Controller.C_NEUTRAL)
         self.l_lock = _lbl("LOCKED", font_weight="bold")
         self.l_tilt = _lbl("")
         self.b = {
@@ -340,12 +377,13 @@ class BipedApp(toga.App):
         }
         self.b_estop = toga.Button("E-STOP  (Esc)", on_press=lambda w: c.estop(),
                                    style=Pack(background_color=RED, color="white", font_weight="bold", font_size=18, height=60))
+        self.estop_band = _estop_band(self.b_estop)
         self.chart = toga.Canvas(style=Pack(flex=1, height=260))
         self.p_chart = Painter(self.chart, 600, 260)
         self.l_reply = _lbl("last reply: -", font_weight="bold")
         self.t_log = toga.MultilineTextInput(readonly=True, style=Pack(height=140))
         left = _col(self.l_state, _row(self.l_lock, self.l_tilt), _row(self.b["Unlock"], self.b["Lock"]),
-                    _row(self.b["Walk"], self.b["Stop"]), _row(self.b["Home"], self.b["Reset"]), self.b["Rest"], self.b_estop)
+                    _row(self.b["Walk"], self.b["Stop"]), _row(self.b["Home"], self.b["Reset"]), self.b["Rest"], self.estop_band)
         chart = _col(_lbl("Torso tilt (last 10 s): pitch (+ forward) blue, roll orange"), self.chart, flex=1)
         top = _col(left, chart) if PHONE else _row(left, chart)
         return _col(top, self.l_reply, self.t_log)
@@ -361,8 +399,8 @@ class BipedApp(toga.App):
         h = list(c.hist)
         if len(h) > 1:
             t1 = h[-1][0]
-            p.line([(t - t1, pi) for t, pi, r in h if not math.isnan(pi)], (0, 0.45, 0.74), 1.6)
-            p.line([(t - t1, r) for t, pi, r in h if not math.isnan(r)], (0.85, 0.33, 0.1), 1.2)
+            p.line([(t - t1, pi) for t, pi, r in h if not math.isnan(pi)], _rgb01(c.C_PITCH), 1.6)
+            p.line([(t - t1, r) for t, pi, r in h if not math.isnan(r)], _rgb01(c.C_ROLL), 1.6)
 
     # ================================================================ Tests
     def _build_tests(self):
@@ -372,7 +410,7 @@ class BipedApp(toga.App):
         self.i_args = toga.TextInput(style=Pack(flex=1))
         self.b_run = _btn("Run test", self._on_test_run)
         self.b_stop_test = toga.Button("Stop + E-STOP", on_press=lambda w: threading.Thread(target=c.stop_test, daemon=True).start(),
-                                       style=Pack(background_color=RED, color="white"))
+                                       style=Pack(background_color=RED, color="white", font_weight="bold"))
         self.l_test = _lbl("pick a test", font_weight="bold")
         self.t_test = toga.MultilineTextInput(readonly=True, style=Pack(height=260, font_family="monospace"))
         self.b_quick = [_btn(label, (lambda cmd=cmd: c.quick(cmd))) for label, cmd, tip in QUICK]
@@ -948,23 +986,32 @@ class BipedApp(toga.App):
             st = c.robot_state
             self.b_connect.text = "Disconnect" if c.connected else "Connect"
             self.b_connect.enabled = b["Connect"]
-            _set(self.l_link, "text", "CONNECTED" if c.connected else "NOT CONNECTED")
-            self.l_link.style.color = "#008c00" if c.connected else "#bf0000"
+            # (display only: UI_DESIGN_SPEC.md sections 7 and 9)
+            sim = isinstance(c.link, SimLink)                       # UI-SH-3: the simulation is never taken for the robot
+            _set(self.l_link, "text", c.link_text(sim))
+            _set(self.l_link.style, "color", c.link_colour())
+            name = "Biped controller" + (" (simulated robot)" if sim else "")
+            if self.main_window.title != name:
+                self.main_window.title = name
             _set(self.l_status, "text", c.status_text)
             _set(self.l_batt, "text", c.batt_text())
-            self.l_batt.style.color = "#d90000" if c.batt_warning() else "black"
-            self.l_batt.style.font_weight = "bold" if c.batt_warning() else "normal"
+            _set(self.l_batt.style, "color", c.batt_colour())
+            _set(self.l_batt.style, "font_weight", "bold" if c.batt_warning() else "normal")
             self.b_estop_top.enabled = b["EstopTop"]
             tab = self._tab_name = self.current_tab()
             if tab == "Drive":
-                _set(self.l_state, "text", st)
-                self.l_state.style.color = "#%02x%02x%02x" % tuple(int(255 * x) for x in c.state_colour(st))
+                _set(self.l_state, "text", c.state_word(st))      # UI-ST-3: "waiting for the robot" before telemetry
+                _set(self.l_state.style, "font_size", 20 if st == "-" else 24)
+                _set(self.l_state.style, "color", c.state_colour(st))
                 _set(self.l_lock, "text", "LOCKED" if c.locked else "UNLOCKED")
-                _set(self.l_tilt, "text", "  pitch -   roll -" if math.isnan(c.pitch) else "  pitch %+.1f deg   roll %+.1f deg" % (c.pitch, c.roll))
+                _set(self.l_lock.style, "color", c.C_CAUTION if c.locked else c.C_NORMAL)
+                _set(self.l_tilt, "text", c.tilt_text())
                 for k, w in self.b.items():
                     w.enabled = b[k]
                 self.b_estop.enabled = b["Estop"]
-                _set(self.l_reply, "text", "last reply: " + (c.last_reply or "-"))
+                txt, refused = c.reply_words(c.last_reply or "-")    # UI-SAF-12: a refusal in words, caution colour
+                _set(self.l_reply, "text", "last reply: " + txt)
+                _set(self.l_reply.style, "color", c.C_CAUTION if refused else c.C_TEXT)
                 _set(self.t_log, "value", "\n".join(c.log_lines))
                 self._draw_chart()
             elif tab == "Tests":

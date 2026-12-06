@@ -1,11 +1,11 @@
 # sha1 of the MATLAB app's files the Python port matches (PARITY.md). A different hash = a change to port.
 # taken 2026-12-04 00:55
 6f04400c266a5d38a61fe30d9976b846ecedd214 *pc_controller/+biped/BleLink.m
-fd0e9fc216ccb3c4a83bad4755b1290b21f0503e pc_controller/+biped/ControllerApp.m
+32c928a5f8c0a94ce73c2125059993a23ae578a3 pc_controller/+biped/ControllerApp.m
 4853928c4dbdd5eb27838981995162d988d469fd *pc_controller/+biped/ImuCalWindow.m
 4d2d44e84f3f55fdcd4f7011d3f6666b9b778917 *pc_controller/+biped/RecorderTab.m
 5045dccf3aaf6cae8ab01fcc7744f453ff8c7210 *pc_controller/+biped/RobotView.m
-dccc6ec945d30faf9888365c93a0a5c3f7c2bfee *pc_controller/+biped/SimLink.m
+d0fa19baa19d9e30f45ba061cc6c0b355c42f800 *pc_controller/+biped/SimLink.m
 be428f79f7434c4ef0b83298bd8e1c31d815d98a *pc_controller/+biped/TrialLogTab.m
 3b284117583d2d80c3fb581590025cf5448a95f4 *pc_controller/+biped/WalkSeqTab.m
 91e22da9fc016b70362a059e9000e58c3ada204e *pc_controller/+biped/buildFirmware.m
@@ -17,7 +17,7 @@ e5ebd31269804822621afab0ae198e047cb7697d *pc_controller/+biped/lzssPack.m
 e449de18434e035e9a31bcd7a28cd82971c43781 *pc_controller/+biped/testList.m
 229fffb6ac6b99983a93a7bb4d220c7f7f086c16 *pc_controller/sequences/right_leg_hold.txt
 b43702a96035436d9dd7606b0754acf03af3e635 *pc_controller/sequences/two_step.txt
-4612b804045eed71c2f1a60f50965d7a0a14639f *pc_controller/tests/test_controller.m
+c6e87082c76e47494b092207378fa1e566120c6b *pc_controller/tests/test_controller.m
 9a30dbf6b3c2f30e7ec44a70eef49558c4c45867 *pc_controller/tests/test_teaching.m
 29de4dd5058ce554316070a0e9735168f7151c88 *pc_controller/tests/test_walkseq.m
 f8957af665b114894ae3c65d5538199a125c0b7f *pc_controller/tests/test_imu_cal.m

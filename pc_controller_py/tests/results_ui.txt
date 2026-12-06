@@ -2,4 +2,7 @@ PASS  UI1 the app started with the simulated robot and quit by itself (exit 0)
 PASS  UI2 no screen error while every tab was shown
 PASS  UI3 a picture of every screen (12 of 12) in tests/ui_shots
 PASS  UI4 from the screens: a walk sequence ran (summary.txt) and the recorder was fetched (bb_*.csv), in the app's data folder
-4 checks, 0 failed
+PASS  UI5a both E-STOP buttons are red with white text on a 4 px yellow band (UI-SAF-2; MATLAB U2): {'estop_colour': '#c62828', 'estop_text': '#ffffff', 'estop_band': '#ffd200', 'estop_margin': '(4, 4, 4, 4)', 'estop_in_band': 'True', 'estop_top_colour': '#c62828', 'estop_top_text': '#ffffff', 'estop_top_band': '#ffd200', 'estop_top_margin': '(4, 4, 4, 4)', 'estop_top_in_band': 'True'}
+PASS  UI5b the simulated robot is named in the window title and the link label (UI-SH-3; MATLAB U4): Biped controller (simulated robot) / CONNECTED (simulated robot)
+PASS  UI5c on the screen LOCKED is shown in the caution colour (MATLAB U5): LOCKED #8a5a00
+7 checks, 0 failed

@@ -1,15 +1,20 @@
+PASS  U1 before the first telemetry the state reads 'waiting for the robot' in the neutral colour, no tilt text (UI-ST-3)
 PASS  1  connects and shows the robot LOCKED after power-up
 PASS  2a locked: Walk and Home greyed out, Unlock available
 PASS  2b Walk while locked is refused by the robot: 'err w locked'
+PASS  U3 the refusal is shown in the caution colour with its reason in words (UI-SAF-12): err w locked  (refused: the robot is locked)
+PASS  U4 the simulated robot is named in the link label (UI-SH-3; the window title: UI5): CONNECTED (simulated robot)
+PASS  U5 LOCKED is shown in the caution colour
 PASS  3a Unlock -> STANDING, unlocked
 PASS  3b unlocked: Walk / Home available, Unlock greyed
 PASS  3c Walk -> STARTING then WALKING
 PASS  3d Walk confirmed with 'ok w' (last reply: ok w)
+PASS  U6 an accepted command is shown in the normal text colour
 PASS  3e Stop -> finishes the step and STANDING
 PASS  3f Home -> HOMING, then STANDING with 'ev home_done'
 PASS  3g Home when already home: confirmed at once
 PASS  3h Back up is hidden and refused (stretch goal)
-PASS  4a E-STOP -> LIMP and LOCKED (shown after 0.05 s; the robot acts on receipt)
+PASS  4a E-STOP -> LIMP and LOCKED (shown after 0.16 s; the robot acts on receipt)
 PASS  4b after E-STOP only Reset / Stop / E-STOP are available
 PASS  4c Reset -> LOCKED in the home pose
 PASS  5a link lost while walking: app shows NOT CONNECTED, robot stops and locks
@@ -17,7 +22,8 @@ PASS  5b app reconnects by itself and shows the robot LOCKED
 PASS  5c (robot rule) unlocked by the PC
 PASS  5d (robot rule) no keep-alive for 3 s -> locks itself (still unlocked at 2.3 s, locked at 3.8 s)
 PASS  5e the app's 1 s keep-alive keeps an idle unlocked robot unlocked for 4 s
-PASS  8a battery 3.40 V shown in the warning colour
+PASS  8a battery 3.40 V shown as low: caution colour, bold, in words (battery low: 3.40 V     stands right foot ahead)
+PASS  8c battery 3.30 V shown as critical: danger colour, in words (UI-ST-6)
 PASS  8b battery 3.90 V shown normally
 PASS  no reply within 0.5 s is shown as 'no reply'
 PASS  6  a fall shows FALLEN, LOCKED, Reset available
@@ -83,7 +89,7 @@ PASS  X8 when the test ends: exit code 0, full output shown, the app connected a
 PASS  X9 Stop + E-STOP: the script is stopped, the app reconnects and the robot goes LIMP (1.4 s)
 PASS  F1 ver: the robot reports its program (name, size, CRC, build)
 PASS  F2 an update is refused while the robot is unlocked
-PASS  F3 update installs the program, the robot restarts and reports it (ver biped_walker_pid 110000 9d3392cf Dec 05 2026 16:11:04; 5 s, 110000 -> 42802 bytes)
+PASS  F3 update installs the program, the robot restarts and reports it (ver biped_walker_pid 110000 9d3392cf Dec 05 2026 19:52:05; 5 s, 110000 -> 42802 bytes)
 PASS  F4 after the update: reconnected, LOCKED, saved control constants kept
 PASS  F5 a corrupted transfer is rejected (bad_crc); the old program keeps running
 PASS  F6 a program too big for the update area is refused (too_big)
@@ -94,5 +100,5 @@ PASS  keys: drive keys do nothing outside the Drive tab
 PASS  keys: Esc = E-STOP (on any tab)
 PASS  keys: U = Unlock on the Drive tab
 PASS  keys: P = Rest on the Drive tab
-PASS  7  session log written (835 lines: commands, replies, telemetry)
-97 checks, 0 failed
+PASS  7  session log written (846 lines: commands, replies, telemetry)
+103 checks, 0 failed

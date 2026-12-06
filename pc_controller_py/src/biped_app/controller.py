@@ -36,6 +36,21 @@ class Controller:
     REPLY_TIMEOUT_S = 0.5
     UNLOCK_REPLY_S = 4.0        # u: the robot measures its gyro (2 s) before "ok u" (seen 2.1 s on the robot, 2026-12-04)
     BATT_WARN_V = 3.5
+    BATT_CRIT_V = 3.4          # battery critical level: stop and charge (pc_controller/UI_DESIGN_SPEC.md UI-ST-6)
+    # colour tokens of UI_DESIGN_SPEC.md 9.1 (UI-VD-2: no colour outside that table). Display only: nothing the robot is
+    # sent or what the app decides depends on them.
+    C_TEXT, C_NEUTRAL = "#1a1a1a", "#595959"          # body text; waiting / unknown
+    C_DANGER, C_CAUTION = "#b00020", "#8a5a00"        # FALLEN, LIMP, critical; LOCKED, HOLD, CAL, low, refusals
+    C_NORMAL, C_ACTIVE = "#1b7a1b", "#0b5cad"         # STANDING, connected; walking, starting, stopping, homing
+    C_ESTOP, C_ESTOP_SURROUND = "#c62828", "#ffd200"  # E-STOP only, on a yellow band (IEC 60204-1 10.7.1)
+    C_PITCH, C_ROLL = "#0072b2", "#d55e00"            # chart lines (Okabe-Ito blue / vermilion)
+    WAITING = "waiting for the robot"                 # the state word before the first telemetry (UI-ST-3)
+    REFUSAL_WORDS = {"locked": "the robot is locked", "lock_first": "lock the robot first",
+                     "out_of_range": "the value is out of range", "not_available": "not available on this robot",
+                     "tabs": "the hips would be closer than 15 deg", "usage": "wrong form of the command",
+                     "unknown": "the robot does not know this command", "use_map_command": "connectors are changed with map",
+                     "moving": "the robot was moving", "ori": "calibrate the IMU orientation first",
+                     "fallen": "the robot has fallen: reset it first"}
     CHART_S = 10.0
     TIMER_S = 0.25
     NO_REPLY = ["cal", "j", "q", "p", "o", "g", "kp", "ki", "kd", "gains", "legs", "t", "?", "help"]
@@ -332,9 +347,54 @@ class Controller:
     def batt_warning(self) -> bool:
         return not math.isnan(self.batt) and self.batt < self.BATT_WARN_V
 
+    def batt_critical(self) -> bool:
+        return not math.isnan(self.batt) and self.batt < self.BATT_CRIT_V
+
+    def batt_colour(self) -> str:
+        """UI-ST-6: normal at 3.50 V and above, caution below 3.50 V, danger below 3.40 V (and in words, batt_text)."""
+        return self.C_DANGER if self.batt_critical() else (self.C_CAUTION if self.batt_warning() else self.C_TEXT)
+
     def batt_text(self) -> str:
         """The top bar's battery label, with which foot the robot stands with ahead."""
-        return ("battery: -" if math.isnan(self.batt) else "battery: %.2f V" % self.batt) + self.side_text()
+        if math.isnan(self.batt):
+            s = "battery: -"
+        elif self.batt_critical():
+            s = "battery critical: %.2f V, stop and charge" % self.batt
+        elif self.batt_warning():
+            s = "battery low: %.2f V" % self.batt
+        else:
+            s = "battery: %.2f V" % self.batt
+        return s + self.side_text()
+
+    def state_word(self, st: str | None = None) -> str:
+        """The Drive screen's state word: "waiting for the robot" before the first telemetry (UI-ST-3)."""
+        st = self.robot_state if st is None else st
+        return self.WAITING if st == "-" else st
+
+    def tilt_text(self) -> str:
+        """Pitch and roll, or nothing while there is no reading (not "nan")."""
+        if math.isnan(self.pitch) or math.isnan(self.roll):
+            return ""
+        return "  pitch %+.1f deg   roll %+.1f deg" % (self.pitch, self.roll)
+
+    def link_text(self, simulated: bool) -> str:
+        """UI-SH-3: the simulated robot is named in the link label, so a demo on it is never taken for the robot."""
+        return ("CONNECTED" + (" (simulated robot)" if simulated else "")) if self.connected else "NOT CONNECTED"
+
+    def link_colour(self) -> str:
+        return self.C_NORMAL if self.connected else self.C_DANGER
+
+    @classmethod
+    def reply_words(cls, s: str) -> tuple:
+        """UI-SAF-12: (text, refused). A refusal gets its reason in words where one is known. Display only:
+        last_reply keeps the robot's own line."""
+        s = str(s)
+        refused = s.startswith("err ") or s.startswith("no reply")
+        if not s.startswith("err "):
+            return s, refused
+        w = s.split()
+        why = cls.REFUSAL_WORDS.get(w[-1]) if w else None
+        return s + ("  (refused: %s)" % why if why else "  (refused)"), refused
 
     def side_text(self) -> str:
         """Which foot the robot stands with ahead by default (and now, if different); "" before the robot has said."""
@@ -346,17 +406,18 @@ class Controller:
             s += " (now %s)" % w[self.stand_side]
         return s
 
-    @staticmethod
-    def state_colour(st: str) -> tuple:
+    @classmethod
+    def state_colour(cls, st: str) -> str:
+        """UI_DESIGN_SPEC.md 7.2 (IEC 60073 meanings)."""
         if st in ("FALLEN", "LIMP"):
-            return (0.85, 0, 0)
-        if st == "LOCKED":
-            return (0.75, 0.4, 0)
+            return cls.C_DANGER
+        if st in ("LOCKED", "HOLD", "CAL"):
+            return cls.C_CAUTION
         if st in ("WALKING", "STARTING", "STOPPING", "HOMING"):
-            return (0, 0.35, 0.8)
+            return cls.C_ACTIVE
         if st == "STANDING":
-            return (0, 0.55, 0)
-        return (0.3, 0.3, 0.3)
+            return cls.C_NORMAL
+        return cls.C_NEUTRAL
 
     def key(self, key: str, drive_tab: bool) -> None:
         """Keys: Esc = E-STOP everywhere; U L W/Up S/Space H R P on the Drive tab only (the others have text boxes)."""

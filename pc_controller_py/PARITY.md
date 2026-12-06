@@ -83,10 +83,15 @@ Last full comparison with `pc_controller/+biped/` and `pc_controller/sequences/`
 | D3 | Keys: Esc = E-STOP on every tab; U, L, W/Up, S/Space, H, R, P on the Drive tab only | `Controller.key`; Windows key hook in `ui/app.py` | logic done; the Windows key hook is installed by the app but no key was pressed in a check. **Not possible on Android** (no keyboard; E-STOP is the top-bar button) | tc keys ×4 |
 | D4 | Rest = `h` then `l` | `Controller.rest` | done | tc R2 |
 | D5 | Back up hidden; the robot refuses `back` | `buttons()["Back"] = False` | done | tc 3h |
-| D6 | State colours; LOCKED / UNLOCKED label | `Controller.state_colour` | logic done; shown (desktop) | tui (picture) |
-| D7 | Battery red and bold below 3.5 V | `Controller.batt_warning` | done (logic) | tc 8a, 8b |
+| D6 | State colours from the tokens of `pc_controller/UI_DESIGN_SPEC.md` 9.1 (`C_*`): FALLEN/LIMP danger, LOCKED/HOLD/CAL caution, STANDING normal, moving active, else neutral; LOCKED / UNLOCKED label caution / normal; the state reads "waiting for the robot" before the first telemetry; no tilt text without a reading (2026-12-05) | `Controller.state_colour`, `state_word`, `tilt_text` | done; shown (desktop, phone layout on PC) | tc U1, U5; tui UI5c |
+| D7 | Battery: "battery low: X V" caution bold below 3.50 V, "battery critical: X V, stop and charge" danger bold below 3.40 V (UI-ST-6, 2026-12-05) | `Controller.batt_text`, `batt_colour`, `batt_critical` | done | tc 8a, 8b, 8c |
 | D8 | Tilt chart, last 10 s, pitch and roll | `Controller.hist`; `ui` `_draw_chart` | logic done; shown (desktop) | tui (picture) |
 | D9 | "last reply" line and a log box of 200 lines | `set_reply`, `add_log` | done | tc 2b, W3 |
+| D10 | A refusal (`err ...`, `no reply`) in the caution colour with its reason in words, e.g. "err w locked  (refused: the robot is locked)" (MATLAB `replyWords`); last_reply keeps the robot's line (UI-SAF-12, 2026-12-05) | `Controller.reply_words`, `REFUSAL_WORDS`; `ui` refresh | done | tc U3, U6 |
+| D11 | E-STOP (top bar and Drive) `C_ESTOP` red, white bold text, on a 4 px yellow band; Stop + E-STOP the same red, bold (UI-SAF-2, 2026-12-05) | `ui` `_estop_band` | done | tui UI5a |
+| D12 | The simulated robot named in the window title and the link label (UI-SH-3, 2026-12-05) | `Controller.link_text`; `ui` refresh | done | tc U4; tui UI5b |
+| D13 | Top bar in two rows: Connect, link, status (and the Simulated robot switch, Python only) above, battery + stand side below, E-STOP spanning both at the right edge. Phone: Connect + E-STOP, then link and battery each on their own line (UI-SH-2) (2026-12-05) | `ui` `_build_top` | done; shown (desktop, phone layout on PC) | tui (picture) |
+| D14 | Chart lines pitch `#0072B2`, roll `#D55E00` (UI-VD-3; the legend in words was already there) (2026-12-05) | `ui` `_draw_chart` | done; shown | tui (picture) |
 
 ## T: Tuning (a window in MATLAB, a tab here) and wiring
 
@@ -193,7 +198,7 @@ Last full comparison with `pc_controller/+biped/` and `pc_controller/sequences/`
 | W2d | `wait_event <text> <timeout s>`: done when a robot line starting with text arrives after the verb starts (every "ev ..." line of the run kept with its time); fails "no '<text>' from the robot within N s" (added 2026-12-04 in both apps, for the firmware step sequencer) | `parse`, `_step_op`, `on_line` (`_evs`) | done | tw W21, W23 |
 | W2e | Step sequencer lines: "ev seq step <n> <L\|R>" counts as a w (time of the last w, roll at w, triggers re-armed); "ev seq fail settle\|stopped <n>" fails the run with the steps done (2026-12-04) | `on_line` | done | tw W21, W22 |
 | W2f | `contact`: default maxstep 0.6 deg of knee trim per round (was 9; the unlimited first round threw the robot over on 2026-12-04 10:03) | `_step_op` | done | (no check in either app) |
-| S1b | Sim: the walker's hidden pget/pset constants (notch2_*, fin_s, ch_*, sq_*, start_r); `w N` step sequencer (refused locked / not RUN / not standing; "ev seq step / landed / done", `s` or a lock gives "ev seq fail stopped"); `seq_fail_settle` (MATLAB `SeqFailSettle`) (2026-12-04) | `simlink.py` | done | tw W21, W22 |
+| S1b | Sim: the walker's hidden pget/pset constants (notch2_*, fin_s, ch_*, sq_*, start_r, pred_c, pred_ms); `w N` step sequencer (refused locked / not RUN / not standing; "ev seq step / landed / done", `s` or a lock gives "ev seq fail stopped"); `seq_fail_settle` (MATLAB `SeqFailSettle`) (2026-12-04) | `simlink.py` | done | tw W21, W22 |
 | W2g | The plan's sequence files phase0_hold_right_held, phase0_hold_left_held, phase2_stop_and_go; right_leg_hold_rest_swapped deleted; `tools/sync_resources.py` now also removes bundled copies of deleted sequences | `resources/sequences` | done | tw W20; tu PATH3 (also flags extra copies) |
 | W3 | Run folder `logs/walkseq_<stamp>/`: sequence.txt, run_log.txt, telemetry.csv (same header), recorder.csv, summary.txt. One difference: two runs started within the same second get `_1`, `_2` added to the name (MATLAB would reuse the folder) | `_begin_run`, `_end_run` | done | tw W7, W10, W11, W14 |
 | W4 | Failure detection: FALLEN/LIMP, tilt over 45° (E-STOP sent), self-lock, refusal, no answer, a wait running out, link lost over 4 s | `tick`, `on_line` | done (fall, refusal); the others are ported but have no check | tw W12, W15 |

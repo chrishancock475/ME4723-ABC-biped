@@ -8,9 +8,9 @@ PASS  W6 the run completes: completed: every line of the sequence ran
 PASS  W7 the run folder holds the sequence, the log, the telemetry and the summary
 PASS  W8 both triggers fired after the w and sent their commands
 PASS  W9 the contact loop and the auto-trim ran and logged their readings
-PASS  W10 the telemetry has the stage and the state on every line (157 lines)
+PASS  W10 the telemetry has the stage and the state on every line (156 lines)
 PASS  W11 the recorder command saved the flight recording into the run folder
-PASS  W12 a fall ends the run and names the line, the stage and the time since w: FAILED: the robot fell backward (pitch -78 deg first) at line 6 `wait 6` (stage: step 2: lift and carry), 0.7 s into the stage, 0.7 s after the last w
+PASS  W12 a fall ends the run and names the line, the stage and the time since w: FAILED: the robot fell backward (pitch -78 deg first) at line 6 `wait 6` (stage: step 2: lift and carry), 0.7 s into the stage, 0.6 s after the last w
 PASS  W13 a failed run ends the repeats (1 run done of 3 asked)
 PASS  W14 the summary has the tilt of the last 3 s and the flight recorder was fetched after the fall
 PASS  W15 a command the robot refuses fails the run at that line: FAILED: the robot refused: err w locked at line 1 `w` (stage: start), 0.1 s into the stage
@@ -21,7 +21,7 @@ PASS  W18 a gyro calibration refused twice (robot moved) is asked again and the 
 PASS  W19 after four refusals the run fails at the g: FAILED: the robot refused: err g moving at line 1 `g` (stage: start), 17.3 s into the stage
 PASS  W20 the plan's sequences read without mistakes
 PASS  W21 w 3 runs three steps and wait_event sees the sequence end: completed: every line of the sequence ran
-PASS  W22 a sequence that does not settle fails the run, with the steps done and the time since its last step: FAILED: the step sequence ended after 1 step(s): the robot did not settle before the next step at line 4 `wait_event ev seq done 40` (stage: start), 5.2 s into the stage, 3.9 s after the last w
+PASS  W22 a sequence that does not settle fails the run, with the steps done and the time since its last step: FAILED: the step sequence ended after 1 step(s): the robot did not settle before the next step at line 4 `wait_event ev seq done 40` (stage: start), 4.9 s into the stage, 3.6 s after the last w
 PASS  W23 wait_event fails the run when the line does not come: FAILED: no 'ev never' from the robot within 1 s at line 3 `wait_event ev never 1` (stage: start), 1.5 s into the stage
 PASS  W24 the app reads the default stand side from the status line and shows it: battery: 3.95 V     stands right foot ahead
 PASS  W25 after start_r 0 the app shows left foot ahead: battery: 3.95 V     stands left foot ahead

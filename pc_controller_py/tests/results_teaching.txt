@@ -11,7 +11,7 @@ PASS  V10 live: the text gives the contact's margin to the foot tab
 PASS  V11 Gait plan: the default plan (Bd48) loads by itself
 PASS  V12 Gait plan in the lift: on the left foot only, 14.9 mm inside its tab
 PASS  V13 shins with the tab 4 mm to the heel: rear margin 26.7 -> 30.7 mm
-PASS  V14 Play moves the plan on (1.14 -> 1.71 s) and Pause holds it
+PASS  V14 Play moves the plan on (1.14 -> 1.72 s) and Pause holds it
 PASS  V15 while a plan is shown the live robot does not overwrite the picture
 PASS  V16 Sandbox: left leg folded -> left foot 16 mm up, right foot on the ground
 PASS  V17 Sandbox inverse kinematics: left foot put at (29.8, -170.0) mm

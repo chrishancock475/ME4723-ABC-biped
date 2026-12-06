@@ -32,12 +32,21 @@ def _app():
 def test_drive_and_safety():
     n0 = len(chk.lines)
     app, sim = _app()
+    # ---- how it looks (pc_controller/UI_DESIGN_SPEC.md); the E-STOP band and the window title: tests/test_ui.py
+    chk(app.state_word() == "waiting for the robot" and app.state_colour(app.robot_state) == app.C_NEUTRAL and app.tilt_text() == "",
+        "U1 before the first telemetry the state reads 'waiting for the robot' in the neutral colour, no tilt text (UI-ST-3)")
     app.connect()
     chk(wait_for(lambda: app.connected and app.robot_state == "LOCKED", 3), "1  connects and shows the robot LOCKED after power-up")
     b = app.buttons()
     chk(not b["Walk"] and not b["Home"] and b["Unlock"], "2a locked: Walk and Home greyed out, Unlock available")
     app.send("w")
     chk(wait_for(lambda: app.last_reply == "err w locked", 1), "2b Walk while locked is refused by the robot: 'err w locked'")
+    txt, refused = app.reply_words(app.last_reply)
+    chk(refused and "err w locked" in txt and "refused: the robot is locked" in txt and app.last_reply == "err w locked",
+        "U3 the refusal is shown in the caution colour with its reason in words (UI-SAF-12): " + txt)
+    chk("simulated robot" in app.link_text(True) and app.link_colour() == app.C_NORMAL,
+        "U4 the simulated robot is named in the link label (UI-SH-3; the window title: UI5): " + app.link_text(True))
+    chk(app.state_word() == "LOCKED" and app.state_colour("LOCKED") == app.C_CAUTION, "U5 LOCKED is shown in the caution colour")
     app.send("u")
     chk(wait_for(lambda: app.robot_state == "STANDING" and not app.locked, 1.5), "3a Unlock -> STANDING, unlocked")
     b = app.buttons()
@@ -45,6 +54,7 @@ def test_drive_and_safety():
     app.send("w")
     chk(wait_for(lambda: app.robot_state == "WALKING", 2.5), "3c Walk -> STARTING then WALKING")
     chk(wait_for(lambda: app.last_reply == "ok w", 0.5), "3d Walk confirmed with 'ok w' (last reply: %s)" % app.last_reply)
+    chk(not app.reply_words(app.last_reply)[1], "U6 an accepted command is shown in the normal text colour")
     app.send("s")
     chk(wait_for(lambda: app.robot_state == "STANDING", 4), "3e Stop -> finishes the step and STANDING")
     sim.set_at_home(False)
@@ -79,9 +89,13 @@ def test_drive_and_safety():
     app.send("u"); wait_for(lambda: not app.locked, 1.5); time.sleep(4.0)
     chk(not app.locked and not sim.locked, "5e the app's 1 s keep-alive keeps an idle unlocked robot unlocked for 4 s")
     sim.batt = 3.40; wait_for(lambda: app.batt < 3.5, 1); time.sleep(0.4)
-    chk(app.batt_warning(), "8a battery 3.40 V shown in the warning colour")
+    chk(app.batt_colour() == app.C_CAUTION and app.batt_warning() and app.batt_text().startswith("battery low: 3.40 V"),
+        "8a battery 3.40 V shown as low: caution colour, bold, in words (%s)" % app.batt_text())
+    sim.batt = 3.30; wait_for(lambda: app.batt < 3.35, 1); time.sleep(0.4)
+    chk(app.batt_colour() == app.C_DANGER and "battery critical: 3.30 V, stop and charge" in app.batt_text(),
+        "8c battery 3.30 V shown as critical: danger colour, in words (UI-ST-6)")
     sim.batt = 3.90; wait_for(lambda: app.batt > 3.5, 1); time.sleep(0.4)
-    chk(not app.batt_warning(), "8b battery 3.90 V shown normally")
+    chk(app.batt_colour() == app.C_TEXT and app.batt_text().startswith("battery: 3.90 V"), "8b battery 3.90 V shown normally")
     sim.mute = True
     app.send("w")
     chk(wait_for(lambda: app.last_reply.startswith("no reply"), 1.5), "no reply within 0.5 s is shown as 'no reply'")
