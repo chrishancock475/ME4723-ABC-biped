@@ -214,7 +214,7 @@ class BipedApp(toga.App):
                 self.v_source.value = "Live robot"
                 continue
             elif name == "Walk sequence":
-                self.w_edit.value = chr(10).join(["stage stand", "u", "wait 1", "stage step", "w", "wait 2", "s", "wait_state STANDING 8", "l"])
+                self.w_edit.value = chr(10).join(["stage stand", "u", "wait 1", "stage step", "wc", "wait 2", "s", "wait_state STANDING 8", "l"])
                 self._locked(self.ctl.seq.start)
                 await asyncio.sleep(8)
             else:
@@ -300,6 +300,8 @@ class BipedApp(toga.App):
             self.ctl.open_tuning()
         elif name == "Motors":
             self.ctl.open_motors()
+        elif name == "Servo zeros":
+            self.ctl.open_zeros()
         elif name == "IMU calibration":
             self.ctl.imu = self.imu
         if name != "IMU calibration":
@@ -321,15 +323,12 @@ class BipedApp(toga.App):
                     self.ctl.estop()
                     e.Handled = True
                     return
-                if self.current_tab() == "Drive" and not self._typing():
+                if self.current_tab() == "Drive":           # (the Drive tab has no text boxes)
                     self.ctl.key(k, drive_tab=True)
             native.KeyDown += on_key
             self._keys_hooked = True
         except Exception:
             self._keys_hooked = False       # (Android: no keyboard; E-STOP is the top-bar button)
-
-    def _typing(self) -> bool:
-        return False                        # the Drive tab has no text boxes
 
     # ================================================================ top bar (every tab)
     def _build_top(self):
@@ -371,7 +370,7 @@ class BipedApp(toga.App):
         self.l_tilt = _lbl("")
         self.b = {
             "Unlock": _btn("Unlock  (U)", lambda: c.send("u")), "Lock": _btn("Lock  (L)", lambda: c.send("l")),
-            "Walk": _btn("Walk  (W / Up)", lambda: c.send("w")), "Stop": _btn("Stop  (S / Space)", lambda: c.send("s")),
+            "Walk": _btn("Walk  (W / Up)", c.walk), "Stop": _btn("Stop  (S / Space)", c.stop_walk),
             "Home": _btn("Home  (H)", lambda: c.send("home")), "Reset": _btn("Reset  (R)", lambda: c.send("r")),
             "Rest": _btn("Rest  (P)", c.rest),
         }
@@ -462,7 +461,7 @@ class BipedApp(toga.App):
                  "but are lost when the robot restarts: Save for firmware writes them to a file for the next firmware upload.")
         self.z_btns = [_btn("Left leg straight", lambda: self._bg(c.leg_straight, "L")),
                        _btn("Right leg straight", lambda: self._bg(c.leg_straight, "R")),
-                       _btn("Rest pose", lambda: c.send("h")), _btn("Read from robot", c.read_zeros),
+                       _btn("Rest pose", lambda: c.send("h")),
                        _btn("Back to config.h", c.zeros_to_config)]
         self.z_save = _btn("Save for firmware", self._on_save_zeros)
         return _col(_para(intro), _row(*self.z_btns[:3], self.z_status), *rows, _row(*self.z_btns[3:], self.z_save), self.z_out)
@@ -758,8 +757,7 @@ class BipedApp(toga.App):
             "Save": _btn("Save on robot", lambda: c.send("psave")), "Load": _btn("Undo to saved", lambda: c.send("pload")),
             "Def": _btn("config.h values", lambda: c.send("pdef")), "Export": _btn("Export config.h...", self._on_export),
             "Fw": _btn("Update firmware...", self._on_update_fw),
-            "MapBtn": _btn("Apply wiring", lambda: c.apply_wiring()), "Center": _btn("Center all", lambda: c.send("center")),
-            "Leave": _btn("Leave", lambda: c.send("h")), "CmdBtn": _btn("Send", self._on_tune_cmd)}
+            "MapBtn": _btn("Apply wiring", lambda: c.apply_wiring()), "CmdBtn": _btn("Send", self._on_tune_cmd)}
         self.tu_conn = [toga.Selection(items=["C1", "C2", "C3", "C4"], value="C%d" % (k + 1),
                                        on_change=(lambda w, k=k: self._on_conn_pick(k, w.value))) for k in range(4)]
         wiring = [_lbl("Wiring:", font_weight="bold")]
@@ -773,7 +771,7 @@ class BipedApp(toga.App):
         b = self.tu_btns
         return _col(self.tu_status, self.tu_table, _row(self.tu_name, self.tu_val, _btn("Set value", self._on_tune_edit)),
                     _row(b["Read"], b["Send"], b["Save"], b["Load"], b["Def"], b["Export"], b["Fw"]),
-                    *self._wiring_rows(wiring, [b["MapBtn"], b["Center"], b["Leave"]]),
+                    *self._wiring_rows(wiring, [b["MapBtn"]]),
                     _row(_lbl("Calibration command:"), self.tu_cmd, b["CmdBtn"]), self.tu_progress, self.tu_log)
 
     @staticmethod
@@ -867,7 +865,7 @@ class BipedApp(toga.App):
         c = self.ctl
         intro = ("Angle of each servo from the middle of its travel (0 = 1500 us), -85 to +85 deg. + should swing the joint FORWARD. "
                  "If it goes the other way, tick Reversed, then Save on robot. Zeros and joint limits are NOT applied here. A servo "
-                 "stays limp until you move or home it. The robot is locked while you do this; Leave goes to the rest pose.")
+                 "stays limp until you move or center it. The robot is locked while you do this; Leave goes to the rest pose.")
         self.m_conn, self.m_slider, self.m_val, self.m_rev, self.m_state = [], [], [], [], []
         rows = []
         for k in range(4):
@@ -877,10 +875,10 @@ class BipedApp(toga.App):
             rev = toga.Switch("Reversed", on_change=(lambda w, k=k: self._on_rev(k, w.value)))
             st = _lbl("-", width=70)
             self.m_conn.append(conn); self.m_slider.append(sl); self.m_val.append(val); self.m_rev.append(rev); self.m_state.append(st)
-            rows.append(_row(_lbl(c.JOINT_LABELS[k], font_weight="bold", width=90), conn, sl, val, _btn("Home", (lambda k=k: c.home_motor(k))), rev, st))
+            rows.append(_row(_lbl(c.JOINT_LABELS[k], font_weight="bold", width=90), conn, sl, val, _btn("Center", (lambda k=k: c.home_motor(k))), rev, st))
         self.m_status = _lbl("")
         self._rev_set = [None] * 4
-        return _col(_para(intro), *rows, _row(_btn("Home all", lambda: c.home_motor(None)), _btn("Leave (rest pose)", c.leave_motors),
+        return _col(_para(intro), *rows, _row(_btn("Center all", lambda: c.home_motor(None)), _btn("Leave (rest pose)", c.leave_motors),
                                                    _btn("Save on robot", lambda: c.send("psave")), self.m_status))
 
     def _on_slider(self, k, v):
@@ -1024,6 +1022,7 @@ class BipedApp(toga.App):
                 if c.test_running or n % 5 == 0:
                     _set(self.t_test, "value", "\n".join(c.test_output_lines()) or "\n".join(c.log_lines[:20]))
             elif tab == "Servo zeros":
+                c.open_zeros()                  # (connected while this screen was open: read the zeros now)
                 z = c.zero_rows()
                 _set(self.z_status, "text", z["status"])
                 for k, r in enumerate(z["rows"]):
@@ -1135,8 +1134,6 @@ class BipedApp(toga.App):
                     _set(self.i_num, "text", "pitch %+6.1f  roll %+6.1f" % (w.hist[-1][1], w.hist[-1][2]))
                     _set(self.i_still, "text", "still" if w.is_still() else "moving - hold it still")
                 self._draw_imu()
-        if c.clipboard_request and not hasattr(self, "_clip_done"):
-            pass
 
 
 def main(mode: str = "ble"):

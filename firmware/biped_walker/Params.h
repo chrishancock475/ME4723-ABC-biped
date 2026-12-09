@@ -32,7 +32,7 @@ static const volatile uint8_t* const PARAM_FLASH = (const volatile uint8_t*)0x3F
 class ParamStore {
  public:
   static const int MAXP = 62;                 // (512 - 16) / 8: how many values the flash block holds
-  static const int MAXT = 96;                 // how many the table may hold (2026-12-02: it had grown to 71 and the last 9, notch_q among
+  static const int MAXT = 112;                // how many the table may hold (2026-12-02: it had grown to 71 and the last 9, notch_q among
                                               // them, answered unknown_name). Entries past MAXP work with pset / pget and are NOT saved by psave.
   static const uint32_t MAGIC = 0x50434241;   // "ABCP"
   const ParamDef* tab = nullptr;

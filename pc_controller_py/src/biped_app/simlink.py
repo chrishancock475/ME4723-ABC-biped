@@ -27,10 +27,10 @@ P_HI = [5, 5, 5, 5, 5, 5, 45, 45, 1, 5, 90, 90, 1, 20, 2400, 2400, 2400, 2400, 1
         30, 10, 30, 10, 5, 1.2, 1.2, 1.2]
 P_LIVE = [True] * 14 + [False] * 5 + [True, True] + [False] * 4 + [False] * 4 + [True] + [False] * 4 + [True] + [True] * 3
 X_NAMES = ["p_trim", "k_trim", "s_trim", "k_scale", "k_knee", "phi_scale", "phi_ref", "phi_out", "phi_fin", "stop_ph", "notch_q", "notch_f",
-           "notch2_f", "notch2_q", "fin_s", "ch_on", "ch_k", "ch_r", "ch_tl", "ch_tr", "ch_qs", "ch_tol", "ch_s",
+           "notch2_f", "notch2_q", "fin_s", "ch_on", "ch_k", "ch_r", "ch_ff", "ch_mem", "ch_tl", "ch_tr", "ch_qs", "ch_tol", "ch_s",
            "sq_ws", "sq_land", "sq_to", "sq_lean", "sq_lift", "sq_lout", "sq_hold", "sq_rate", "sq_phl", "sq_phr", "start_r", "pred_c", "pred_ms"]
 X_DEF = [0, 0, 0, 1, 1, 1, 1, 1.5, 0, 0.353517, 2.5, 28,
-         0, 2, 3, 0, 0.2, 0.2, -20.5, -20.5, 6.16, 1, -20.5,
+         0, 2, 3, 0, 0.2, 0.2, 0, 0, -20.5, -20.5, 6.16, 1, -20.5,
          1, 4, 20, 1, 3, 0, 0.5, 5, -1, -1, 1, 0.2, 10]
 CODES = ["lh", "lk", "rh", "rk"]
 JNAMES = ["left hip", "left knee", "right hip", "right knee"]
@@ -239,21 +239,28 @@ class SimLink:
         lc = c.lower()
         if self._param_cmd(lc) or self._ota_cmd(lc) or self._cal_cmd(lc):
             return
-        if lc.startswith("w ") and not math.isnan(num(lc[2:])):         # w N: the step sequencer
-            n = int(mround(num(lc[2:])))
+        # the step sequencer, as the firmware of 2026-12-05: w N = N steps, plain w = steps until s (wc = the bare gait clock)
+        if lc == "w" or (lc.startswith("w ") and not math.isnan(num(lc[2:]))):
+            n = math.inf if lc == "w" else int(mround(num(lc[2:])))
+            if n <= 0:
+                n = math.inf
             if self.locked:
                 self._reply(False, "w", "locked")
             elif self.state != "RUN":
                 self._reply(False, "w", self._state_word())
+            elif self._seq is not None:
+                self._reply(False, "w", "already_stepping")
             elif self.mode != "STAND":
                 self._reply(False, "w", "not_standing")
             else:
                 side = "R" if self.xparam("start_r") > 0 else "L"
-                self._seq = {"n": min(n, 50), "done": 0, "stage": "settle", "t": t + 0.8, "side": side}
-                self._emit("step sequence: %d steps" % self._seq["n"])
+                if math.isfinite(n):
+                    n = min(n, 50)
+                self._seq = {"n": n, "done": 0, "stage": "settle", "t": t + 0.8, "side": side}
+                self._emit("step sequence: %d steps" % n if math.isfinite(n) else "step sequence: until s")
                 self._reply(True, "w")
             return
-        if lc == "w":
+        if lc == "wc":
             if self.locked:
                 self._reply(False, "w", "locked")
             elif self.state != "RUN":
@@ -266,10 +273,15 @@ class SimLink:
                     self._mode_t = t
                 self._reply(True, "w")
         elif lc == "s":
-            self._walk_req = False
-            if self._seq is not None:
-                self._emit("ev seq fail stopped %d" % self._seq["done"])
+            # with the sequencer running: between steps it ends at once, inside a step that step is completed first
+            if self._seq is None:
+                self._walk_req = False
+            elif self._seq["stage"] == "settle":
+                self._emit("ev seq done %d" % self._seq["done"])
                 self._seq = None
+                self._walk_req = False
+            else:
+                self._seq["n"] = self._seq["done"] + 1
             self._reply(True, "s")
         elif lc == "b":
             if self.locked:

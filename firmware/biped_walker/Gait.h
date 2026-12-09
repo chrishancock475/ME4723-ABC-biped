@@ -157,10 +157,31 @@ struct Balance {
   float phiRef = 1.0f;       // share of that rotation the balance takes as its pitch reference (phi_ref). On the robot the legs
                              // take the rotation and the chassis stays near level (2026-11-30), so 0 may be the truer value.
   float kScale = 1.0f, maxOut = LQR_MAX, wn = SERVO_WN, zeta = SERVO_ZETA;
+  // SELF-MOTION PREDICTOR (2026-12-05; user: "use a predictive model to try and stop the shaking ... the notch filters alone
+  // aren't working"). The one-leg shake is the balance loop itself: in every recorded shake (4.6 to 7.3 Hz, both legs, notch
+  // at 28 or 5.45 Hz) the loop from the pitch rate through the filters and gains to the standing knee and back has gain 1.0
+  // at phase 0 (analysis/shake_predictor/ctrl_resp.py). The way back is quick: the chassis turns by about 0.21 of the
+  // standing knee's correction, about 14 ms after it is commanded (the reaction to the moving leg, not the slow rocking).
+  // So the balance was correcting the motion its own correction had just made. The model here predicts that share,
+  //   pitch_self = pred_c x (standing knee's correction, pred_ms ago),
+  // and the main loop takes it and its rate out of the IMU pitch and rate BEFORE the filters; the balance then answers
+  // only the motion it did not cause. A notch moves the shake to where its phase lets it live; this takes the loop gain
+  // away at all frequencies as far as the model is right. Model runs (analysis/shake_predictor/robustness.py): stops the
+  // shake for pred_c 0.08 to 0.30 with pred_ms 0 to 14; too LATE is the bad side (pred_ms 30 shakes). pred_c 0 = off.
+  float prC = 0.2f, prMs = 10;  // pred_c [deg of pitch per deg of knee correction], pred_ms [ms]. On by default since 2026-12-05 19:06:
+                                // right-leg hold, knee swing 2.7 deg per 0.5 s against 8 to 13 without it, no 7 Hz line (one hold)
+  float prHist[16] = {0}, prA = 0, prPrev = 0, prPitch = 0, prRate = 0; uint8_t prI = 0;
+  void selfMotion() {        // once per control tick, before the pitch and rate filters: sets prPitch [rad], prRate [rad/s]
+    if (prC == 0) { prPitch = 0; prRate = 0; prPrev = 0; return; }
+    float kk = constrain(prMs, 0.0f, 65.0f) * 0.001f * CTRL_HZ; int k0 = (int)kk; float fr = kk - k0;
+    float p = prC * ((1 - fr) * prHist[(prI - 1 - k0) & 15] + fr * prHist[(prI - 2 - k0) & 15]);
+    prRate = (p - prPrev) * CTRL_HZ; prPitch = p; prPrev = p;
+  }
   uint32_t kSet = 0;          // gain table: 0 = LQR_K (main), 1 = LQR_K_B (backup, lqr_alt.h); param k_set
 
   void reset(const float th[4]) { for (int j = 0; j < 4; j++) { qO[j] = th[j]; qdO[j] = 0; u[j] = th[j]; du[j] = 0; } tbE = 0; tbTilt = 0;
     ccOff = 0; ccLeg = -1; ccBoth = 0; ldLp = 0; ldOut = 0; ctPhi = 0; ctI = 0; ctSd = 0;
+    for (int k = 0; k < 16; k++) prHist[k] = 0; prA = 0; prPrev = 0; prPitch = 0; prRate = 0;
     phiGate = 0; gateTarget = -1; }   // 2026-12-02: the rotation gate must not survive a lock (after a run that fell in the finish move the next
                                       // unlock stood with both thighs 4.6 deg back and fell forward, 2026-12-01 22:45)
 
@@ -283,6 +304,12 @@ struct Balance {
       if ((j == 1 || j == 3) && fmodf(tau, GAIT_TS) >= GAIT_TDS) a *= kKnee;
       du[j] = constrain(a, -maxOut, maxOut);
       u[j] = plan[j] + du[j];
+    }
+    {   // the predictor's record: the standing knee's correction, only while one foot carries the robot (in and out in 0.2 s)
+      float ph = fmodf(tau, GAIT_TC); if (ph < 0) ph += GAIT_TC;
+      bool single = fmodf(tau, GAIT_TS) >= GAIT_TDS;
+      prA += constrain(((single && gain > 0) ? 1.0f : 0.0f) - prA, -5.0f / CTRL_HZ, 5.0f / CTRL_HZ);
+      prHist[prI & 15] = prA * du[(ph < GAIT_TS ? 0 : 2) + 1]; prI++;
     }
   }
   // advance the servo observer with what was actually sent (rad, simulation coordinates)

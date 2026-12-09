@@ -128,6 +128,7 @@ class Controller:
         # servo zeros
         self._zero_sent = [NAN] * 4
         self._zero_sent_t = [-math.inf] * 4
+        self._zero_read_t = -math.inf
         self.zero_out: list[str] = []
         self.clipboard_request = ""             # the UI copies this to the clipboard when it changes
         self.zero_cfg, self.servo_dir = self.read_firmware_config()
@@ -144,6 +145,7 @@ class Controller:
         # helpers that hook in (set by their modules)
         self.rec = None                         # recorder.RecorderSession
         self.seq = None                         # walkseq.WalkSeqRunner
+        self.walk_btn_run = ""                  # run folder of the sequence the Drive tab's Walk started (walk / stop_walk)
         self.imu = None                         # imucal.ImuCal (while its window is open)
         self.trials = None                      # triallog.TrialLog
         # session log
@@ -304,10 +306,49 @@ class Controller:
                         self.pset_sent[f[1]] = num(f[2])
                 elif w in ("pdef", "pload"):
                     self.pset_sent.clear()
+                if w == "wc":
+                    w = "w"                  # the robot answers wc (the bare gait clock) with "ok w" / "err w"
                 if w != "k" and w not in self.NO_REPLY:
                     self._pending = {"cmd": w, "t": self.now()}
             except Exception as e:
                 self.link_lost("send failed: %s" % e)
+
+    def walk_button_file(self) -> str | None:
+        """walk_button.txt: the app's sequences folder first, then the copy shipped in the app."""
+        for d in ([self.seq.seq_dir] if self.seq is not None else []) + [paths.bundled_sequences_dir()]:
+            f = os.path.join(d, "walk_button.txt")
+            if os.path.isfile(f):
+                return f
+        return None
+
+    def walk(self):
+        """The Drive tab's Walk (button, W, Up), as MATLAB walk() of 2026-12-05: runs sequences/walk_button.txt
+        through the Walk sequence runner (the working walk's settings, about 8 s for the stand to settle, then plain
+        w: the robot steps until Stop, a fall or a lock). Without that file it sends a bare w as before."""
+        with self.lock:
+            f = self.walk_button_file()
+            if self.seq is None or not f:
+                self.send("w")
+                return
+            if self.seq.running:
+                self.set_reply("Walk: a sequence is already running (Stop ends the walk)")
+                return
+            with open(f, encoding="utf-8") as fh:
+                text = fh.read()
+            if self.seq.start(text, 1):
+                self.walk_btn_run = self.seq.run_dir
+                self.set_reply("Walk: sending the walk settings; the first step follows in about 10 s. Stop ends the walk.")
+            else:
+                self.set_reply("Walk not started: see the Walk sequence tab")
+
+    def stop_walk(self):
+        """The Drive tab's Stop (button, S, Space): s to the robot, as always. If Walk's sequence has not sent its w
+        yet, the sequence is ended too (no lock), so the robot does not start walking after a Stop."""
+        with self.lock:
+            self.send("s")
+            q = self.seq
+            if q is not None and q.running and self.walk_btn_run and q.run_dir == self.walk_btn_run and not q.walked():
+                q.cancel("Stop pressed before the walk began")
 
     def estop(self):
         self.send("x")            # immediate; never waits for the keep-alive
@@ -435,7 +476,12 @@ class Controller:
         m = {"u": ("u", "Unlock"), "l": ("l", "Lock"), "w": ("w", "Walk"), "uparrow": ("w", "Walk"), "up": ("w", "Walk"),
              "s": ("s", "Stop"), "space": ("s", "Stop"), "h": ("home", "Home"), "r": ("r", "Reset")}
         if k in m and b[m[k][1]]:
-            self.send(m[k][0])
+            if m[k][0] == "w":
+                self.walk()
+            elif m[k][0] == "s":
+                self.stop_walk()
+            else:
+                self.send(m[k][0])
 
     # ================================================================ motors (firmware sa / center)
     def set_motor(self, k: int, deg: float):
@@ -520,7 +566,7 @@ class Controller:
         elif manual:
             st = "motor mode: robot locked"
         else:
-            st = "robot %s (move or home a servo to start)" % self.robot_state
+            st = "robot %s (move or center a servo to start)" % self.robot_state
         return {"rows": rows, "status": st, "enabled": self.connected}
 
     # ================================================================ servo zeros
@@ -531,6 +577,13 @@ class Controller:
         self.send("plist")
         if self.fw_version == "":
             self.send_seq(["ver"])
+
+    def open_zeros(self):
+        """The Servo zeros screen reads the zeros itself when it opens (it had a Read from robot button; 2026-12-06).
+        Called again by the screen refresh, so it also reads them after a connect; at most once every 3 s."""
+        if self.connected and any(math.isnan(x) for x in self.zeros4()) and self.now() - self._zero_read_t > 3:
+            self._zero_read_t = self.now()
+            self.read_zeros()
 
     def joint_dir(self, k: int) -> int:
         d = self.servo_dir[k]
@@ -579,7 +632,7 @@ class Controller:
             if self.now() - self._zero_sent_t[k] < 1.5:
                 z[k] = self._zero_sent[k]               # a click before the robot's answer
             if math.isnan(z[k]):
-                self.set_reply("the zeros are not read yet - press Read from robot")
+                self.set_reply("the zeros are not read yet - they are read from the robot when this screen opens")
                 return
             self.set_zero(k, z[k] + self.joint_dir(k) * deg * self.US_PER_DEG)
 
@@ -601,7 +654,7 @@ class Controller:
                 file = os.path.join(paths.pc_dir(), self.ZERO_FILE)
             z = self.zeros4()
             if any(math.isnan(x) for x in z):
-                self.set_reply("the zeros are not read yet - press Read from robot")
+                self.set_reply("the zeros are not read yet - they are read from the robot when this screen opens")
                 return ""
             zi = [int(math.floor(x + 0.5)) for x in z]
             line = "const float SERVO_ZERO_US[4] = {%d, %d, %d, %d};" % tuple(zi)
@@ -653,7 +706,7 @@ class Controller:
         if not c:
             st = "not connected"
         elif any(math.isnan(x) for x in z):
-            st = "press Read from robot"
+            st = "reading the zeros from the robot..."
         elif self.robot_state == "CAL":
             st = "calibration pose: robot locked. Nudge until the leg is straight."
         else:
@@ -804,11 +857,19 @@ class Controller:
         if self.connected:
             self.send("plist")
 
-    def edit_param(self, name: str, value: float):
+    # constants the Tuning table shows but leaves to their own screen (they have guard rails there; con_* the robot refuses)
+    OWN_SCREEN = {**{n: "Servo zeros" for n in ZERO_PARAMS}, **{n: "Motors (Reversed)" for n in REV_PARAMS},
+                  **{n: "Tuning's wiring row (Apply wiring)" for n in CONN_PARAMS}}
+
+    def edit_param(self, name: str, value: float) -> bool:
+        if name in self.OWN_SCREEN:
+            self.set_reply("%s is read-only here: change it on %s" % (name, self.OWN_SCREEN[name]))
+            return False
         with self.lock:
             self.edit_vals[name] = float(value)
             if name not in self.edited:
                 self.edited.append(name)
+        return True
 
     def send_changes(self):
         for nm in list(self.edited):

@@ -21,7 +21,7 @@ pset phi_fin 0
 wait_still 2 0.6 40 90
 g
 wait 1.5
-wait_still 3 0.6 180 4
+wait_still 3 0.6 180 45
 beep 3                            # hands ready
 
 stage unlock and stand
@@ -37,7 +37,7 @@ wait 0.5
 
 stage lift on the right leg, then hold
 on_lift 3 pset p_trim 0.667 ; pset p_trim 0.333 ; pset p_trim 0
-w
+wc
 wait 1.0
 s
 wait_state STANDING 8

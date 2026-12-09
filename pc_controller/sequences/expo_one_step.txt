@@ -1,0 +1,61 @@
+# EXPO DEMO, 2026-12-07: ONE STEP, the most reliable walk on the expo table. The robot stands, takes one step standing
+# on its RIGHT leg (the left foot swings forward and lands), finishes the step, stands, and locks.
+# These are the working-walk settings (firmware d5d5ddc5, zeros 1315 / 1467 / 1198 / 1489) with w 1. On the expo table
+# today this step completed in 7 of 10 starts; the second step (standing on the left leg) completed in 0 of 8, so it is
+# left out. Record: docs/claude_notes/abc-biped-cad-state.md, 2026-12-07.
+#
+# BEFORE EVERY RUN: after a step the LEFT foot is ahead, and the restart puts the RIGHT foot ahead again. So press Run,
+# and at the 2 beeps LIFT THE ROBOT off the table and hold it in the air until its legs have stopped moving (about 5 s),
+# then set it down in its rest pose, hands off. It unlocks at the 3 beeps. Keep a hand near it during the step.
+
+stage start-up (hold the robot in the air)
+beep 2
+wait 3
+reboot
+pset k_scale 0.75
+pset fade 0.15
+pset k_knee 1
+pset s_trim 0.6                   # knee auto-trim until the contact hold is switched on
+pset acc_tau 5
+pset notch_q 2
+pset notch2_f 5.45                # the step notch, only while a step is under way
+pset notch2_q 2
+pset stop_ph 3.38                 # halt late in the landing
+pset phi_out 4
+pset phi_fin 0.5                  # half the chassis rotation kept in during the finish move
+pset sq_phl 0.25
+pset sq_phr 0.25
+pset sq_land 4                    # balance at the landing [s]
+pset fin_s 3                      # finish move [s]
+pset sq_lout -1                   # 1 deg back lean once the foot is off
+pset sq_lean 1                    # 1 deg forward lean for the lift
+pset ch_tol 2.5
+pset sq_rate 10
+pset ch_r 0.2
+pset zero3 1489                   # right-knee zero of the working walk (already the installed value)
+wait 5                            # time to set the robot down
+wait_still 2 0.6 40 90
+g
+wait 1.5
+wait_still 3 0.6 180 45           # still for 3 s, within 45 deg
+beep 3
+
+stage unlock and stand
+u
+wait 3
+wait 6                            # the knee auto-trim settles
+pset ch_tl -20.5
+pset ch_tr -23.5
+pset ch_qs 6.16
+pset ch_on 1                      # the contact hold takes over
+wait 2
+
+stage one step
+w 1
+wait_event ev seq done 60
+
+stage standing after the step
+wait 4
+l
+wait 1
+pset ch_on 0

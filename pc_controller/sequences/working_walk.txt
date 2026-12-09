@@ -1,0 +1,54 @@
+# THE WORKING WALK, 2026-12-05: four steps with the firmware step sequencer, as run twice hands-off at 22:27 and 22:32
+# (8 steps of 8). Settings and firmware: firmware/master_settings/2026-12-05_working_walk_four_steps/README.md.
+# Needs firmware 6a623038 or later (right-knee zero 1489, predictor on, step sequencer). HARD, FLAT FLOOR ONLY: it does
+# not work on a carpet. Starts right foot ahead, so step 1 stands on the RIGHT leg. Change the number after w for more
+# or fewer steps (allow about 25 s a step in the wait_event timeout).
+
+stage start-up
+reboot
+pset k_scale 0.75
+pset fade 0.15
+pset k_knee 1
+pset s_trim 0.6                   # knee auto-trim until the contact hold is switched on
+pset acc_tau 5
+pset notch_q 2
+pset notch2_f 5.45                # the step notch, only while a step is under way
+pset notch2_q 2
+pset stop_ph 3.38                 # halt late in the landing
+pset phi_out 4
+pset phi_fin 0.5                  # half the chassis rotation kept in during the finish move (stops the backward fall)
+pset sq_phl 0.25                  # chassis rotation standing on the left leg: a quarter
+pset sq_phr 0.25                  # and on the right leg: a quarter
+pset sq_land 4                    # balance at the landing [s]
+pset fin_s 3                      # finish move [s]
+pset sq_lout -1                   # 1 deg back lean once the foot is off
+pset sq_lean 1                    # 1 deg forward lean for the lift
+pset ch_tol 2.5                   # settled when the contact is within 2.5 mm
+pset sq_rate 10                   # and the pitch rate under 10 deg/s
+pset ch_r 0.2                     # contact hold speed [deg/s] (0.1 until 2026-12-06: 0.2 settles in about half the time, 12 of 12 steps)
+wait_still 2 0.6 40 90
+g
+wait 1.5
+wait_still 3 0.6 180 45           # still for 3 s, within 45 deg
+beep 3
+
+stage unlock and stand
+u
+wait 3
+wait 6                            # the knee auto-trim settles
+pset ch_tl -20.5                  # contact targets [mm]: left foot ahead, right foot ahead
+pset ch_tr -23.5
+pset ch_qs 6.16
+pset ch_on 1                      # the contact hold takes over
+wait 2
+
+stage steps
+w 4
+wait_event ev seq done 150
+
+stage standing after the steps
+wait 4
+l
+wait 1
+recorder
+pset ch_on 0

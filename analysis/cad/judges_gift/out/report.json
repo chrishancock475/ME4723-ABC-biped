@@ -1,0 +1,131 @@
+{
+ "115-A ABC logo keychain": {
+  "note": "plate 66 x 47 mm + ring tab, logo 56 x 39.8 mm",
+  "bodies": {
+   "4 colour/gold": {
+    "file": "115-A ABC logo keychain 4 colour - gold.stl",
+    "triangles": 63958,
+    "open_edges": 0,
+    "volume_cm3": 9.27
+   },
+   "4 colour/black": {
+    "file": "115-A ABC logo keychain 4 colour - black.stl",
+    "triangles": 68332,
+    "open_edges": 0,
+    "volume_cm3": 0.63
+   },
+   "4 colour/orange": {
+    "file": "115-A ABC logo keychain 4 colour - orange.stl",
+    "triangles": 12912,
+    "open_edges": 0,
+    "volume_cm3": 0.15
+   },
+   "4 colour/blue": {
+    "file": "115-A ABC logo keychain 4 colour - blue.stl",
+    "triangles": 9896,
+    "open_edges": 0,
+    "volume_cm3": 0.04
+   },
+   "2 colour/gold": {
+    "file": "115-A ABC logo keychain 2 colour - gold.stl",
+    "triangles": 57078,
+    "open_edges": 0,
+    "volume_cm3": 9.24
+   },
+   "2 colour/black": {
+    "file": "115-A ABC logo keychain 2 colour - black.stl",
+    "triangles": 68332,
+    "open_edges": 0,
+    "volume_cm3": 0.63
+   },
+   "black gold AMS/gold": {
+    "file": "115-A ABC logo keychain black gold AMS - gold.stl",
+    "triangles": 78506,
+    "open_edges": 0,
+    "volume_cm3": 9.4
+   },
+   "black gold AMS/black": {
+    "file": "115-A ABC logo keychain black gold AMS - black.stl",
+    "triangles": 76604,
+    "open_edges": 0,
+    "volume_cm3": 0.69
+   }
+  }
+ },
+ "116-A ABC logo emblem": {
+  "note": "plate 120 x 100 mm, logo 96 x 68.2 mm; stands in two 117-A stands",
+  "bodies": {
+   "4 colour/gold": {
+    "file": "116-A ABC logo emblem 4 colour - gold.stl",
+    "triangles": 99056,
+    "open_edges": 0,
+    "volume_cm3": 35.57
+   },
+   "4 colour/black": {
+    "file": "116-A ABC logo emblem 4 colour - black.stl",
+    "triangles": 178596,
+    "open_edges": 0,
+    "volume_cm3": 1.9
+   },
+   "4 colour/orange": {
+    "file": "116-A ABC logo emblem 4 colour - orange.stl",
+    "triangles": 23112,
+    "open_edges": 0,
+    "volume_cm3": 0.45
+   },
+   "4 colour/blue": {
+    "file": "116-A ABC logo emblem 4 colour - blue.stl",
+    "triangles": 18628,
+    "open_edges": 0,
+    "volume_cm3": 0.13
+   },
+   "2 colour/gold": {
+    "file": "116-A ABC logo emblem 2 colour - gold.stl",
+    "triangles": 86652,
+    "open_edges": 0,
+    "volume_cm3": 35.46
+   },
+   "2 colour/black": {
+    "file": "116-A ABC logo emblem 2 colour - black.stl",
+    "triangles": 178596,
+    "open_edges": 0,
+    "volume_cm3": 1.9
+   },
+   "black gold AMS/gold": {
+    "file": "116-A ABC logo emblem black gold AMS - gold.stl",
+    "triangles": 126400,
+    "open_edges": 0,
+    "volume_cm3": 35.97
+   },
+   "black gold AMS/black": {
+    "file": "116-A ABC logo emblem black gold AMS - black.stl",
+    "triangles": 192912,
+    "open_edges": 0,
+    "volume_cm3": 2.09
+   }
+  }
+ },
+ "118-A ABC robot tag 30mm": {
+  "note": "plate 30 x 30 mm, logo 26 x 19.9 mm",
+  "bodies": {
+   "black gold AMS/gold": {
+    "file": "118-A ABC robot tag 30mm black gold AMS - gold.stl",
+    "triangles": 25368,
+    "open_edges": 0,
+    "volume_cm3": 2.62
+   },
+   "black gold AMS/black": {
+    "file": "118-A ABC robot tag 30mm black gold AMS - black.stl",
+    "triangles": 28512,
+    "open_edges": 0,
+    "volume_cm3": 0.17
+   }
+  }
+ },
+ "117-A emblem desk stand": {
+  "file": "117-A emblem desk stand (print 2).stl",
+  "triangles": 5368,
+  "open_edges": 0,
+  "volume_cm3": 6.46
+ }
+}

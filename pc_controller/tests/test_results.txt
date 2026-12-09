@@ -1,15 +1,21 @@
+PASS  U1 before the first telemetry the state reads 'waiting for the robot' in the neutral colour (UI-ST-3)
+PASS  U2 both E-STOP buttons are red with white text on a 4 px yellow band (UI-SAF-2)
 PASS  1  connects and shows the robot LOCKED after power-up
 PASS  2a locked: Walk and Home greyed out, Unlock available
 PASS  2b Walk while locked is refused by the robot: 'err w locked'
+PASS  U3 the refusal is shown in the caution colour with its reason in words (UI-SAF-12): last reply: err w locked  (refused: the robot is locked)
+PASS  U4 the simulated robot is named in the window title and the link label (UI-SH-3)
+PASS  U5 LOCKED is shown in the caution colour, large
 PASS  3a Unlock -> STANDING, unlocked
 PASS  3b unlocked: Walk / Home available, Unlock greyed
 PASS  3c Walk -> STARTING then WALKING
 PASS  3d Walk confirmed with 'ok w' (last reply: ok w)
+PASS  U6 an accepted command is shown in the normal text colour
 PASS  3e Stop -> finishes the step and STANDING
 PASS  3f Home -> HOMING, then STANDING with 'ev home_done'
 PASS  3g Home when already home: confirmed at once
 PASS  3h Back up is hidden and refused (stretch goal)
-PASS  4a E-STOP -> LIMP and LOCKED (shown after 0.07 s; the robot acts on receipt)
+PASS  4a E-STOP -> LIMP and LOCKED (shown after 0.10 s; the robot acts on receipt)
 PASS  4b after E-STOP only Reset / Stop / E-STOP are available
 PASS  4c Reset -> LOCKED in the home pose
 PASS  5a link lost while walking: app shows NOT CONNECTED, robot stops and locks
@@ -17,7 +23,8 @@ PASS  5b app reconnects by itself and shows the robot LOCKED
 PASS  5c (robot rule) unlocked by the PC
 PASS  5d (robot rule) no keep-alive for 3 s -> locks itself (still unlocked at 2.3 s, locked at 3.8 s)
 PASS  5e the app's 1 s keep-alive keeps an idle unlocked robot unlocked for 4 s
-PASS  8a battery 3.40 V shown in the warning colour
+PASS  8a battery 3.40 V shown as low: caution colour, bold, in words (battery low: 3.40 V     stands right foot ahead)
+PASS  8c battery 3.30 V shown as critical: danger colour, in words (UI-ST-6)
 PASS  8b battery 3.90 V shown normally
 PASS  no reply within 0.5 s is shown as 'no reply'
 PASS  6  a fall shows FALLEN, LOCKED, Reset available
@@ -62,7 +69,7 @@ PASS  R2 Rest -> balance off, rest pose, LOCKED
 PASS  R3 Unlock after Rest -> standing (balancing) again
 PASS  Z1 main window has the tabs Drive, Tests, Servo zeros and an E-STOP on every tab
 PASS  Z2 Read from robot shows the robot's four zeros
-PASS  Z3 zeros and servo directions read from the firmware's config.h ({1315, 1467, 1198, 1467}, dir {-1, 1, 1, -1})
+PASS  Z3 zeros and servo directions read from the firmware's config.h ({1315, 1467, 1198, 1489}, dir {-1, 1, 1, -1})
 PASS  Z4 Left leg straight -> calibration pose, left hip and knee at 0, right thigh 15 deg back
 PASS  Z5 Right leg straight -> right hip and knee at 0, left thigh 15 deg forward
 PASS  Z6 (robot rule) hips closer than 15 deg are refused: 'err q tabs'
@@ -80,17 +87,17 @@ PASS  X5 quick check 'Auto settle off' -> level 0 on the robot
 PASS  X6 a running test: the app is disconnected, Run greyed out, Stop available
 PASS  X7 the test's output appears while it runs
 PASS  X8 when the test ends: exit code 0, full output shown, the app connected again
-PASS  X9 Stop + E-STOP: the script is stopped, the app reconnects and the robot goes LIMP (1.8 s)
+PASS  X9 Stop + E-STOP: the script is stopped, the app reconnects and the robot goes LIMP (2.0 s)
 PASS  F1 ver: the robot reports its program (name, size, CRC, build)
 PASS  F2 an update is refused while the robot is unlocked
-PASS  F3 update installs the program, the robot restarts and reports it (ver biped_walker_pid 110000 9d3392cf Dec 05 2026 16:06:51; 7 s, 110000 -> 42802 bytes)
+PASS  F3 update installs the program, the robot restarts and reports it (ver biped_walker_pid 110000 9d3392cf Dec 05 2026 23:13:35; 7 s, 110000 -> 42802 bytes)
 PASS  F4 after the update: reconnected, LOCKED, saved control constants kept
 PASS  F5 a corrupted transfer is rejected (bad_crc); the old program keeps running
 PASS  F6 a program too big for the update area is refused (too_big)
 PASS  F7 a file that is not a program (bad vector table) is rejected (not_a_program)
 PASS  F8 a missing piece is detected (err ota gap); nothing is installed
-PASS  E-STOP button fully visible (320 x 64 px at y 219 in a 700 px window)
+PASS  E-STOP button fully visible (312 x 56 px at y 199 in a 700 px window)
 PASS  keys: Esc = E-STOP
-PASS  7  session log written (858 lines: commands, replies, telemetry)
-FAIL  real BLE link with no robot / radio: reports 'not connected' cleanly
-95 checks, 1 failed
+PASS  7  session log written (850 lines: commands, replies, telemetry)
+PASS  real BLE link with no robot / radio: reports 'not connected' cleanly
+102 checks, 0 failed

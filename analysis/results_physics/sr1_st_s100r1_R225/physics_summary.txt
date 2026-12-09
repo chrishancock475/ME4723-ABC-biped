@@ -1,4 +1,4 @@
-Team ABC biped - 3D physics tip-over check (2026-12-05 15:39)
+Team ABC biped - 3D physics tip-over check (2026-12-05 23:52)
 Gait: results_bal_Bd48 (step 48 mm, single-support roll +-19 mm, tab covers +-21 mm)
 
 Part              mass g  vol cm3   COM in assembly frame [mm]
@@ -30,3 +30,24 @@ Torso tilt needed for static balance (legs at their planned angles to the floor)
 
 LQR (gain-scheduled over 64 gait phases): closed-loop slowest pole 2.87 1/s (open loop fastest unstable 0.04 1/s); |K| range 0.57..0.68
 
+Start/stop on command (ctrl 200 Hz, servo refresh 50 Hz, resolution 0.09 deg, stand phase 0.50 of double support, decel 0.40 s of gait, ramp 1.0 s)
+  commands: [0 0]
+  stayed up. Max torso tilt: sideways 7.5 deg, fore-aft 15.4 deg. Walked 111 mm, heading drift -7.5 deg, foot slip 17.0 mm.
+  Servo torque the motion needed: hip 0.790 N m, knee 0.470 N m peak (allowable 0.120).
+  Battery-to-leg clearance: Inf mm (negative = the legs hit the battery).
+  Side clearance (3 mm grid): leg to leg -38.8 mm, leg to battery 30.5 mm (negative = they overlap; the sim does not stop them).
+  (sim 32 s in 706 s)
+  standing  0.00- 5.65 s: moved     6 mm, pitch  -0.8..  0.6 deg, roll  -0.1..  0.2 deg
+  walking   5.65- 9.32 s: moved    46 mm, pitch -15.2..  1.2 deg, roll  -7.5..  2.4 deg
+  standing  9.33-10.83 s: moved     3 mm, pitch  -9.3.. -3.0 deg, roll  -3.5.. -2.9 deg
+  walking  10.83-13.82 s: moved    12 mm, pitch  -3.0..  0.9 deg, roll  -2.9..  0.1 deg
+  standing 13.83-14.83 s: moved     0 mm, pitch  -0.1..  0.1 deg, roll  -0.0.. -0.0 deg
+  walking  14.83-18.50 s: moved    44 mm, pitch -15.4..  1.0 deg, roll  -2.9..  6.8 deg
+  standing 18.51-20.01 s: moved     3 mm, pitch  -9.6.. -3.3 deg, roll   2.6..  2.8 deg
+  walking  20.01-23.00 s: moved    12 mm, pitch  -3.3..  0.8 deg, roll  -0.0..  2.6 deg
+  standing 23.01-32.00 s: moved     0 mm, pitch  -0.1..  0.0 deg, roll   0.0..  0.0 deg
+  firmware start: rest pose [7.5 0 -7.5 0] for 0.5 s, glide 1.0 s, balance x0.75 fades in from t = 1.50 s over 0.1 s
+  firmware fall limits: not reached (pitch -15.4..+1.2 deg, roll -7.5..+6.8 deg over the run)
+  gyro rate filter: low-pass 8 Hz, notch 28 Hz (Q 2.5)
+  legs give sideways at the hip, 15 deg per N m: leg turn over the run L -3.8..+0.7, R -0.8..+4.0 deg
+  joint play 1 deg (total travel), give 0 deg per N m: joint offset over the run -0.50..+0.50 deg, load torque up to 0.768 N m

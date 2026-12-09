@@ -1,0 +1,351 @@
+   0.02  [line 8] stage start-up
+   0.04  [line 9] reboot
+   0.04  run 1 of 1 started: C:\Users\drago\Documents\GitHub\ABC-biped\pc_controller\logs\walkseq_20261205_225823   (program on the robot: ; battery 3.93 V)
+   0.11  > l
+   0.19  < ok l
+   0.62  > reboot
+   0.75  < ok reboot
+   9.65  > i
+  19.59  > i
+  20.25  < state HOLD, gait standing (tau 3.834 s, speed 0.00), walk request 0, pitch -3.0 deg, roll 0.1 deg, balance  0%, overruns 0, max loop 3925 us
+  20.44  < start R now R (default stand: right foot ahead)
+  20.74  < LOCKED, Bluetooth connected, battery 3.96 V, up 17 s since software
+  20.90  < ok i
+  21.06  < ev up 17 software
+  21.20     the robot is back (up for 17 s)
+  21.20  [line 10] pset k_scale 0.75
+  21.21  > pset k_scale 0.75
+  21.50  < state HOLD, gait standing (tau 3.834 s, speed 0.00), walk request 0, pitch -3.0 deg, roll 0.1 deg, balance  0%, overruns 0, max loop 3925 us
+  21.75  < start R now R (default stand: right foot ahead)
+  22.05  < LOCKED, Bluetooth connected, battery 3.96 V, up 17 s since software
+  22.17  < ok i
+  22.31  < ok k
+  22.48  < pv k_scale 0.75
+  22.55  < ok pset
+  22.59  [line 11] pset fade 0.15
+  22.59  > pset fade 0.15
+  22.83  < ok k
+  22.98  < pv fade 0.15
+  23.03  < ok pset
+  23.06  [line 12] pset k_knee 1
+  23.06  > pset k_knee 1
+  23.37  < pv k_knee 1
+  23.52  < ok pset
+  23.57  [line 13] pset s_trim 0.6
+  23.58  > pset s_trim 0.6
+  23.92  < pv s_trim 0.6
+  23.95  < ok pset
+  24.00  [line 14] pset acc_tau 5
+  24.00  > pset acc_tau 5
+  24.27  < pv acc_tau 5
+  24.29  < ok pset
+  24.31  [line 15] pset notch_q 2
+  24.31  > pset notch_q 2
+  24.52  < pv notch_q 2
+  24.57  < ok pset
+  24.63  [line 16] pset notch2_f 5.45
+  24.64  > pset notch2_f 5.45
+  24.87  < pv notch2_f 5.45
+  25.12  < ok pset
+  25.15  [line 17] pset notch2_q 2
+  25.15  > pset notch2_q 2
+  25.39  < pv notch2_q 2
+  25.41  < ok pset
+  25.55  [line 18] pset stop_ph 3.38
+  25.55  > pset stop_ph 3.38
+  25.74  < pv stop_ph 3.38
+  25.84  < ok pset
+  25.89  [line 19] pset phi_out 4
+  25.90  > pset phi_out 4
+  26.09  < pv phi_out 4
+  26.12  < ok pset
+  26.16  [line 20] pset phi_fin 0.5
+  26.16  > pset phi_fin 0.5
+  26.36  < pv phi_fin 0.5
+  26.49  < ok pset
+  26.62  [line 21] pset sq_phl 0.25
+  26.62  > pset sq_phl 0.25
+  26.73  < pv sq_phl 0.25
+  26.84  < ok pset
+  26.96  [line 22] pset sq_phr 0.25
+  26.96  > pset sq_phr 0.25
+  27.21  < pv sq_phr 0.25
+  27.29  < ok pset
+  27.29  [line 23] pset sq_land 4
+  27.30  > pset sq_land 4
+  27.55  < pv sq_land 4
+  27.57  < ok pset
+  27.69  [line 24] pset fin_s 3
+  27.69  > pset fin_s 3
+  27.94  < pv fin_s 3
+  27.99  < ok pset
+  28.03  [line 25] pset sq_lout -1
+  28.03  > pset sq_lout -1
+  28.29  < pv sq_lout -1
+  28.36  < ok pset
+  28.38  [line 26] pset sq_lean 1
+  28.38  > pset sq_lean 1
+  28.65  < pv sq_lean 1
+  28.71  < ok pset
+  28.87  [line 27] pset ch_tol 2.5
+  28.87  > pset ch_tol 2.5
+  29.02  < pv ch_tol 2.5
+  29.15  < ok pset
+  29.20  [line 28] pset sq_rate 10
+  29.20  > pset sq_rate 10
+  29.50  < pv sq_rate 10
+  29.53  < ok pset
+  29.60  [line 29] pset ch_r 0.1
+  29.60  > pset ch_r 0.1
+  29.87  < pv ch_r 0.1
+  29.89  < ok pset
+  29.91  [line 30] wait_still 2 0.6 40 90
+  30.83  < ok k
+  31.96     upright and still: pitch -3.0, roll +0.1
+  31.97  [line 31] g
+  31.97  > g
+  32.04  < ok k
+  34.28  < gyro bias: keep the robot still...
+  34.50  < done
+  34.62  < ok g
+  34.74  < ok k
+  34.75  [line 32] wait 1.5
+  34.97  < ok k
+  36.85  [line 33] wait_still 3 0.6 180 45
+  37.49  < ok k
+  38.07  < ok k
+  38.53  < ok k
+  39.58  < ok k
+  39.87     upright and still: pitch -3.0, roll +0.0
+  39.87  [line 34] beep 3
+  40.79  < ok k
+  41.11  [line 36] stage unlock and stand
+  41.11  [line 37] u
+  41.13  > u
+  41.35  < ok u
+  41.39  [line 38] wait 3
+  42.36  < ok k
+  43.49  < ok k
+  44.43  [line 39] wait 6
+  44.69  < ok k
+  45.83  < ok k
+  47.01  < ok k
+  48.15  < ok k
+  49.36  < ok k
+  50.52  [line 40] pset ch_tl -20.5
+  50.59  > pset ch_tl -20.5
+  52.50  < pv ch_tl -20.5
+  52.60  < ok pset
+  52.67  [line 41] pset ch_tr -23.5
+  52.67  > pset ch_tr -23.5
+  53.86  < pv ch_tr -23.5
+  53.88  < ok pset
+  54.05  [line 42] pset ch_qs 6.16
+  54.06  > pset ch_qs 6.16
+  54.51  < ok k
+  54.74  < pv ch_qs 6.16
+  54.76  < ok pset
+  54.78  [line 43] pset ch_on 1
+  54.78  > pset ch_on 1
+  55.10  < pv ch_on 1
+  55.13  < ok pset
+  55.28  [line 44] wait 2
+  56.00  < ok k
+  57.17  < ok k
+  57.31  [line 46] stage steps
+  57.32  [line 47] w
+  57.32  > w
+  57.50  < ok w
+  57.52  [line 48] wait_event ev seq done 3600
+  58.71  < ok k
+  58.91  < ev seq step 1 R
+  59.98  < ok k
+  61.23  < ok k
+  62.34  < ok k
+  63.52  < ok k
+  64.68  < ok k
+  65.87  < ok k
+  67.13  < ok k
+  68.31  < ok k
+  71.14  < ok k
+  71.51  < ev seq landed 1
+  72.59  < ok k
+  74.23  < ok k
+  75.08  < ok k
+  75.93  < ok k
+  77.10  < ok k
+  78.24  < ok k
+  79.42  < ok k
+  80.61  < ok k
+  81.95  < ok k
+  83.01  < ok k
+  84.06  < ok k
+  85.29  < ok k
+  86.46  < ok k
+  87.65  < ok k
+  88.81  < ok k
+  89.12  < ev seq step 2 L
+  90.06  < ok k
+  91.31  < ok k
+  96.29  < ok k
+  97.52  < ok k
+  98.37  < ok k
+  99.21  < ok k
+ 100.13  < ok k
+ 101.06  < ok k
+ 101.97  < ev seq landed 2
+ 102.25  < ok k
+ 103.07  < ok k
+ 103.80  < ok k
+ 104.08  < ok k
+ 105.21  < ok k
+ 106.37  < ok k
+ 107.51  < ok k
+ 108.76  < ok k
+ 109.96  < ok k
+ 111.09  < ok k
+ 112.24  < ok k
+ 113.42  < ok k
+ 114.58  < ev seq step 3 R
+ 116.57  < ok k
+ 117.60  < ok k
+ 118.30  < ok k
+ 119.10  < ok k
+ 120.09  < ok k
+ 121.25  < ok k
+ 122.10  < ok k
+ 123.03  < ok k
+ 124.26  < ok k
+ 125.25  < ok s
+ 125.59  < ev seq landed 3
+ 126.51  < ok k
+ 127.91  < ok k
+ 129.07  < ok k
+ 130.47  < ok k
+ 131.35  < ok k
+ 132.51  < ok k
+ 133.68  < ok k
+ 134.87  < ok k
+ 136.02  < ok k
+ 136.32  < ev seq done 3
+ 136.35     seen: ev seq done 3
+ 136.37  [line 50] stage standing after the steps
+ 136.38  [line 51] wait 4
+ 137.28  < ok k
+ 138.51  < ok k
+ 139.74  < ok k
+ 140.40  [line 52] l
+ 140.42  > l
+ 140.72  < ev locked lock command
+ 140.87  < ok l
+ 141.05  [line 53] wait 1
+ 141.83  < ok k
+ 142.08  [line 54] recorder
+ 142.42  < bb 256 1 137839 137832
+ 142.52  < ok bb
+ 142.79  < bb 256 0 138223 138222
+ 142.81  < ok bb
+ 142.97  < h/ED/9P/k////AADIDQ
+ 143.14  < h/ED/8v/l////AADIDQ
+ 143.29  < h/ED/8//j////AADIDQ
+ 143.52  < h/ED/7//l////AADIDQ
+ 143.69  < h/ED/7v/l////AADIDQ
+ 143.91  < ok k
+ 144.03  < h/ED/6v/o////AADIDQ
+ 144.19  < h/ED/6v/o////AADIDQ
+ 144.34  < h/ED/6f/q////AADIDQ
+ 144.57  < h/ED/6f/s////AADIDQ
+ 144.72  < h/ED/6f/s////AADIDQ
+ 144.94  < ok k
+ 145.06  < h/ED/5//y/wAAAADIDQ
+ 145.28  < h/ED/4v/9/wAAAADIDQ
+ 145.48  < h/EH/3v8DAAEAAADIDQ
+ 145.73  < h/EH/5f///wAAAADIDQ
+ 145.85  < h/EH/4f8FAAEAAADIDQ
+ 146.03  < h/EH/4/8FAAEAAADIDQ
+ 146.16  < h/EH/5P8FAAEAAADIDQ
+ 146.33  < h/EH/6f8BAAAAAADIDQ
+ 146.44  < h/EH/6v8BAAAAAADIDQ
+ 146.62  < h/EH/5f8HAAEAAADIDQ
+ 146.76  < h/EH/6v8CAAAAAADIDQ
+ 146.96  < h/Dj/7f8AAAAAAADIDQ
+ 147.12  < h/EH/6P8GAAEAAADIDQ
+ 147.32  < h/Dj/6/8EAAAAAADIDQ
+ 147.50  < ok k
+ 147.71  < h/Dj/6/8HAAEAAADIDQ
+ 147.93  < h/Dj/8f8EAAAAAADIDQ
+ 148.13  < h/Dj/8v8EAAAAAADIDQ
+ 150.42  < h/Dn/8/8GAAAAAADIDQ
+ 150.72  < h/Dn/8P8OAAEAAADIDQ
+ 150.92  < h/Dn/8f8RAAEAAADIDQ
+ 151.06  < h/Dn/8f8TAAEAAADIDQ
+ 151.24  < h/Dn/8v8SAAEAAADIDQ
+ 151.44  < h/Dn/9f8QAAEAAADIDQ
+ 151.60  < h/Dn/9v8PAAEAAADIDQ
+ 151.81  < h/Dn//P8IAAAAAADIDQ
+ 152.00  < h/Dn//P8HAAAAAADIDQ
+ 152.23  < h/Dn//f8FAAAAAADIDQ
+ 152.45  < h/Dn//f8CAAAAAADIDQ
+ 152.60  < h/Dn/AQD8/wAAAADIDQ
+ 152.79  < h/Dn////5/wAAAADIDQ
+ 153.00  < h/Dj//v/3/wAAAADIDQ
+ 153.23  < h/Dj//v/1/wAAAADIDQ
+ 153.43  < h/Dj/AgDt////AADIDQ
+ 153.58  < h/Dj/AgDt////AADIDQ
+ 153.78  < h/Dj//P/v////AADIDQ
+ 153.93  < h/Dj/AgDn////AADIDQ
+ 154.17  < h/Dj//v/q////AADIDQ
+ 154.36  < h/Dj//P/s////AADIDQ
+ 156.55  < h/Dj//P/q////AADIDQ
+ 156.80  < h/Dj/+//r////AADIDQ
+ 157.08  < h/Dj/+P/u////AADIDQ
+ 157.27  < h/Dj/9//w////AADIDQ
+ 157.48  < h/Dj/9P/z/wAAAADIDQ
+ 157.70  < h/Dj/9P/z/wAAAADIDQ
+ 157.92  < h/EH/9f/y/wAAAADIDQ
+ 158.13  < h/EH/7//6/wAAAADIDQ
+ 158.28  < h/EH/7//7/wAAAADIDQ
+ 158.44  < h/EH/9f/0/wAAAADIDQ
+ 158.65  < h/EH/9P/2/wAAAADIDQ
+ 159.01  < h/ED/7//+/wAAAADIDQ
+ 159.07  < h/ED/8f/+/wAAAADIDQ
+ 159.11  < h/ED/9P/6/wAAAADIDQ
+ 159.18  < h/ED/8//9/wAAAADIDQ
+ 159.22  < h/ED/9v/6/wAAAADIDQ
+ 159.27  < ok k
+ 159.32  < bb 256 0 151582 138222
+ 159.33  < ok bb
+ 159.44  < ok k
+ 159.52  < ok k
+ 159.75  < h/ED/6P/s////AADIDQ
+ 159.92  < ok k
+ 160.95  < ok k
+ 162.15  < ok k
+ 163.45  < ok k
+ 163.56  < bbend 41
+ 163.82  < bb 256 0 158927 138222
+ 164.02  < ok bb
+ 164.20  < bbend 20
+ 164.43  < bb 256 0 159523 138222
+ 164.56  < ok bb
+ 165.56  < ok k
+ 166.71  < ok k
+ 168.83  < ok k
+ 169.10  < ok k
+ 169.30  < bbend 70
+ 170.22  recorder: 73 samples, 0.86 s
+ 170.23  recorder: sample spacing 10 to 150 ms (10 expected): late control ticks or missing samples
+ 170.23  recorder: tilt (pitch) -0.9 to -0.3 deg, roll -0.7 to -0.6 deg
+ 170.23  recorder: balance starts to come on at t = 0.00 s (tilt -0.5 deg)
+ 170.23  recorder: largest balance correction 0.3 deg
+ 170.23  recorder saved: recorder.csv (plotted on the Recorder tab)
+ 170.24  [line 55] pset ch_on 0
+ 170.26  > pset ch_on 0
+ 173.79  > pset ch_on 0
+ 174.90  < pv ch_on 0
+ 174.93  < ok pset
+ 175.09  completed: every line of the sequence ran
+ 175.10  run folder: C:\Users\drago\Documents\GitHub\ABC-biped\pc_controller\logs\walkseq_20261205_225823
+ 175.10  ended 175.1 s after the start; tilt at the end: pitch -0.6, roll -0.7 deg; battery 3.97 V
+ 175.10  tilt over the run: pitch -8.8 to +2.7, roll -5.4 to +4.9 deg
+ 175.10  NOT known to the app: whether a hand touched the robot. Add the run to the Trial log tab with what you saw.

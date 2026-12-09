@@ -78,11 +78,16 @@
 //                             NOT tried on the robot.
 #pragma once
 #include "config.h"
-#if GAIT_TABLES >= 1 && GAIT_TABLES <= 18
+#if GAIT_TABLES >= 1 && GAIT_TABLES <= 19
 #if USE_LQR_BACKUP
 #error "lqr_alt.h (USE_LQR_BACKUP 1) belongs to gait_tables.h only: set USE_LQR_BACKUP 0 with GAIT_TABLES 1 to 4"
 #endif
-#if GAIT_TABLES == 18
+#if GAIT_TABLES == 19
+#include "gait_tables_walk_Bd48L15.h"   // 2026-12-05: as set 18 (Bd48) with the lift taken in 1.5 s instead of 0.78 s (4.20 s per step; peak joint
+#include "gait_phi_Bd48L15R18.h"        // acceleration 6479 deg/s^2 against 11165). For the pitch swing after the lift that runs the standing foot off its tab.
+                                        // Sim (batch ls1): about 3 mm more tab margin, leg-contact check failed as for set 18. Trial values: stop_ph 4.10
+                                        // (landing), 2.46 (hold in the carry); --stand-ph 0.353517; first_walk.py --cycle-s 8.4.
+#elif GAIT_TABLES == 18
 #include "gait_tables_walk_Bd48.h"   // 2026-12-02: as Lt3 with the step cut from 51 to 48 mm (lift-off 2.4 mm inside the tab as built, 6.5 mm with the tab 4 mm to the heel)
 #include "gait_phi_Bd48R18.h"
 #elif GAIT_TABLES == 17

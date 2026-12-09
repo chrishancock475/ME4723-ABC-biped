@@ -79,6 +79,10 @@ base.tabLenScale = 1; base.footOutMM = 0;  % design test (2026-12-05): tab lengt
 % stands (balance fully faded in, no walk command yet) both knee zeros are moved at standTrim x pitch [1/s] until the
 % pitch is 0, then frozen when the walk starts. 0 = off. Limit standTrimMax [deg].
 base.standTrim = 0; base.standTrimMax = 6;
+% flTrimDeg / flBalDeg (2026-12-06, floor slope): the floor pitch the controller has been told [deg, the IMU's sign]:
+% flTrimDeg is taken off the pitch the standing trim drives to 0 (the firmware's contact hold with fl_p: the stance is
+% set square to the floor), flBalDeg off the pitch the balance sees (fl_bal x fl_p). 0 = plumb, as before.
+base.flTrimDeg = 0; base.flBalDeg = 0;
 % Servo realism (2026-11-30, after the robot's left knee swung at 4 Hz with set 7 at k_scale 1, which the plain model does
 % not show): servoRateDps = top speed of the true servo [deg/s] (inf = none); servoDelayMs = dead time between the pulse
 % and the servo starting to follow it [ms]. Both act on the TRUE servo only; the controller's observer does not know.
@@ -1247,6 +1251,7 @@ function S = simulate(Mdl, G, o)
     fn = fieldnames(dflt); for ii = 1:numel(fn), if ~isfield(o.tiltFb, fn{ii}), o.tiltFb.(fn{ii}) = dflt.(fn{ii}); end, end
   end
   trimOn = isfield(o, 'standTrim') && o.standTrim > 0;
+  flT = deg2rad(o.flTrimDeg); flB = deg2rad(o.flBalDeg);
   if fw   % firmware unlock sequence: start in the rest pose (team angles restQ), glide to the plan, fade the balance in
     thRest = [Mdl.q1cad Mdl.q2cad Mdl.q1cad Mdl.q2cad] - deg2rad(o.restQ); tBal = o.fwStart(1) + o.fwStart(2);
   end
@@ -1442,21 +1447,21 @@ function S = simulate(Mdl, G, o)
               th([1 3]) = th([1 3]) + ldOut; thd([1 3]) = thd([1 3]) + stp/dtC;
             end
           end
-          dX = [imuP - pRef; imuR - pRefd; (qO - th)'; (qdO - thd)'];
+          dX = [imuP - flB - pRef; imuR - pRefd; (qO - th)'; (qdO - thd)'];
           du = -G.K(:, :, ik)*dX*o.lqrScale;      % lqrScale = the firmware's k_scale
           if isfield(o, 'lqrKneeScale') && ~(isfield(o, 'kneeSsOnly') && o.kneeSsOnly && mod(tau, G.Ts) < G.TdsS), du([2 4]) = du([2 4])*o.lqrKneeScale; end
         end
         if trimOn && fw && sq.on && t > tBal + o.fwStart(3)        % with the step sequence: whenever it stands in a standing pose
           if gc.mode == 0 && clockAtStand(gc) && walkReq == 0
-            if abs(imuP) < deg2rad(5) && abs(imuR) < deg2rad(10), stillT = stillT + dtC; else, stillT = 0; end
-            if stillT > 1 && isempty(o.ctFb), lim = deg2rad(o.standTrimMax); trimK = max(min(trimK + o.standTrim*imuP*dtC, lim), -lim); end
+            if abs(imuP - flT) < deg2rad(5) && abs(imuR) < deg2rad(10), stillT = stillT + dtC; else, stillT = 0; end
+            if stillT > 1 && isempty(o.ctFb), lim = deg2rad(o.standTrimMax); trimK = max(min(trimK + o.standTrim*(imuP - flT)*dtC, lim), -lim); end
           else, stillT = 0; end
         elseif trimOn && fw && ~trimDone && t > tBal + o.fwStart(3)   % standing auto-trim of the knee zeros
           if walkReq > 0, trimDone = true; fprintf('stand trim: both knees %+.2f deg (th), frozen at t = %.2f s\n', rad2deg(trimK), t);
           else   % only while the robot is STILL (pitch within 5 deg, rate within 10 deg/s, for 1 s): the unlock leaves a lean of
                  % several degrees for a second or two, and a trim that follows that throws the robot over (robot, 2026-11-30)
-            if abs(imuP) < deg2rad(5) && abs(imuR) < deg2rad(10), stillT = stillT + dtC; else, stillT = 0; end
-            if stillT > 1 && isempty(o.ctFb), lim = deg2rad(o.standTrimMax); trimK = max(min(trimK + o.standTrim*imuP*dtC, lim), -lim); end
+            if abs(imuP - flT) < deg2rad(5) && abs(imuR) < deg2rad(10), stillT = stillT + dtC; else, stillT = 0; end
+            if stillT > 1 && isempty(o.ctFb), lim = deg2rad(o.standTrimMax); trimK = max(min(trimK + o.standTrim*(imuP - flT)*dtC, lim), -lim); end
           end
         end
         gainNow = 1; bl = 0;

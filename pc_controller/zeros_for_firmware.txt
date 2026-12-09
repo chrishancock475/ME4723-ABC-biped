@@ -1,7 +1,7 @@
-# Servo zeros set in the PC app (Servo zeros tab), 2026-12-05 16:29
+# Servo zeros set in the PC app (Servo zeros tab), 2026-12-06 15:09
 # For firmware/biped_walker/config.h: the pulse [us] at which each joint is straight down.
 # Order: left hip, left knee, right hip, right knee.
-# Robot firmware when set: not read
-# In config.h before:       {1315, 1467, 1198, 1467}
-# Change: left hip unchanged; left knee unchanged; right hip -11 us (1.0 deg back); right knee unchanged
-const float SERVO_ZERO_US[4] = {1315, 1467, 1187, 1467};
+# Robot firmware when set: ver biped_walker 149044 5f934730 Dec 6 2026 03:31:47
+# In config.h before:       {1315, 1467, 1198, 1489}
+# Change: left hip -22 us (2.0 deg forward); left knee unchanged; right hip -11 us (1.0 deg back); right knee -11 us (1.0 deg forward)
+const float SERVO_ZERO_US[4] = {1293, 1467, 1187, 1478};

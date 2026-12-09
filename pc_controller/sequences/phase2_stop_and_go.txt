@@ -34,7 +34,7 @@ pset sq_to 30
 wait_still 2 0.6 40 90
 g
 wait 1.5
-wait_still 3 0.6 180 4
+wait_still 3 0.6 180 45
 beep 3
 
 stage unlock and stand

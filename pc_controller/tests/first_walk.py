@@ -49,12 +49,25 @@ async def restart_if_same_boot():
     await asyncio.sleep(9.0)       # start-up: servos, IMU, 2 s of gyro calibration, Bluetooth advertising again
 
 
+def cam_seconds(a):
+    """longest camera recording [s]. The script stops the recorder itself when the trial ends (.stop_rec), so this is only
+    the backstop for a script that dies. Until 2026-12-06 it was 45 + cycle_s * (cycles + 0.5) = 85 s for every --seq run,
+    and all the four-step videos ended before the run did (step 2 to 4). Now a --seq run gets 90 s for the connection, the
+    stand and the trim, the --auto-trim time, and 35 s per step (the slowest step so far took 24 s); --cam-s overrides."""
+    if a.cam_s > 0:
+        return int(a.cam_s)
+    s = 45 + a.cycle_s * (a.cycles + 0.5)
+    if a.seq > 0:
+        s = max(s, 90 + a.auto_trim + 35 * a.seq)
+    return int(s)
+
+
 async def run(a):
     base = HERE / "logs_cam" / f"first_walk_{time.strftime('%Y%m%d_%H%M%S')}"
     cam = None
     if not a.no_video:
         cam = subprocess.Popen([sys.executable, str(HERE / "track_joints.py"), "record", "--out", str(base), "--camera", "1",
-                                "--seconds", str(int(45 + a.cycle_s * (a.cycles + 0.5)))], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                "--seconds", str(cam_seconds(a))], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     R = smv_ble.Robot(str(base) + "_serial.log")
     await R.connect()
     ka = asyncio.create_task(R.keepalive())
@@ -306,6 +319,25 @@ async def run(a):
                 await R.ask(f"pset {name} {val:g}", r"^(ok pset|err pset)")
             if not stopped:
                 await watch(2.0, "contact hold on")
+                # 2026-12-07 (user: "only tilt the chassis back in the odd number steps"): the sequencer's leans sq_lean (for the
+                # lift) and sq_lout (once the foot is off) set per step from here: --lean-odd / --lean-even "lean,lout" are
+                # sent before w (step 1) and at every landing for the step that follows. A side not given keeps the
+                # values of the --pset list.
+                def step_leans(n):
+                    v = a.lean_odd if n % 2 else a.lean_even
+                    return [float(x) for x in v.split(",")] if v else None
+                async def set_leans(n):
+                    v = step_leans(n) or seq_base
+                    if a.lean_odd or a.lean_even:
+                        for name, val in zip(("sq_lean", "sq_lout"), v):
+                            rr = await R.ask(f"pset {name} {val:g}", r"^(ok pset|err pset)")
+                        print(f"  leans for step {n}: sq_lean {v[0]:g}, sq_lout {v[1]:g} -> {rr}", flush=True)
+                seq_base = []
+                if a.lean_odd or a.lean_even:
+                    for name in ("sq_lean", "sq_lout"):
+                        o = await R.ask(f"pget {name}", rf"^pv {name} ")
+                        seq_base.append(float(o.split()[-1]))
+                    await set_leans(1)
                 r = await R.ask(f"w {a.seq}", r"^(ok w|err w)")
                 print(f"  w {a.seq} ->", r, flush=True)
                 n0 = len(R.events); t0 = time.time(); end = None
@@ -314,6 +346,16 @@ async def run(a):
                     for _, e in R.events[n0:]:
                         if e.startswith("ev seq"):
                             print("  " + e, flush=True)
+                            # 2026-12-06: the knee trim the contact hold is at, read at every landing and every step start
+                            # (up to 1 s after the event: the events are looked at once a second). For the speed study:
+                            # does the trim go back and forth between two values, one per standing side?
+                            if a.log_ktrim and (e.startswith("ev seq landed") or e.startswith("ev seq step")):
+                                kr = await R.ask("pget k_trim", r"^pv k_trim ")
+                                print(f"  k_trim at {time.time() - t0:6.1f} s after w ({' '.join(e.split()[2:])}): {kr.split()[-1] if kr else '?'}, pitch {R.pitch:+.1f}", flush=True)
+                            if e.startswith("ev seq landed") and (a.lean_odd or a.lean_even):
+                                nl = int(e.split()[3])
+                                if nl < a.seq:
+                                    await set_leans(nl + 1)
                         if e.startswith("ev seq done") or e.startswith("ev seq fail"):
                             end = e
                     n0 = len(R.events)
@@ -573,8 +615,10 @@ async def run(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cycles", type=int, default=3)
+    ap.add_argument("--cam-s", type=float, default=0.0, help="longest camera recording [s]; 0 = automatic (see cam_seconds: "
+                    "90 + --auto-trim + 35 per step for a --seq run). The recorder is stopped when the trial ends anyway")
     ap.add_argument("--max-tilt", type=float, default=30.0)
-    ap.add_argument("--upright-deg", type=float, default=4.0, help="start only when the rest pitch is within +- this [deg] and the roll within this + 1.5 (4.0 since 2026-12-02 on the user's instruction; it was 2.5: from "
+    ap.add_argument("--upright-deg", type=float, default=45.0, help="start only when the rest pitch is within +- this [deg] and the roll within this + 1.5 (45 since 2026-12-05 on the user's instruction: the robot does not have to be upright to start, only still; 4.0 from 2026-12-02; it was 2.5: from "
                     "+3.6 deg it fell forward at the unlock, 2026-11-30 22:32)")
     ap.add_argument("--stand-only", action="store_true", help="unlock, stand (and trim), go to the rest pose and lock: no walk command, whatever the pitch")
     ap.add_argument("--trim-keep", action="store_true", help="with --trim-walk and --pause-s: keep the forward lean through the finish move (default: taken out during the pause)")
@@ -614,6 +658,9 @@ if __name__ == "__main__":
     ap.add_argument("--lean-hold", type=float, default=None, help="with --pause-s: forward lean [deg, firmware p_trim] brought in over 1 s once the gait has halted (the hold), kept to the end")
     ap.add_argument("--start-side", choices=["L", "R"], help="which foot is ahead at the start (firmware start_r), so the first step stands on that leg; switched with the robot HELD IN THE AIR at the 2 beeps")
     ap.add_argument("--seq", type=int, default=0, help="take this many steps with the FIRMWARE step sequencer (w N): it settles with the contact hold, leans, steps, halts in the landing, finishes and goes on by itself. Set its constants with --pset (ch_*, sq_*, fin_s, notch2_f); --contact-target / --contact-target-2 give ch_tl / ch_tr")
+    ap.add_argument("--lean-odd", default=None, help='with --seq: "sq_lean,sq_lout" [deg] for steps 1, 3, ... (standing on the start-side leg), e.g. "0,-2" = 1 deg further back than 1,-1; sent before w and at each landing')
+    ap.add_argument("--lean-even", default=None, help='with --seq: the same for steps 2, 4, ...')
+    ap.add_argument("--log-ktrim", action="store_true", help="with --seq: read k_trim at every 'ev seq landed' and 'ev seq step' and print it")
     ap.add_argument("--stand-level", type=float, default=None, help="after the unlock: if the standing pitch is beyond +- this [deg], bring it inside with the knee trim (k_trim) before anything else; e.g. 2.5")
     ap.add_argument("--no-bb", action="store_true", help="skip the flight recorder download")
     ap.add_argument("--no-video", action="store_true", help="do not record the camera")

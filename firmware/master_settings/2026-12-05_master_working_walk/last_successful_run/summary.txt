@@ -1,0 +1,5 @@
+completed: every line of the sequence ran
+run folder: C:\Users\drago\Documents\GitHub\ABC-biped\pc_controller\logs\walkseq_20261205_225823
+ended 175.1 s after the start; tilt at the end: pitch -0.6, roll -0.7 deg; battery 3.97 V
+tilt over the run: pitch -8.8 to +2.7, roll -5.4 to +4.9 deg
+NOT known to the app: whether a hand touched the robot. Add the run to the Trial log tab with what you saw.

@@ -14,7 +14,7 @@ PASS  3e Stop -> finishes the step and STANDING
 PASS  3f Home -> HOMING, then STANDING with 'ev home_done'
 PASS  3g Home when already home: confirmed at once
 PASS  3h Back up is hidden and refused (stretch goal)
-PASS  4a E-STOP -> LIMP and LOCKED (shown after 0.16 s; the robot acts on receipt)
+PASS  4a E-STOP -> LIMP and LOCKED (shown after 0.09 s; the robot acts on receipt)
 PASS  4b after E-STOP only Reset / Stop / E-STOP are available
 PASS  4c Reset -> LOCKED in the home pose
 PASS  5a link lost while walking: app shows NOT CONNECTED, robot stops and locks
@@ -41,6 +41,7 @@ PASS  T10 config.h values -> the robot's defaults, not saved
 PASS  T11 Undo to saved -> back to the saved values
 PASS  T12 Export writes the config.h lines (28 lines)
 PASS  T13 calibration command box sends the command, no false 'no reply'
+PASS  T14 zero*, rev_* and con_* rows are read-only in the Tuning table, pointing to their own screen: con_lh is read-only here: change it on Tuning's wiring row (Apply wiring)
 PASS  W1 wiring drop-downs show the robot's map (C1-C4)
 PASS  W2 Apply wiring: left hip -> C3, right hip -> C1 on the robot, read back into the drop-downs
 PASS  W3 the robot's new map is printed in the log
@@ -49,13 +50,13 @@ PASS  W5 pset of a connector is refused (map keeps the wiring valid)
 PASS  W6 Center servos -> CAL (servos at mid travel), robot locked
 PASS  W7 Leave -> back to the standing pose, LOCKED
 PASS  M1 Motors window opens with one row per joint showing its connector (right hip on C1)
-PASS  M2 Home Right hip -> only that servo powered at mid travel (on its mapped connector C1), the others limp
-PASS  M3 Home Left knee next -> right hip stays, left knee joins it
+PASS  M2 Center Right hip -> only that servo powered at mid travel (on its mapped connector C1), the others limp
+PASS  M3 Center Left knee next -> right hip stays, left knee joins it
 PASS  M4 slider Left hip to +30 deg -> robot servo at +30, powered, shown in the row
 PASS  M5 a fast slider drag ends at its last value (-60); other motors unchanged
 PASS  M6 values past the travel are clamped to 85 deg
 PASS  M7 center with an unknown joint is refused
-PASS  M8 Home all -> every servo at mid travel, sliders at 0
+PASS  M8 Center all -> every servo at mid travel, sliders at 0
 PASS  M9 Leave -> every servo powered in the standing pose, LOCKED
 PASS  W8 Export includes the wiring (JOINT_CONNECTOR)
 PASS  D1 Reversed boxes follow the robot's rev_* values (all off)
@@ -67,8 +68,9 @@ PASS  R1 Rest is available while standing
 PASS  R2 Rest -> balance off, rest pose, LOCKED
 PASS  R3 Unlock after Rest -> standing (balancing) again
 PASS  Z1 the E-STOP of the top bar is available (it is drawn above the tabs, on every tab)
-PASS  Z2 Read from robot shows the robot's four zeros
-PASS  Z3 zeros and servo directions read from the firmware's config.h ([1315.0, 1467.0, 1198.0, 1467.0], dir [-1, 1, 1, -1])
+PASS  Z2 opening the Servo zeros screen reads the robot's four zeros (no Read button since 2026-12-06)
+PASS  Z2b opening it again with the zeros known reads nothing
+PASS  Z3 zeros and servo directions read from the firmware's config.h ([1293.0, 1467.0, 1187.0, 1478.0], dir [-1, 1, 1, -1])
 PASS  Z4 Left leg straight -> calibration pose, left hip and knee at 0, right thigh 15 deg back
 PASS  Z5 Right leg straight -> right hip and knee at 0, left thigh 15 deg forward
 PASS  Z6 (robot rule) hips closer than 15 deg are refused: 'err q tabs'
@@ -86,10 +88,10 @@ PASS  X5 quick check 'Auto settle off' -> level 0 on the robot
 PASS  X6 a running test: the app is disconnected, Run greyed out, Stop available
 PASS  X7 the test's output appears while it runs
 PASS  X8 when the test ends: exit code 0, full output shown, the app connected again
-PASS  X9 Stop + E-STOP: the script is stopped, the app reconnects and the robot goes LIMP (1.4 s)
+PASS  X9 Stop + E-STOP: the script is stopped, the app reconnects and the robot goes LIMP (1.6 s)
 PASS  F1 ver: the robot reports its program (name, size, CRC, build)
 PASS  F2 an update is refused while the robot is unlocked
-PASS  F3 update installs the program, the robot restarts and reports it (ver biped_walker_pid 110000 9d3392cf Dec 05 2026 19:52:05; 5 s, 110000 -> 42802 bytes)
+PASS  F3 update installs the program, the robot restarts and reports it (ver biped_walker_pid 110000 9d3392cf Dec 06 2026 22:50:28; 4 s, 110000 -> 42802 bytes)
 PASS  F4 after the update: reconnected, LOCKED, saved control constants kept
 PASS  F5 a corrupted transfer is rejected (bad_crc); the old program keeps running
 PASS  F6 a program too big for the update area is refused (too_big)
@@ -100,5 +102,5 @@ PASS  keys: drive keys do nothing outside the Drive tab
 PASS  keys: Esc = E-STOP (on any tab)
 PASS  keys: U = Unlock on the Drive tab
 PASS  keys: P = Rest on the Drive tab
-PASS  7  session log written (846 lines: commands, replies, telemetry)
-103 checks, 0 failed
+PASS  7  session log written (805 lines: commands, replies, telemetry)
+105 checks, 0 failed

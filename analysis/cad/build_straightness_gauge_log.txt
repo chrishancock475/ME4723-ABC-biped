@@ -1,0 +1,31 @@
+﻿build_straightness_gauge 2026-12-06T00:06:08
+hip marks u (deg -3..3): 17.79 19.47 21.50 24.00 27.16 31.28 36.89
+knee marks u (deg -3..3): 138.03 140.36 143.00 146.00 149.45 153.47 158.20
+started a hidden SolidWorks
+saved 114-A leg straightness gauge.SLDPRT: True (err 0)
+Plate: ok
+after plate: volume 42.72 cm3, solid mass 0.0 g | box x[-14.0,166.0] y[-4.0,0.0] z[-43.0,43.0] mm
+Hip boss: ok
+Hip pin: ok (merged)
+Thigh fork front: ok (merged)
+Thigh fork rear: ok (merged)
+Hip reader front: ok (merged)
+Hip reader rear: ok (merged)
+Knee reader front: ok (merged)
+Knee reader rear: ok (merged)
+before the windows: volume 94.28 cm3, solid mass 0.1 g | box x[-14.0,166.0] y[-4.0,31.5] z[-43.0,43.0] mm
+Hip window front: ok (closed end at Y -4.00 mm)
+Hip window rear: ok (closed end at Y -4.00 mm)
+Knee window: ok (closed end at Y -4.00 mm)
+after the windows: volume 90.60 cm3, solid mass 0.1 g | box x[-14.0,166.0] y[-4.0,31.5] z[-43.0,43.0] mm
+Part number 114-A: ok '114 A' 27.21 mm3 removed, faces X 84.3..105.7 Y -4.0..-3.4 Z -3.0..3.0 mm, off-centre 0.00/0.00 mm (c0:-27.2 mm3 | recentre c0:-27.2 mm3)
+material: ABS
+114-A: volume 90.57 cm3, solid mass 0.1 g | box x[-14.0,166.0] y[-4.0,31.5] z[-43.0,43.0] mm | expected box x[-14,166] y[-4,31.5] z[-43,43]
+saved: True (err 0)
+  image straightness_gauge_114-A_isometric.png ok
+  image straightness_gauge_114-A_bottom.png ok
+  image straightness_gauge_114-A_front.png ok
+  image straightness_gauge_114-A_right.png ok
+
+  stl 114-A leg straightness gauge (print 1).STL ok
+

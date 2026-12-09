@@ -78,11 +78,11 @@ classdef SimLink < handle
         applyAt = inf        % 'ota apply' accepted: restart at this time
         % walking constants of the walker firmware that the Walk sequence tab sets (pget / pset only, not in plist)
         xNames = ["p_trim" "k_trim" "s_trim" "k_scale" "k_knee" "phi_scale" "phi_ref" "phi_out" "phi_fin" "stop_ph" "notch_q" "notch_f" ...
-                  "notch2_f" "notch2_q" "fin_s" "ch_on" "ch_k" "ch_r" "ch_tl" "ch_tr" "ch_qs" "ch_tol" "ch_s" ...
-                  "sq_ws" "sq_land" "sq_to" "sq_lean" "sq_lift" "sq_lout" "sq_hold" "sq_rate" "sq_phl" "sq_phr" "start_r"]
+                  "notch2_f" "notch2_q" "fin_s" "ch_on" "ch_k" "ch_r" "ch_ff" "ch_mem" "ch_tl" "ch_tr" "ch_qs" "ch_tol" "ch_s" ...
+                  "sq_ws" "sq_land" "sq_to" "sq_lean" "sq_lift" "sq_lout" "sq_hold" "sq_rate" "sq_phl" "sq_phr" "start_r" "pred_c" "pred_ms"]
         xVal = [0 0 0 1 1 1 1 1.5 0 0.353517 2.5 28 ...
-                0 2 3 0 0.2 0.2 -20.5 -20.5 6.16 1 -20.5 ...
-                1 4 20 1 3 0 0.5 5 -1 -1 1]
+                0 2 3 0 0.2 0.2 0 0 -20.5 -20.5 6.16 1 -20.5 ...
+                1 4 20 1 3 0 0.5 5 -1 -1 1 0.2 10]
         seq = []             % w N (walker firmware's step sequencer): n, done, stage, t, side
     end
 
@@ -180,20 +180,25 @@ classdef SimLink < handle
             if obj.paramCmd(lc), return, end
             if obj.otaCmd(lc), return, end
             if obj.calCmd(lc), return, end
-            if startsWith(lc, "w ") && ~isnan(str2double(extractAfter(lc, 2)))   % w N: the step sequencer
-                n = round(str2double(extractAfter(lc, 2)));
+            % the step sequencer, as the firmware of 2026-12-05: w N = N steps, plain w = steps until s (wc = the bare gait clock)
+            if lc == "w" || (startsWith(lc, "w ") && ~isnan(str2double(extractAfter(lc, 2))))
+                n = Inf; if lc ~= "w", n = round(str2double(extractAfter(lc, 2))); end
+                if n <= 0, n = Inf; end
                 if obj.Locked, obj.reply(false, "w", "locked");
                 elseif obj.State ~= "RUN", obj.reply(false, "w", obj.stateWord());
+                elseif ~isempty(obj.seq), obj.reply(false, "w", "already_stepping");
                 elseif obj.Mode ~= "STAND", obj.reply(false, "w", "not_standing");
                 else
                     side = "L"; if obj.xVal(obj.xNames == "start_r") > 0, side = "R"; end
-                    obj.seq = struct('n', min(n, 50), 'done', 0, 'stage', "settle", 't', t + 0.8, 'side', side);
-                    obj.emit(sprintf("step sequence: %d steps", obj.seq.n)); obj.reply(true, "w", "");
+                    if isfinite(n), n = min(n, 50); end
+                    obj.seq = struct('n', n, 'done', 0, 'stage', "settle", 't', t + 0.8, 'side', side);
+                    if isfinite(n), obj.emit(sprintf("step sequence: %d steps", n)); else, obj.emit("step sequence: until s"); end
+                    obj.reply(true, "w", "");
                 end
                 return
             end
             switch lc
-                case "w"
+                case "wc"
                     if obj.Locked, obj.reply(false, "w", "locked");
                     elseif obj.State ~= "RUN", obj.reply(false, "w", obj.stateWord());
                     else
@@ -202,8 +207,11 @@ classdef SimLink < handle
                         obj.reply(true, "w", "");
                     end
                 case "s"
-                    obj.walkReq = false;
-                    if ~isempty(obj.seq), obj.emit(sprintf("ev seq fail stopped %d", obj.seq.done)); obj.seq = []; end
+                    % with the sequencer running: between steps it ends at once, inside a step that step is completed first
+                    if isempty(obj.seq), obj.walkReq = false;
+                    elseif obj.seq.stage == "settle", obj.emit(sprintf("ev seq done %d", obj.seq.done)); obj.seq = []; obj.walkReq = false;
+                    else, obj.seq.n = obj.seq.done + 1;
+                    end
                     obj.reply(true, "s", "");
                 case "b"
                     if obj.Locked, obj.reply(false, "b", "locked");

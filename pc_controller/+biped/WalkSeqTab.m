@@ -215,6 +215,18 @@ classdef WalkSeqTab < handle
             w.endRun("FAILED: " + string(why) + w.where());
         end
 
+        function cancel(w, why)
+            % end the sequence WITHOUT locking the robot (the Drive tab's Stop, pressed before its Walk has sent w)
+            if ~w.Running, return, end
+            w.Want = w.Done + 1;
+            w.endRun("stopped: " + string(why) + w.where());
+        end
+
+        function tf = walked(w)
+            % true once the running sequence has sent a walk command (w, w N or wc)
+            tf = ~isempty(w.tWalk);
+        end
+
         function onLine(w, line)
             % every line from the robot (called by the app's own line handler)
             if ~w.Running, return, end
@@ -415,7 +427,7 @@ classdef WalkSeqTab < handle
                     else
                         r = w.asked();
                         if r == 1
-                            if word == "w"
+                            if any(word == ["w" "wc"])
                                 w.tWalk = tic; w.rollWalk = a.Roll;
                                 for i = 1:numel(w.trig), w.trig(i).armed = w.trig(i).kind ~= "done"; end
                             elseif word == "u", w.unlocked = true;
@@ -588,7 +600,8 @@ classdef WalkSeqTab < handle
         end
         function ask(w, cmd, tmo)
             % send and wait for "ok <word>" / "err <word>" (asked() tells); asked a second time if nothing comes
-            w.tx = struct('word', string(lower(strtok(cmd))), 'cmd', string(cmd), 't', tic, 'tries', 1, 'res', 0, 'tmo', tmo);
+            word = string(lower(strtok(cmd))); if word == "wc", word = "w"; end      % the robot answers wc with "ok w" / "err w"
+            w.tx = struct('word', word, 'cmd', string(cmd), 't', tic, 'tries', 1, 'res', 0, 'tmo', tmo);
             w.sendNow(cmd);
         end
         function r = asked(w)
@@ -596,7 +609,7 @@ classdef WalkSeqTab < handle
             r = w.tx.res;
             if r ~= 0 || w.tx.word == "", if w.tx.word == "", r = 1; end, return, end
             if toc(w.tx.t) > w.tx.tmo
-                if w.tx.tries < 2 && ~any(w.tx.word == ["w" "f" "s"])        % a motion command is never sent twice
+                if w.tx.tries < 2 && ~any(w.tx.word == ["w" "wc" "f" "s"])        % a motion command is never sent twice
                     w.tx.tries = 2; w.tx.t = tic; w.sendNow(w.tx.cmd);
                 else
                     w.tx.cmd = "the robot did not answer '" + w.tx.cmd + "'"; w.tx.res = -1; r = -1;

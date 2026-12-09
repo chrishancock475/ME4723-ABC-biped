@@ -1,0 +1,44 @@
+# WHAT THE DRIVE TAB'S WALK BUTTON RUNS (2026-12-05): the working walk, from a robot that is already unlocked and
+# standing. It sends the walk settings, lets the knee auto-trim and the contact hold settle (about 8 s), then plain w:
+# the robot steps until Stop (S / Space), a fall or a lock. Stop completes the step under way. The robot is left
+# standing and unlocked. Settings: firmware/master_settings/2026-12-05_working_walk_four_steps/README.md.
+# Needs the firmware with "w = step until s" (d5d5ddc5, 2026-12-05, or later). HARD, FLAT FLOOR ONLY.
+# Edit this file to change what Walk does. The Walk sequence tab's own sequences (working_walk.txt, ...) are separate.
+
+stage walk settings
+pset k_scale 0.75
+pset fade 0.15
+pset k_knee 1
+pset acc_tau 5
+pset notch_q 2
+pset notch2_f 5.45                # the step notch, only while a step is under way
+pset notch2_q 2
+pset stop_ph 3.38                 # halt late in the landing
+pset phi_out 4
+pset phi_fin 0.5                  # half the chassis rotation kept in during the finish move
+pset sq_phl 0.25                  # chassis rotation standing on the left leg: a quarter
+pset sq_phr 0.25                  # and on the right leg: a quarter
+pset sq_land 4                    # balance at the landing [s]
+pset fin_s 3                      # finish move [s]
+pset sq_lout -1                   # 1 deg back lean once the foot is off
+pset sq_lean 1                    # 1 deg forward lean for the lift
+pset ch_tol 2.5                   # settled when the contact is within 2.5 mm
+pset sq_rate 10                   # and the pitch rate under 10 deg/s
+pset ch_r 0.2                     # contact hold speed [deg/s] (0.1 until 2026-12-06: 0.2 settles in about half the time, 12 of 12 steps)
+pset ch_tl -20.5                  # contact targets [mm]: left foot ahead, right foot ahead
+pset ch_tr -23.5
+pset ch_qs 6.16
+
+stage stand settles
+pset ch_on 0
+pset s_trim 0.6                   # knee auto-trim while standing
+wait 6
+pset ch_on 1                      # the contact hold takes over
+wait 2
+
+stage steps
+w                                 # walk until Stop
+wait_event ev seq done 3600
+
+stage standing after the walk
+wait 1

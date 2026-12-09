@@ -19,7 +19,7 @@ pset phi_fin 0
 wait_still 2 0.6 40 90            # steady for 2 s, whatever it reads
 g                                 # gyro bias
 wait 1.5
-wait_still 3 0.6 180 4            # upright (within 4 deg) and still for 3 s
+wait_still 3 0.6 180 45            # still for 3 s, within 45 deg (2026-12-05; was 4)
 beep 3                            # hands ready
 
 stage unlock and stand
@@ -35,7 +35,7 @@ wait 0.5
 
 stage step 1 (standing on the left leg): lift, carry, landing
 on_lift 3 pset p_trim 0.667 ; pset p_trim 0.333 ; pset p_trim 0     # the lean out when the foot is seen off the floor
-w
+wc
 wait 1.0
 s                                 # the gait halts at stop_ph, inside the landing
 wait_state STANDING 8
@@ -57,7 +57,7 @@ pset stop_ph 1.74                 # step 2 halts here: left foot in the air, bef
 
 stage step 2: lift on the right leg, then hold
 on_lift 3 pset p_trim 0.667 ; pset p_trim 0.333 ; pset p_trim 0
-w
+wc
 wait 1.0
 s
 wait_state STANDING 8

@@ -81,6 +81,7 @@ Last full comparison with `pc_controller/+biped/` and `pc_controller/sequences/`
 | D1 | Top bar on every tab (on a phone: on every screen, with a screen picker instead of tabs, because Android shows at most 5 tabs; a Simulated robot switch, new, swaps to the simulated robot while disconnected): Connect/Disconnect, CONNECTED / NOT CONNECTED, status line, battery, E-STOP. In MATLAB, Tuning / Motors / IMU calibration open separate windows; here they are tabs, because a phone has one window | `ui/app.py` `_build_top` | logic done; shown (desktop) | tc Z1, V21 (enable logic only) |
 | D2 | Drive buttons and their enable rules (Unlock, Lock, Walk, Stop, Home, Reset, Rest, E-STOP) | `Controller.buttons` | done (logic); shown (desktop) | tc 2a, 3b, 4b, 6, R1 |
 | D3 | Keys: Esc = E-STOP on every tab; U, L, W/Up, S/Space, H, R, P on the Drive tab only | `Controller.key`; Windows key hook in `ui/app.py` | logic done; the Windows key hook is installed by the app but no key was pressed in a check. **Not possible on Android** (no keyboard; E-STOP is the top-bar button) | tc keys ×4 |
+| D3b | Walk (button, W, Up) runs `sequences/walk_button.txt` through the Walk sequence runner (the app's sequences folder, then the copy in the app); without the file a bare `w`; a second Walk while it runs does nothing. Stop (button, S, Space) sends `s` and, if Walk's sequence has not sent its w yet, ends it without locking (MATLAB `walk`, `stopWalk`, 2026-12-05) | `Controller.walk`, `stop_walk`, `walk_button_file`; `WalkSeqRunner.cancel`, `walked` | done | tw W28, W29, W30 |
 | D4 | Rest = `h` then `l` | `Controller.rest` | done | tc R2 |
 | D5 | Back up hidden; the robot refuses `back` | `buttons()["Back"] = False` | done | tc 3h |
 | D6 | State colours from the tokens of `pc_controller/UI_DESIGN_SPEC.md` 9.1 (`C_*`): FALLEN/LIMP danger, LOCKED/HOLD/CAL caution, STANDING normal, moving active, else neutral; LOCKED / UNLOCKED label caution / normal; the state reads "waiting for the robot" before the first telemetry; no tilt text without a reading (2026-12-05) | `Controller.state_colour`, `state_word`, `tilt_text` | done; shown (desktop, phone layout on PC) | tc U1, U5; tui UI5c |
@@ -102,7 +103,8 @@ Last full comparison with `pc_controller/+biped/` and `pc_controller/sequences/`
 | T3 | Read / Save on robot / Undo to saved / config.h values; after pload / pdef the app reads the list again | `on_line`, buttons | done | tc T7–T11 |
 | T4 | Export config.h lines (configLines) | `params.config_lines`, `export_config` | done | tc T12, W8; tu T14 |
 | T5 | Wiring drop-downs follow the robot's map; Apply wiring (duplicates refused), map swaps, plist read-back | `apply_wiring`, `sync_wiring_picks` | done | tc W1–W5 |
-| T6 | Center all / Leave | `send("center")`, `send("h")` | done | tc W6, W7 |
+| T6b | zero*, rev_* and con_* rows are read-only in the table (2026-12-06): edits are refused with the screen that changes them | `edit_param`, `OWN_SCREEN` | python only | tc T15 |
+| T6 | Center all / Leave: REMOVED from Tuning 2026-12-06 (the user: they repeat Motors' Center all and Leave; MATLAB not yet changed) | Motors tab | python only | tc W6, W7 (sent as from Motors) |
 | T7 | Calibration command box; the robot's printout goes to the Tuning log | `tuning_cmd`, `tune_log` | done | tc T13, W3, M2 |
 | T8 | Buttons enabled only while connected; Send only with edits; Export only with values | `ui/app.py` | shown (desktop) | tui (picture) |
 
@@ -123,7 +125,7 @@ Last full comparison with `pc_controller/+biped/` and `pc_controller/sequences/`
 |---|---|---|---|---|
 | M1 | One row per joint: connector, slider −85..85, value, Home, Reversed, state | `motor_rows`; `ui` `_build_motors` | logic done; shown (desktop) | tc M1, M4, D1 |
 | M2 | Slider values sent at most every 0.12 s, newest value only | `set_motor`, `flush_motors` | done | tc M5 |
-| M3 | Clamped to ±85; Home one / Home all / Leave / Save on robot | `home_motor`, `leave_motors` | done | tc M2, M3, M6, M8, M9, D4 |
+| M3 | Clamped to ±85; Center one / Center all (named Home until 2026-12-06: Drive's Home is a different command) / Leave / Save on robot | `home_motor`, `leave_motors` | done | tc M2, M3, M6, M8, M9, D4 |
 | M4 | Reversed = `pset rev_<j>`; a motor already at an angle is sent again | `set_reversed` | done | tc D2, D3 |
 | M5 | Leaving motor mode (not CAL for over 1 s) clears the shown angles | `motor_rows` | done | tc M9 |
 
@@ -131,7 +133,7 @@ Last full comparison with `pc_controller/+biped/` and `pc_controller/sequences/`
 
 | # | Feature | Python | Status | Test |
 |---|---|---|---|---|
-| Z1 | Read from robot (plist, and ver if not known) | `read_zeros` | done | tc Z2 |
+| Z1 | Read from robot (plist, and ver if not known). Since 2026-12-06 no button: the screen reads the zeros when it opens, or after a connect while open, at most every 3 s | `read_zeros`, `open_zeros` | python only (MATLAB keeps its button) | tc Z2, Z2b |
 | Z2 | Left / Right leg straight (cal, q …) | `leg_straight` | done | tc Z4, Z5, Z6 |
 | Z2b | Leg straight follows the stand the robot is in (2026-12-05): asks `i` and waits up to 3 s for a fresh "start R\|L now R\|L"; the other thigh -15 if this leg is the one ahead, +15 otherwise; no answer: the default stand (start_r), then left. Runs off the UI thread | `leg_straight`; `ui` `_bg` | done | tw W26, W27 |
 | Z2c | Stand side: "start R\|L now R\|L" (and `pv start_r`) read into start_side / stand_side; the top bar's battery label adds "stands right/left foot ahead (now …)"; the Robot view's rest pose swaps the legs when the robot stands right foot ahead. Sim: `i` sends the line from start_r, `cal` swaps the legs and the q guard's sign follows start_r (2026-12-05) | `on_line`, `side_text`, `batt_text`, `view_pose`; `simlink.py` | done | tw W24, W25 |
@@ -198,8 +200,9 @@ Last full comparison with `pc_controller/+biped/` and `pc_controller/sequences/`
 | W2d | `wait_event <text> <timeout s>`: done when a robot line starting with text arrives after the verb starts (every "ev ..." line of the run kept with its time); fails "no '<text>' from the robot within N s" (added 2026-12-04 in both apps, for the firmware step sequencer) | `parse`, `_step_op`, `on_line` (`_evs`) | done | tw W21, W23 |
 | W2e | Step sequencer lines: "ev seq step <n> <L\|R>" counts as a w (time of the last w, roll at w, triggers re-armed); "ev seq fail settle\|stopped <n>" fails the run with the steps done (2026-12-04) | `on_line` | done | tw W21, W22 |
 | W2f | `contact`: default maxstep 0.6 deg of knee trim per round (was 9; the unlimited first round threw the robot over on 2026-12-04 10:03) | `_step_op` | done | (no check in either app) |
-| S1b | Sim: the walker's hidden pget/pset constants (notch2_*, fin_s, ch_*, sq_*, start_r, pred_c, pred_ms); `w N` step sequencer (refused locked / not RUN / not standing; "ev seq step / landed / done", `s` or a lock gives "ev seq fail stopped"); `seq_fail_settle` (MATLAB `SeqFailSettle`) (2026-12-04) | `simlink.py` | done | tw W21, W22 |
+| S1b | Sim: the walker's hidden pget/pset constants (notch2_*, fin_s, ch_*, sq_*, start_r, pred_c, pred_ms); `w N` step sequencer (refused locked / not RUN / not standing; "ev seq step / landed / done", a lock gives "ev seq fail stopped"); `seq_fail_settle` (MATLAB `SeqFailSettle`) (2026-12-04). As firmware d5d5ddc5 (2026-12-05): plain `w` steps until `s`; `wc` = the bare gait clock; `s` between steps ends at once with "ev seq done n", inside a step completes it first; a second w while stepping: "err w already_stepping". ch_ff and ch_mem (default 0, firmware not installed yet) added 2026-12-06 | `simlink.py` | done | tw W21, W22 |
 | W2g | The plan's sequence files phase0_hold_right_held, phase0_hold_left_held, phase2_stop_and_go; right_leg_hold_rest_swapped deleted; `tools/sync_resources.py` now also removes bundled copies of deleted sequences | `resources/sequences` | done | tw W20; tu PATH3 (also flags extra copies) |
+| W2h | `wc` (the bare gait clock) counts as a w for the triggers and the time since w; its reply is awaited as "ok w" / "err w" and it is never sent twice. Sequences two_step, right_leg_hold, phase0_hold_left_held, phase0_hold_right_held send wc; new working_walk (w 4), working_walk_loop (plain w), walk_button (2026-12-05) | `_step_op`, `_ask`, `_asked`; `Controller.send`; `resources/sequences` | done | tw W1, W12, W28; tc 2b, 3c |
 | W3 | Run folder `logs/walkseq_<stamp>/`: sequence.txt, run_log.txt, telemetry.csv (same header), recorder.csv, summary.txt. One difference: two runs started within the same second get `_1`, `_2` added to the name (MATLAB would reuse the folder) | `_begin_run`, `_end_run` | done | tw W7, W10, W11, W14 |
 | W4 | Failure detection: FALLEN/LIMP, tilt over 45° (E-STOP sent), self-lock, refusal, no answer, a wait running out, link lost over 4 s | `tick`, `on_line` | done (fall, refusal); the others are ported but have no check | tw W12, W15 |
 | W5 | "Where" text (line, stage, seconds into the stage, after the last w) and fall direction | `_where`, `fall_way` | done | tw W4, W12 |

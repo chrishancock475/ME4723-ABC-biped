@@ -267,3 +267,22 @@ The results are in `analysis/results_physics/ss_*` and `sweep_*`, with plots (`p
   - the sign of every joint and of the IMU pitch;
   - whether the servos actually track the gait (watch with telemetry);
   - `lqrInDeg` (the controller's effort) in the simulation, then re-export the tables.
+
+## Floor slope (`fl`, 2026-12-06; not yet proven on the robot)
+
+The contact hold works out where the front sole touches the floor from the sole's angle to gravity. On a floor that
+slopes, the sole touches 3.49 mm per degree of slope away from there, so the hold parks the robot off its tabs.
+
+| Command / parameter | What it does |
+|---|---|
+| `fl a`, turn the robot 180° on the spot, `fl b` | Robot locked and still in the rest pose. Learns the rest pose's own reading on a level floor (`rest_p`, `rest_r`; valid until the servo zeros change) and the slope of this spot |
+| `fl` | One reading on any spot: slope = rest-pose reading − `rest_p` / `rest_r` |
+| `fl 0` | Floor taken as level (`fl_p` 0, `fl_r` 0): the firmware behaves exactly as before |
+| `fl_p` [deg] | Fore-aft slope under the robot as it faces now, + = the floor falls away ahead |
+| `fl_k` (default 1) | Knee trim preset at the unlock: both shins back by `fl_k` x `fl_p` degrees as the robot leaves the rest pose, so the stance is right when the balance comes on. The standing trim and the contact hold carry on from there. This is the part the simulation supports (batches fl1, fl2) |
+| `fl_ch` (0 or 1, default 0) | 1 = the contact hold uses the pitch measured from the floor. No help in the simulation |
+| `fl_r` [deg] | Sideways slope. Reported only: the robot has no joint that acts sideways |
+| `fl_bal` (0 to 1.5, default 0) | Share of `fl_p` the balance takes as its upright: 0 = plumb, 1 = square to the floor |
+
+The slope belongs to the spot and the direction the robot faces: measure again after moving or turning it. None of the
+seven parameters is saved unless `psave` is sent; a USB upload erases saved parameters.

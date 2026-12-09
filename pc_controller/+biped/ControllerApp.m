@@ -8,6 +8,14 @@ classdef ControllerApp < handle
         REPLY_TIMEOUT_S = 0.5      % no ok / err within this -> "no reply"
         UNLOCK_REPLY_S = 4.0       % u: the robot measures its gyro (2 s) before "ok u" (seen 2.1 s on the robot, 2026-12-04)
         BATT_WARN_V = 3.5          % battery warning level (single 18650 cell)
+        BATT_CRIT_V = 3.4          % battery critical level: stop and charge (UI_DESIGN_SPEC.md UI-ST-6)
+        % colour tokens of UI_DESIGN_SPEC.md 9.1 (each measured there against the window background); UI-VD-2: no colour
+        % outside that table. Display only: nothing the robot is sent or what the app decides depends on them.
+        C_TEXT = [26 26 26] / 255;       C_NEUTRAL = [89 89 89] / 255     % body text; waiting / unknown
+        C_DANGER = [176 0 32] / 255;     C_CAUTION = [138 90 0] / 255     % FALLEN, LIMP, critical; LOCKED, HOLD, CAL, low, refusals
+        C_NORMAL = [27 122 27] / 255;    C_ACTIVE = [11 92 173] / 255     % STANDING, connected; walking, starting, stopping, homing
+        C_ESTOP = [198 40 40] / 255;     C_ESTOP_SURROUND = [255 210 0] / 255   % E-STOP only, on a yellow band (IEC 60204-1 10.7.1)
+        C_PITCH = [0 114 178] / 255;     C_ROLL = [213 94 0] / 255        % chart lines (Okabe-Ito blue / vermilion)
         CHART_S = 10               % strip chart length
         % commands the robot answers only with printout (no ok / err): never wait for a reply to these
         NO_REPLY = ["cal" "j" "q" "p" "o" "g" "kp" "ki" "kd" "gains" "legs" "t" "?" "help"]
@@ -60,6 +68,7 @@ classdef ControllerApp < handle
         Tabs = struct()            % main window tabs: Group, Drive, Tests, Zeros, View, Rec, Log
         Rec = []                   % Recorder tab (biped.RecorderTab): the robot's 100 Hz flight recorder, plotted
         Trials = []                % Trial log tab (biped.TrialLogTab): one row per robot trial, with the outcome picked by hand
+        WalkBtnRun = ""            % run folder of the sequence the Drive tab's Walk started (see walk / stopWalk)
         Seq = []                   % Walk sequence tab (biped.WalkSeqTab): the walking trial as an editable list of commands, with run logs
         PsetSent                   % containers.Map name -> value: control constants changed from this app since it started
         View = []                  % Robot view tab (biped.RobotView): the robot drawn from the IMU and the joint angles
@@ -189,11 +198,39 @@ classdef ControllerApp < handle
                     f = split(strtrim(cmd)); if numel(f) >= 3 && ~isnan(str2double(f(3))), app.PsetSent(char(f(2))) = str2double(f(3)); end
                 elseif any(w == ["pdef" "pload"]), remove(app.PsetSent, keys(app.PsetSent));
                 end
+                if w == "wc", w = "w"; end        % the robot answers wc (the bare gait clock) with "ok w" / "err w"
                 if w ~= "k" && ~any(w == app.NO_REPLY), app.pending = struct('cmd', w, 't', toc(app.t0)); end
             catch err
                 app.linkLost("send failed: " + err.message);
             end
         end
+        function walk(app)
+            % The Drive tab's Walk (button, W, Up). 2026-12-05, user: "the main home screen command is not the one that
+            % starts the walk sequence ... add the functionality to the main walk button". It runs
+            % sequences/walk_button.txt through the Walk sequence runner: the working walk's settings, about 8 s for
+            % the stand to settle, then plain w (the firmware steps until Stop, a fall or a lock). Without that file it
+            % sends a bare w as before. Stop ends it: see stopWalk.
+            f = fullfile(fileparts(fileparts(mfilename('fullpath'))), 'sequences', 'walk_button.txt');
+            if isempty(app.Seq) || ~isvalid(app.Seq) || ~isfile(f), app.send('w'); return, end
+            if app.Seq.Running, app.setReply("Walk: a sequence is already running (Stop ends the walk)"); return, end
+            if app.Seq.start(string(fileread(f)), 1)
+                app.WalkBtnRun = string(app.Seq.RunDir);
+                app.setReply("Walk: sending the walk settings; the first step follows in about 10 s. Stop ends the walk.");
+            else
+                app.setReply("Walk not started: see the Walk sequence tab");
+            end
+        end
+
+        function stopWalk(app)
+            % The Drive tab's Stop (button, S, Space): s to the robot, as always. If Walk's sequence has not sent its
+            % w yet, the sequence is ended too (no lock), so the robot does not start walking after a Stop.
+            app.send('s');
+            if ~isempty(app.Seq) && isvalid(app.Seq) && app.Seq.Running && app.WalkBtnRun ~= "" && ...
+                    string(app.Seq.RunDir) == app.WalkBtnRun && ~app.Seq.walked()
+                app.Seq.cancel("Stop pressed before the walk began");
+            end
+        end
+
         function estop(app)
             app.send('x');            % immediate; never waits for the keep-alive
         end
@@ -953,19 +990,29 @@ classdef ControllerApp < handle
             app.refreshTests();
             app.Btn.EstopTop.Enable = en(c);
             app.Btn.Connect.Enable = en(~app.TestRunning);
-            app.Lbl.Link.Text = ternary(c, "CONNECTED", "NOT CONNECTED");
-            app.Lbl.Link.FontColor = ternary(c, [0 0.55 0], [0.75 0 0]);
-            app.Lbl.State.Text = st;
+            % (display only from here to the tilt line; UI_DESIGN_SPEC.md sections 7 and 9)
+            simRobot = isa(app.Link, 'biped.SimLink');                 % UI-SH-3: the simulation is never mistaken for the robot
+            app.Lbl.Link.Text = ternary(c, "CONNECTED", "NOT CONNECTED") + ternary(c && simRobot, " (simulated robot)", "");
+            app.Lbl.Link.FontColor = ternary(c, app.C_NORMAL, app.C_DANGER);
+            name = "Biped controller" + ternary(simRobot, " (simulated robot)", "");
+            if ~strcmp(app.Fig.Name, name), app.Fig.Name = name; end
+            waiting = st == "-";                                        % UI-ST-3: no telemetry yet
+            app.Lbl.State.Text = ternary(waiting, "waiting for the robot", st);
+            app.Lbl.State.FontSize = ternary(waiting, 20, 26);
             app.Lbl.State.FontColor = app.stateColour(st);
             app.Lbl.Lock.Text = ternary(app.Locked, "LOCKED", "UNLOCKED");
-            app.Lbl.Lock.FontColor = ternary(app.Locked, [0.75 0.4 0], [0 0.55 0]);
+            app.Lbl.Lock.FontColor = ternary(app.Locked, app.C_CAUTION, app.C_NORMAL);
+            % UI-ST-6: normal at 3.50 V and above, low below 3.50 V, critical below 3.40 V; colour is never the only cue
+            low = ~isnan(app.Batt) && app.Batt < app.BATT_WARN_V; crit = ~isnan(app.Batt) && app.Batt < app.BATT_CRIT_V;
             if isnan(app.Batt), app.Lbl.Batt.Text = "battery: -";
+            elseif crit, app.Lbl.Batt.Text = sprintf('battery critical: %.2f V, stop and charge', app.Batt);
+            elseif low, app.Lbl.Batt.Text = sprintf('battery low: %.2f V', app.Batt);
             else, app.Lbl.Batt.Text = sprintf('battery: %.2f V', app.Batt); end
             app.Lbl.Batt.Text = app.Lbl.Batt.Text + app.sideText();   % top bar: which foot the robot stands with ahead
-            low = ~isnan(app.Batt) && app.Batt < app.BATT_WARN_V;
-            app.Lbl.Batt.FontColor = ternary(low, [0.85 0 0], [0 0 0]);
+            app.Lbl.Batt.FontColor = ternary(crit, app.C_DANGER, ternary(low, app.C_CAUTION, app.C_TEXT));
             app.Lbl.Batt.FontWeight = ternary(low, "bold", "normal");
-            app.Lbl.Tilt.Text = sprintf('pitch %+.1f deg   roll %+.1f deg', app.Pitch, app.Roll);
+            if isnan(app.Pitch) || isnan(app.Roll), app.Lbl.Tilt.Text = "";      % no reading yet: nothing, not "NaN"
+            else, app.Lbl.Tilt.Text = sprintf('pitch %+.1f deg   roll %+.1f deg', app.Pitch, app.Roll); end
             if drawChart, app.refreshView(); end
             if drawChart && ~isempty(app.hist)
                 tt = app.hist(:, 1) - app.hist(end, 1);
@@ -1002,14 +1049,27 @@ classdef ControllerApp < handle
             app.View.update(app.Pitch, app.Roll, q, src);
         end
 
-        function c = stateColour(~, st)
+        function c = stateColour(app, st)     % UI_DESIGN_SPEC.md 7.2 (IEC 60073 meanings)
             switch st
-                case {"FALLEN", "LIMP"}, c = [0.85 0 0];
-                case "LOCKED", c = [0.75 0.4 0];
-                case {"WALKING", "STARTING", "STOPPING", "HOMING"}, c = [0 0.35 0.8];
-                case "STANDING", c = [0 0.55 0];
-                otherwise, c = [0.3 0.3 0.3];
+                case {"FALLEN", "LIMP"}, c = app.C_DANGER;
+                case {"LOCKED", "HOLD", "CAL"}, c = app.C_CAUTION;
+                case {"WALKING", "STARTING", "STOPPING", "HOMING"}, c = app.C_ACTIVE;
+                case "STANDING", c = app.C_NORMAL;
+                otherwise, c = app.C_NEUTRAL;
             end
+        end
+        function [txt, refused] = replyWords(~, s)
+            % UI-SAF-12: a refusal is shown with its reason in words where one is known. Display only: LastReply keeps the
+            % robot's own line.
+            s = string(s); txt = s; refused = startsWith(s, "err ") || startsWith(s, "no reply");
+            if ~startsWith(s, "err "), return, end
+            why = ["locked", "the robot is locked"; "lock_first", "lock the robot first"; "out_of_range", "the value is out of range"; ...
+                   "not_available", "not available on this robot"; "tabs", "the hips would be closer than 15 deg"; ...
+                   "usage", "wrong form of the command"; "unknown", "the robot does not know this command"; ...
+                   "use_map_command", "connectors are changed with map"; "moving", "the robot was moving"; ...
+                   "ori", "calibrate the IMU orientation first"; "fallen", "the robot has fallen: reset it first"];
+            w = split(s); k = find(why(:, 1) == w(end), 1);
+            if ~isempty(k), txt = s + "  (refused: " + why(k, 2) + ")"; else, txt = s + "  (refused)"; end
         end
 
         function setStatus(app, s)
@@ -1017,7 +1077,10 @@ classdef ControllerApp < handle
         end
         function setReply(app, s)
             app.LastReply = string(s);
-            if isfield(app.Lbl, 'Reply') && isvalid(app.Lbl.Reply), app.Lbl.Reply.Text = "last reply: " + s; end
+            if isfield(app.Lbl, 'Reply') && isvalid(app.Lbl.Reply)
+                [txt, refused] = app.replyWords(s);
+                app.Lbl.Reply.Text = "last reply: " + txt; app.Lbl.Reply.FontColor = ternary(refused, app.C_CAUTION, app.C_TEXT);
+            end
             if ~isempty(app.logBox) && isvalid(app.logBox)
                 v = [string(datetime('now', 'Format', 'HH:mm:ss')) + "  " + s; string(app.logBox.Value)];
                 app.logBox.Value = v(1:min(end, 200));
@@ -1034,10 +1097,13 @@ classdef ControllerApp < handle
         function buildUi(app, visible)
             app.Fig = uifigure('Name', 'Biped controller', 'Position', [100 40 980 700], 'Visible', visible, ...
                                'CloseRequestFcn', @(~, ~) delete(app), 'WindowKeyPressFcn', @(~, e) app.onKey(e));
-            g = uigridlayout(app.Fig, [3 2]); g.RowHeight = {60, '1x', 130}; g.ColumnWidth = {340, '1x'};
+            g = uigridlayout(app.Fig, [3 2]); g.RowHeight = {84, '1x', 130}; g.ColumnWidth = {340, '1x'};
             % top bar: connection
-            top = uigridlayout(g, [1 7]); top.Layout.Row = 1; top.Layout.Column = [1 2];
-            top.ColumnWidth = {110, 140, '1x', 130, 80, 80, 110, 90};
+            % two rows (UI_DESIGN_SPEC.md 5.2): link, status and the windows above; battery and stand side below, with the whole
+            % width to themselves so that a long battery warning never pushes anything off the bar. E-STOP spans both rows at
+            % the right edge, always on screen (UI-SH-1); each item has its own label and gap (UI-SH-2).
+            top = uigridlayout(g, [2 7]); top.Layout.Row = 1; top.Layout.Column = [1 2];
+            top.ColumnWidth = {110, 'fit', '1x', 80, 80, 110, 104}; top.RowHeight = {'1x', 20}; top.RowSpacing = 4;
             app.Btn.Connect = uibutton(top, 'Text', 'Connect', 'ButtonPushedFcn', @(~, ~) app.onConnect());
             app.Lbl.Link = uilabel(top, 'Text', 'NOT CONNECTED', 'FontWeight', 'bold', 'FontSize', 14);
             app.Lbl.Status = uilabel(top, 'Text', 'press Connect (robot name: ' + app.RobotName + ')');
@@ -1049,7 +1115,12 @@ classdef ControllerApp < handle
             app.Btn.Imu = uibutton(top, 'Text', 'IMU calibration...', 'Tooltip', ...
                                    'Gyro bias and IMU orientation (g, o) step by step, with pictures and a live tilt view', ...
                                    'ButtonPushedFcn', @(~, ~) app.openImuCal());
-            app.Btn.EstopTop = uibutton(top, 'Text', 'E-STOP', 'FontWeight', 'bold', 'BackgroundColor', [0.85 0.1 0.1], ...
+            eb = app.estopBand(top);       % UI-SAF-2: red, white bold text, on a yellow band 4 px wide
+            w = {app.Btn.Connect, app.Lbl.Link, app.Lbl.Status, app.Btn.Tuning, app.Btn.Motors, app.Btn.Imu};
+            for k = 1:6, w{k}.Layout.Row = 1; w{k}.Layout.Column = k; end
+            app.Lbl.Batt.Layout.Row = 2; app.Lbl.Batt.Layout.Column = [1 6];
+            eb.Layout.Row = [1 2]; eb.Layout.Column = 7;
+            app.Btn.EstopTop = uibutton(eb, 'Text', 'E-STOP', 'FontWeight', 'bold', 'BackgroundColor', app.C_ESTOP, ...
                                         'FontColor', [1 1 1], 'Tooltip', 'Servos limp at once (Esc), on every tab', ...
                                         'ButtonPushedFcn', @(~, ~) app.estop());
             % middle: tabs. Drive = the buttons and the tilt chart; Tests; Servo zeros
@@ -1073,13 +1144,13 @@ classdef ControllerApp < handle
             % rows: state, lock/tilt, Unlock/Lock, Walk/Stop, Home/Reset, E-STOP, (Back up: hidden stretch goal)
             left = uigridlayout(dg, [8 2]); left.Layout.Row = 1; left.Layout.Column = 1;
             left.RowHeight = {40, 24, 44, 44, 44, 44, 64, 0};
-            app.Lbl.State = uilabel(left, 'Text', '-', 'FontSize', 26, 'FontWeight', 'bold'); app.Lbl.State.Layout.Column = [1 2];
+            app.Lbl.State = uilabel(left, 'Text', 'waiting for the robot', 'FontSize', 20, 'FontWeight', 'bold', 'FontColor', app.C_NEUTRAL); app.Lbl.State.Layout.Column = [1 2];
             app.Lbl.Lock = uilabel(left, 'Text', 'LOCKED', 'FontWeight', 'bold'); app.Lbl.Lock.Layout.Column = 1;
             app.Lbl.Tilt = uilabel(left, 'Text', ''); app.Lbl.Tilt.Layout.Column = 2;
             app.Btn.Unlock = uibutton(left, 'Text', 'Unlock  (U)', 'ButtonPushedFcn', @(~, ~) app.send('u'));
             app.Btn.Lock   = uibutton(left, 'Text', 'Lock  (L)',   'ButtonPushedFcn', @(~, ~) app.send('l'));
-            app.Btn.Walk   = uibutton(left, 'Text', 'Walk  (W / Up)', 'FontWeight', 'bold', 'ButtonPushedFcn', @(~, ~) app.send('w'));
-            app.Btn.Stop   = uibutton(left, 'Text', 'Stop  (S / Space)', 'FontWeight', 'bold', 'ButtonPushedFcn', @(~, ~) app.send('s'));
+            app.Btn.Walk   = uibutton(left, 'Text', 'Walk  (W / Up)', 'FontWeight', 'bold', 'ButtonPushedFcn', @(~, ~) app.walk());
+            app.Btn.Stop   = uibutton(left, 'Text', 'Stop  (S / Space)', 'FontWeight', 'bold', 'ButtonPushedFcn', @(~, ~) app.stopWalk());
             app.Btn.Home   = uibutton(left, 'Text', 'Home  (H)',  'ButtonPushedFcn', @(~, ~) app.send('home'));
             app.Btn.Reset  = uibutton(left, 'Text', 'Reset  (R)', 'ButtonPushedFcn', @(~, ~) app.send('r'));
             app.Btn.Rest   = uibutton(left, 'Text', 'Rest  (P)', 'Tooltip', ...
@@ -1089,20 +1160,25 @@ classdef ControllerApp < handle
             app.Btn.Back   = uibutton(left, 'Text', 'Back up  (B)', 'Visible', 'off', ...   % stretch goal (SPEC 7.1)
                                       'ButtonPushedFcn', @(~, ~) app.send('back'));
             app.Btn.Back.Layout.Row = 8; app.Btn.Back.Layout.Column = 1;
-            app.Btn.Estop  = uibutton(left, 'Text', 'E-STOP  (Esc)', 'FontSize', 20, 'FontWeight', 'bold', ...
-                                      'BackgroundColor', [0.85 0.1 0.1], 'FontColor', [1 1 1], 'ButtonPushedFcn', @(~, ~) app.estop());
-            app.Btn.Estop.Layout.Row = 7; app.Btn.Estop.Layout.Column = [1 2];
+            eb = app.estopBand(left); eb.Layout.Row = 7; eb.Layout.Column = [1 2];
+            app.Btn.Estop  = uibutton(eb, 'Text', 'E-STOP  (Esc)', 'FontSize', 20, 'FontWeight', 'bold', ...
+                                      'BackgroundColor', app.C_ESTOP, 'FontColor', [1 1 1], 'ButtonPushedFcn', @(~, ~) app.estop());
             % right: tilt chart
             app.ax = uiaxes(dg); app.ax.Layout.Row = 1; app.ax.Layout.Column = 2;
             hold(app.ax, 'on'); grid(app.ax, 'on');
-            app.hPitch = plot(app.ax, NaN, NaN, 'LineWidth', 1.4, 'DisplayName', 'pitch (+ forward)');
-            app.hRoll = plot(app.ax, NaN, NaN, 'LineWidth', 1.2, 'DisplayName', 'roll');
+            app.hPitch = plot(app.ax, NaN, NaN, 'LineWidth', 1.4, 'Color', app.C_PITCH, 'DisplayName', 'pitch (+ forward), blue');   % UI-VD-3: named in words too
+            app.hRoll = plot(app.ax, NaN, NaN, 'LineWidth', 1.4, 'Color', app.C_ROLL, 'DisplayName', 'roll, orange');
             xlim(app.ax, [-app.CHART_S 0]); ylim(app.ax, [-45 45]); xlabel(app.ax, 'time [s]'); ylabel(app.ax, 'torso tilt [deg]');
             legend(app.ax, 'Location', 'northwest'); title(app.ax, 'Torso tilt (last 10 s)');
             % bottom: replies / events
             bot = uigridlayout(g, [2 1]); bot.Layout.Row = 3; bot.Layout.Column = [1 2]; bot.RowHeight = {22, '1x'};
             app.Lbl.Reply = uilabel(bot, 'Text', 'last reply: -', 'FontWeight', 'bold');
             app.logBox = uitextarea(bot, 'Editable', 'off', 'Value', {''});
+        end
+
+        function b = estopBand(app, parent)
+            % a yellow band for an E-STOP button to sit on (UI_DESIGN_SPEC.md UI-SAF-2); the button fills it less 4 px a side
+            b = uigridlayout(parent, [1 1]); b.Padding = [4 4 4 4]; b.BackgroundColor = app.C_ESTOP_SURROUND;
         end
 
         function onConnect(app)
@@ -1121,7 +1197,7 @@ classdef ControllerApp < handle
             uilabel(c, 'Text', 'Options:');
             T.Args = uieditfield(c, 'Tooltip', 'The script''s options. Change the numbers; the words stay as they are.');
             T.Run = uibutton(c, 'Text', 'Run test', 'FontWeight', 'bold', 'ButtonPushedFcn', @(~, ~) app.onTestRun());
-            T.Stop = uibutton(c, 'Text', 'Stop + E-STOP', 'BackgroundColor', [0.85 0.1 0.1], 'FontColor', [1 1 1], ...
+            T.Stop = uibutton(c, 'Text', 'Stop + E-STOP', 'FontWeight', 'bold', 'BackgroundColor', app.C_ESTOP, 'FontColor', [1 1 1], ...
                 'Tooltip', 'Stops the test, connects again and sends E-STOP (servos limp). This takes a few seconds: be ready to catch the robot.', ...
                 'ButtonPushedFcn', @(~, ~) app.stopTest());
             T.Status = uilabel(g, 'Text', 'pick a test', 'FontWeight', 'bold'); T.Status.Layout.Row = 3; T.Status.Layout.Column = 2;
@@ -1252,7 +1328,9 @@ classdef ControllerApp < handle
             map = struct('u', 'u', 'l', 'l', 'w', 'w', 'uparrow', 'w', 's', 's', 'space', 's', 'h', 'home', 'r', 'r');
             if isfield(map, k)
                 b = struct('u', 'Unlock', 'l', 'Lock', 'w', 'Walk', 'uparrow', 'Walk', 's', 'Stop', 'space', 'Stop', 'h', 'Home', 'r', 'Reset');
-                if app.Btn.(b.(k)).Enable, app.send(map.(k)); end
+                if app.Btn.(b.(k)).Enable
+                    if map.(k) == "w", app.walk(); elseif map.(k) == "s", app.stopWalk(); else, app.send(map.(k)); end
+                end
             end
         end
     end

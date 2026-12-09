@@ -53,7 +53,7 @@ def test_run_completes():
     w = app.seq
     seq = "\n".join(["stage start", "reboot", "pset k_scale 0.75", "wait_still 1 0.8 20 4", "g", "stage stand", "u",
                      "ramp p_trim 1 0.4 4", "autotrim 0.5", "contact -20.5 qsum=6.16 settle=0.3", "stage step",
-                     "after_walk 0.3 pset p_trim -2", "on_lift 3 pset p_trim 0 ; pset k_knee 1", "w", "wait 1.5", "s",
+                     "after_walk 0.3 pset p_trim -2", "on_lift 3 pset p_trim 0 ; pset k_knee 1", "wc", "wait 1.5", "s",
                      "wait_state STANDING 8", "f", "wait 0.5", "stage end", "l", "wait 0.5", "recorder"])
     with app.lock:
         started = w.start(seq, 1)
@@ -81,7 +81,7 @@ def test_fall_and_refusal_and_repeat():
     n0 = len(chk.lines)
     app, sim = _app()
     w = app.seq
-    seq2 = "\n".join(["stage stand", "u", "wait 0.5", "stage step 2: lift and carry", "w", "wait 6", "s"])
+    seq2 = "\n".join(["stage stand", "u", "wait 0.5", "stage step 2: lift and carry", "wc", "wait 6", "s"])
     with app.lock:
         w.start(seq2, 3)
     wait_for(lambda: "line 6" in w.status_text, 15, 0)
@@ -91,6 +91,7 @@ def test_fall_and_refusal_and_repeat():
     chk(ok and w.result.startswith("FAILED") and "line 6" in w.result and "step 2: lift and carry" in w.result and "after the last w" in w.result,
         "W12 a fall ends the run and names the line, the stage and the time since w: " + w.result)
     chk(w.done == 1 and w.good == 0, "W13 a failed run ends the repeats (1 run done of 3 asked)")
+    wait_for(lambda: os.path.isfile(os.path.join(w.run_dir, "summary.txt")), 3, 0)   # (written just after running drops)
     Sm = open(os.path.join(w.run_dir, "summary.txt"), encoding="utf-8").read()
     chk("FAILED" in Sm and "the last 3 s" in Sm and os.path.isfile(os.path.join(w.run_dir, "recorder.csv")),
         "W14 the summary has the tilt of the last 3 s and the flight recorder was fetched after the fall")
@@ -235,6 +236,41 @@ def test_stand_side():
         "W27 right foot ahead: left leg straight with the right thigh forward, right leg straight with the left thigh back (%s)" % sim.cal_q)
     app.send("l")
     time.sleep(0.3)
+    assert_group(chk, n0)
+
+
+def _run_log(w) -> str:
+    try:
+        with open(os.path.join(w.run_dir, "run_log.txt"), encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def test_walk_button():
+    """W28-W30 (2026-12-05): the Drive tab's Walk runs sequences/walk_button.txt (settings, settle, plain w = steps
+    until s); Stop ends the walk after the step under way and leaves the robot standing, unlocked."""
+    import re
+    n0 = len(chk.lines)
+    app, sim = _app()
+    w = app.seq
+    app.send("h"); time.sleep(0.6); app.send("l"); time.sleep(0.4); app.send("u")
+    wait_for(lambda: app.robot_state == "STANDING", 6, 0)
+    app.walk()
+    ok_w = w.running
+    ok_s2 = wait_for(lambda: "ev seq step 2" in _run_log(w), 60, 0)
+    app.stop_walk()
+    ok_e = wait_for(lambda: not w.running, 40, 0)
+    lw = _run_log(w)
+    chk(ok_w and ok_s2 and ok_e and w.result.startswith("completed") and lw.count("ev seq done") >= 1 and not app.locked
+        and "> pset phi_fin 0.5" in lw,
+        "W28 Walk on the Drive tab sends the walk settings and steps until Stop; Stop ends it after the step, standing and unlocked: " + w.result)
+    app.walk(); time.sleep(1.5); app.stop_walk(); time.sleep(0.5)
+    chk(not w.running and w.result.startswith("stopped") and not app.locked and not re.search(r"> w\s", _run_log(w)),
+        "W29 Stop before the walk has begun ends Walk's sequence without a w and without locking: " + w.result)
+    app.walk(); time.sleep(0.3); r1 = w.run_dir; app.walk(); time.sleep(0.3)
+    chk(w.running and w.run_dir == r1, "W30 a second Walk while its sequence runs does not start another run")
+    app.stop_walk(); time.sleep(0.5); app.send("l"); time.sleep(0.4)
     assert_group(chk, n0)
 
 

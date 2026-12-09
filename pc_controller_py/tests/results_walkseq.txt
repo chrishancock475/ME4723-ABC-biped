@@ -18,15 +18,18 @@ PASS  W16 Repeat runs the whole sequence again after a completed run (2 of 2 com
 PASS  W16b a link that still says LOCKED after reboot is not taken for 'back'; i is asked every 3 s (2 i)
 PASS  W16c the robot's own 'ev up 2.5' ends the wait: completed: every line of the sequence ran
 PASS  W18 a gyro calibration refused twice (robot moved) is asked again and the run goes on: completed: every line of the sequence ran
-PASS  W19 after four refusals the run fails at the g: FAILED: the robot refused: err g moving at line 1 `g` (stage: start), 17.3 s into the stage
+PASS  W19 after four refusals the run fails at the g: FAILED: the robot refused: err g moving at line 1 `g` (stage: start), 17.4 s into the stage
 PASS  W20 the plan's sequences read without mistakes
 PASS  W21 w 3 runs three steps and wait_event sees the sequence end: completed: every line of the sequence ran
-PASS  W22 a sequence that does not settle fails the run, with the steps done and the time since its last step: FAILED: the step sequence ended after 1 step(s): the robot did not settle before the next step at line 4 `wait_event ev seq done 40` (stage: start), 4.9 s into the stage, 3.6 s after the last w
+PASS  W22 a sequence that does not settle fails the run, with the steps done and the time since its last step: FAILED: the step sequence ended after 1 step(s): the robot did not settle before the next step at line 4 `wait_event ev seq done 40` (stage: start), 4.1 s into the stage, 2.8 s after the last w
 PASS  W23 wait_event fails the run when the line does not come: FAILED: no 'ev never' from the robot within 1 s at line 3 `wait_event ev never 1` (stage: start), 1.5 s into the stage
 PASS  W24 the app reads the default stand side from the status line and shows it: battery: 3.95 V     stands right foot ahead
 PASS  W25 after start_r 0 the app shows left foot ahead: battery: 3.95 V     stands left foot ahead
 PASS  W26 left foot ahead: left leg straight with the right thigh back, right leg straight with the left thigh forward ([15.0, 0, 0.0, 0])
 PASS  W27 right foot ahead: left leg straight with the right thigh forward, right leg straight with the left thigh back ([-15.0, 0, 0.0, 0])
+PASS  W28 Walk on the Drive tab sends the walk settings and steps until Stop; Stop ends it after the step, standing and unlocked: completed: every line of the sequence ran
+PASS  W29 Stop before the walk has begun ends Walk's sequence without a w and without locking: stopped: Stop pressed before the walk began at line 33 `pset ch_on 0` (stage: stand settles), 0.0 s into the stage
+PASS  W30 a second Walk while its sequence runs does not start another run
 PASS  W17 a request file starts a run and the status file reports it
 PASS  WP1 (Python only) Check reads a sequence without running it: The sequence reads fine: 2 commands.
-31 checks, 0 failed
+34 checks, 0 failed

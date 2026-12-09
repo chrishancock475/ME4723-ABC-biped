@@ -80,7 +80,7 @@ Only the outer horn holes (±13.5 mm) get screws: at the inner holes (±6 mm) th
 
 ## Assemblies
 
-- **`walker assy revJ.SLDASM`** (current): every part above, with every screw and nut. Built by `build_revJ_hardware.ps1`. 0 mate errors (`fix_revJ_mate.ps1` re-made the knee-servo concentric mate that used the old thigh's loose peg).
+- **`walker assy revJ.SLDASM`** (rev J; the final robot, at the Expo, is `walker assy revL.SLDASM`: see Rev L): every part above, with every screw and nut. Built by `build_revJ_hardware.ps1`. 0 mate errors (`fix_revJ_mate.ps1` re-made the knee-servo concentric mate that used the old thigh's loose peg).
   - **Interferences left:** the 4 horn screws in the servo splines, which are expected because the spline is modelled solid. Also the known items: the feet's inward tabs overlap with the legs straight down, plus the XT30 envelope and the Nano header seats.
 - **`walker assy revJ hip support.SLDASM`** (trial, 2026-11-28): a copy of rev J with the outer hip support on both hips and, since the last rebuild that day, the knee support on both knees (the file name is from the first version). Built by `build_revJ_hip_support.ps1`, which leaves rev J unchanged.
   - **Changed against rev J:** thighs 104-D in place of 104-C; both legs 2 mm further out along the hip axis, as measured on the robot (the thigh's face mate to the hip servo is a 2 mm distance mate; knee servos, shins and the hardware on the legs follow); bodies 106-A (left, +X) and 107-A (right); an outer leg 108-B on each side; the 4 hip-servo tab screws are M2 × 12 (211) with their heads on the foot plates; 4 more M2 × 8 (205) from the top through the tongues. Hardware in this file: 204 × 16, 205 × 12, 206 × 4, 211 × 4, the rest as rev J.
@@ -149,7 +149,10 @@ Built by `build_revK_parts.ps1` (log `build_revK_parts_log.txt`); assembly `new_
 - **Assemble:** as before (body on the servo tabs, link onto the spline, leg on last). The link's collar slides under the pad along the axis.
 - The STLs of 104-D, 105-E, 106-A, 107-A, 108-B, 109-B and 110-B are in `superseded/` (they are the parts on the robot until rev K is printed).
 
-## Rev L: every nut in a pocket, no screw threaded into plastic, leg links in carbon-fibre ABS (2026-12-04, designed, NOT printed)
+## Rev L: every nut in a pocket, no screw threaded into plastic (2026-12-04): THE FINAL ROBOT, AT THE EXPO
+
+**As built (user, 2026-12-08):** "the part that is the final version of the robot and was at expo was rev L ... it was made entirely out of regular abs though and the nuts were hit with a soldering iron lightly to fuze to the plastic". So every rev L part below, the leg links 104-K, 105-M and 111-C included, was printed in **plain ABS**, not the ABS-CF the design called for (their SolidWorks files still carry "CF" in the name and ABS-CF as the material). Each nut was pressed into its pocket and touched lightly with a soldering iron to fuse it to the plastic. The support legs on the robot are 108-D (the assembly keeps 108-C). The fabrication package (`fab/make_fab_package.m`) and the final report describe this robot.
+
 
 User, 2026-12-04: "take the most recent assembly make a new revision and run a materials change on some of the parts, i want the main linkages 105 111 and 104 to be made from chopped fiber abs ... and keep all other printed parts abs. I want you to recess all of the nuts in the part like you did with how the battery mount connects to the chassis so the nuts drop in and it is easier to assemble. and replace all tapped holes including but not limited to 106 and 107 with a recessed nut. run interference checks on all of this. update any mass differences between models".
 
@@ -171,7 +174,7 @@ Built by `build_revL_parts.ps1` (every pocket checked by its volume; log `build_
 | 109 | D | Knee support body, left: the same on 109-C, the pockets cut up into the arch from its **inner** face (the side facing the shin, 2.5 mm from it; nut 0.4 mm inside the face). ABS. **Supersedes C** | `109-D knee support body left nut pockets.SLDPRT` | `109-D knee support body left nut pockets (print 1).STL` | "109 D" |
 | 110 | D | Knee support body, right: the same on 110-C. ABS. **Supersedes C** | `110-D knee support body right nut pockets.SLDPRT` | `110-D knee support body right nut pockets (print 1).STL` | "110 D" |
 
-Unchanged: 103-C (its flat-head screws pass through) and 108-C / 108-D (clearance holes only). The STLs of 101-J, 102-F, 104-J, 105-L, 106-C, 107-C, 109-C, 110-C and 111-B are in `superseded/`. They are the parts on the robot until rev L is printed.
+Unchanged: 103-C (its flat-head screws pass through) and 108-C / 108-D (clearance holes only). The STLs of 101-J, 102-F, 104-J, 105-L, 106-C, 107-C, 109-C, 110-C and 111-B are in `superseded/`. They were the parts on the robot before rev L (rev L was printed and is on the robot, 2026-12-08).
 
 **Where each nut goes now (assembly order)**
 
@@ -224,6 +227,8 @@ SolidWorks, solid material:
 
 The 8 new nuts add 1.0 g. In all, the printed parts plus nuts are about **+19 g as solid parts**.
 
+**As printed (all ABS, 2026-12-08):** at 1.02 g/cm³ the links are 34.5 g (thigh 104-K, 33.79 cm³) and 72.9 g (shins 105-M / 111-C, 71.47 cm³) as solid parts, about 0.3 g more than rev K each. So the robot at the Expo is only about 2 g heavier than rev K in printed parts and nuts, not 19 g. The ABS-CF column and `model_revL` below overstate the links: their thigh and shin masses use 1.10 g/cm³.
+
 **Simulation:**
 - `make_revL_masses.py` writes `revL_masses.m` from `cad/renders_revL/stl` (`export_revL_stls.ps1` + `fill_mirrored_stls.py`). It uses the sim's fill factors (0.85 thighs, 0.70 shins), ABS 1.04 and ABS-CF 1.10 g/cm³.
 - Rev L adds 112.0 g to the sim's base model, against 100.9 g for rev K: **+11.1 g**. Thighs are +2.2 g each, shins +3.2 g each, the torso +0.4 g.
@@ -231,3 +236,18 @@ The 8 new nuts add 1.0 g. In all, the printed parts plus nuts are about **+19 g 
   - torso 248.7, thighs 60.7, shins 56.6, **total 483.3 g** after the 2026-12-05 nut change (`model_revK`: 248.1 / 58.6 / 53.4 / 472.0);
   - tabs L −26.9..14.7, R −27.3..14.8 mm.
 - Use `'addMass', revL_masses()` and `--model model_revL` for sims of rev L. The gaits and gains on the robot were tuned on rev K masses: not re-checked.
+
+## Gauges (not part of the robot)
+
+| Part no. | Rev | Part | SolidWorks file (`new_parts/`) | STL (`STL for printing/`) | Label |
+|---|---|---|---|---|---|
+| 114 | A | **Leg straightness gauge** (2026-12-05/06; user: "a printed part that is straight and will validate the straightness of the joints on either side of the robot via visual inspection", hip pivot hole open, knee not, pointer and scale, Bambu Lab H2S). A flat plate 4 mm thick, 180 x 86 mm, that lies against the OUTSIDE of one leg; symmetric about its centre line, so the one part fits the left and the right leg. Standing on it toward the robot: a seat Ø11 x 3 that rests on the end of the thigh's journal and a pin Ø5.8 x 10 that goes into the open Ø6 hip pivot bore; a fork (two lugs, 14.3 mm apart, 38 to 60 mm below the hip axis, 19 tall) that straddles the thigh's 14.0 mm neck: pin + fork put the gauge on the thigh's line. **Hip reader:** two blocks 31.5 tall beside the chassis side wall's front and rear edges (31 mm from the hip axis), ending 1.5 mm outside the wall's face. **Knee reader:** two blocks 31.5 tall either side of the shin's 14.0 mm neck (32 to 60 mm below the knee axis), ending 1.5 mm outside the shin's face. Each block's inner wall is slanted to the edge it reads (hip 0.15, knee 0.25 mm per mm) and the plate has a window over it: seen through the window, the edge disappears under the wall at one place, and a groove in the wall there gives the angle: the long (3 mm) groove = straight, one short groove per degree to ±3 (hip grooves 17.8 / 19.5 / 21.5 / **24.0** / 27.2 / 31.3 / 36.9 mm below the hip axis, 1.7 to 5.6 mm per degree; knee 138.0 / 140.4 / 143.0 / **146.0** / 149.5 / 153.5 / 158.2, 2.3 to 4.7 mm per degree). Limits: pin 0.1 and fork 0.15 mm clearance = about ±0.3°; the chassis edges are +31.10 / −30.90 mm from the hip axis in the model, so at straight the front reader shows about a quarter of a degree one way and the rear the same the other way (read both); 1.5 mm between block and edge, so look square through the window. Box 180 x 86 x 35.5 mm, 90.6 cm³. Prints plate down, no supports. Checked with `check_straightness_gauge.py` against every component of the rev K and rev L models, both legs, straight and with hip and knee ±3°: no overlap; nearest: thigh on the seat (contact, as meant), 108 0.6 mm, chassis 1.5, shin 1.5, knee servo 2.3. Built by `build_straightness_gauge.ps1`. **Not printed, not tried on the robot.** | `114-A leg straightness gauge.SLDPRT` | `114-A leg straightness gauge (print 1).STL` | "114 A", on the outside face of the stem |
+
+## Gifts (not part of the robot)
+
+| Part no. | Rev | Part | Source | STL (`STL for printing/judges gift/`) | Label |
+|---|---|---|---|---|---|
+| 115 | A | **Logo keychain for the judges** (2026-12-06). User: "make something I can give to the judges like a 3d printable keychain or emblem with our logo on it". 66 x 47 x 3.8 mm gold plate with a ring tab (5.2 mm hole). The logo is traced from `docs/site_slides/assets/logo.png` and stands 0.8 mm proud. The back has the official team name, G02, ME 4723 and 2026, engraved 0.6 mm. Three sets: **black + gold on the AMS** (the team has an AMS with black and gold; black outlines, ABC and text, the robot raised in gold), a 4-colour set (gold, black, orange, blue) and a 2-colour set without the AMS (gold plate, black linework; one filament swap at z = 3.0). **Not printed.** | `analysis/cad/judges_gift/make_judges_gift.py` | `4 colour (AMS)/115-A ...`, `2 colour (one filament swap)/115-A ...` | none on the face; the back text marks it |
+| 116 | A | **Logo desk emblem** (2026-12-06). 120 x 100 x 3.8 mm, the same build as 115. Under the logo: "TEAM AUTONOMOUS BIPED CONTROLS" and "Inverted Pendulum Based Balancing Bipedal Robot". Back: ME 4723 Capstone Design, Team ABC, G02, 2026, "Thank you for judging". **Not printed.** | same | `.../116-A ...` | none on the face |
+| 117 | A | **Desk stand for 116** (2026-12-06). A 40 x 16 x 14 mm wedge with a 4.15 mm slot leaning back 12°. Print 2 per emblem, profile on the plate. **Not printed.** | same | `117-A emblem desk stand (print 2).stl` | none |
+| 118 | A | **Small robot + ABC tag** (2026-12-06; user: "a smaller logo of this with just ABC and the robot", "30x30mm"). A 30 x 30 x 3.8 mm plate with a 3.8 mm corner hole. The robot and "ABC" letters are taken from the logo, with the letters moved beside the robot and enlarged 1.4x. Black + gold (AMS) only. Fills narrower than 0.45 mm (legs, eyes, smile) are black. The back has "TEAM ABC / G02 / 2026" engraved. **Not printed.** | `analysis/cad/judges_gift/make_judges_gift.py` | `black + gold (AMS)/118-A ...` | none |

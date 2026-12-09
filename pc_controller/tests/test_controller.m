@@ -21,20 +21,30 @@ SLACK = 4;
 
 sim = biped.SimLink();
 app = biped.ControllerApp(sim, logDir, 'Visible', false);
+% ---- how it looks (pc_controller/UI_DESIGN_SPEC.md): state before telemetry, E-STOP on its yellow band
+check(app.Lbl.State.Text == "waiting for the robot" && isequal(app.Lbl.State.FontColor, app.C_NEUTRAL), "U1 before the first telemetry the state reads 'waiting for the robot' in the neutral colour (UI-ST-3)");
+check(isequal(app.Btn.Estop.BackgroundColor, app.C_ESTOP) && isequal(app.Btn.Estop.Parent.BackgroundColor, app.C_ESTOP_SURROUND) && ...
+      isequal(app.Btn.EstopTop.BackgroundColor, app.C_ESTOP) && isequal(app.Btn.EstopTop.Parent.BackgroundColor, app.C_ESTOP_SURROUND) && ...
+      all(app.Btn.Estop.Parent.Padding == 4), "U2 both E-STOP buttons are red with white text on a 4 px yellow band (UI-SAF-2)");
 cleanup = onCleanup(@() delete(app));
 app.connect();
 check(waitFor(@() app.Connected && app.RobotState == "LOCKED", 3), "1  connects and shows the robot LOCKED after power-up");
 
 check(~app.Btn.Walk.Enable && ~app.Btn.Home.Enable && app.Btn.Unlock.Enable, "2a locked: Walk and Home greyed out, Unlock available");
-app.send('w');
+app.send('wc');
 check(waitFor(@() app.LastReply == "err w locked", 1), "2b Walk while locked is refused by the robot: 'err w locked'");
+pause(0.3);
+check(isequal(app.Lbl.Reply.FontColor, app.C_CAUTION) && contains(app.Lbl.Reply.Text, "err w locked") && contains(app.Lbl.Reply.Text, "refused: the robot is locked"), "U3 the refusal is shown in the caution colour with its reason in words (UI-SAF-12): " + app.Lbl.Reply.Text);
+check(contains(app.Fig.Name, "simulated robot") && contains(app.Lbl.Link.Text, "simulated robot") && isequal(app.Lbl.Link.FontColor, app.C_NORMAL), "U4 the simulated robot is named in the window title and the link label (UI-SH-3)");
+check(app.Lbl.State.Text == "LOCKED" && isequal(app.Lbl.State.FontColor, app.C_CAUTION) && app.Lbl.State.FontSize == 26, "U5 LOCKED is shown in the caution colour, large");
 
 app.send('u');
 check(waitFor(@() app.RobotState == "STANDING" && ~app.Locked, 1.5), "3a Unlock -> STANDING, unlocked");
 check(app.Btn.Walk.Enable && app.Btn.Home.Enable && ~app.Btn.Unlock.Enable, "3b unlocked: Walk / Home available, Unlock greyed");
-app.send('w');
+app.send('wc');
 check(waitFor(@() app.RobotState == "WALKING", 2.5), "3c Walk -> STARTING then WALKING");
 check(waitFor(@() app.LastReply == "ok w", 0.5), "3d Walk confirmed with 'ok w' (last reply: " + app.LastReply + ")");
+pause(0.2); check(isequal(app.Lbl.Reply.FontColor, app.C_TEXT), "U6 an accepted command is shown in the normal text colour");
 app.send('s');
 check(waitFor(@() app.RobotState == "STANDING", 4), "3e Stop -> finishes the step and STANDING");
 
@@ -55,7 +65,7 @@ app.send('r');
 check(waitFor(@() app.RobotState == "LOCKED", 1), "4c Reset -> LOCKED in the home pose");
 
 app.send('u'); waitFor(@() app.RobotState == "STANDING", 1.5);
-app.send('w'); waitFor(@() app.RobotState == "WALKING", 2.5);
+app.send('wc'); waitFor(@() app.RobotState == "WALKING", 2.5);
 sim.dropLink();
 check(waitFor(@() ~app.Connected, 1) && sim.Locked, "5a link lost while walking: app shows NOT CONNECTED, robot stops and locks");
 check(waitFor(@() app.Connected && app.RobotState == "LOCKED", 6), "5b app reconnects by itself and shows the robot LOCKED");
@@ -70,15 +80,17 @@ app.send('u'); waitFor(@() ~app.Locked, 1.5); pause(4.0);
 check(~app.Locked && ~sim.Locked, "5e the app's 1 s keep-alive keeps an idle unlocked robot unlocked for 4 s");
 
 sim.Batt = 3.40; waitFor(@() app.Batt < 3.5, 1); pause(0.4);
-check(isequal(app.Lbl.Batt.FontColor, [0.85 0 0]) && app.Lbl.Batt.FontWeight == "bold", "8a battery 3.40 V shown in the warning colour");
+check(isequal(app.Lbl.Batt.FontColor, app.C_CAUTION) && app.Lbl.Batt.FontWeight == "bold" && startsWith(app.Lbl.Batt.Text, "battery low: 3.40 V"), "8a battery 3.40 V shown as low: caution colour, bold, in words (" + app.Lbl.Batt.Text + ")");
+sim.Batt = 3.30; waitFor(@() app.Batt < 3.35, 1); pause(0.4);
+check(isequal(app.Lbl.Batt.FontColor, app.C_DANGER) && contains(app.Lbl.Batt.Text, "battery critical: 3.30 V, stop and charge"), "8c battery 3.30 V shown as critical: danger colour, in words (UI-ST-6)");
 sim.Batt = 3.90; waitFor(@() app.Batt > 3.5, 1); pause(0.4);
-check(isequal(app.Lbl.Batt.FontColor, [0 0 0]), "8b battery 3.90 V shown normally");
+check(isequal(app.Lbl.Batt.FontColor, app.C_TEXT) && startsWith(app.Lbl.Batt.Text, "battery: 3.90 V"), "8b battery 3.90 V shown normally");
 
-sim.Mute = true; app.send('w');
+sim.Mute = true; app.send('wc');
 check(waitFor(@() startsWith(app.LastReply, "no reply"), 1.5), "no reply within 0.5 s is shown as 'no reply'");
 sim.Mute = false;
 
-app.send('w'); waitFor(@() app.RobotState == "WALKING", 2.5);
+app.send('wc'); waitFor(@() app.RobotState == "WALKING", 2.5);
 sim.fall();
 check(waitFor(@() app.RobotState == "FALLEN" && app.Locked && app.Btn.Reset.Enable, 1), "6  a fall shows FALLEN, LOCKED, Reset available");
 app.send('r');

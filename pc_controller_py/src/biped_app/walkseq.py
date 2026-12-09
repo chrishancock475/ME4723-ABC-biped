@@ -248,6 +248,17 @@ class WalkSeqRunner:
         self.want = self.done + 1
         self._end_run("FAILED: " + str(why) + self._where())
 
+    def cancel(self, why: str):
+        """End the sequence WITHOUT locking the robot (the Drive tab's Stop, pressed before its Walk has sent w)."""
+        if not self.running:
+            return
+        self.want = self.done + 1
+        self._end_run("stopped: " + str(why) + self._where())
+
+    def walked(self) -> bool:
+        """True once the running sequence has sent a walk command (w, w N or wc)."""
+        return self._t_walk is not None
+
     def tally(self) -> str:
         return "%d of %d runs completed" % (self.good, self.done) if self.done > 0 else ""
 
@@ -540,7 +551,7 @@ class WalkSeqRunner:
             else:
                 r = self._asked()
                 if r == 1:
-                    if word == "w":
+                    if word in ("w", "wc"):
                         self._t_walk = time.monotonic()
                         self._roll_walk = a.roll
                         for g in self._trig:
@@ -795,7 +806,10 @@ class WalkSeqRunner:
         self.app.send(cmd)
 
     def _ask(self, cmd: str, tmo: float):
-        self._tx = {"word": command_word(cmd), "cmd": str(cmd), "t": time.monotonic(), "tries": 1, "res": 0, "tmo": tmo}
+        word = command_word(cmd)
+        if word == "wc":
+            word = "w"                       # the robot answers wc (the bare gait clock) with "ok w" / "err w"
+        self._tx = {"word": word, "cmd": str(cmd), "t": time.monotonic(), "tries": 1, "res": 0, "tmo": tmo}
         self._send_now(cmd)
 
     def _asked(self) -> int:
@@ -804,7 +818,7 @@ class WalkSeqRunner:
         if r != 0 or self._tx["word"] == "":
             return 1 if self._tx["word"] == "" else r
         if time.monotonic() - self._tx["t"] > self._tx["tmo"]:
-            if self._tx["tries"] < 2 and self._tx["word"] not in ("w", "f", "s"):     # a motion command is never sent twice
+            if self._tx["tries"] < 2 and self._tx["word"] not in ("w", "wc", "f", "s"):     # a motion command is never sent twice
                 self._tx["tries"] = 2
                 self._tx["t"] = time.monotonic()
                 self._send_now(self._tx["cmd"])

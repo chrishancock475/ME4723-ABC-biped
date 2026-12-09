@@ -39,7 +39,7 @@ def test_drive_and_safety():
     chk(wait_for(lambda: app.connected and app.robot_state == "LOCKED", 3), "1  connects and shows the robot LOCKED after power-up")
     b = app.buttons()
     chk(not b["Walk"] and not b["Home"] and b["Unlock"], "2a locked: Walk and Home greyed out, Unlock available")
-    app.send("w")
+    app.send("wc")
     chk(wait_for(lambda: app.last_reply == "err w locked", 1), "2b Walk while locked is refused by the robot: 'err w locked'")
     txt, refused = app.reply_words(app.last_reply)
     chk(refused and "err w locked" in txt and "refused: the robot is locked" in txt and app.last_reply == "err w locked",
@@ -51,7 +51,7 @@ def test_drive_and_safety():
     chk(wait_for(lambda: app.robot_state == "STANDING" and not app.locked, 1.5), "3a Unlock -> STANDING, unlocked")
     b = app.buttons()
     chk(b["Walk"] and b["Home"] and not b["Unlock"], "3b unlocked: Walk / Home available, Unlock greyed")
-    app.send("w")
+    app.send("wc")
     chk(wait_for(lambda: app.robot_state == "WALKING", 2.5), "3c Walk -> STARTING then WALKING")
     chk(wait_for(lambda: app.last_reply == "ok w", 0.5), "3d Walk confirmed with 'ok w' (last reply: %s)" % app.last_reply)
     chk(not app.reply_words(app.last_reply)[1], "U6 an accepted command is shown in the normal text colour")
@@ -74,7 +74,7 @@ def test_drive_and_safety():
     app.send("r")
     chk(wait_for(lambda: app.robot_state == "LOCKED", 1), "4c Reset -> LOCKED in the home pose")
     app.send("u"); wait_for(lambda: app.robot_state == "STANDING", 1.5)
-    app.send("w"); wait_for(lambda: app.robot_state == "WALKING", 2.5)
+    app.send("wc"); wait_for(lambda: app.robot_state == "WALKING", 2.5)
     sim.drop_link()
     chk(wait_for(lambda: not app.connected, 1) and sim.locked, "5a link lost while walking: app shows NOT CONNECTED, robot stops and locks")
     chk(wait_for(lambda: app.connected and app.robot_state == "LOCKED", 6), "5b app reconnects by itself and shows the robot LOCKED")
@@ -97,10 +97,10 @@ def test_drive_and_safety():
     sim.batt = 3.90; wait_for(lambda: app.batt > 3.5, 1); time.sleep(0.4)
     chk(app.batt_colour() == app.C_TEXT and app.batt_text().startswith("battery: 3.90 V"), "8b battery 3.90 V shown normally")
     sim.mute = True
-    app.send("w")
+    app.send("wc")
     chk(wait_for(lambda: app.last_reply.startswith("no reply"), 1.5), "no reply within 0.5 s is shown as 'no reply'")
     sim.mute = False
-    app.send("w"); wait_for(lambda: app.robot_state == "WALKING", 2.5)
+    app.send("wc"); wait_for(lambda: app.robot_state == "WALKING", 2.5)
     sim.fall()
     chk(wait_for(lambda: app.robot_state == "FALLEN" and app.locked and app.buttons()["Reset"], 1), "6  a fall shows FALLEN, LOCKED, Reset available")
     app.send("r")
@@ -146,6 +146,9 @@ def test_tuning():
     app.tuning_cmd("cal")
     chk(wait_for(lambda: not app.last_reply.startswith("no reply"), 1) and any("> cal" in s for s in app.tune_log),
         "T13 calibration command box sends the command, no false 'no reply'")
+    ro = [app.edit_param(n, 1500) for n in ("zero0", "rev_rk", "con_lh")]
+    chk(ro == [False, False, False] and not app.edited and "read-only here" in app.last_reply,
+        "T15 zero*, rev_* and con_* rows are read-only in the Tuning table, pointing to their own screen: %s" % app.last_reply)
     # wiring and centring
     app.send("h"); time.sleep(0.3); app.send("plist"); time.sleep(0.5)
     chk(wait_for(lambda: app.conn_pick == [1, 2, 3, 4], 3), "W1 wiring drop-downs show the robot's map (C1-C4)")
@@ -157,9 +160,9 @@ def test_tuning():
     app.send("pset con_lh 2")
     chk(wait_for(lambda: app.last_reply == "err pset use_map_command", 3), "W5 pset of a connector is refused (map keeps the wiring valid)")
     app.send("u"); wait_for(lambda: not app.locked, 1.5)
-    app.send("center")                          # Tuning: Center all
+    app.send("center")                          # Motors: Center all (Tuning's copy removed 2026-12-06)
     chk(wait_for(lambda: app.robot_state == "CAL" and app.locked and app.last_reply == "ok center", 3), "W6 Center servos -> CAL (servos at mid travel), robot locked")
-    app.send("h")                               # Tuning: Leave
+    app.send("h")                               # Motors: Leave (Tuning's copy removed 2026-12-06)
     chk(wait_for(lambda: app.robot_state == "LOCKED", 2), "W7 Leave -> back to the standing pose, LOCKED")
     assert_group(chk, n0)
 
@@ -173,9 +176,9 @@ def test_motors_direction_rest():
     app.home_motor(2)
     chk(wait_for(lambda: app.robot_state == "CAL" and app.last_reply == "ok center" and sim.powered == [False, False, True, False], 3) and
         wait_for(lambda: any("CENTER right hip on C1" in s for s in app.tune_log), 2),
-        "M2 Home Right hip -> only that servo powered at mid travel (on its mapped connector C1), the others limp")
+        "M2 Center Right hip -> only that servo powered at mid travel (on its mapped connector C1), the others limp")
     app.home_motor(1)
-    chk(wait_for(lambda: sim.powered == [False, True, True, False], 3), "M3 Home Left knee next -> right hip stays, left knee joins it")
+    chk(wait_for(lambda: sim.powered == [False, True, True, False], 3), "M3 Center Left knee next -> right hip stays, left knee joins it")
     app.set_motor(0, 30)
     chk(wait_for(lambda: sim.powered[0] and sim.motor_deg[0] == 30 and app.last_reply == "ok sa", 3) and app.motor_shown(0) == 30 and
         app.motor_rows()["rows"][0]["state"] == "+30 deg", "M4 slider Left hip to +30 deg -> robot servo at +30, powered, shown in the row")
@@ -188,7 +191,7 @@ def test_motors_direction_rest():
     chk(wait_for(lambda: app.last_reply == "err center usage", 3), "M7 center with an unknown joint is refused")
     app.home_motor(None)
     chk(wait_for(lambda: all(sim.powered) and all(x == 0 for x in sim.motor_deg), 3) and all(app.motor_shown(k) == 0 for k in range(4)),
-        "M8 Home all -> every servo at mid travel, sliders at 0")
+        "M8 Center all -> every servo at mid travel, sliders at 0")
     app.leave_motors()
     chk(wait_for(lambda: app.robot_state == "LOCKED" and all(sim.powered), 2), "M9 Leave -> every servo powered in the standing pose, LOCKED")
     L = app.export_config()
@@ -217,9 +220,12 @@ def test_servo_zeros():
     n0 = len(chk.lines)
     app, sim = _app()
     chk(app.buttons()["EstopTop"], "Z1 the E-STOP of the top bar is available (it is drawn above the tabs, on every tab)")
-    app.read_zeros()
+    app.open_zeros()
     chk(wait_for(lambda: app.zeros4() == [1361, 2000, 1639, 1000] and app.zero_rows()["rows"][0]["now"] == "1361 us", 4),
-        "Z2 Read from robot shows the robot's four zeros")
+        "Z2 opening the Servo zeros screen reads the robot's four zeros (no Read button since 2026-12-06)")
+    t_read = app._zero_read_t; app._zero_read_t = -1e9; app.open_zeros()
+    chk(app._zero_read_t == -1e9, "Z2b opening it again with the zeros known reads nothing")
+    app._zero_read_t = t_read
     chk(len(app.zero_cfg) == 4 and all(600 < x < 2400 for x in app.zero_cfg) and [abs(x) for x in app.servo_dir] == [1, 1, 1, 1],
         "Z3 zeros and servo directions read from the firmware's config.h (%s, dir %s)" % (app.zero_cfg, app.servo_dir))
     app.send("pset start_r 0")     # Z4-Z6 are the left-foot-ahead stand (test_walkseq W26-W27 cover both stands)

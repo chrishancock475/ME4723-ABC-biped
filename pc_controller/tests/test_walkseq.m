@@ -26,7 +26,7 @@ sim = biped.SimLink(); app = biped.ControllerApp(sim, logDir, 'Visible', false);
 app.RobotName = sim.Name; app.connect(); w = app.Seq;
 waitFor(@() app.RobotState ~= "-", 3);
 seq = strjoin(["stage start", "reboot", "pset k_scale 0.75", "wait_still 1 0.8 20 4", "g", "stage stand", "u", "ramp p_trim 1 0.4 4", "autotrim 0.5", ...
-               "contact -20.5 qsum=6.16 settle=0.3", "stage step", "after_walk 0.3 pset p_trim -2", "on_lift 3 pset p_trim 0 ; pset k_knee 1", "w", "wait 1.5", "s", ...
+               "contact -20.5 qsum=6.16 settle=0.3", "stage step", "after_walk 0.3 pset p_trim -2", "on_lift 3 pset p_trim 0 ; pset k_knee 1", "wc", "wait 1.5", "s", ...
                "wait_state STANDING 8", "f", "wait 0.5", "stage end", "l", "wait 0.5", "recorder"], newline);
 check(w.start(seq, 1), "W5 a sequence starts on the connected robot");
 okRun = waitFor(@() ~w.Running, 90);
@@ -40,7 +40,7 @@ check(height(T) > 50 && any(T.stage == "step") && any(T.state == "WALKING"), spr
 check(isfile(fullfile(d, "recorder.csv")), "W11 the recorder command saved the flight recording into the run folder");
 
 % ---- a fall is reported with the place
-seq2 = strjoin(["stage stand", "u", "wait 0.5", "stage step 2: lift and carry", "w", "wait 6", "s"], newline);
+seq2 = strjoin(["stage stand", "u", "wait 0.5", "stage step 2: lift and carry", "wc", "wait 6", "s"], newline);
 w.start(seq2, 3); waitFor(@() contains(w.U.Status.Text, "line 6"), 15); pause(0.5); sim.fall();
 okF = waitFor(@() ~w.Running, 60);
 check(okF && startsWith(w.Result, "FAILED") && contains(w.Result, "line 6") && contains(w.Result, "step 2: lift and carry") && contains(w.Result, "after the last w"), "W12 a fall ends the run and names the line, the stage and the time since w: " + w.Result);
@@ -94,6 +94,21 @@ app.legStraight("L"); okL = waitFor(@() isequal(sim.CalQ, [0 0 15 0]), 6);
 app.legStraight("R"); okR = waitFor(@() isequal(sim.CalQ, [-15 0 0 0]), 6);
 check(okL && okR && app.StandSide == "R", sprintf("W27 right foot ahead: left leg straight with the right thigh forward, right leg straight with the left thigh back (%s)", mat2str(sim.CalQ)));
 app.send('h'); pause(0.5);
+
+% ---- the Drive tab's Walk and Stop (2026-12-05): Walk runs sequences/walk_button.txt (settings, settle, plain w = steps
+%      until s); Stop ends the walk after the step under way and leaves the robot standing, unlocked
+app.send('h'); pause(0.6); app.send('l'); pause(0.4); app.send('u'); waitFor(@() app.RobotState == "STANDING", 6);
+app.walk(); okW = w.Running;
+okS2 = waitFor(@() isfile(fullfile(w.RunDir, "run_log.txt")) && contains(string(fileread(fullfile(w.RunDir, "run_log.txt"))), "ev seq step 2"), 60);
+app.stopWalk(); okE = waitFor(@() ~w.Running, 40); Lw = string(fileread(fullfile(w.RunDir, "run_log.txt")));
+check(okW && okS2 && okE && startsWith(w.Result, "completed") && count(Lw, "ev seq done") >= 1 && ~app.Locked && contains(Lw, "> pset phi_fin 0.5"), ...
+      "W28 Walk on the Drive tab sends the walk settings and steps until Stop; Stop ends it after the step, standing and unlocked: " + w.Result);
+app.walk(); pause(1.5); app.stopWalk(); pause(0.5);
+check(~w.Running && startsWith(w.Result, "stopped") && ~app.Locked && isempty(regexp(string(fileread(fullfile(w.RunDir, "run_log.txt"))), '> w\s', 'once')), ...
+      "W29 Stop before the walk has begun ends Walk's sequence without a w and without locking: " + w.Result);
+app.walk(); pause(0.3); r1 = string(w.RunDir); app.walk(); pause(0.3);
+check(w.Running && string(w.RunDir) == r1, "W30 a second Walk while its sequence runs does not start another run");
+app.stopWalk(); pause(0.5); app.send('l'); pause(0.4);
 
 % ---- a run asked for from outside
 fid = fopen(fullfile(logDir, "walkseq_request.txt"), 'w'); fprintf(fid, 'runs=1\n'); fclose(fid);

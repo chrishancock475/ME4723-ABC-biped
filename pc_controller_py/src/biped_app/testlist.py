@@ -71,8 +71,8 @@ TESTS = [
         "Balance on. Records the pitch and the commanded joints and fits how each joint's command follows the pitch."]),
     _t("First walk", "first_walk.py", "--cycles 2 --k-scale 1", "Robot on the floor, operator walking with it. NOT with the standing-only firmware.", [
         "Unlock, 3 s standing, walk --cycles gait cycles, stop, rest pose, lock. E-STOP by itself beyond 30 deg of tilt.",
-        "The firmware on the robot since 2026-11-27 holds the standing-only tables and refuses to walk; this needs a",
-        "walking table set that has passed the simulation's leg-contact check (analysis/check_leg_contact.py)."]),
+        "For the working walk (2026-12-05) use Drive's Walk button or the Walk sequence tab: they send the walk settings",
+        "first. This script is for trials of new walking tables (checked with analysis/check_leg_contact.py first)."]),
 ]
 
 # quick checks: single commands over the app's own connection (label, command, tooltip)
