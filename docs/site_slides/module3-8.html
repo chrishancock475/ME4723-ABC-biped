@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+HOW TO EDIT THIS DECK
+1. Each slide is a <section class="slide" id="..." data-title="..."> block. Change the text inside it.
+   To add a slide, copy a whole <section> block. Numbers and the slide overview fill in automatically.
+2. Colors and layout live in assets/deck.css (shared with Module 7). The slide engine is assets/deck.js.
+3. The interactive demos are in the <script> at the bottom of this file, one block per demo.
+4. Code samples are inside <pre> tags. Use &lt; for < and &gt; for > in them.
+-->
+<title>Biped Basics: Module 3.8</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+#cvTitle{aspect-ratio:1/1;max-height:60vh;background:transparent;border:0}
+#cvPwm{aspect-ratio:16/9}
+#cvStep,#cvFilt,#cvPd{aspect-ratio:16/9}
+#cvFk{aspect-ratio:4/3;max-height:46vh}
+</style>
+</head>
+<body class="doc">
+<div id="prog"></div>
+<main id="deck">
+
+<!-- ===== SLIDE: title ===== -->
+<section class="slide" id="title" data-title="Title">
+<div class="wrap"><div class="hero">
+<div>
+<img class="logo" alt="ABC Humanoid Robotics logo" src="assets/logo.png">
+<p class="kick">Arduino Rev 2 Kit · Module 3.8</p>
+<h1>Biped Basics</h1>
+<p class="lead">The servo, power, sensing and control background you need before building the walking biped in Module 7.</p>
+<p class="nav-only"><button class="btn" data-go="1">Start the module →</button></p>
+<p class="hint nav-only">Use the arrow keys or swipe to move. Press O for all slides.</p>
+</div>
+<figure style="margin:0"><canvas id="cvTitle" role="img" aria-label="Animated servo: a pulse train scrolls past and the servo horn turns to match the pulse width"></canvas>
+<figcaption class="cap" style="text-align:center">A hobby servo turns to the angle set by the width of each pulse.</figcaption></figure>
+</div></div></section>
+
+<!-- ===== SLIDE: overview ===== -->
+<section class="slide" id="overview" data-title="Why this module">
+<div class="wrap">
+<h2>Why this module comes before Module 7</h2>
+<p class="lead">Sections 3.1 to 3.7 covered DC motors, encoders and Simulink. The biped uses none of those. It steps on four micro servos, balances from the IMU, and runs a C++ control loop on the Nano. Module 7 assumes you already know each of these:</p>
+<div class="tw"><table>
+<tr><th>Module 7 assumes…</th><th>You learn it here</th></tr>
+<tr><td>Each servo behaves like a 6 Hz second-order loop</td><td>Servo dynamics, Measuring a servo</td></tr>
+<tr><td>Servos are calibrated and centered</td><td>Calibrating your servos</td></tr>
+<tr><td>Servos run from the battery, and footfalls cause torque spikes</td><td>Power budget, Battery under load</td></tr>
+<tr><td>The IMU gives pitch and pitch rate every cycle</td><td>The IMU, Complementary filter</td></tr>
+<tr><td>The sketch runs on a fixed schedule with gains in flash</td><td>The control loop on the Nano</td></tr>
+<tr><td>Inverse kinematics of a two-link leg</td><td>Forward kinematics</td></tr>
+<tr><td>Gain-scheduled LQR with Bryson weights</td><td>State space, PD control, From PD to LQR</td></tr>
+</table></div>
+<div class="note">You need the Rev 2 kit, four micro servos, the 18650 battery, MATLAB with Control System Toolbox and the Arduino IDE. Each section ends with something to measure on your own hardware.</div>
+</div></section>
+
+<!-- ===== SLIDE: inside a servo ===== -->
+<section class="slide" id="servo-inside" data-title="Inside a hobby servo">
+<div class="wrap">
+<h2>Inside a hobby servo</h2>
+<p class="lead">A hobby servo is a small closed-loop position controller in a box: a DC motor, a gearbox, a potentiometer on the output shaft and a control circuit that compares the two.</p>
+<svg class="diagram" viewBox="0 0 760 230" role="img" aria-label="Block diagram: the pulse sets a target, the control circuit compares it with the potentiometer reading and drives the DC motor through the gearbox to the output horn; the potentiometer feeds the horn angle back">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--accent)"/></marker></defs>
+<g style="font:600 14px Inter,sans-serif">
+<rect x="10" y="40" width="120" height="64" rx="10" style="fill:var(--sky);stroke:var(--primary)"/><text x="70" y="68" text-anchor="middle" style="fill:var(--ink)">Pulse in</text><text x="70" y="88" text-anchor="middle" style="fill:var(--mute);font-weight:400;font-size:12px">sets the target</text>
+<rect x="170" y="40" width="140" height="64" rx="10" style="fill:var(--card);stroke:var(--line)"/><text x="240" y="68" text-anchor="middle" style="fill:var(--ink)">Control circuit</text><text x="240" y="88" text-anchor="middle" style="fill:var(--mute);font-weight:400;font-size:12px">target − measured</text>
+<rect x="350" y="40" width="110" height="64" rx="10" style="fill:var(--card);stroke:var(--line)"/><text x="405" y="77" text-anchor="middle" style="fill:var(--ink)">DC motor</text>
+<rect x="500" y="40" width="110" height="64" rx="10" style="fill:var(--card);stroke:var(--line)"/><text x="555" y="77" text-anchor="middle" style="fill:var(--ink)">Gearbox</text>
+<rect x="650" y="40" width="100" height="64" rx="10" style="fill:var(--orange);stroke:var(--orange)"/><text x="700" y="77" text-anchor="middle" style="fill:#16181D">Horn</text>
+<rect x="400" y="150" width="160" height="56" rx="10" style="fill:var(--card);stroke:var(--line)"/><text x="480" y="183" text-anchor="middle" style="fill:var(--ink)">Potentiometer</text>
+<g style="stroke:var(--accent);stroke-width:2.5;fill:none">
+<path d="M130 72H166" marker-end="url(#ar)"/><path d="M310 72H346" marker-end="url(#ar)"/><path d="M460 72H496" marker-end="url(#ar)"/><path d="M610 72H646" marker-end="url(#ar)"/>
+<path d="M700 104V178H564" marker-end="url(#ar)"/><path d="M400 178H240V108" marker-end="url(#ar)"/></g>
+<text x="320" y="196" text-anchor="middle" style="fill:var(--mute);font-weight:400;font-size:12px">measured angle</text>
+</g></svg>
+<div class="grid">
+<div class="card"><b>What this means for walking</b><p>You only command a target angle. How fast and how smoothly the horn gets there is decided inside the servo, so you have to measure it.</p></div>
+<div class="card"><b>Datasheet numbers to find</b><p>Stall torque, no-load speed (often given as seconds per 60°), stall current and operating voltage. Module 7’s simulation assumes about 0.12 N·m available per servo, and its footfall spikes go above what a micro servo can deliver.</p></div>
+<div class="card"><b>No position output</b><p>A standard micro servo never reports where it actually is. The controller only knows what it commanded.</p></div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: pulse width ===== -->
+<section class="slide" id="pwm" data-title="Pulse width sets the angle">
+<div class="wrap">
+<h2>Pulse width sets the angle</h2>
+<div class="two">
+<div>
+<p>The servo expects a new pulse about every 20 ms (50 Hz). What it reads is the <b>width of the high pulse</b>, not the duty cycle. Around 1.5 ms is center. The usable range depends on the servo: the 1 to 2 ms often quoted is conservative, and many micro servos accept roughly 0.5 to 2.5 ms.</p>
+<div class="eq">θ ≈ θ<sub>c</sub> + k·(w − w<sub>c</sub>)</div>
+<p>Here w is the pulse width, w<sub>c</sub> the center width and k the degrees per millisecond for your servo. With the Nano Motor Carrier you call <code>setAngle()</code> and the carrier generates the pulses for you, but each servo still maps those angles slightly differently. As shipped, the carrier moves a servo in steps of about 7°, which is too coarse for balancing; the team’s carrier firmware (<code>firmware/carrier_d11</code>) gives 1 µs steps, about 0.1°.</p>
+<div class="note warn">Pushing a pulse past the servo’s mechanical end stop makes it stall against the stop and draw stall current. Find the safe range before you attach the legs.</div>
+</div>
+<div class="demo">
+<canvas id="cvPwm" role="img" aria-label="Pulse train and servo horn; the horn turns to the angle set by the pulse width slider, with a realistic lag"></canvas>
+<div class="ctl"><label for="pw"><span>Pulse width</span> <output id="pwO"></output></label><input id="pw" type="range" min="0.5" max="2.5" step="0.01" value="1.5"></div>
+<p class="cap">Example mapping: 0.5 to 2.5 ms covers 0 to 180°. The horn follows with a 6 Hz lag, like Module 7’s servo model.</p>
+</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: calibration ===== -->
+<section class="slide" id="calibrate" data-title="Calibrating your servos">
+<div class="wrap">
+<h2>Calibrating your servos</h2>
+<div class="two wide-r">
+<div>
+<ol><li>Power the carrier from the battery, with nothing attached to the horn.</li><li>Send angles from the Serial Monitor in small steps. Note the lowest and highest angle where the servo moves without buzzing against its stop.</li><li>Command 90°, then fit the horn as close to the leg’s neutral position as the spline allows. On these servos one spline tooth is about 14° (about 25 teeth), so the trim is whatever is left over.</li><li>Fit the leg, then find the angle that makes the joint exactly straight. The difference from 90° is that servo’s <b>trim</b>.</li><li>Check which way “positive” moves the joint. Left and right legs are mirror images, so one side usually needs a sign flip.</li></ol>
+<div class="tw"><table><tr><th>Servo</th><th>Safe min</th><th>Safe max</th><th>Trim</th><th>Direction</th></tr><tr><td>Left hip</td><td></td><td></td><td></td><td>+1 / −1</td></tr><tr><td>Right hip</td><td></td><td></td><td></td><td>+1 / −1</td></tr><tr><td>Left knee</td><td></td><td></td><td></td><td>+1 / −1</td></tr><tr><td>Right knee</td><td></td><td></td><td></td><td>+1 / −1</td></tr></table></div>
+</div>
+<pre>#include &lt;ArduinoMotorCarrier.h&gt;
+// Type "1 95" in the Serial Monitor: servo 1 to 95 deg
+
+void writeServo(int n, int deg) {
+  deg = constrain(deg, 0, 180);
+  switch (n) {
+    case 1: servo1.setAngle(deg); break;
+    case 2: servo2.setAngle(deg); break;
+    case 3: servo3.setAngle(deg); break;
+    case 4: servo4.setAngle(deg); break;
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  while (!Serial) {}
+  if (!controller.begin()) {
+    Serial.println("Motor Carrier not found");
+    while (1) {}
+  }
+  controller.reboot();
+  delay(500);
+  for (int n = 1; n &lt;= 4; n++) writeServo(n, 90);
+}
+
+void loop() {
+  if (Serial.available()) {
+    String line = Serial.readStringUntil('\n');
+    line.trim();
+    int sp = line.indexOf(' ');
+    if (sp &gt; 0) {
+      int n = line.substring(0, sp).toInt();
+      int deg = line.substring(sp + 1).toInt();
+      writeServo(n, deg);
+      Serial.print("servo "); Serial.print(n);
+      Serial.print(" -&gt; "); Serial.println(deg);
+    }
+  }
+  controller.ping();   // keeps the carrier link alive
+}</pre>
+</div>
+<p class="cap">The team’s <code>biped_walker</code> firmware has this built in: <code>center</code> puts servos at mid-travel, <code>cal</code> and <code>j</code> set the zeros, and <code>q</code> checks directions. Reading a whole line avoids a common bug: <code>Serial.parseInt()</code> returns 0 when it times out, which slams the servo to 0°. This sketch has not been compiled; check the calls against the ArduinoMotorCarrier library examples.</p>
+</div></section>
+
+<!-- ===== SLIDE: servo dynamics ===== -->
+<section class="slide" id="servo-dyn" data-title="Servo dynamics">
+<div class="wrap">
+<h2>Servo dynamics: a second-order lag</h2>
+<div class="two">
+<div>
+<p>For small moves, a servo behaves roughly like a mass on a spring with a damper. Module 7 models every servo this way, at 6 Hz with ζ = 0.8 (the team measured about 7 Hz on its servos):</p>
+<div class="eq">θ̈ + 2ζω<sub>n</sub>θ̇ + ω<sub>n</sub>²θ = ω<sub>n</sub>²θ<sub>cmd</sub></div>
+<div class="eq">ω<sub>n</sub> = 2π·f<sub>n</sub>,   6 Hz → 37.7 rad/s</div>
+<p>f<sub>n</sub> sets how fast the joint responds. ζ sets how much it overshoots: below about 0.7 it rings, above 1 it is sluggish.</p>
+<p>For large moves the motor hits its top speed, so the response becomes a straight ramp instead. That is why you measure with <b>small steps</b> (about 10°).</p>
+</div>
+<div class="demo">
+<canvas id="cvStep" role="img" aria-label="Step response plot of the commanded angle and the servo response for the chosen natural frequency and damping"></canvas>
+<div class="ctl"><label for="fn"><span>Natural frequency f<sub>n</sub></span> <output id="fnO"></output></label><input id="fn" type="range" min="2" max="15" step="0.5" value="6"></div>
+<div class="ctl"><label for="ze"><span>Damping ratio ζ</span> <output id="zeO"></output></label><input id="ze" type="range" min="0.2" max="1.5" step="0.05" value="0.8"></div>
+<div class="out"><span>Rise time (10–90%) <b id="oRise"></b></span><span>Overshoot <b id="oOs"></b></span><span>Settles (2%) <b id="oSet"></b></span></div>
+</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: measuring ===== -->
+<section class="slide" id="servo-measure" data-title="Measuring a servo">
+<div class="wrap">
+<h2>Measure your servo’s f<sub>n</sub> and ζ</h2>
+<div class="two">
+<div>
+<p>Because the servo does not report its angle, you need another way to see it move:</p>
+<ul><li><b>Slow-motion video (no extra parts):</b> tape a printed protractor behind the horn, film at 240 fps and read the angle frame by frame. At 6 Hz the rise takes roughly 10 to 15 frames.</li><li><b>Feedback servo:</b> some micro servos have a fourth wire from the potentiometer. Read it with <code>analogRead()</code> and log it over Serial.</li></ul>
+<p>Command a 10° step and record angle against time. Then read off the peak overshoot M<sub>p</sub> (as a fraction) and the time to the peak t<sub>p</sub>:</p>
+<div class="eq">ζ = −ln M<sub>p</sub> / √(π² + ln² M<sub>p</sub>)</div>
+<div class="eq">ω<sub>n</sub> = π / ( t<sub>p</sub>·√(1 − ζ²) )</div>
+<div class="note">Worked example: a 10° step that peaks at 11.2° after 0.10 s gives M<sub>p</sub> = 0.12, ζ ≈ 0.56, ω<sub>n</sub> ≈ 37.9 rad/s, so f<sub>n</sub> ≈ 6.0 Hz.</div>
+</div>
+<div>
+<pre>% t (s) and th (deg): your logged step response
+th0 = th(1);  th1 = mean(th(end-10:end));   % start, final
+y   = (th - th0) / (th1 - th0);              % normalise 0 to 1
+
+[ypk, k] = max(y);
+Mp   = ypk - 1;                  % overshoot fraction
+tp   = t(k) - t(1);              % time to peak
+zeta = -log(Mp) / sqrt(pi^2 + log(Mp)^2);
+wn   = pi / (tp*sqrt(1 - zeta^2));
+fprintf('zeta = %.2f, fn = %.1f Hz\n', zeta, wn/(2*pi))
+
+% Compare the model with your data
+G = tf(wn^2, [1 2*zeta*wn wn^2]);
+[ym, tm] = step(G, t(end) - t(1));
+plot(t - t(1), y, 'o', tm, ym, '-')
+legend('measured', 'model'), xlabel('time (s)')</pre>
+<p class="cap">If there is no overshoot (ζ ≥ 1), these formulas don’t apply. Use the rise time instead, or fit with <code>tfest</code> if you have System Identification Toolbox.</p>
+</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: power budget ===== -->
+<section class="slide" id="power" data-title="Power budget">
+<div class="wrap">
+<h2>Power budget</h2>
+<div class="two">
+<div>
+<p>Four servos can draw far more current than USB can supply, and the worst case is all four stalling at a footfall. Size for the peak, then estimate runtime from the average.</p>
+<div class="eq">I<sub>peak</sub> ≈ n · I<sub>stall</sub></div>
+<div class="eq">I<sub>batt</sub> = P<sub>servo</sub> / ( η · V<sub>batt</sub> )</div>
+<div class="eq">runtime ≈ 0.8 · capacity / I<sub>batt,avg</sub></div>
+<p>An 18650 cell is 3.6 V nominal. Read the capacity and the maximum discharge current off your cell’s label or datasheet; the example below uses 2500 mAh and 20 A. The 0.8 keeps you away from the bottom of the discharge curve.</p>
+</div>
+<div>
+<div class="card"><b>Worked example</b>
+<p class="cap" style="margin:2px 0 10px">Example numbers. Replace them with your servo’s datasheet and your own measurements.</p>
+<ul><li>Average: 4 servos × 0.25 A at 5 V = 5 W. With a converter efficiency η = 0.85 at 3.6 V, I<sub>batt</sub> ≈ 1.6 A, so runtime ≈ 0.8 × 2.5 Ah / 1.6 A ≈ 1.2 h.</li><li>Peak: 4 × 0.8 A stall at 5 V = 16 W, so about 5.2 A from the cell. That is well under the cell’s 20 A, but check it against the carrier’s servo supply rating.</li></ul></div>
+<div class="note warn">Never power the servos from USB. The current spike at a footfall can reset the Nano mid-step, and the robot drops.</div>
+</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: battery under load ===== -->
+<section class="slide" id="battery" data-title="Battery under load">
+<div class="wrap">
+<h2>Battery under load</h2>
+<div class="two">
+<div>
+<p>A cell’s terminal voltage drops while current flows, because of its internal resistance R<sub>int</sub>:</p>
+<div class="eq">V<sub>term</sub> = V<sub>oc</sub> − I·R<sub>int</sub></div>
+<p>Example: with R<sub>int</sub> = 0.05 Ω, a 5 A spike costs 0.25 V. On a half-empty cell, that dip can trip the electronics’ brownout and reset the board.</p>
+<ul><li>A Li-ion cell is full at 4.2 V. Discharging below about 3.0 V damages it.</li><li>Stop in software before that, with margin for the dip under load. A stop at 3.3 V measured under load is a reasonable start.</li><li>Charge only with a proper charger, never unattended, and don’t use a cell that is dented or warm.</li></ul>
+</div>
+<div>
+<pre>// Low-voltage stop. Call once per control cycle.
+const float V_STOP = 3.3;      // volts, under load
+int lowCount = 0;
+
+bool batteryOK() {
+  float v = battery.getConverted();   // volts in the library
+                                      // examples; confirm on yours
+  if (v &lt; V_STOP) lowCount++; else lowCount = 0;
+  return lowCount &lt; 50;               // 0.5 s low at 100 Hz
+}
+
+// in loop():
+//   if (!batteryOK()) { sitDown(); while (1) controller.ping(); }</pre>
+<p class="cap">Counting a run of low readings ignores one-cycle dips at footfalls. <code>sitDown()</code> is yours to write: slowly bend the knees so the robot settles on its battery.</p>
+</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: imu ===== -->
+<section class="slide" id="imu" data-title="What the IMU measures">
+<div class="wrap">
+<h2>What the IMU actually measures</h2>
+<div class="grid">
+<div class="card"><b>Accelerometer</b><p>Measures acceleration along three axes, <i>including gravity</i>. Standing still, it reads 1 g pointing down. That is why it can tell you tilt. While the robot moves, its own accelerations are mixed in.</p></div>
+<div class="card"><b>Gyroscope</b><p>Measures angular <i>rate</i> (deg/s) about three axes, not angle. Integrating rate gives angle, but any small offset (bias) integrates into a growing error.</p></div>
+<div class="card"><b>Magnetometer</b><p>Measures the magnetic field, used as a compass for heading. It doesn’t help with pitch, and servo motors nearby disturb it.</p></div>
+</div>
+<div class="two">
+<div><h3>Which IMU?</h3><p>The Nano 33 IoT has its own 6-axis LSM6DS3 (accelerometer + gyroscope), read with the <code>Arduino_LSM6DS3</code> library. Module 7’s sketch uses it, so this module does too. It gives raw data, so you compute pitch yourself, which is the next two slides.</p><p>The Motor Carrier’s BNO055 (section 3.3) can output fused angles directly. If you use it instead, still check its pitch against a protractor.</p></div>
+<div><h3>Axes and mounting</h3><p>Pitch is rotation about the robot’s left-right axis. Which board axis that is depends on how you mount the Nano. Tilt the robot forward by hand and watch which reading changes and its sign before you write any filter code.</p><div class="note">Mount the board flat and rigid. Foam tape adds wobble that shows up as noise in pitch rate.</div></div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: pitch two ways ===== -->
+<section class="slide" id="pitch" data-title="Pitch, two ways">
+<div class="wrap">
+<h2>Pitch two ways, and why each fails alone</h2>
+<div class="two">
+<div class="card"><b>From the accelerometer</b>
+<div class="eq">θ<sub>acc</sub> = atan2( −a<sub>x</sub>, √(a<sub>y</sub>² + a<sub>z</sub>²) )</div>
+<p>Correct on average and never drifts. But every footfall and hip swing adds acceleration that isn’t gravity, so it is noisy and spiky while walking.</p></div>
+<div class="card"><b>From the gyroscope</b>
+<div class="eq">θ<sub>gyro</sub>(k) = θ<sub>gyro</sub>(k−1) + (ω − b)·Δt</div>
+<p>Smooth and unaffected by footfalls. But any error in the bias b becomes an angle error that grows without limit: 0.5 deg/s of bias is 30° off after a minute.</p></div>
+</div>
+<div class="note">The two errors are complementary: the accelerometer is wrong over short times, the gyroscope over long times. A complementary filter takes the short-term part from the gyro and the long-term part from the accelerometer.</div>
+</div></section>
+
+<!-- ===== SLIDE: complementary filter ===== -->
+<section class="slide" id="filter" data-title="Complementary filter">
+<div class="wrap">
+<h2>The complementary filter</h2>
+<div class="two wide-r">
+<div>
+<div class="eq">θ(k) = α·[ θ(k−1) + (ω − b)·Δt ] + (1 − α)·θ<sub>acc</sub></div>
+<div class="eq">α = τ / (τ + Δt)</div>
+<p>τ is the crossover time: below τ you trust the gyro, above it the accelerometer. At 100 Hz (Δt = 0.01 s), τ = 0.5 s gives α ≈ 0.98.</p>
+<p>Try it: raise the gyro bias and watch the gyro-only estimate drift away while the filter stays on the true pitch. Drop α toward 0.9 and the footfall spikes come through.</p>
+<p>Pitch rate for the LQR is just the bias-corrected gyro, ω − b. In this simple model it needs nothing more. On the real robot it did: the legs and servos have a lightly damped mode near 30 Hz, and feeding the raw rate back shook the robot at 29.8 Hz. The team’s firmware filters the rate with an 8 Hz low-pass and a 28 Hz notch.</p>
+</div>
+<div class="demo">
+<canvas id="cvFilt" role="img" aria-label="Plot over 10 seconds of true pitch, accelerometer-only pitch with footfall spikes, gyro-only pitch drifting, and the complementary filter output"></canvas>
+<div class="ctl"><label for="al"><span>Filter α</span> <output id="alO"></output></label><input id="al" type="range" min="0.8" max="0.999" step="0.001" value="0.98"></div>
+<div class="ctl"><label for="bi"><span>Uncorrected gyro bias</span> <output id="biO"></output></label><input id="bi" type="range" min="0" max="3" step="0.1" value="1"></div>
+<div class="out"><span>Filter error (RMS) <b id="oFe"></b></span><span>Gyro-only after 10 s <b id="oGe"></b></span></div>
+<p class="cap">Simulated walking: pitch sways ±4° per step, with a footfall jolt every 0.8 s.</p>
+</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: imu code ===== -->
+<section class="slide" id="imu-code" data-title="Pitch on the Nano">
+<div class="wrap">
+<h2>Pitch and pitch rate on the Nano</h2>
+<div class="two wide-r">
+<div>
+<ul><li><b>Calibrate first.</b> Average the gyro for a few seconds while the robot sits still. That average is the bias b.</li><li><b>Pick your axes.</b> The code assumes pitch is about the board’s y axis. Change <code>gy</code> and <code>ax</code> to match your mounting.</li><li><b>Check it.</b> Standing still should read 0° ± 1°. Tilted against a protractor at 10°, it should read 10°. Left alone for a minute, it should not drift.</li></ul>
+<div class="note">The LSM6DS3 library samples at about 104 Hz, so a 100 Hz loop gets a fresh reading almost every cycle. If none is ready, the code reuses the last one.</div>
+</div>
+<pre>#include &lt;Arduino_LSM6DS3.h&gt;
+const float DT = 0.01f, ALPHA = 0.98f;
+float ax, ay, az, gx, gy, gz;          // last raw readings
+float gyroBias = 0, pitch = 0, pitchRate = 0;
+
+void calibrateGyro() {                 // robot must be still
+  float sum = 0;  int n = 0;
+  while (n &lt; 400) {
+    if (IMU.gyroscopeAvailable()) {
+      IMU.readGyroscope(gx, gy, gz);   // deg/s
+      sum += gy;  n++;
+    }
+  }
+  gyroBias = sum / n;
+}
+
+void updatePitch() {
+  if (IMU.accelerationAvailable()) IMU.readAcceleration(ax, ay, az);  // g
+  if (IMU.gyroscopeAvailable())    IMU.readGyroscope(gx, gy, gz);
+  float accPitch = atan2f(-ax, sqrtf(ay*ay + az*az)) * 57.2958f;
+  pitchRate = gy - gyroBias;                         // deg/s
+  pitch = ALPHA * (pitch + pitchRate * DT) + (1 - ALPHA) * accPitch;
+}
+
+void setup() {
+  Serial.begin(115200);
+  if (!IMU.begin()) { Serial.println("IMU not found"); while (1) {} }
+  calibrateGyro();
+}</pre>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: control loop ===== -->
+<section class="slide" id="loop" data-title="The control loop on the Nano">
+<div class="wrap">
+<h2>The control loop on the Nano</h2>
+<div class="two wide-r">
+<div>
+<ul><li><b>Fixed rate.</b> The filter and the LQR assume a constant Δt. Schedule each cycle from <code>micros()</code>, never with <code>delay()</code>.</li><li><b>Measure the loop.</b> Record the worst-case time one cycle takes. It must stay well under 10 ms.</li><li><b>Servos update at about 50 Hz.</b> A new pulse goes out every 20 ms, so running the controller much faster than that does not make the legs respond faster. 100 Hz sensing with 50 Hz servo updates is a good start.</li><li><b>Log lightly.</b> Serial printing can block. Print a short line every few cycles, not every value every cycle.</li><li><b>Floats only.</b> The Nano 33 IoT’s SAMD21 has no floating-point unit, so use <code>float</code> and <code>sinf</code>, never <code>double</code>.</li><li><b>Gains in flash.</b> A <code>const</code> array stays in the 256 KB of flash. Without <code>const</code>, Module 7’s 10 KB of gains would use about a third of the 32 KB of RAM.</li></ul>
+<div class="note">The team’s <code>biped_walker</code> firmware follows the same pattern at 200 Hz, reading the IMU at 416 Hz and sending servo frames at 50 Hz.</div>
+</div>
+<pre>const unsigned long PERIOD_US = 10000;   // 100 Hz
+unsigned long nextTick = 0, worstUs = 0;
+unsigned long cycle = 0;
+
+void loop() {
+  unsigned long now = micros();
+  if ((long)(now - nextTick) &lt; 0) return;  // not time yet
+  nextTick += PERIOD_US;
+
+  updatePitch();
+  // ... gait phase, LQR, servo commands (Module 7)
+
+  unsigned long used = micros() - now;
+  if (used &gt; worstUs) worstUs = used;
+
+  if (++cycle % 10 == 0) {                 // log at 10 Hz
+    Serial.print(pitch);     Serial.print(',');
+    Serial.print(pitchRate); Serial.print(',');
+    Serial.println(worstUs);
+  }
+  controller.ping();
+}</pre>
+</div>
+<p class="cap">The signed comparison <code>(long)(now − nextTick) &lt; 0</code> keeps working when <code>micros()</code> wraps around after about 71 minutes.</p>
+</div></section>
+
+<!-- ===== SLIDE: forward kinematics ===== -->
+<section class="slide" id="fk" data-title="Forward kinematics">
+<div class="wrap">
+<h2>Forward kinematics of a two-link leg</h2>
+<div class="two">
+<div>
+<p>Forward kinematics answers: given the joint angles, where is the foot? Module 7 runs this backwards (inverse kinematics), so get comfortable going forwards first. The hip is at the origin, z points up (the foot is at negative z), θ<sub>h</sub> swings the thigh forward from vertical and θ<sub>k</sub> bends the knee.</p>
+<div class="eq">knee = ( L₁ sin θh,  −L₁ cos θh )</div>
+<div class="eq">foot = knee + ( L₂ sin(θh − θk),  −L₂ cos(θh − θk) )</div>
+<p>Set θh = 36.9° and θk = 73.7°: the foot lands at (0, −160) mm, the same pose as Module 7’s worked example. Now try finding a different pair of angles that reaches the same foot point. With the knee bending forward, there is only one.</p>
+</div>
+<div class="demo">
+<canvas id="cvFk" role="img" aria-label="Two-link leg drawn from the hip and knee angle sliders, with the foot position shown"></canvas>
+<div class="ctl"><label for="th"><span>Hip θh</span> <output id="thO"></output></label><input id="th" type="range" min="-30" max="70" step="0.1" value="36.9"></div>
+<div class="ctl"><label for="tk"><span>Knee bend θk</span> <output id="tkO"></output></label><input id="tk" type="range" min="0" max="130" step="0.1" value="73.7"></div>
+<div class="out"><span>Foot x <b id="oFx"></b></span><span>Foot z <b id="oFz"></b></span><span>Reach d <b id="oFd"></b></span></div>
+<p class="cap">L₁ = L₂ = 100 mm, the robot’s legs (the same length from rev J to rev L).</p>
+</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: state space ===== -->
+<section class="slide" id="statespace" data-title="State space">
+<div class="wrap">
+<h2>State space: describing the robot as a vector</h2>
+<div class="two">
+<div>
+<p>A state-space model collects everything that describes the robot right now into a state vector x, and the commands into an input u:</p>
+<div class="eq">ẋ = A·x + B·u</div>
+<p>Start with the simplest balancing problem, an inverted pendulum of length l, where u is an angular acceleration you can apply:</p>
+<div class="eq">θ̈ = (g/l)·sin θ + u  ≈  (g/l)·θ + u</div>
+<div class="eq">x = [θ; θ̇],   A = [0 1; g/l 0],   B = [0; 1]</div>
+<p>Replacing sin θ with θ is <b>linearization</b>. At 10° the error is only 0.5%, which is why a linear controller can balance something nonlinear.</p>
+</div>
+<div>
+<div class="card"><b>Reading A</b><p>The g/l term is positive, so a small tilt makes itself bigger. Left alone, the pendulum is unstable, just like the LIPM in Module 7. With l = 140 mm, g/l ≈ 70 s⁻².</p></div>
+<div class="card" style="margin-top:12px"><b>In Module 7</b><p>The same idea, larger: 10 states (torso pitch and pitch rate, plus 4 joint angles and 4 joint rates) and 4 inputs (the servos). The model changes through the step, so A and B are linearized again at each of the 64 gait phases. That is what “gain-scheduled” means.</p></div>
+</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: PD ===== -->
+<section class="slide" id="pd" data-title="Balancing with PD control">
+<div class="wrap">
+<h2>Balancing the pendulum with PD control</h2>
+<div class="two">
+<div>
+<p>Feed back the tilt and the tilt rate: u = −K<sub>p</sub>·θ − K<sub>d</sub>·θ̇. The closed loop becomes</p>
+<div class="eq">θ̈ + K<sub>d</sub>·θ̇ + (K<sub>p</sub> − g/l)·θ = 0</div>
+<p>It is stable only when K<sub>d</sub> &gt; 0 and <b>K<sub>p</sub> &gt; g/l ≈ 70</b>. Below that, the controller can’t pull harder than gravity pushes.</p>
+<p>Now turn on the servo lag. The command reaches the robot through a 6 Hz servo, so very stiff gains (K<sub>p</sub> in the high hundreds) react too late, overshoot, and shake the robot over. That is the narrow tuning window Module 7 describes: the gains must be strong enough to beat gravity but gentle enough for the servos.</p>
+</div>
+<div class="demo">
+<canvas id="cvPd" role="img" aria-label="Plot of pendulum tilt over 3 seconds from a 5 degree start for the chosen gains"></canvas>
+<div class="ctl"><label for="kp"><span>K<sub>p</sub></span> <output id="kpO"></output></label><input id="kp" type="range" min="0" max="900" step="5" value="150"></div>
+<div class="ctl"><label for="kd"><span>K<sub>d</sub></span> <output id="kdO"></output></label><input id="kd" type="range" min="0" max="80" step="1" value="15"></div>
+<label class="chk"><input type="checkbox" id="lag"> Include the 6 Hz servo lag (ζ = 0.8)</label>
+<div class="status" id="pdS"></div>
+</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: LQR ===== -->
+<section class="slide" id="lqr" data-title="From PD to LQR">
+<div class="wrap">
+<h2>From PD to LQR</h2>
+<div class="two wide-r">
+<div>
+<p>PD with two states is easy to tune by hand. With 10 states and 4 servos there are 40 gains, too many to tune by hand. LQR picks them for you by minimizing a cost:</p>
+<div class="eq">J = ∫ ( xᵀQx + uᵀRu ) dt,   u = −K·x</div>
+<p><b>Q</b> says how much each state error hurts. <b>R</b> says how much control effort hurts. Bryson’s rule turns “how big can each be?” into weights:</p>
+<div class="eq">Q<sub>ii</sub> = 1 / x<sub>i,max</sub>²,   R<sub>jj</sub> = 1 / u<sub>j,max</sub>²</div>
+<p>Module 7 uses exactly this. The table on the robot (gait Bd48) uses 30 mm on the contact point, 10° of pitch, 60°/s of pitch rate, 20° per joint and 6° of servo effort, and the robot runs it scaled by 0.75.</p>
+</div>
+<div>
+<pre>g = 9.81;  l = 0.14;
+A = [0 1; g/l 0];  B = [0; 1];
+
+% Bryson: 5 deg of tilt, 50 deg/s of rate,
+% 200 rad/s^2 of control (example limits)
+Q = diag(1 ./ [deg2rad(5) deg2rad(50)].^2);
+R = 1 / 200^2;
+
+K = lqr(A, B, Q, R)      % u = -K*x, so K = [Kp Kd]
+eig(A - B*K)             % negative real parts: stable
+
+% The Nano runs at 100 Hz, so design in discrete time
+Ts = 0.01;
+Kz = lqrd(A, B, Q, R, Ts)   % discrete-time gains
+
+% Response from a 5 deg tilt
+sys = ss(A - B*K, [0; 0], eye(2), 0);
+initial(sys, [deg2rad(5); 0])</pre>
+<p class="cap">Compare K with the PD demo: it is a K<sub>p</sub> and a K<sub>d</sub>, chosen by the weights instead of by hand. Shrink the effort limit and see the gains rise.</p>
+</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: printing ===== -->
+<section class="slide" id="printing" data-title="Printing and fasteners">
+<div class="wrap">
+<h2>Printing and fasteners</h2>
+<div class="grid">
+<div class="card"><b>Layers are the weak direction</b><p>Printed parts break between layers. Orient each part so its main bending load runs along the layers, not across them. Print thighs and shins lying flat.</p></div>
+<div class="card"><b>Infill and walls</b><p>Load-bearing parts get more material: Module 7 prints the battery bracket at 100% infill. For other parts, extra walls add more strength than extra infill does.</p></div>
+<div class="card"><b>Test-fit first</b><p>Printers differ. Print one M3 nut pocket and one servo-horn socket before the full set, and adjust the hole sizes if they are too tight or too loose.</p></div>
+<div class="card"><b>Material</b><p>The team printed in ABS, for toughness in falls and for the heat next to the servos; it needs an enclosed printer. PLA is fine for a first build, and PETG is tougher if the robot will fall a lot, which it will while you tune.</p></div>
+<div class="card"><b>Screws and threads</b><p>Put every nut in its pocket (the team fused them in lightly with a soldering iron) rather than screwing into plastic, which strips after a few rebuilds.</p></div>
+<div class="card"><b>Mass is control</b><p>Weigh each printed part. Where the mass sits changes how the robot balances: that is why the battery hangs 70 mm below the hips. Check the joint fits too: 0.3 mm of clearance in a printed joint ring is about 1.3° of play, and on the team’s robot play, not strength, was the limit.</p></div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: checklist ===== -->
+<section class="slide" id="outcomes" data-title="Learning outcomes">
+<div class="wrap">
+<h2>What you will be able to do</h2>
+<p class="lead">This module covers part of the course’s learning outcomes (the full list is in the <a href="curriculum.html#outcomes">teaching plan</a>). Module 7 builds on each of them.</p>
+<div class="tw"><table>
+<tr><th>Outcome</th><th>By the end you can</th><th>Where</th></tr>
+<tr><td>LO3</td><td>Command servos by pulse width, set their zeros and directions to within a degree and check them again, and size the servos and battery from torque, speed and current</td><td>Servos, calibration, power, battery</td></tr>
+<tr><td>LO4</td><td>Write the forward kinematics of a two-link leg</td><td>Forward kinematics</td></tr>
+<tr><td>LO5</td><td>Get pitch and pitch rate from the IMU with a complementary filter, and know when the rate needs filtering too</td><td>IMU, complementary filter, pitch on the Nano</td></tr>
+<tr><td>LO8 (start)</td><td>Describe a robot in state space, balance a pendulum with PD, and get the same gains from LQR with Bryson weights</td><td>State space, PD, LQR</td></tr>
+<tr><td>LO9 (start)</td><td>Run a fixed-rate control loop on the Nano and measure its worst-case time</td><td>The control loop</td></tr>
+</table></div>
+</div></section>
+
+<section class="slide" id="ready" data-title="Ready for Module 7?">
+<div class="wrap">
+<h2>Ready for Module 7?</h2>
+<p class="lead">Tick these off on your own robot before you start walking.</p>
+<ul class="checklist">
+<li><label><input type="checkbox"><span>Every servo has a recorded safe range, trim and direction.</span></label></li>
+<li><label><input type="checkbox"><span>You measured f<sub>n</sub> and ζ for at least one servo and compared them with Module 7’s 6 Hz.</span></label></li>
+<li><label><input type="checkbox"><span>Servos run from the battery, and the low-voltage stop works.</span></label></li>
+<li><label><input type="checkbox"><span>Pitch reads 0° ± 1° standing, matches a protractor at 10°, and does not drift over a minute.</span></label></li>
+<li><label><input type="checkbox"><span>The loop runs at a fixed 100 Hz, and the logged worst-case cycle time is well under 10 ms.</span></label></li>
+<li><label><input type="checkbox"><span>You can find a foot position from joint angles by hand.</span></label></li>
+<li><label><input type="checkbox"><span>You ran the pendulum LQR example and can explain what Q and R do.</span></label></li>
+</ul>
+<div class="nextmod"><a class="btn" href="module7.html">Go to Module 7: Autonomous Biped Controls →</a><a class="btn ghost" href="index.html">All modules</a></div>
+</div></section>
+
+<!-- ===== SLIDE: troubleshooting ===== -->
+<section class="slide" id="fixes" data-title="Troubleshooting">
+<div class="wrap">
+<h2>Troubleshooting</h2>
+<div class="tw"><table><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+<tr><td>Servo buzzes and gets warm while still</td><td>Commanded past its end stop</td><td>Re-measure the safe range and clamp angles in code</td></tr>
+<tr><td>Servo jumps to 0° by itself</td><td><code>Serial.parseInt()</code> timed out and returned 0</td><td>Read a whole line, as in the calibration sketch</td></tr>
+<tr><td>Nano resets when the legs move</td><td>Servos on USB, or battery sag below brownout</td><td>Power from the battery; charge it; check the voltage under load</td></tr>
+<tr><td>Pitch slowly drifts</td><td>Gyro bias not removed, or α too close to 1</td><td>Recalibrate while still; lower α slightly</td></tr>
+<tr><td>Pitch jumps at every footfall</td><td>α too low, so the accelerometer dominates</td><td>Raise α toward 0.98</td></tr>
+<tr><td>Pitch sign is backwards</td><td>Board mounted on a different axis</td><td>Swap the axis or the sign in <code>updatePitch()</code></td></tr>
+<tr><td>Loop time grows and the gait stutters</td><td>Serial printing blocking, or <code>double</code> math</td><td>Log less often; use <code>float</code></td></tr>
+<tr><td>Robot shakes when balancing</td><td>Gains too stiff for the servo lag</td><td>Lower the gains, or raise R in the LQR</td></tr></table></div>
+</div></section>
+
+</main>
+
+<nav id="hud" aria-label="Slide controls">
+<div class="brand"><img src="assets/logo.png" alt=""><span>Module 3.8 · <span id="hudT"></span></span></div>
+<button id="prev" class="nav-only" aria-label="Previous slide">←</button>
+<span id="count" class="nav-only" aria-live="polite"></span>
+<button id="next" class="main nav-only" aria-label="Next slide">→</button>
+<button id="ovBtn" class="nav-only" aria-label="All slides">▦ <span class="lbl">Slides</span></button>
+<button id="modeBtn" aria-label="Switch view">≡ <span class="lbl">One page</span></button>
+</nav>
+<div id="ov" hidden role="dialog" aria-label="All slides"><h2>All slides</h2><div class="ovgrid" id="ovGrid"></div></div>
+
+<script src="assets/deck.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const C=Deck.C,fit=Deck.fit,PI=Math.PI,D2R=PI/180;
+const val=id=>parseFloat($('#'+id).value);
+function axes(c,x0,y0,x1,y1){c.strokeStyle=C.line;c.lineWidth=1;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0,y1);c.lineTo(x1,y1);c.stroke();}
+function line(c,pts,col,w,dash){c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.setLineDash([]);}
+function legend(c,items,x,y){c.font='12px Inter,sans-serif';c.textAlign='left';items.forEach(([t,col],i)=>{c.fillStyle=col;c.fillRect(x,y+i*17-8,14,4);c.fillStyle=C.ink;c.fillText(t,x+20,y+i*17-2);});}
+
+/* ---------- servo drawing (title + pulse width) ---------- */
+function drawServo(c,cx,cy,s,ang){
+  c.fillStyle=C.primary;c.beginPath();c.roundRect?c.roundRect(cx-60*s,cy-34*s,120*s,68*s,10*s):c.rect(cx-60*s,cy-34*s,120*s,68*s);c.fill();
+  c.fillStyle=C.card;c.globalAlpha=.25;c.fillRect(cx-60*s,cy+18*s,120*s,6*s);c.globalAlpha=1;
+  // horn: 0 deg points left, 180 right, pivot at top of the case
+  const px=cx+30*s,py=cy-34*s,a=PI-ang*D2R,L=58*s;
+  c.strokeStyle=C.line;c.lineWidth=1.5;c.setLineDash([3,4]);c.beginPath();c.arc(px,py,L+10*s,PI,2*PI);c.stroke();c.setLineDash([]);
+  c.strokeStyle=C.orange;c.lineWidth=12*s;c.lineCap='round';c.beginPath();c.moveTo(px,py);c.lineTo(px+L*Math.cos(a),py-L*Math.sin(a));c.stroke();
+  c.fillStyle=C.ink;c.beginPath();c.arc(px,py,9*s,0,7);c.fill();
+}
+function drawPulses(c,x0,y0,w,h,pw,t){ // pulse train, 20 ms frames, scrolling
+  const span=60,px=w/span,off=(t*20)%20; // ms visible
+  c.strokeStyle=C.accent;c.lineWidth=2.5;c.beginPath();c.moveTo(x0,y0);
+  for(let f=-1;f<4;f++){const ts=f*20-off;const a=x0+Math.max(0,ts)*px,b=x0+Math.min(span,ts+pw)*px;if(ts+pw<0||ts>span)continue;c.lineTo(a,y0);c.lineTo(a,y0-h);c.lineTo(b,y0-h);c.lineTo(b,y0);}
+  c.lineTo(x0+w,y0);c.stroke();
+}
+const angOf=pw=>(pw-0.5)/2*180;
+// 6 Hz servo state, shared by the two servo canvases
+function servoSim(){let a=90,v=0,last=null;return (target,t)=>{const dt=last==null?0:Math.min(.05,t-last);last=t;const wn=2*PI*6,z=.8;for(let k=0;k<10;k++){const h=dt/10;const acc=wn*wn*(target-a)-2*z*wn*v;v+=acc*h;a+=v*h;}return a;};}
+
+(function(){const cv=$('#cvTitle'),c=cv.getContext('2d'),sim=servoSim();Deck.anim(cv,t=>{
+  const[w,h]=fit(cv,c),s=Math.min(w,h)/260;
+  const pw=1.5+0.8*Math.sin(t*0.9)*(Math.sin(t*0.37)>0?1:0.6);
+  drawPulses(c,w*.08,h*.2,w*.84,26*s,pw,t);
+  c.fillStyle=C.mute;c.font=Math.round(7*s)+'px Inter,sans-serif';c.textAlign='center';c.fillText('pulse width '+pw.toFixed(2)+' ms',w/2,h*.2+16*s);
+  drawServo(c,w/2,h*.8,s*1.05,sim(angOf(pw),t));
+});})();
+
+(function(){const cv=$('#cvPwm'),c=cv.getContext('2d'),sim=servoSim();Deck.anim(cv,t=>{
+  const[w,h]=fit(cv,c),pw=val('pw');$('#pwO').textContent=pw.toFixed(2)+' ms → '+angOf(pw).toFixed(0)+'°';
+  c.font='12px Inter,sans-serif';c.fillStyle=C.mute;c.textAlign='left';c.fillText('20 ms frames',w*.05,h*.12);
+  drawPulses(c,w*.05,h*.36,w*.42,h*.18,pw,t*0.25);
+  const ang=sim(angOf(pw),t);drawServo(c,w*.74,h*.66,Math.min(w,h)/230,ang);
+  c.fillStyle=C.ink;c.textAlign='center';c.fillText(ang.toFixed(0)+'°',w*.74,h*.94);
+});})();
+
+/* ---------- step response ---------- */
+(function(){const cv=$('#cvStep'),c=cv.getContext('2d');
+function draw(){const[w,h]=fit(cv,c),fn=val('fn'),z=val('ze');$('#fnO').textContent=fn.toFixed(1)+' Hz';$('#zeO').textContent=z.toFixed(2);
+  const wn=2*PI*fn,T=0.5,dt=0.0005;let y=0,v=0,pts=[],t10=null,t90=null,pk=0,last=0;
+  for(let i=0;i<=T/dt;i++){const t=i*dt;if(t10==null&&y>=.1)t10=t;if(t90==null&&y>=.9)t90=t;pk=Math.max(pk,y);if(Math.abs(y-1)>.02)last=t;pts.push([t,y]);const a=wn*wn*(1-y)-2*z*wn*v;v+=a*dt;y+=v*dt;}
+  const L=40,B=h-26,X=t=>L+t/T*(w-L-12),Y=q=>B-q/1.6*(B-14);
+  axes(c,L,14,w-12,B);c.fillStyle=C.mute;c.font='12px Inter,sans-serif';c.textAlign='right';[0,0.5,1,1.5].forEach(q=>c.fillText(q,L-6,Y(q)+4));c.textAlign='center';[0,.1,.2,.3,.4,.5].forEach(t=>c.fillText(t+' s',X(t),B+16));
+  line(c,[[X(0),Y(0)],[X(0),Y(1)],[X(T),Y(1)]],C.mute,1.5,[5,4]);
+  line(c,pts.filter((p,i)=>i%4==0).map(p=>[X(p[0]),Y(p[1])]),C.primary,3);
+  legend(c,[['command',C.mute],['servo',C.primary]],w-110,30);
+  $('#oRise').textContent=(t10!=null&&t90!=null)?((t90-t10)*1000).toFixed(0)+' ms':'> 0.5 s';
+  $('#oOs').textContent=((Math.max(0,pk-1))*100).toFixed(0)+'%';
+  $('#oSet').textContent=last<T-0.01?(last*1000).toFixed(0)+' ms':'> 0.5 s';}
+['fn','ze'].forEach(id=>$('#'+id).addEventListener('input',draw));Deck.anim(cv,()=>{});new ResizeObserver(draw).observe(cv);Deck.onEnter(s=>{if(s.contains(cv))draw();});draw();})();
+
+/* ---------- complementary filter ---------- */
+(function(){const cv=$('#cvFilt'),c=cv.getContext('2d');
+function rng(seed){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};}
+function gauss(r){return Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(2*PI*r());}
+function draw(){const[w,h]=fit(cv,c),al=val('al'),bias=val('bi');$('#alO').textContent=al.toFixed(3);$('#biO').textContent=bias.toFixed(1)+' °/s';
+  const r=rng(7),dt=0.01,T=10,N=T/dt;let th=0,gyro=0,P={t:[],a:[],g:[],f:[]},fe=0;
+  for(let i=0;i<=N;i++){const t=i*dt;
+    const tru=4*Math.sin(2*PI*t/1.6)+1.5*Math.sin(2*PI*t/5);
+    const rate=4*2*PI/1.6*Math.cos(2*PI*t/1.6)+1.5*2*PI/5*Math.cos(2*PI*t/5);
+    const ph=(t%0.8)/0.8,jolt=ph<0.06?14*Math.sin(ph/0.06*PI)*(i%2?1:-1):0;
+    const acc=tru+1.2*gauss(r)+jolt;
+    const gm=rate+bias+0.4*gauss(r);
+    gyro=(i?gyro:0)+gm*dt;
+    th=i?al*(th+gm*dt)+(1-al)*acc:acc;
+    fe+=(th-tru)**2;P.t.push(tru);P.a.push(acc);P.g.push(gyro);P.f.push(th);}
+  const L=36,B=h-24,X=i=>L+i/N*(w-L-12),Y=v=>B-(v+20)/40*(B-12);
+  axes(c,L,12,w-12,B);c.fillStyle=C.mute;c.font='12px Inter,sans-serif';c.textAlign='right';[-20,-10,0,10,20].forEach(v=>c.fillText(v+'°',L-5,Y(v)+4));c.textAlign='center';[0,2,4,6,8,10].forEach(s=>c.fillText(s+' s',X(s/dt),B+16));
+  const cl=v=>Math.max(-20,Math.min(20,v));
+  const mk=a=>a.map((v,i)=>[X(i),Y(cl(v))]).filter((p,i)=>i%2==0);
+  line(c,mk(P.a),C.mute,1);line(c,mk(P.g),C.orange,2);line(c,mk(P.t),C.ink,2,[6,4]);line(c,mk(P.f),C.primary,2.5);
+  legend(c,[['true pitch',C.ink],['accelerometer only',C.mute],['gyro only',C.orange],['filter',C.primary]],L+10,24);
+  $('#oFe').textContent=Math.sqrt(fe/N).toFixed(2)+'°';$('#oGe').textContent=(P.g[N]-P.t[N]).toFixed(1)+'° off';}
+['al','bi'].forEach(id=>$('#'+id).addEventListener('input',draw));new ResizeObserver(draw).observe(cv);Deck.onEnter(s=>{if(s.contains(cv))draw();});draw();})();
+
+/* ---------- forward kinematics ---------- */
+(function(){const cv=$('#cvFk'),c=cv.getContext('2d'),L1=100,L2=100;
+function draw(){const[w,h]=fit(cv,c),th=val('th')*D2R,tk=val('tk')*D2R;$('#thO').textContent=val('th').toFixed(1)+'°';$('#tkO').textContent=val('tk').toFixed(1)+'°';
+  const kx=L1*Math.sin(th),kz=-L1*Math.cos(th),fx=kx+L2*Math.sin(th-tk),fz=kz-L2*Math.cos(th-tk);
+  const s=h/225,hx=w/2,hy=h*.08,P=(x,z)=>[hx+x*s,hy-z*s];
+  c.strokeStyle=C.line;c.lineWidth=1;c.setLineDash([3,4]);c.beginPath();c.arc(hx,hy,200*s,0,PI);c.stroke();c.setLineDash([]);
+  const g=P(0,-160);line(c,[[w*.08,g[1]],[w*.92,g[1]]],C.line,2);c.fillStyle=C.mute;c.font='12px Inter,sans-serif';c.textAlign='right';c.fillText('z = −160 mm',w*.92,g[1]-6);
+  line(c,[P(0,0),P(0,-80)],C.mute,1.5,[4,4]);
+  c.lineCap='round';line(c,[P(0,0),P(kx,kz)],C.ink,11*s);line(c,[P(kx,kz),P(fx,fz)],C.ink,11*s);
+  c.fillStyle=C.primary;let q=P(0,0);c.beginPath();c.arc(q[0],q[1],9*s,0,7);c.fill();
+  c.fillStyle=C.orange;q=P(kx,kz);c.beginPath();c.arc(q[0],q[1],7*s,0,7);c.fill();
+  q=P(fx,fz);c.fillStyle=C.accent;c.beginPath();c.arc(q[0],q[1],7*s,0,7);c.fill();
+  c.fillStyle=C.ink;c.textAlign='left';c.fillText('foot ('+fx.toFixed(0)+', '+fz.toFixed(0)+')',q[0]+12,q[1]+4);
+  $('#oFx').textContent=fx.toFixed(1)+' mm';$('#oFz').textContent=fz.toFixed(1)+' mm';$('#oFd').textContent=Math.hypot(fx,fz).toFixed(1)+' mm';}
+['th','tk'].forEach(id=>$('#'+id).addEventListener('input',draw));new ResizeObserver(draw).observe(cv);Deck.onEnter(s=>{if(s.contains(cv))draw();});draw();})();
+
+/* ---------- PD on the pendulum ---------- */
+(function(){const cv=$('#cvPd'),c=cv.getContext('2d'),gl=9.81/0.14;
+function draw(){const[w,h]=fit(cv,c),Kp=val('kp'),Kd=val('kd'),lag=$('#lag').checked;$('#kpO').textContent=Kp;$('#kdO').textContent=Kd;
+  const wn=2*PI*6,z=.8,dt=0.0002,T=3;let th=5*D2R,om=0,u=0,ud=0,pts=[],fell=false,tail=0;
+  for(let i=0;i<=T/dt;i++){const t=i*dt;if(i%25==0)pts.push([t,th/D2R]);const uc=-Kp*th-Kd*om;
+    if(lag){const a=wn*wn*(uc-u)-2*z*wn*ud;ud+=a*dt;u+=ud*dt;}else u=uc;
+    om+=(gl*th+u)*dt;th+=om*dt;if(t>2)tail=Math.max(tail,Math.abs(th/D2R));if(Math.abs(th)>45*D2R){fell=true;break;}}
+  const L=40,B=h-24,X=t=>L+t/T*(w-L-12),Y=v=>(B+12)/2-v/12*((B-12)/2);
+  axes(c,L,12,w-12,B);line(c,[[L,Y(0)],[w-12,Y(0)]],C.line,1);
+  c.fillStyle=C.mute;c.font='12px Inter,sans-serif';c.textAlign='right';[-10,-5,0,5,10].forEach(v=>c.fillText(v+'°',L-5,Y(v)+4));c.textAlign='center';[0,1,2,3].forEach(t=>c.fillText(t+' s',X(t),B+16));
+  const cl=v=>Math.max(-12,Math.min(12,v));
+  line(c,pts.map(p=>[X(p[0]),Y(cl(p[1]))]),fell||tail>0.5?C.orange:C.primary,2.5);
+  const st=$('#pdS');
+  if(Kd<=0||Kp<=gl){st.className='status bad';st.textContent=Kp<=gl?'Falls: Kp = '+Kp+' is below g/l ≈ 70, so gravity wins.':'No damping (Kd = 0): it can only oscillate, never settle.';}
+  else if(fell){st.className='status bad';st.textContent='Falls: the gains are too stiff for the servo lag. The correction arrives late and overshoots.';}
+  else if(tail>0.5){st.className='status bad';st.textContent='Still shaking after 2 s: on the edge of stability.';}
+  else{st.className='status';st.textContent='Balances: back to upright in under 2 s.';}}
+['kp','kd'].forEach(id=>$('#'+id).addEventListener('input',draw));$('#lag').addEventListener('change',draw);new ResizeObserver(draw).observe(cv);Deck.onEnter(s=>{if(s.contains(cv))draw();});draw();})();
+
+Deck.start();
+})();
+</script>
+</body>
+</html>

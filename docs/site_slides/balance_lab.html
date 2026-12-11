@@ -41,7 +41,7 @@ ul.try{margin:0;padding-left:20px;font-size:14px}ul.try li{margin-bottom:6px}
 </head>
 <body>
 <h1>Biped balance lab</h1>
-<p class="sub">Drag the sliders to see how a biped’s center of mass (CoM) behaves on one foot. The robot is modeled as a point mass on a massless leg (the linear inverted pendulum model). The ZMP is where the foot pushes on the ground.</p>
+<p class="sub">Drag the sliders to see how a walking robot’s center of mass (CoM) behaves on one foot. The robot is modeled as a point mass on a massless leg (the linear inverted pendulum model). The ZMP is where the foot pushes on the ground.</p>
 <div class="grid">
 <div class="stack">
 <div class="card"><h2>Side view</h2><canvas id="view" width="900" height="400" role="img" aria-label="Side view of a point-mass inverted pendulum on one foot, showing the CoM, ZMP, capture point and support region"></canvas></div>
@@ -61,7 +61,7 @@ ul.try{margin:0;padding-left:20px;font-size:14px}ul.try li{margin-bottom:6px}
 <div class="card"><h2>Readouts</h2>
 <dl class="read"><dt>Time constant T<sub>c</sub></dt><dd id="rTc"></dd><dt>CoM x</dt><dd id="rX"></dd><dt>Capture point</dt><dd id="rC"></dd><dt>ZMP in use</dt><dd id="rP"></dd></dl>
 <div id="status"></div>
-<p class="note">Default support half-width is 21 mm: the inward tab on the robot’s foot (shin 105-J) runs ±21 mm fore-aft. Default CoM height is 140 mm, close to the 141 mm of the Rev B plan. Positions are millimeters from the center of the foot. This is a point-mass model for teaching, not a model of the robot.</p></div>
+<p class="note">Default support half-width is 21 mm, matching the robot’s 42 mm inward foot tab. Positions are millimeters from the center of the foot.</p></div>
 <div class="card"><h2>Try this</h2><ul class="try">
 <li>Lower the CoM height. T<sub>c</sub> shrinks, so the robot falls faster and has less time to react.</li>
 <li>Turn on auto-balance, then raise the start speed until it fails. The ZMP can only move inside the foot.</li>

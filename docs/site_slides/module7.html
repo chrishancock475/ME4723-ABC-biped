@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+HOW TO EDIT THIS DECK
+1. Open this .html file in any text editor (VS Code, Notepad, TextEdit in plain-text mode).
+2. Each slide is a <section class="slide" id="..." data-title="..."> block. Change the text inside it.
+   To add a slide, copy a whole <section> block. The slide number and nav fill in automatically.
+3. Assembly animation: the 3D model is assets/models/biped_revJ.glb, exported from the team's rev J SolidWorks
+   assembly (analysis/cad/renders_revJ/stl_revJ_rest in the ABC-biped repo). assets/models/biped_revJ.json says which
+   step each part belongs to. The viewer code is assets/assembly3d.js. Edit the step titles and text in this file.
+   The 3D view needs the site served over the web (GitHub Pages, or "python -m http.server" locally).
+4. Colors are the variables at the top of the <style> block.
+5. Code samples are inside <pre> tags. Use &lt; for < and &gt; for > in them.
+6. Keys: arrow keys move between slides, O opens the slide overview. "One page" shows everything as a scrolling page.
+7. Keep balance_lab.html and assets/ in the same folder as this file.
+-->
+<title>Autonomous Biped Controls: Module 7</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="assets/deck.css">
+</head>
+<body class="doc">
+<div id="prog"></div>
+<main id="deck">
+
+<!-- ===== SLIDE: title ===== -->
+<section class="slide" id="title" data-title="Title">
+<div class="wrap"><div class="hero">
+<div>
+<img class="logo" alt="ABC Humanoid Robotics logo" src="assets/logo.png">
+<p class="kick">Arduino Rev 2 Kit · Module 7</p>
+<h1>Autonomous Biped Controls</h1>
+<p class="lead">How do you teach four servos to walk? Start with how you do it, then simplify until a robot can. Along the way you will plan, simulate, build and balance a rocker-foot biped on the Nano 33 IoT.</p>
+<p class="nav-only"><button class="btn" data-go="1">Start the module →</button></p>
+<p class="hint nav-only">Use the arrow keys or swipe to move. Press O for all slides.</p>
+</div>
+<figure style="margin:0"><canvas id="cvWalk" role="img" aria-label="Animated side view of the biped walking with the planned gait: the hip stays at constant height while the swing foot follows a cycloid"></canvas>
+<figcaption class="cap" style="text-align:center">A rocking step, drawn to explain the idea, not to time: the robot’s planned step takes 3.48 s, and about 11 s with the pause between steps. The hip stays at a constant height, as the LIPM assumes. Foot travel is exaggerated for visibility.</figcaption></figure>
+</div></div></section>
+
+<!-- ===== SLIDE: story ===== -->
+<section class="slide" id="story" data-title="Your first steps">
+<div class="wrap">
+<h2>You already know how to walk. Can you explain it?</h2>
+<div class="two">
+<div>
+<p class="lead">Think about a toddler’s first steps: arms out, feet wide, lurching forward and falling, a lot. A few months later they walk without thinking about it. Nobody taught them an equation. They learned to fall forward and catch themselves with the next step.</p>
+<p>In this module you teach a robot with four servos the same trick. To do that, you have to explain to a machine what your body worked out on its own, one piece at a time.</p>
+</div>
+<div>
+<div class="card"><b>The question this module answers</b><p>What does it take to turn “just walking” into something a robot can do?</p></div>
+<div class="grid" style="margin-top:12px">
+<div class="card"><b>1  Balance</b><p>What keeps a body up?</p></div>
+<div class="card"><b>2  Walking</b><p>How does a body move without falling?</p></div>
+<div class="card"><b>3  Simplify</b><p>How simple can we make it and still walk?</p></div>
+</div>
+</div></div>
+<div class="note"><b>Try it now.</b> Stand up and slowly lean forward without moving your feet. Notice the exact moment you have to take a step. That moment is what this whole module is about.</div>
+</div></section>
+
+<!-- ===== SLIDE: stability ===== -->
+<section class="slide" id="stability" data-title="What is stability?">
+<div class="wrap">
+<h2>What is stability?</h2>
+<div class="two">
+<div>
+<p>Something is <b>stable</b> if, after a small push, it comes back on its own. For anything standing, it comes down to two things:</p>
+<ul><li><b>The center of mass (CoM):</b> the single point where all your weight seems to act. On you, it’s a little below your belly button.</li><li><b>The support area:</b> the shape on the floor outlined by everything touching it. With both feet down, it’s the area around and between your feet.</li></ul>
+<p><b>Statically stable:</b> the CoM sits right above the support area. You can stay that way forever without moving.</p>
+<p><b>Dynamically stable:</b> the CoM is outside the support area, but you keep moving so you never finish falling. Walking, running and riding a bike all work this way.</p>
+<p>Drag the CoM dot. Then switch to the robot on one foot and see how little room it has.</p>
+</div>
+<div class="demo">
+<canvas id="cvStab" tabindex="0" role="img" aria-label="Top view of the feet. Drag the center-of-mass dot or use the arrow keys; the status says whether it is inside the support area"></canvas>
+<div class="seg" role="radiogroup" aria-label="Who is standing">
+<label><input type="radio" name="stab" value="h2" checked> Person, two feet</label>
+<label><input type="radio" name="stab" value="h1"> Person, one foot</label>
+<label><input type="radio" name="stab" value="r1"> Robot, one foot</label>
+</div>
+<div class="status" id="stabS"></div>
+<p class="cap">Top view, looking down at the feet. The person and the robot are each drawn to fit, not to the same scale.</p>
+</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: controlled falling ===== -->
+<section class="slide" id="falling" data-title="Controlled falling">
+<div class="wrap">
+<h2>Walking is controlled falling</h2>
+<div class="two">
+<div>
+<p>When you walk, you spend most of each step statically <i>unstable</i>. Every step repeats three moves:</p>
+<ol class="flow">
+<li><b>Fall</b><span>Your body tips forward over your standing foot, like an upside-down pendulum.</span></li>
+<li><b>Catch</b><span>Your other leg swings ahead and lands in front of the fall.</span></li>
+<li><b>Roll over</b><span>Your body rolls up and over the new foot, and the fall starts again.</span></li>
+</ol>
+<p>Take away the catch and the fall simply finishes. Your robot does exactly this. Later you’ll meet the <b>capture point</b>: the spot where the foot must land to stop the fall.</p>
+</div>
+<div class="demo">
+<canvas id="cvFall" role="img" aria-label="Animated walker that tips forward over its standing leg and catches itself with each step; with the catch removed, it falls over"></canvas>
+<div class="nextmod" style="margin-top:10px"><button class="btn" id="fallBtn" type="button">Take away the catching step</button></div>
+<div class="note" style="margin-bottom:0"><b>Try it in class.</b> Walk slowly across the room and freeze when someone claps. Some moments you can hold. In others you <i>must</i> finish the step. Those are the unstable moments.</div>
+</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: human vs robot leg ===== -->
+<section class="slide" id="legs" data-title="Your leg vs the robot’s leg">
+<div class="wrap">
+<h2>Your leg vs the robot’s leg</h2>
+<div class="two">
+<div>
+<p>A <b>degree of freedom (DOF)</b> is one independent way a joint can move. Your hip swings forward and back, out to the side, and twists: 3 DOF. Your knee mostly just bends: 1. Your ankle points the foot up and down and rolls it side to side: 2.</p>
+<svg class="diagram" viewBox="0 0 520 300" role="img" aria-label="Side-by-side legs. Human leg: hip 3 DOF, knee 1, ankle 2, with a flat foot. Robot leg: hip 1, knee 1, no ankle, with a curved rocker foot">
+<g style="font:600 14px Inter,sans-serif">
+<text x="120" y="22" text-anchor="middle" style="fill:var(--ink)">Human leg</text>
+<path d="M120 50 L135 150 L125 250" style="stroke:var(--mute);stroke-width:20;stroke-linecap:round;fill:none;opacity:.35"/>
+<path d="M112 252 L170 262 L170 272 L100 272 Z" style="fill:var(--mute);opacity:.45"/>
+<circle cx="120" cy="50" r="11" style="fill:var(--primary)"/><text x="140" y="46" style="fill:var(--ink)">hip · 3</text>
+<circle cx="135" cy="150" r="10" style="fill:var(--orange)"/><text x="155" y="155" style="fill:var(--ink)">knee · 1</text>
+<circle cx="125" cy="250" r="10" style="fill:var(--accent)"/><text x="40" y="240" style="fill:var(--ink)">ankle · 2</text>
+<text x="120" y="296" text-anchor="middle" style="fill:var(--mute);font-weight:400;font-size:13px">≈ 6 DOF in a simple model</text>
+<text x="390" y="22" text-anchor="middle" style="fill:var(--ink)">Robot leg</text>
+<path d="M390 50 L420 125 L390 205" style="stroke:var(--ink);stroke-width:12;stroke-linecap:round;fill:none"/>
+<path d="M352 214 Q390 236 428 214" style="stroke:var(--ink);stroke-width:8;stroke-linecap:round;fill:none"/>
+<circle cx="390" cy="50" r="11" style="fill:var(--primary)"/><text x="410" y="46" style="fill:var(--ink)">hip · 1</text>
+<circle cx="420" cy="125" r="10" style="fill:var(--orange)"/><text x="440" y="130" style="fill:var(--ink)">knee · 1</text>
+<text x="390" y="258" text-anchor="middle" style="fill:var(--ink)">rocker foot, no ankle</text>
+<text x="390" y="296" text-anchor="middle" style="fill:var(--mute);font-weight:400;font-size:13px">2 DOF, one servo each</text>
+</g></svg>
+</div>
+<div class="tw"><table>
+<tr><th></th><th>You</th><th>The robot</th></tr>
+<tr><td>Joints per leg</td><td>About 6 DOF (hip 3, knee 1, ankle 2)</td><td>2 DOF: hip and knee, forward and back only</td></tr>
+<tr><td>Movers</td><td>Dozens of springy muscles, pulling in pairs</td><td>Two stiff servos that go to an angle</td></tr>
+<tr><td>Balance senses</td><td>Inner ear, eyes, joint sense, pressure in the soles</td><td>One IMU, roughly an inner ear</td></tr>
+<tr><td>Feet</td><td>Roll heel to toe; toes push off</td><td>A curved rocker tab only ±21 mm wide</td></tr>
+<tr><td>Control</td><td>Reflexes plus years of practice</td><td>A planned table plus small corrections</td></tr>
+</table></div>
+</div>
+<div class="note"><b>Try it.</b> Sit down and move only one ankle. How many different motions can you make? Now imagine walking with every one of them locked.</div>
+</div></section>
+
+<!-- ===== SLIDE: ankle ===== -->
+<section class="slide" id="ankle" data-title="Why ankles matter">
+<div class="wrap">
+<h2>Why ankles matter</h2>
+<p class="lead">When you get pushed, your body has three answers, used in order as the push gets bigger:</p>
+<div class="grid">
+<div class="card"><b>1  Ankle strategy</b><p>Small push: you sway at the ankles and shift your weight between heels and toes. Your feet move where the floor pushes back, under your body.</p></div>
+<div class="card"><b>2  Hip strategy</b><p>Bigger push: you bend at the hips and throw your arms out to swing your weight back over your feet.</p></div>
+<div class="card"><b>3  Stepping strategy</b><p>Biggest push: you take a step to put new support under the fall.</p></div>
+</div>
+<div class="two">
+<div class="card"><b>The robot has no first answer</b><p>With no ankle, the robot can’t shift its weight within one foot, so it goes straight to the riskier answers. That is why it is most fragile while it stands on one foot.</p></div>
+<div class="card"><b>The workaround</b><p>Bending the stance knee moves where the curved rocker foot touches the floor, so <b>the knee does part of the ankle’s job</b>. Adding real ankle servos is one of the next steps at the end of this module.</p></div>
+</div>
+<div class="note"><b>Try it.</b> Stand on one foot and feel your ankle making tiny corrections. Now try it with your ankle held stiff, or in ski boots: you’ll feel your hips and arms take over, and soon you’ll need a step.</div>
+</div></section>
+
+<!-- ===== SLIDE: simplify ===== -->
+<section class="slide" id="simplify" data-title="From a body to a model">
+<div class="wrap">
+<h2>From a body to a model</h2>
+<p class="lead">Engineers rarely copy biology exactly. They keep what matters for the question and drop the rest. Each step below throws something away:</p>
+<div class="grid">
+<div class="card"><svg class="diagram" viewBox="0 0 120 120" aria-hidden="true"><g style="stroke:var(--mute);stroke-width:5;stroke-linecap:round;fill:none"><circle cx="60" cy="16" r="10"/><path d="M60 26V66M60 36L38 56M60 36L82 56M60 66L48 92L44 114M60 66L72 92L78 114"/></g><g style="fill:var(--orange)"><circle cx="60" cy="66" r="4"/><circle cx="48" cy="92" r="4"/><circle cx="72" cy="92" r="4"/><circle cx="44" cy="114" r="4"/><circle cx="78" cy="114" r="4"/><circle cx="60" cy="36" r="4"/></g></svg><b>1  The human body</b><p>206 bones, more than 600 muscles, many senses.</p><p class="cap">Answers everything, but far too much to build or compute.</p></div>
+<div class="card"><svg class="diagram" viewBox="0 0 120 120" aria-hidden="true"><g style="stroke:var(--ink);stroke-width:7;stroke-linecap:round;fill:none"><path d="M60 14V62M60 62L48 90L46 112M60 62L72 90L76 112M40 112H54M68 112H84"/></g><g style="fill:var(--orange)"><circle cx="60" cy="62" r="5"/><circle cx="48" cy="90" r="5"/><circle cx="72" cy="90" r="5"/><circle cx="46" cy="112" r="5"/><circle cx="76" cy="112" r="5"/></g></svg><b>2  Rigid segments</b><p>Torso, thighs, shins and feet as solid links joined at hinges.</p><p class="cap">Keeps the shape and the masses. Drops the muscles and the senses.</p></div>
+<div class="card"><svg class="diagram" viewBox="0 0 120 120" aria-hidden="true"><rect x="38" y="10" width="44" height="34" rx="6" style="fill:var(--primary)"/><g style="stroke:var(--ink);stroke-width:7;stroke-linecap:round;fill:none"><path d="M52 48L60 78L50 104M68 48L76 78L70 104"/><path d="M38 108Q50 116 62 108M58 108Q70 116 82 108" style="stroke-width:5"/></g><g style="fill:var(--orange)"><circle cx="52" cy="48" r="5"/><circle cx="68" cy="48" r="5"/><circle cx="60" cy="78" r="5"/><circle cx="76" cy="78" r="5"/></g></svg><b>3  Our robot</b><p>Two joints per leg, four servos, rocker feet, one IMU.</p><p class="cap">Keeps only the forward-and-back motion needed to walk straight.</p></div>
+<div class="card"><svg class="diagram" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 108L72 34" style="stroke:var(--mute);stroke-width:3;stroke-dasharray:5 5"/><circle cx="72" cy="30" r="14" style="fill:var(--primary)"/><path d="M20 108H100" style="stroke:var(--line);stroke-width:4"/><path d="M30 30H110" style="stroke:var(--orange);stroke-width:2;stroke-dasharray:4 5"/></svg><b>4  Ball on a stick (LIPM)</b><p>All the weight in one point, held at a constant height by a weightless leg.</p><p class="cap">Keeps only balance. Answers one question: where should the foot go?</p></div>
+</div>
+<div class="note"><b>The big idea.</b> A good model isn’t the most realistic one. It is the simplest one that still answers your question. This module uses level 4 to plan steps, level 3 to pick servo angles, and a full 3D simulation to check that the design actually stays up.</div>
+</div></section>
+
+<!-- ===== SLIDE: process ===== -->
+<section class="slide" id="process" data-title="The engineering process">
+<div class="wrap">
+<h2>How an engineer gets from “walking” to a walking robot</h2>
+<div class="two">
+<ol class="flow">
+<li><b>Observe</b><span>How do people walk? Controlled falling, three balance strategies.</span></li>
+<li><b>Simplify</b><span>Choose the model: a ball on a stick for balance, two-joint legs for motion.</span></li>
+<li><b>Plan</b><span>Work out where the body and feet should be at every moment of a step.</span></li>
+<li><b>Predict</b><span>Simulate the robot in MATLAB before printing anything.</span></li>
+<li><b>Redesign</b><span>Check every change in the model before printing: a lower battery, room for the USB plug, screws at every joint.</span></li>
+<li><b>Build and tune</b><span>Assemble it, run it on the Nano, and adjust it on the real robot.</span></li>
+<li><b>Ask what’s missing</b><span>Compare it with a human again: what does your body have that the robot doesn’t?</span></li>
+</ol>
+<div>
+<div class="card"><b>This is a loop, not a line</b><p>The chassis alone went through revisions A to K before the robot you build here (rev L). Each one fixed something the model or a test print showed. That is normal engineering, and it is why every part has its revision engraved on it.</p></div>
+<div class="nextmod nav-only"><button class="btn" data-go-id="lipm">Jump to the balance model →</button><button class="btn ghost" data-go-id="parts">Start with the build</button></div>
+</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: overview ===== -->
+<section class="slide" id="overview" data-title="Project overview">
+<div class="wrap">
+<h2>Project overview</h2>
+<p class="lead">Build a four-servo, rocker-foot biped that steps on a hard, flat floor. You will plan the walk with a pendulum model, simulate it in MATLAB before building, and balance it with a controller that uses only the Nano 33 IoT’s onboard IMU.</p>
+<div class="grid"><div class="card"><b>You will learn</b><ul><li>Why walking is controlled falling</li><li>LIPM, ZMP and the capture point</li><li>Planning a gait and the kinematics of a two-joint leg</li><li>Gain-scheduled LQR balance control</li><li>Testing on a real robot: counting successes, and finding what stops it</li></ul></div>
+<div class="card"><b>Hardware and software needed</b><ul><li>Rev 2 kit: Nano 33 IoT and Nano Motor Carrier</li><li>4 micro servos and an 18650 battery</li><li>3D-printed chassis, thighs, shins and feet</li><li>MATLAB with Control System Toolbox</li></ul></div></div>
+<p>Before you start, complete <a href="module3-8.html">Module 3.8: Biped Basics</a>. It covers servo calibration and dynamics, the power budget, pitch from the IMU, the control loop and the control background this module builds on.</p>
+<div class="note"><b>Where the project stands.</b> The rev L robot (the one at the Capstone Design Expo) stands, balances on one leg and steps stop-and-go: on 5 and 6 December 2026 it completed a four-step sequence in 8 of 8 runs with no hand on it. It does not walk continuously, and the steps were lost after a leg was refitted. Expect to tune your own robot.</div>
+</div></section>
+
+<section class="slide" id="outcomes" data-title="Learning outcomes">
+<div class="wrap">
+<h2>What you will be able to do</h2>
+<p class="lead">This module covers most of the course’s learning outcomes (the full list, with the units and the assessment, is in the <a href="curriculum.html#outcomes">teaching plan</a>).</p>
+<div class="tw"><table>
+<tr><th>Outcome</th><th>By the end you can</th><th>Where</th></tr>
+<tr><td>LO1</td><td>Work safely with a powered robot and choose a floor it can handle</td><td>Safety, troubleshooting</td></tr>
+<tr><td>LO2</td><td>Read the part register and say why each revision exists, including the fits</td><td>Parts, assembly</td></tr>
+<tr><td>LO6</td><td>Use the LIPM, the ZMP and the capture point to say whether the robot can stay up</td><td>Stability, LIPM, Balance Lab</td></tr>
+<tr><td>LO7</td><td>Plan a quasi-static step and judge it by its margins</td><td>Gait generation, lifting the foot</td></tr>
+<tr><td>LO8</td><td>Design and schedule an LQR, tune it one change at a time, and add what the hardware needs (filter, predictor, contact hold)</td><td>Gain-scheduled LQR, tuning</td></tr>
+<tr><td>LO9</td><td>Read and change the real-time firmware</td><td>Inside the firmware</td></tr>
+<tr><td>LO10</td><td>Use the simulation critically and say where it is wrong</td><td>Modelling, results</td></tr>
+<tr><td>LO11</td><td>Report results as counts out of tries</td><td>Results on the real robot</td></tr>
+<tr><td>LO12</td><td>Show from measurements what really limits the robot (joint play) and what would fix it</td><td>Results, what’s missing, next steps</td></tr>
+</table></div>
+</div></section>
+
+<!-- ===== SLIDE: parts ===== -->
+<section class="slide" id="parts" data-title="Parts list">
+<div class="wrap">
+<h2>Project assembly (rev L): parts</h2>
+<div class="two">
+<div class="tw"><table><tr><th>Part no.</th><th>Part</th><th>Qty</th></tr>
+<tr><td>101-K</td><td>Chassis, with nut pockets</td><td>1</td></tr>
+<tr><td>102-G</td><td>Battery drop bracket, 70 mm (print solid)</td><td>1</td></tr>
+<tr><td>104-K</td><td>Thigh</td><td>2</td></tr>
+<tr><td>105-M / 111-C</td><td>Shin and foot, left / right</td><td>1 + 1</td></tr>
+<tr><td>106-D / 107-D</td><td>Hip support body, left / right</td><td>1 + 1</td></tr>
+<tr><td>108-D</td><td>Support leg (holes offset 2 mm)</td><td>4</td></tr>
+<tr><td>109-D / 110-D</td><td>Knee support body, left / right</td><td>1 + 1</td></tr>
+<tr><td></td><td>18650 holder from the kit, two countersunk M3 holes drilled 36 mm apart</td><td>1</td></tr>
+<tr><td></td><td>Micro servo</td><td>4</td></tr>
+<tr><td></td><td>Nano 33 IoT + Nano Motor Carrier</td><td>1 each</td></tr>
+<tr><td></td><td>18650 cell, XT30 battery lead</td><td>1 each</td></tr>
+</table>
+<p class="cap">Printed parts have their number and rev engraved (for example “101 K”), so you can check you printed the current version. Both legs use the same thigh; the two shins are mirror images, with the foot tab 4 mm toward the heel. The fabrication package (FAB-000 to FAB-210) has every drawing.</p></div>
+<div>
+<div class="card"><b>Screws, nuts and horns</b><div class="tw" style="margin:6px 0 0"><table style="min-width:0;font-size:14px">
+<tr><th>No.</th><th>Part</th><th>Qty</th></tr>
+<tr><td>201</td><td>M3 hex nut</td><td>4</td></tr>
+<tr><td>202</td><td>M3×8 socket head screw</td><td>2</td></tr>
+<tr><td>203</td><td>M3×10 flat (countersunk) head screw</td><td>2</td></tr>
+<tr><td>204</td><td>M2 hex nut</td><td>24</td></tr>
+<tr><td>205</td><td>M2×8 pan head screw</td><td>12</td></tr>
+<tr><td>206</td><td>M2×10 pan head screw</td><td>4</td></tr>
+<tr><td>211</td><td>M2×12 pan head screw</td><td>8</td></tr>
+<tr><td>207</td><td>M2.5×16 pan head screw</td><td>4</td></tr>
+<tr><td>208</td><td>M2.5 hex nut</td><td>4</td></tr>
+<tr><td>209</td><td>M2×4 servo horn screw (comes with the servo)</td><td>4</td></tr>
+<tr><td>210</td><td>Double-arm servo horn, outer holes drilled to 2.2 mm</td><td>4</td></tr>
+</table></div></div>
+</div></div>
+</div></section>
+
+<!-- ===== SLIDE: assembly (3D animation, see assets/assembly3d.js) ===== -->
+<section class="slide" id="assembly" data-title="Assembly">
+<div class="wrap">
+<h2>Project assembly (rev L): step by step</h2>
+<div class="asm">
+<ol class="steps" id="steps">
+<li><button data-step="1"><b>Print the parts, start with the chassis</b><span>Print the 101-K chassis and the 102-G bracket (solid), the 104-K thigh twice, the 105-M and 111-C shins, the four support bodies and four 108-D support legs. Clear the holes, press every nut into its pocket and fuse it in lightly with a soldering iron. The 3D view starts from the chassis.</span></button></li>
+<li><button data-step="2"><b>Mount the battery bracket</b><span>Bolt the 102-G battery bracket under the chassis floor with 2 M3×8 socket head screws from below. Their M3 nuts sit in the flush pockets in the floor.</span></button></li>
+<li><button data-step="3"><b>Add the battery holder</b><span>Drill and countersink two M3 holes 36 mm apart in the kit’s 18650 holder, then fix it to the bracket with 2 M3×10 flat head screws and 2 M3 nuts.</span></button></li>
+<li><button data-step="4"><b>Fit the boards</b><span>Plug the Nano 33 IoT into the Nano Motor Carrier. Fix the carrier with 4 M2.5×16 pan head screws from the top, through the board and its standoffs, with M2.5 nuts under the floor. The XT30 battery plug sits underneath.</span></button></li>
+<li><button data-step="5"><b>Fit the hip servos</b><span>Fit a micro servo into each side wall of the chassis, with the M2 nuts in the wall pockets, then fit the hip support body (106-D left, 107-D right) over its case. Drawing FAB-003 gives each screw.</span></button></li>
+<li><button data-step="6"><b>Fit the knee servos to the thighs</b><span>Fit a micro servo to each 104-K thigh, then the knee support body (109-D left, 110-D right) over its case, with 2 M2×12 screws through the servo tabs.</span></button></li>
+<li><button data-step="7"><b>Connect the hips</b><span>Drill the outer arm holes of each double-arm horn to 2.2 mm (13.5 mm from the center). Seat a horn in the thigh’s horn pocket and fix it with 2 M2×8 pan head screws and M2 nuts. Put the hip servo at mid-travel with the firmware’s <code>center</code> command, press the thigh onto its spline and fit the M2×4 horn screw. One spline tooth is about 14°, so get it as close to straight as you can.</span></button></li>
+<li><button data-step="8"><b>Connect the knees</b><span>Repeat at each knee with the 105-M (left) and 111-C (right) shins. Then fit the four 108-D support legs: their holes are offset 2 mm so each support pulls on its link and takes up the play. Plug in the cell last. The exact zeros are set in the app’s Servo zeros tab with the legs straight.</span></button></li>
+</ol>
+<figure class="player">
+<div class="screen s3d" id="screen"><div class="ph" id="ph"><b>3D assembly</b><span id="phTxt">Open this slide to load the 3D model.</span></div></div>
+<figcaption><b id="capT"></b><div id="capD" class="cap"></div><div id="capP" class="cap" style="font-weight:600"></div></figcaption>
+<div class="row"><button class="btn ghost" id="stPrev" type="button">← Previous step</button><button class="btn ghost" id="stReplay" type="button">↻ Replay</button><button class="btn" id="stNext" type="button">Next step →</button></div>
+<p class="cap">Drag to rotate, scroll or pinch to zoom. Parts added in this step fly in; earlier parts are greyed. Shown in the rest pose (hips ±7.5°). The 3D model is the earlier rev J assembly: it has no support bodies or support legs. Drawing FAB-003 shows rev L. Only the outer horn holes take screws.</p>
+</figure>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: model ===== -->
+<section class="slide" id="model" data-title="Modelling approach">
+<div class="wrap">
+<h2>Modelling the biped and designing a gait controller</h2>
+<div class="grid"><div class="card"><b>1  Plan</b><p>A rolling gait on the rocker feet decides where the body and both feet should be at every moment of the step.</p></div><div class="card"><b>2  Predict</b><p>A MATLAB 3D physics model built from the CAD masses shows whether the design stays up before you print.</p></div><div class="card"><b>3  Correct</b><p>A gain-scheduled LQR reads the IMU 200 times a second and adds a correction to the planned servo angles.</p></div></div>
+<div class="note"><b>Why model first.</b> A print takes hours and a fall can strip a servo. A simulation takes minutes. The big design changes (the battery 70 mm below the hips, the lower chassis floor, the 48 mm step) were checked in the model before printing. The model could not see play in the joints, so the supports of rev K and L came from measurements on the robot.</div>
+</div></section>
+
+
+<!-- ===== SLIDE: lipm equations ===== -->
+<section class="slide" id="lipm" data-title="LIPM and ZMP">
+<div class="wrap">
+<h2>Equations of motion: LIPM and ZMP</h2>
+<p class="plain"><b>In plain words</b>Treat the whole robot as a ball on a stick. If the ball is ahead of the point where the foot pushes, it falls forward faster and faster, unless the foot moves.</p>
+<div class="two">
+<div>
+<p>Treat the robot as a point mass m at constant height zc on a massless leg. The ground force acts at the ZMP, p.</p>
+<div class="eq">m·zc·ẍ = m·g·(x − p)</div>
+<div class="eq">ẍ = (g / zc)·(x − p)</div>
+<div class="eq">Tc = √(zc / g)</div>
+</div>
+<div>
+<div class="eq">x(t) = p + (x₀ − p)·cosh(t/Tc) + Tc·ẋ₀·sinh(t/Tc)</div>
+<div class="eq">p = x − (zc / g)·ẍ</div>
+<div class="eq">ξ = x + Tc·ẋ   (capture point)</div>
+<div class="note">Example: zc = 140 mm gives Tc ≈ 119 ms. A lower body falls faster, so there is less time to react.</div>
+</div></div>
+<p>The LIPM assumes the body moves at a constant height. The robot’s feet make that true: each sole is an arc of radius 200 mm, the same as the straight leg’s length, so its center is at the hip. A straight stance leg rolls like a wheel around the hip, and the hip moves level. Bending the stance knee shifts that center, so the knee works like an ankle.</p>
+</div></section>
+
+<!-- ===== SLIDE: lipm in matlab ===== -->
+<section class="slide" id="lipm-matlab" data-title="LIPM in MATLAB">
+<div class="wrap">
+<h2>Implement it in MATLAB</h2>
+<p class="plain"><b>In plain words</b>Simulate the ball on a stick and see when it can no longer be saved without a step.</p>
+<div class="two wide-r">
+<div>
+<p>The CoM runs away from the foot exponentially. When the capture point passes the tab edge, the robot has to step.</p>
+<p>Try zc = 0.10 and rerun: Tc shrinks, so the fall is faster.</p>
+<p class="nav-only"><button class="btn" data-go-id="lab">Try it in the Balance Lab →</button></p>
+</div>
+<pre>g  = 9.81;  zc = 0.14;  Tc = sqrt(zc/g);
+p  = 0;                      % ZMP at foot centre (m)
+x0 = -0.015;  v0 = 0.06;     % start position, speed
+
+f = @(t,s) [s(2); (g/zc)*(s(1) - p)];   % s = [x; xdot]
+[t,s] = ode45(f, [0 0.6], [x0; v0]);
+
+cap = s(:,1) + Tc*s(:,2);    % capture point
+plot(t, s(:,1)*1e3, t, cap*1e3)
+yline([-21 21], '--')        % tab edges, mm
+xlabel('time (s)'), ylabel('position (mm)')
+legend('CoM x', 'capture point')</pre>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: balance lab ===== -->
+<section class="slide" id="lab" data-title="Interactive Balance Lab">
+<div class="wrap">
+<h2>Interactive Balance Lab</h2>
+<p>Press Play, then change the CoM height, start speed and support width. Turn on auto-balance to see the ZMP chase the capture point. <a href="balance_lab.html" target="_blank" rel="noopener">Open full screen ↗</a></p>
+<iframe class="lab" title="Balance Lab: interactive LIPM and ZMP simulation" data-src="balance_lab.html"></iframe>
+</div></section>
+
+<!-- ===== SLIDE: gait ===== -->
+<section class="slide" id="gait" data-title="Gait generation">
+<div class="wrap">
+<h2>Gait generation</h2>
+<p class="plain"><b>In plain words</b>The robot follows a recipe of leg angles planned ahead of time, and nudges that recipe every moment based on how it is tipping.</p>
+<div class="two">
+<ol class="flow" id="flow">
+<li><b>Gait parameters</b><span>Gait Bd48: 48 mm steps, 3.48 s per planned step (rock 0.71 s, lift 0.78, carry 0.54, down 0.48, load 0.97)</span></li>
+<li><b>Stance leg rolls</b><span>straight leg rolling on its 200 mm rocker, so the hip moves level</span></li>
+<li><b>Swing leg</b><span>hip and knee swing from the rear pose to the front pose, checked for clearance</span></li>
+<li><b>Plan table</b><span>4 joint angles at 256 points of the 6.96 s two-step cycle</span></li>
+<li><b>Gain table</b><span>64 LQR gain matrices across the cycle</span></li>
+<li class="live"><b>LQR correction</b><span>200 times a second, from IMU pitch and pitch rate</span></li>
+<li class="live"><b>Servo commands</b><span>to the Motor Carrier, sent to all four servos together at 50 Hz</span></li><li class="live"><b>Step sequencer</b><span>one step at a time: settle, lean, step, balance 4 s on landing, move to the mirrored stance, repeat</span></li></ol>
+<div>
+<div class="card"><b>Offline, in MATLAB</b><p>Steps 1 to 5 are computed ahead by the analysis scripts and exported into <code>gait_tables.h</code> in the firmware.</p></div>
+<div class="card" style="margin-top:12px;background:var(--sky)"><b>Live, on the Nano</b><p>Steps 6 and 7 (highlighted) run every control cycle in the <code>biped_walker</code> firmware.</p></div>
+</div></div>
+</div></section>
+
+
+<!-- ===== SLIDE: swing ===== -->
+<section class="slide" id="cycloid" data-title="Lifting the swing foot">
+<div class="wrap">
+<h2>Lifting the swing foot</h2>
+<p class="plain"><b>In plain words</b>Lift the foot gently, swing it, and set it down gently, without scraping the floor or the other foot.</p>
+<div class="two">
+<div>
+<p>The team’s planner moves the swing leg in <b>joint space</b>: the hip and knee angles change smoothly from the rear pose to the front pose. It then uses forward kinematics to check where the foot actually goes:</p>
+<ul><li>the sole never dips below the floor (in gait Bd48 it is 3.3 mm up at its lowest during the carry);</li><li>the swing foot’s inward tab passes over the standing foot’s tab (8.2 mm at its lowest);</li><li>at lift-off the standing foot’s contact is still on its tab (2.4 mm inside, or 6.5 mm with the tab moved 4 mm toward the heel, as on rev L);</li><li>the tab passes under the hanging battery holder without touching it.</li></ul>
+<p>A gentle landing matters: in the simulation, touchdown torque spikes are larger than what a micro servo can deliver.</p>
+</div>
+<div>
+<p>A textbook alternative plans the foot itself on a <b>cycloid</b>, whose speed is zero at lift-off and touchdown:</p>
+<div class="eq">x(s) = x₀ + D·( s − sin(2πs) / 2π )</div>
+<div class="eq">z(s) = z₀ + (H/2)·( 1 − cos(2πs) ),   s = t / Ts</div>
+<figure style="margin:0"><canvas id="cvCyc" role="img" aria-label="Animation of a foot tracing a cycloid, with a plot of foot speed that is zero at lift-off and touchdown"></canvas>
+<figcaption class="cap">Example: D = 50 mm, H = 20 mm, Ts = 1.6 s. Height drawn 2×.</figcaption></figure>
+</div>
+</div>
+</div></section>
+
+
+<!-- ===== SLIDE: inverse kinematics ===== -->
+<section class="slide" id="ik" data-title="Inverse kinematics">
+<div class="wrap">
+<h2>Inverse kinematics</h2>
+<p class="plain"><b>In plain words</b>Pick where you want the foot. These equations work out how far to bend the hip and the knee.</p>
+<div class="two">
+<div>
+<p>Two-link leg with the hip at the origin and z below it (negative). The knee bends forward. The team’s planner works in joint angles and checks the feet with forward kinematics; inverse kinematics answers the reverse question: which angles put the foot here?</p>
+<div class="eq">d = √(x² + z²)</div>
+<div class="eq">θk = π − arccos( (L₁² + L₂² − d²) / 2L₁L₂ )</div>
+<div class="eq">θh = atan2(x, −z) + arccos( (L₁² + d² − L₂²) / 2L₁d )</div>
+<pre>function [th_h, th_k] = ik(x, z, L1, L2)
+d    = hypot(x, z);              % d &lt; L1+L2
+gam  = acos((L1^2 + L2^2 - d^2)/(2*L1*L2));
+th_k = pi - gam;                 % knee bend
+th_h = atan2(x, -z) ...
+     + acos((L1^2 + d^2 - L2^2)/(2*L1*d));
+end</pre>
+</div>
+<div>
+<canvas id="cvLeg" role="img" aria-label="Animated two-link leg solved with the inverse kinematics above, following the swing and stance foot path"></canvas>
+<div class="read" aria-live="off"><span>θh <b id="rH">–</b></span><span>θk <b id="rK">–</b></span><span id="rP" style="color:var(--mute)"></span></div>
+<div class="note">Worked example with the robot’s legs: L₁ = L₂ = 100 mm and a foot at (0, −160 mm) gives hip 36.9° and knee bend 73.7°. The knee servo sits on the thigh and drives the shin directly, so θk is the knee servo’s angle.</div>
+</div></div>
+</div></section>
+
+
+<!-- ===== SLIDE: lqr ===== -->
+<section class="slide" id="lqr" data-title="Gain-scheduled LQR">
+<div class="wrap">
+<h2>Gain-scheduled LQR</h2>
+<p class="plain"><b>In plain words</b>A lookup table of how hard to correct a tip, chosen by where in the step the robot is.</p>
+<ul><li><b>Why the knees matter:</b> a straight stance leg centers the rocker on the hip. Bending the knee shifts it, so the knee acts like an ankle.</li><li><b>Model:</b> the robot rolling on its stance rocker, linearized at 64 points of the gait cycle. Each servo is modelled as a 6 Hz second-order loop (ζ = 0.8); the team later measured about 7 Hz.</li><li><b>State (10):</b> torso pitch and pitch rate, plus the 4 joint angles and 4 joint rates, each measured from the plan.</li><li><b>Weights</b> (the Bd48 table on the robot): the contact point on the foot (30 mm), torso pitch (10°), pitch rate (60°/s) and joint error (20°). Servo effort is 6°, and moving the lifted leg costs 10× more.</li><li><b>On the robot:</b> the servos don’t report their angle, so the firmware runs the same 6 Hz servo model alongside them to estimate each joint.</li></ul>
+<div class="grid"><div class="card stat"><b data-count="64">64</b>gain matrices</div><div class="card stat"><b>4 × 10</b>servos × states</div><div class="card stat"><b>≈<span data-count="10">10</span> KB</b>of gains</div></div>
+<div class="note"><b>What the robot needed beyond the table.</b> The whole table runs scaled by 0.75 (<code>k_scale</code>). The gyro rate is filtered (8 Hz low-pass, 28 Hz notch) against a 30 Hz leg and servo mode. A delay (Smith) predictor removes the chassis tilt that the knee’s own correction causes (about 0.21° per degree, 14 ms later), which cut a 5 Hz knee swing from 8 to 13° to 2.7°. A contact hold starts every step from the same point on the sole.</div>
+<div class="note warn"><b>Check before you trust these gains.</b> The first tables were designed on a short-leg variant that was never built, and with them the robot fell within 0.7 s. The tables on the robot now are designed for the 100 mm legs, but the simulation still misses the play in the joints, so expect to tune on your robot.</div>
+</div></section>
+
+
+<!-- ===== SLIDE: lqr code ===== -->
+<section class="slide" id="lqr-code" data-title="Computing the gains">
+<div class="wrap">
+<h2>Computing the gains in MATLAB</h2>
+<div class="two wide-r">
+<div>
+<p>This is a simplified version of the loop in <code>analysis/physics_tipover_sim.m</code>. There, <code>A</code> and <code>B</code> come from linearizing the 3D model numerically at each phase.</p>
+<p>The contact-point weight is the stance foot’s pitch (torso pitch + hip + knee) scaled by the rocker radius, so in the robot’s table 30 mm along the sole costs as much as 10° of torso pitch.</p>
+<div class="note warn">64 × 4 × 10 floats is 10,240 bytes, which fits easily in the Nano 33 IoT’s flash. The sim’s <code>'export'</code> mode writes them straight into <code>gait_tables.h</code>.</div>
+</div>
+<pre>N  = 64;  K = zeros(4, 10, N);    % 4 servos x 10 states x 64 phases
+Rf = 0.200;                       % rocker radius (m)
+for i = 1:N
+    [A, B] = linearizeAtPhase(i); % robot rolling on its stance rocker
+    L = stanceLeg(i);             % 1 = left, 2 = right
+
+    % contact point on the sole >> pitch > rate > joints
+    cb = zeros(1, 10);  cb([1, 2*L+1, 2*L+2]) = 1;   % stance-foot pitch
+    Q  = (1/(0.030/Rf)^2)*(cb'*cb) + diag([ ...
+          1/deg2rad(10)^2, 1/deg2rad(60)^2, ...
+          ones(1,4)/deg2rad(20)^2, ones(1,4)/deg2rad(200)^2]);
+
+    pen = ones(1, 4);
+    pen(2*(3-L)-1 : 2*(3-L)) = 10;  % lifted leg costs 10x
+    R  = diag(pen / deg2rad(6)^2);
+
+    K(:,:,i) = lqr(A, B, Q, R);
+end</pre>
+</div>
+</div></section>
+
+
+
+
+<!-- ===== SLIDE: nano hardware ===== -->
+<section class="slide" id="nano" data-title="Hardware setup">
+<div class="wrap">
+<h2>Building it on the Nano 33 IoT</h2>
+<div class="two">
+<div>
+<h3>Hardware setup</h3>
+<ul><li><b>Controller:</b> Nano 33 IoT on the Nano Motor Carrier. Its LSM6DS3 IMU is read at 416 Hz, and a complementary filter gives torso pitch and roll.</li><li><b>Servos:</b> on the carrier’s SERVO1–4 headers, in the order left hip, left knee, right hip, right knee (the <code>map</code> command can move them). The team’s custom carrier firmware sends 1 µs pulse steps, with all four servos updated together at 50 Hz.</li><li><b>Power:</b> the 18650 cell hangs 70 mm below the hips and powers the servos through the carrier, not USB.</li><li><b>Control:</b> the MATLAB app in <code>pc_controller/</code> drives the robot over Bluetooth LE. The robot advertises as “ABC-Biped”.</li></ul>
+</div>
+<div>
+<h3>Safety built into the firmware</h3>
+<ul><li>It starts <b>locked</b> and refuses to move until you unlock it (<code>u</code>).</li><li>It won’t unlock until the IMU orientation has been calibrated (<code>o</code>, or the app’s IMU calibration window).</li><li>E-STOP makes every servo limp; on the robot the leg dropped 181 ms after the command.</li><li>It locks itself after 3 s without a message from the PC, or if Bluetooth drops.</li><li>If pitch passes 45° or roll passes 35° for 60 ms, it counts as a fall and the servos go limp to save the gears.</li></ul>
+<div class="note warn"><b>Also:</b> tether the robot for first tests and keep fingers out of the leg joints. Keep it still for 2 s after power-up while it measures the gyro bias. Test on a hard, flat, level floor: on carpet, or on a 1.75° slope, it falls.</div>
+</div></div>
+</div></section>
+
+
+<!-- ===== SLIDE: firmware ===== -->
+<section class="slide" id="sketch" data-title="The firmware">
+<div class="wrap">
+<h2>Inside the firmware</h2>
+<div class="two wide-r">
+<div>
+<div class="tw"><table style="min-width:0">
+<tr><th>File</th><th>What it does</th></tr>
+<tr><td><code>biped_walker.ino</code></td><td>Main loop at 200 Hz, commands, safety, calibration</td></tr>
+<tr><td><code>gait_tables_walk_Bd48.h</code></td><td>Generated by MATLAB: the plan and the 64 gain matrices (set 18, chosen in <code>tables.h</code>). Don’t edit it by hand.</td></tr>
+<tr><td><code>Gait.h</code></td><td>Gait clock and the LQR correction (right)</td></tr>
+<tr><td><code>Imu.h</code>, <code>RateFilter.h</code></td><td>IMU driver, complementary filter, and the rate low-pass and notches</td></tr>
+<tr><td><code>Params.h</code>, <code>Blackbox.h</code></td><td>Live settings kept in flash, and the flight recorder</td></tr>
+<tr><td><code>Remote.h</code>, <code>Ota.h</code></td><td>Bluetooth commands and the over-the-air update</td></tr>
+<tr><td><code>Servos.h</code></td><td>Joint angles to servo pulses</td></tr>
+<tr><td><code>config.h</code></td><td>Your robot’s settings: servo zeros, directions, IMU orientation</td></tr>
+</table></div>
+<p class="cap">Simplified from <code>firmware/biped_walker/Gait.h</code>. The full firmware compiles for the Nano 33 IoT. A build under about 139 KB can be updated over Bluetooth from the PC app; the working build (148 KB) has to go over USB, which erases the saved settings.</p>
+</div>
+<pre>// x = {pitch, pitch rate, joint errors (4), joint rate errors (4)}
+// u = plan - K(phase) * x, limited per joint
+void step(float tau, float pitch, float pitchRate) {
+  planAt(tau, plan, planD);
+  float x[10] = {pitch, pitchRate};
+  for (int j = 0; j &lt; 4; j++) {
+    x[2 + j] = qO[j]  - plan[j];    // estimated joint angle
+    x[6 + j] = qdO[j] - planD[j];   // estimated joint rate
+  }
+  int ik = (int)(tau * LQR_N / GAIT_TC + 0.5f) % LQR_N;
+  for (int j = 0; j &lt; 4; j++) {
+    float a = 0;
+    for (int k = 0; k &lt; 10; k++) a += LQR_K[ik][j][k] * x[k];
+    du[j] = constrain(-a, -maxOut, maxOut);
+    u[j]  = plan[j] + du[j];
+  }
+}
+
+// The servos have no position feedback, so a 6 Hz
+// model of each one estimates where its joint is.
+void observe(float dt, const float sent[4]) {
+  for (int j = 0; j &lt; 4; j++) {
+    float qdd = wn*wn*(sent[j] - qO[j]) - 2*zeta*wn*qdO[j];
+    qdO[j] += dt * qdd;  qO[j] += dt * qdO[j];
+  }
+}</pre>
+</div>
+</div></section>
+
+
+<!-- ===== SLIDE: first run ===== -->
+<section class="slide" id="tune" data-title="First run and tuning">
+<div class="wrap">
+<h2>First run and tuning</h2>
+<div class="two">
+<ol class="flow">
+<li><b>Servo zeros: <code>cal</code></b><span>With the robot hanging up, every joint goes to 0. Nudge each with <code>j</code> until its leg is straight, then <code>p</code> prints the zeros for <code>config.h</code>. The app’s Servo zeros tab does the same with buttons. Check the zeros again after a day and after a fall.</span></li>
+<li><b>Directions: <code>q</code></b><span><code>q 0 20</code> must swing the left thigh forward. If a joint moves the wrong way, flip its direction.</span></li>
+<li><b>IMU orientation: <code>o</code></b><span>Send <code>o</code> with the torso level, then again tipped 20 to 40° forward. With telemetry on (<code>t</code>), leaning forward must give positive pitch. The app’s IMU calibration window walks you through it in six steps.</span></li>
+<li><b>Balance, then walk</b><span>From the PC app: unlock (<code>u</code>), balance in place (<code>b</code>), walk (<code>w</code>), stop (<code>s</code>), rest (<code>h</code>). <code>w 4</code> takes four steps with the step sequencer.</span></li></ol>
+<div>
+<div class="note warn">Get the IMU sign right before balancing. With a sign error, the controller pushes the robot over instead of catching it.</div>
+<div class="card"><b>Tuning on the robot</b><ul><li><code>pset k_scale</code> scales the whole gain table (the robot runs 0.75): lower it if the robot shakes.</li><li><code>pset out_max</code> limits how far a correction can move a joint.</li><li><code>psave</code> keeps the values. A USB upload erases them, so export them from the app first (Tuning &gt; Export config.h).</li><li>Log telemetry (<code>t</code>) and change one thing at a time.</li></ul></div>
+</div></div>
+</div></section>
+
+
+<!-- ===== SLIDE: troubleshooting ===== -->
+<section class="slide" id="fixes" data-title="Troubleshooting">
+<div class="wrap">
+<h2>Troubleshooting</h2>
+<div class="tw"><table><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+<tr><td>Replies <code>err w locked</code></td><td>The robot starts locked</td><td>Calibrate the IMU (<code>o</code>), then unlock (<code>u</code>)</td></tr>
+<tr><td>Stops and locks while walking</td><td>No message from the PC for 3 s, or Bluetooth dropped</td><td>Keep the app connected and close to the robot</td></tr>
+<tr><td>Pushes itself over as soon as balance starts</td><td>IMU orientation or pitch sign is wrong</td><td>Redo <code>o</code>; leaning forward must read positive pitch</td></tr>
+<tr><td>A leg moves the wrong way</td><td>Servo direction reversed</td><td><code>pset rev_&lt;joint&gt; 1</code>, or the Reversed box in the app</td></tr>
+<tr><td>The wrong leg moves</td><td>Servo plugged into another header</td><td><code>map</code> the joint to its connector</td></tr>
+<tr><td>Legs not straight at the zero pose</td><td>Servo zeros not calibrated</td><td><code>cal</code>, nudge with <code>j</code>, save the zeros</td></tr>
+<tr><td>Saved settings gone after an upload</td><td>A USB upload erases them</td><td>Export from the app before uploading, or update over Bluetooth</td></tr>
+<tr><td>Suddenly goes limp</td><td>Fall detection: pitch over 45° or roll over 35°</td><td>Reset with <code>r</code>; check balance before walking</td></tr>
+<tr><td>Shakes when balancing</td><td>Gains too stiff for the servos</td><td>Lower <code>k_scale</code></td></tr>
+<tr><td>Falls sideways at the first step</td><td>Carpet, or a sloping floor (1.75° was enough)</td><td>Use a hard, flat, level floor</td></tr>
+<tr><td>Worked yesterday, falls today</td><td>A servo zero drifted or a horn slipped; 2° decides</td><td>Check the zeros and the horn screws</td></tr>
+<tr><td>Knee swings at about 5 Hz on one foot</td><td>The balance loop feeding itself through the chassis</td><td>Keep the predictor on (<code>pred_c</code>); a notch only moves the frequency</td></tr>
+<tr><td>One servo buzzes with a steady command</td><td>The servo’s own loop working against the horn’s play</td><td><code>wig</code> settles it; tighten the horn screw</td></tr></table></div>
+</div></section>
+
+
+<section class="slide" id="results" data-title="Results on the real robot">
+<div class="wrap">
+<h2>Results on the real robot</h2>
+<p class="lead">Every number here is from the robot, on a hard, flat floor, with no hand on it. Each row follows one change.</p>
+<div class="tw"><table>
+<tr><th>Date</th><th>Change</th><th>Result</th></tr>
+<tr><td>29 Nov</td><td>First walk attempt</td><td>Fell before the first foot landed</td></tr>
+<tr><td>30 Nov</td><td>Chassis tilted back while a leg is carried</td><td>First completed step, standing afterward; three repeats fell</td></tr>
+<tr><td>1 Dec</td><td>Offset support legs (108-D)</td><td>Completed step; first hands-off hold on one leg</td></tr>
+<tr><td>2 Dec</td><td>Gait with a 48 mm step</td><td>First whole step ending in a balanced stand</td></tr>
+<tr><td>3 Dec</td><td>Foot tab moved 4 mm toward the heel</td><td>First two-step sequence, 4 times in 8</td></tr>
+<tr><td>5 Dec</td><td>Delay predictor, step sequencer, contact hold</td><td>Right-leg step 4 of 13 times</td></tr>
+<tr><td>5 Dec</td><td>Right knee zero corrected by 2.0°</td><td>Four steps in a row, then repeated</td></tr>
+<tr><td>5 to 6 Dec</td><td>No change</td><td>Four-step sequence in 8 of 8 runs; one run of six steps</td></tr>
+<tr><td>6 Dec</td><td>A left-leg part refitted after a fall</td><td>Sequence no longer completed; single steps only</td></tr>
+<tr><td>7 Dec</td><td>Capstone Design Expo, wooden table</td><td>Stood and took right-leg steps; left-leg step 0 of 8</td></tr>
+</table></div>
+<div class="two">
+<div class="note"><b>At its best.</b> Stop-and-go steps of 48 mm (planned), each about 11 s plus 5 to 16 s standing; 32 of 32 steps over eight four-step runs; the longest run six steps, about 0.29 m planned (the distance on the floor was not measured). It does not walk continuously.</div>
+<div class="note warn"><b>How narrow the margins are.</b> A 2.0° correction to one knee’s zero turned falls into 8 of 8. The horns have 1 to 2° of play, the zeros drift within a day, each fall moves the standing trim about 0.5°, and the steps were lost after a leg was refitted. On carpet, or on a floor sloping 1.75°, it falls.</div>
+</div>
+</div></section>
+
+<!-- ===== SLIDE: what's missing ===== -->
+<section class="slide" id="missing" data-title="What’s still missing">
+<div class="wrap">
+<h2>What’s still missing: back to the human body</h2>
+<p class="lead">Go back to the leg comparison. Every gap between you and the robot is a possible next project, and most of them come down to <b>feedback</b>: more ways for the robot to notice it is going wrong.</p>
+<div class="tw"><table>
+<tr><th>Your body has</th><th>The robot today</th><th>What to add</th><th>What it would fix</th></tr>
+<tr><td>Ankles</td><td>No ankle joints</td><td>An 8-servo layout with ankle pitch and roll, and flat feet</td><td>One-foot pushes, sideways tilt</td></tr>
+<tr><td>Pressure in the soles</td><td>Doesn’t know where its foot actually pushes</td><td>Force sensors under each foot to measure the real ZMP</td><td>Slips, pushes, uneven floors</td></tr>
+<tr><td>Joint sense</td><td>Servos never report their real angle</td><td>Servos with position feedback</td><td>Spotting stalls and slipped joints</td></tr>
+<tr><td>Eyes</td><td>Can’t see the floor ahead</td><td>A camera and computer vision to spot slopes, steps and obstacles, and choose where each foot lands</td><td>Slopes and obstacles it can’t plan for</td></tr>
+<tr><td>Inner ear</td><td>✓ One IMU</td><td>Already there</td><td></td></tr>
+<tr><td>Stiff joints</td><td>1 to 2° of play at each horn and joint ring; leans 3 to 5° on one foot</td><td>Clamped or metal horns, carbon-fiber ABS links</td><td>Steps that survive a rebuild</td></tr>
+<tr><td>Learning</td><td>One planned pace (3.48 s per step), stop-and-go</td><td>Gains for each pace, or a controller learned in simulation</td><td>Walking faster or slower</td></tr>
+</table></div>
+<div class="note"><b>Discuss.</b> If you could add only one row to your robot, which would you choose, and why? What would you need to measure to know it helped?</div>
+</div></section>
+
+<!-- ===== SLIDE: next steps ===== -->
+<section class="slide" id="next" data-title="Challenges and next steps">
+<div class="wrap">
+<h2>Challenges and next steps</h2>
+<div class="grid">
+<div class="card"><b>Walk without stopping</b><p>The robot steps stop-and-go, about 11 s a step. A continuous gait needs a controller for the two-foot phase.</p></div>
+<div class="card"><b>Survive a rebuild</b><p>Four steps worked 8 of 8 times, then stopped after one leg was refitted. Make the setup repeatable: set the zeros with a gauge, not by eye.</p></div>
+<div class="card"><b>Remove the play</b><p>Get the one-foot lean to 2° or less (carbon-fiber ABS links, clamped horns), then run the steps again. Longer soles or 30 mm tabs would add margin.</p></div>
+<div class="card"><b>Measure what was assumed</b><p>Weigh the robot, measure servo torque and speed (about 7 Hz was measured; see Module 3.8), and push it with a known force.</p></div>
+<div class="card"><b>Sideways balance</b><p>The team’s 6- and 8-servo studies add hip roll and ankle roll for balance side to side.</p></div>
+<div class="card"><b>Steering</b><p>With no hip-twist joint, the robot can’t correct its heading.</p></div>
+</div>
+<div class="nextmod"><a class="btn ghost" href="module3-8.html">← Module 3.8: Biped Basics</a><a class="btn ghost" href="index.html">All modules</a></div>
+<p class="cap">Team ABC · Autonomous Biped Controls · Arduino Rev 2 Kit, Module 7</p>
+</div></section>
+
+
+</main>
+
+<nav id="hud" aria-label="Slide controls">
+<div class="brand"><img src="assets/logo.png" alt=""><span>Module 7 · <span id="hudT"></span></span></div>
+<button id="prev" class="nav-only" aria-label="Previous slide">←</button>
+<span id="count" class="nav-only" aria-live="polite"></span>
+<button id="next" class="main nav-only" aria-label="Next slide">→</button>
+<button id="ovBtn" class="nav-only" aria-label="All slides">▦ <span class="lbl">Slides</span></button>
+<button id="modeBtn" aria-label="Switch view">≡ <span class="lbl">One page</span></button>
+</nav>
+
+<div id="ov" hidden role="dialog" aria-label="All slides"><h2>All slides</h2><div class="ovgrid" id="ovGrid"></div></div>
+
+<script src="assets/deck.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const C=Deck.C,fit=Deck.fit;
+/* ----- gait pipeline highlight ----- */
+const flowItems=$$('#flow li');let fi=0;
+setInterval(()=>{if(Deck.isDoc()||Deck.current().id!=='gait')return;flowItems.forEach((li,k)=>li.classList.toggle('hot',k===fi));fi=(fi+1)%flowItems.length;},900);
+
+
+
+/* ----- canvases ----- */
+const L1=100,L2=100;
+function ik(x,z){const d=Math.min(Math.hypot(x,z),L1+L2-0.01);const gam=Math.acos((L1*L1+L2*L2-d*d)/(2*L1*L2));const k=Math.PI-gam;const h=Math.atan2(x,-z)+Math.acos((L1*L1+d*d-L2*L2)/(2*L1*d));return[h,k];}
+function leg(x,z){const[h,k]=ik(x,z),kx=L1*Math.sin(h),kz=-L1*Math.cos(h),a=h-k;return{kx,kz,fx:kx+L2*Math.sin(a),fz:kz-L2*Math.cos(a),h,k};}
+// foot target in the hip frame. u in [0,1): first half swing (cycloid), second half stance (straight back)
+function foot(u,a,H,z0){u=((u%1)+1)%1;if(u<.5){const s=u/.5;return[-a+2*a*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)),z0+H/2*(1-Math.cos(2*Math.PI*s)),'swing']}const s=(u-.5)/.5;return[a-2*a*s,z0,'stance']}
+function fit_unused(cv,c){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,r.width,r.height);return[r.width,r.height]}
+function drawLeg(c,P,L,col,wd,alpha){c.globalAlpha=alpha;c.strokeStyle=col;c.lineWidth=wd;c.lineCap='round';c.lineJoin='round';
+  const h=P(0,0),k=P(L.kx,L.kz),f=P(L.fx,L.fz);c.beginPath();c.moveTo(h[0],h[1]);c.lineTo(k[0],k[1]);c.lineTo(f[0],f[1]);c.stroke();
+  c.lineWidth=wd*.7;const a=P(L.fx-16,L.fz+3),b=P(L.fx+16,L.fz+3),m=P(L.fx,L.fz-3);c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(m[0],m[1],b[0],b[1]);c.stroke();
+  c.fillStyle=C.orange;c.beginPath();c.arc(k[0],k[1],wd*.55,0,7);c.fill();c.globalAlpha=1;}
+
+// title walker
+(function(){const cv=$('#cvWalk'),c=cv.getContext('2d');Deck.anim(cv,(t=>{
+  const[w,h]=fit(cv,c),s=Math.min(w,h)/290,gy=h*.86,hx=w/2,hy=gy-185*s,T=3.2,a=25,Hh=22;
+  const P=(x,z)=>[hx+x*s,hy-z*s];
+  const sp=2*a/(T/2),off=((t*sp)%28)*s;
+  c.strokeStyle=C.line;c.lineWidth=3;c.beginPath();c.moveTo(0,gy+4*s);c.lineTo(w,gy+4*s);c.stroke();
+  c.strokeStyle=C.mute;c.globalAlpha=.35;c.lineWidth=2;for(let x=-off;x<w;x+=28*s){c.beginPath();c.moveTo(x,gy+12*s);c.lineTo(x+10*s,gy+12*s);c.stroke()}c.globalAlpha=1;
+  const u=t/T;const back=foot(u+.5,a,Hh,-185),front=foot(u,a,Hh,-185);
+  drawLeg(c,P,leg(back[0],back[1]),C.mute,9*s,.45);
+  // torso
+  c.fillStyle=C.primary;const r=8*s,x0=hx-36*s,y0=hy-74*s,ww=72*s,hh=64*s;c.beginPath();c.roundRect?c.roundRect(x0,y0,ww,hh,r):c.rect(x0,y0,ww,hh);c.fill();
+  c.fillStyle=C.accent;c.fillRect(hx-16*s,hy-58*s,32*s,18*s);
+  c.fillStyle=C.card;c.beginPath();c.arc(hx+18*s,hy-60*s,4*s,0,7);c.fill();
+  drawLeg(c,P,leg(front[0],front[1]),C.ink,9*s,1);
+  c.fillStyle=C.orange;c.beginPath();c.arc(hx,hy,7*s,0,7);c.fill();
+  // constant-height guide
+  c.setLineDash([4,5]);c.strokeStyle=C.orange;c.globalAlpha=.6;c.lineWidth=1.5;c.beginPath();c.moveTo(w*.08,hy);c.lineTo(hx-14*s,hy);c.moveTo(hx+14*s,hy);c.lineTo(w*.92,hy);c.stroke();c.setLineDash([]);c.globalAlpha=1;
+}))})();
+
+// cycloid path + speed
+(function(){const cv=$('#cvCyc'),c=cv.getContext('2d'),D=50,H=20,Ts=1.6;Deck.anim(cv,(t=>{
+  const[w,h]=fit(cv,c),pad=34,top=h*.56;c.font='13px Inter,sans-serif';
+  const gy=top-28,sx=Math.min((w-2*pad)/D,(gy-24)/(2*H)),sz=2*sx; // height drawn 2x
+  const x0=(w-D*sx)/2, X=x=>x0+x*sx, Z=z=>gy-z*sz;
+  const cyc=s=>[D*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)),H/2*(1-Math.cos(2*Math.PI*s))];
+  const tt=t%(Ts+0.6),s=Math.min(1,tt/Ts);
+  c.strokeStyle=C.line;c.lineWidth=2;c.beginPath();c.moveTo(X(0)-20,gy);c.lineTo(X(D)+20,gy);c.stroke();
+  c.setLineDash([5,5]);c.strokeStyle=C.mute;c.lineWidth=1.5;c.beginPath();for(let k=0;k<=80;k++){const p=cyc(k/80);k?c.lineTo(X(p[0]),Z(p[1])):c.moveTo(X(p[0]),Z(p[1]))}c.stroke();c.setLineDash([]);
+  c.strokeStyle=C.primary;c.lineWidth=3;c.beginPath();for(let k=0;k<=80*s;k++){const p=cyc(k/80);k?c.lineTo(X(p[0]),Z(p[1])):c.moveTo(X(p[0]),Z(p[1]))}c.stroke();
+  const p=cyc(s);c.fillStyle=C.orange;c.beginPath();c.arc(X(p[0]),Z(p[1]),8,0,7);c.fill();
+  c.fillStyle=C.mute;c.textAlign='center';c.fillText('lift-off',X(0),gy+18);c.fillText('touchdown',X(D),gy+18);
+  c.textAlign='center';c.fillText('H = 20 mm',X(25),Z(H)-10);
+  // speed plot
+  const y0=h-pad+6,ph=h-top-pad-6,vmax=2*D/Ts,V=v=>y0-v/vmax*ph,T=q=>pad+q*(w-2*pad);
+  c.strokeStyle=C.line;c.lineWidth=1;c.beginPath();c.moveTo(pad,y0);c.lineTo(w-pad,y0);c.stroke();
+  c.strokeStyle=C.accent;c.lineWidth=2.5;c.beginPath();for(let k=0;k<=80;k++){const q=k/80,v=D/Ts*(1-Math.cos(2*Math.PI*q));k?c.lineTo(T(q),V(v)):c.moveTo(T(q),V(v))}c.stroke();
+  const v=D/Ts*(1-Math.cos(2*Math.PI*s));c.fillStyle=C.orange;c.beginPath();c.arc(T(s),V(v),5,0,7);c.fill();
+  c.fillStyle=C.ink;c.textAlign='left';c.fillText('foot speed '+v.toFixed(0)+' mm/s',pad,top+14);
+  c.fillStyle=C.mute;c.textAlign='right';c.fillText('time →',w-pad,y0+16);
+}))})();
+
+// IK leg
+(function(){const cv=$('#cvLeg'),c=cv.getContext('2d'),a=25,H=20,z0=-160,T=3.2;const rH=$('#rH'),rK=$('#rK'),rP=$('#rP');let last=0;Deck.anim(cv,(t=>{
+  const[w,h]=fit(cv,c),s=h/200,hx=w/2,hy=h*.08;const P=(x,z)=>[hx+x*s,hy-z*s];c.font='13px Inter,sans-serif';
+  const g=P(0,z0);c.strokeStyle=C.line;c.lineWidth=2;c.beginPath();c.moveTo(w*.1,g[1]+3*s);c.lineTo(w*.9,g[1]+3*s);c.stroke();
+  c.setLineDash([4,5]);c.strokeStyle=C.mute;c.lineWidth=1.5;c.beginPath();for(let k=0;k<=100;k++){const f=foot(k/100,a,H,z0),q=P(f[0],f[1]);k?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke();c.setLineDash([]);
+  const f=foot(t/T,a,H,z0),L=leg(f[0],f[1]);
+  // reach line d
+  const fp=P(L.fx,L.fz);c.strokeStyle=C.accent;c.globalAlpha=.6;c.lineWidth=1.5;c.beginPath();c.moveTo(hx,hy);c.lineTo(fp[0],fp[1]);c.stroke();c.globalAlpha=1;
+  drawLeg(c,P,L,C.ink,10*s,1);
+  c.fillStyle=C.primary;c.beginPath();c.arc(hx,hy,9*s,0,7);c.fill();
+  c.fillStyle=C.orange;c.beginPath();c.arc(fp[0],fp[1],5*s,0,7);c.fill();
+  c.fillStyle=C.mute;c.textAlign='left';c.fillText('hip (0, 0)',hx+12*s,hy-6);c.fillStyle=C.accent;c.fillText('d',(hx+fp[0])/2+6,(hy+fp[1])/2);
+  if(t-last>.08){last=t;rH.textContent=(L.h*180/Math.PI).toFixed(1)+'°';rK.textContent=(L.k*180/Math.PI).toFixed(1)+'°';rP.textContent=f[2]+'  ('+f[0].toFixed(0)+', '+f[1].toFixed(0)+') mm';}
+}))})();
+
+
+/* ---------- stability (top view of the feet) ---------- */
+(function(){const cv=$('#cvStab'),c=cv.getContext('2d'),st=$('#stabS');
+const M={h2:{feet:[[-100,0,95,250],[100,0,95,250]],view:240,start:[0,0]},
+         h1:{feet:[[100,0,95,250]],view:240,start:[0,0]},
+         r1:{feet:[[0,0,42,6]],outline:[0,0,42,70],view:60,start:[0,12]}};
+let mode='h2',com=M.h2.start.slice(),drag=false,geom=null;
+function corners(f){const[x,y,w,h]=f;return[[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]];}
+function hull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}for(const p of P.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}return lo.slice(0,-1).concat(up.slice(0,-1));}
+function inside(H,p){for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length];if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])<0)return false;}return true;}
+function draw(){const m=M[mode];const[w,h]=fit(cv,c),k=Math.min(w,h)/(2*m.view),X=x=>w/2+x*k,Y=y=>h/2-y*k;geom={k,w,h,m};
+  const H=hull(m.feet.flatMap(corners)),ok=inside(H,com);
+  c.fillStyle=ok?C.accent:C.orange;c.globalAlpha=.18;c.beginPath();H.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.closePath();c.fill();c.globalAlpha=1;
+  c.strokeStyle=ok?C.accent:C.orange;c.lineWidth=2;c.setLineDash([6,5]);c.stroke();c.setLineDash([]);
+  if(m.outline){const[x,y,ww,hh]=m.outline;c.strokeStyle=C.mute;c.lineWidth=1.5;c.beginPath();c.roundRect?c.roundRect(X(x-ww/2),Y(y+hh/2),ww*k,hh*k,8):c.rect(X(x-ww/2),Y(y+hh/2),ww*k,hh*k);c.stroke();}
+  c.fillStyle=C.ink;m.feet.forEach(f=>{const[x,y,ww,hh]=f;c.beginPath();c.roundRect?c.roundRect(X(x-ww/2),Y(y+hh/2),ww*k,hh*k,Math.min(ww,hh)*k/2.5):c.rect(X(x-ww/2),Y(y+hh/2),ww*k,hh*k);c.fill();});
+  c.font='12px Inter,sans-serif';c.fillStyle=C.mute;c.textAlign='center';
+  if(mode==='r1'){c.fillText('rocker foot',X(0),Y(38));c.fillText('touching the floor: ±21 mm wide',X(0),Y(-46));}
+  else{c.fillText('support area',X(0),Y(-150));}
+  c.fillText('forward ↑',w-44,18);
+  const cx=X(com[0]),cy=Y(com[1]);c.fillStyle=C.primary;c.beginPath();c.arc(cx,cy,11,0,7);c.fill();c.fillStyle=C.card;c.beginPath();c.arc(cx,cy,4,0,7);c.fill();
+  c.fillStyle=C.ink;c.textAlign='left';c.fillText('CoM',cx+14,cy-8);
+  if(ok){st.className='status';st.textContent=mode==='r1'?'Balanced, just barely: the rocker touches the floor in a strip only ±21 mm wide and a few mm long.':'Statically stable: the CoM is above the support area, so it can stand still here.';}
+  else{st.className='status bad';st.textContent=mode==='h2'?'Outside the support area: lean any further and you have to step.':mode==='h1'?'Outside the standing foot: shift your weight over it before you lift the other foot, or you will have to step.':'Outside the strip: the robot can’t simply stand here. It has to keep moving (dynamic stability).';}}
+function setFrom(e){if(!geom)return;const r=cv.getBoundingClientRect(),{k,m}=geom;const lim=m.view*.95;com=[Math.max(-lim,Math.min(lim,(e.clientX-r.left-r.width/2)/k)),Math.max(-lim,Math.min(lim,-(e.clientY-r.top-r.height/2)/k))];draw();}
+cv.addEventListener('pointerdown',e=>{drag=true;cv.setPointerCapture(e.pointerId);setFrom(e);});
+cv.addEventListener('pointermove',e=>{if(drag)setFrom(e);});
+cv.addEventListener('pointerup',()=>drag=false);
+cv.addEventListener('keydown',e=>{const d=M[mode].view/25,map={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,d],ArrowDown:[0,-d]};if(map[e.key]){e.preventDefault();e.stopPropagation();com=[com[0]+map[e.key][0],com[1]+map[e.key][1]];draw();}});
+document.querySelectorAll('input[name=stab]').forEach(r=>r.addEventListener('change',()=>{mode=r.value;com=M[mode].start.slice();draw();}));
+new ResizeObserver(draw).observe(cv);Deck.onEnter(s=>{if(s.contains(cv))draw();});draw();})();
+
+/* ---------- controlled falling ---------- */
+(function(){const cv=$('#cvFall'),c=cv.getContext('2d'),btn=$('#fallBtn');
+const l=1,p0=0.35,Ts=0.9,step=2*l*Math.sin(p0),gl=10.9;
+let fall=null,offset=0,lastT=null;
+function ik2(x,z){const L=0.5,d=Math.min(Math.hypot(x,z),0.999),g=Math.acos((2*L*L-d*d)/(2*L*L)),kb=Math.PI-g,hh=Math.atan2(x,-z)+Math.acos(d/(2*L));return[L*Math.sin(hh),-L*Math.cos(hh)];}
+btn.onclick=()=>{if(!fall){fall={start:null};btn.disabled=true;}};
+Deck.anim(cv,t=>{const dt=lastT==null?0:Math.min(.05,t-lastT);lastT=t;
+  const[w,h]=fit(cv,c),u=h*.42,gy=h*.86;
+  let tw=t-offset,k=Math.floor(tw/Ts),s=(tw%Ts)/Ts,xf=k*step,phi,swing,label;
+  if(fall){
+    if(fall.start==null){fall.start=t;fall.phi=-p0+2*p0*s;fall.om=2*p0/Ts;fall.xf=xf;fall.sw=[xf-step+2*step*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)),0];fall.hold=0;}
+    if(fall.phi<1.25){fall.om+=gl*Math.sin(fall.phi)*dt;fall.phi+=fall.om*dt;}else fall.hold+=dt;
+    phi=Math.min(fall.phi,1.25);xf=fall.xf;swing=fall.sw;label='no catch: the fall just finishes';
+    if(fall.hold>1.4){offset=t-(k*Ts);fall=null;btn.disabled=false;}
+  }else{
+    phi=-p0+2*p0*s;const sx=xf-step+2*step*(s-Math.sin(2*Math.PI*s)/(2*Math.PI)),sz=0.07*(1-Math.cos(2*Math.PI*s));swing=[sx,sz];
+    label=s<0.5?'1  roll over the foot':s<0.85?'2  fall forward':'3  catch with the other foot';}
+  const hip=[xf+l*Math.sin(phi),l*Math.cos(phi)],camX=hip[0],P=(x,z)=>[w/2+(x-camX)*u,gy-z*u];
+  c.strokeStyle=C.line;c.lineWidth=3;c.beginPath();c.moveTo(0,gy+2);c.lineTo(w,gy+2);c.stroke();
+  c.strokeStyle=C.mute;c.globalAlpha=.35;c.lineWidth=2;const sp=.25;for(let x=Math.floor((camX-2)/sp)*sp;x<camX+2;x+=sp){const a=P(x,0);c.beginPath();c.moveTo(a[0],gy+10);c.lineTo(a[0]+.1*u,gy+10);c.stroke();}c.globalAlpha=1;
+  // swing leg (behind) with a knee
+  let rel=[swing[0]-hip[0],swing[1]-hip[1]];const dd=Math.hypot(rel[0],rel[1]);if(dd>l){rel=[rel[0]/dd*l,rel[1]/dd*l];}
+  const kn=ik2(rel[0],rel[1]);c.lineCap='round';c.lineJoin='round';
+  c.strokeStyle=C.mute;c.lineWidth=.09*u;c.globalAlpha=.55;c.beginPath();let a=P(hip[0],hip[1]);c.moveTo(a[0],a[1]);a=P(hip[0]+kn[0],hip[1]+kn[1]);c.lineTo(a[0],a[1]);a=P(hip[0]+rel[0],hip[1]+rel[1]);c.lineTo(a[0],a[1]);c.stroke();c.globalAlpha=1;
+  // torso, head, arm
+  const tx=Math.sin(phi*.35)*.0,top=[hip[0]+Math.sin(phi)*.75*0+0.05,hip[1]+0.75];
+  const ang=fall?phi:phi*0.15,sh=[hip[0]+0.75*Math.sin(ang),hip[1]+0.75*Math.cos(ang)];
+  c.strokeStyle=C.ink;c.lineWidth=.11*u;c.beginPath();a=P(hip[0],hip[1]);c.moveTo(a[0],a[1]);a=P(sh[0],sh[1]);c.lineTo(a[0],a[1]);c.stroke();
+  const hd=P(sh[0]+0.16*Math.sin(ang),sh[1]+0.16*Math.cos(ang));c.fillStyle=C.ink;c.beginPath();c.arc(hd[0],hd[1],.1*u,0,7);c.fill();
+  const arm=fall?0.9:-0.5*Math.sin(2*Math.PI*s)*(k%2?1:-1);c.lineWidth=.07*u;c.beginPath();a=P(sh[0]-0.05,sh[1]-0.05);c.moveTo(a[0],a[1]);a=P(sh[0]+0.55*Math.sin(arm),sh[1]-0.55*Math.cos(arm));c.lineTo(a[0],a[1]);c.stroke();
+  // stance leg
+  c.strokeStyle=C.primary;c.lineWidth=.1*u;c.beginPath();a=P(hip[0],hip[1]);c.moveTo(a[0],a[1]);a=P(xf,0);c.lineTo(a[0],a[1]);c.stroke();
+  c.fillStyle=C.orange;a=P(hip[0],hip[1]);c.beginPath();c.arc(a[0],a[1],.06*u,0,7);c.fill();
+  // fall arc guide
+  c.strokeStyle=C.orange;c.setLineDash([4,5]);c.lineWidth=1.5;c.beginPath();const f0=P(xf,0);c.arc(f0[0],f0[1],l*u,-Math.PI/2-p0*1.6,-Math.PI/2+p0*1.6);c.stroke();c.setLineDash([]);
+  c.fillStyle=fall?C.orange:C.ink;c.font='600 15px Inter,sans-serif';c.textAlign='left';c.fillText(label,14,26);
+});})();
+
+/* ----- assembly: opened as a local file, the 3D viewer can't load, so show a picture and keep the step text working ----- */
+if(location.protocol==='file:'){
+  const ph=$('#ph');ph.innerHTML='<img src="assets/models/revJ_rest_pose.png" alt="The assembled rev J biped in its rest pose" style="max-height:78%;max-width:90%;background:#fff;border-radius:8px"><span>The 3D animation needs the site served over the web. It works on GitHub Pages, or locally with python -m http.server.</span>';
+  const bs=$$('#steps button');let si=0;
+  const sel=i=>{si=(i+bs.length)%bs.length;bs.forEach((b,k)=>b.setAttribute('aria-current',k===si?'step':'false'));$('#capT').textContent='Step '+(si+1)+': '+bs[si].querySelector('b').textContent;$('#capD').textContent=bs[si].querySelector('span').textContent;};
+  bs.forEach((b,k)=>b.onclick=()=>sel(k));$('#stPrev').onclick=()=>sel(si-1);$('#stNext').onclick=()=>sel(si+1);sel(0);
+}
+Deck.start();
+})();
+</script>
+<script type="importmap">{"imports":{"three":"./assets/three/three.module.min.js","three/addons/":"./assets/three/addons/"}}</script>
+<script type="module" src="assets/assembly3d.js"></script>
+</body>
+</html>
