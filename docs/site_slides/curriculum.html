@@ -55,7 +55,7 @@ nav.toc a{display:block;text-decoration:none;padding:2px 0}
 <img class="logo" src="assets/logo.png" alt="ABC Humanoid Robotics logo">
 <p class="kick">Team Autonomous Biped Controls · G02 · Inverted Pendulum Based Balancing Bipedal Robot</p>
 <h1>Learning with the ABC biped</h1>
-<p class="lead">A curriculum for students aged 17 and up and for hobbyists, built on what this four-servo biped and its tools really do: a robot that stands, balances on one leg and has taken one hands-off step, but does not yet walk. That gap is part of the lesson.</p>
+<p class="lead">A curriculum for students aged 17 and up and for hobbyists, built on what this four-servo biped and its tools really do: a robot that stands, balances on one leg and steps stop-and-go: on 5 and 6 December it completed a four-step sequence in 8 of 8 runs, hands-off, and once took six steps in a row. It does not walk continuously, and it lost those steps after one leg was refitted. That gap is part of the lesson.</p>
 <p><a href="index.html">← Back to the module slides</a> · <a href="balance_lab.html">Balance Lab</a></p>
 
 <div class="note"><b>Honest by design.</b> Every number in the units below is from the project’s own records (named under each unit). Results from the MATLAB simulation are marked <span class="tag s">Simulation</span>; results measured on the robot are marked <span class="tag h">Robot</span>. Times and grade weights are a proposal.</div>
@@ -84,7 +84,7 @@ nav.toc a{display:block;text-decoration:none;padding:2px 0}
 <div class="grid">
 <div class="card"><b>Learners</b><ul><li>Students 17+ (final school year, first or second year of college, technical programmes)</li><li>Hobbyists who have built an Arduino project before</li></ul></div>
 <div class="card"><b>Before you start</b><ul><li>Algebra and trigonometry; vectors help</li><li>Some programming (Arduino C++ or Python or MATLAB)</li><li>Units 5 and 7 use derivatives; the calculus is shown, not assumed</li></ul></div>
-<div class="card"><b>Kit</b><ul><li>The robot (rev K parts, <code>analysis/cad/PART_REGISTER.md</code>), Nano 33 IoT, Nano Motor Carrier, 4 micro servos, one 18650 cell</li><li>A PC with Bluetooth, MATLAB R2024a (the app needs no toolboxes; Unit 7’s gain design needs the Control System Toolbox), Python 3, Arduino CLI</li><li>A webcam, a spirit level, a kitchen scale, a multimeter</li></ul></div>
+<div class="card"><b>Kit</b><ul><li>The robot (rev L parts, the robot at the Expo: chassis 101-K, thighs 104-K, shins 105-M and 111-C, supports 106-D to 110-D; <code>analysis/cad/PART_REGISTER.md</code>), Nano 33 IoT, Nano Motor Carrier, 4 micro servos, one 18650 cell</li><li>A PC with Bluetooth, MATLAB R2024a (the app needs no toolboxes; Unit 7’s gain design needs the Control System Toolbox), Python 3, Arduino CLI</li><li>A webcam, a spirit level, a kitchen scale, a multimeter</li></ul></div>
 </div>
 <p>No robot yet? Units 3, 5, 6, 7 and 9 run without hardware: the app has a simulated robot (<code>biped_controller('sim')</code>), and the Balance Lab runs in a browser.</p>
 
@@ -92,17 +92,18 @@ nav.toc a{display:block;text-decoration:none;padding:2px 0}
 <p>By the end, a learner can:</p>
 <div class="tw"><table>
 <tr><th>#</th><th>Outcome</th><th>Units</th></tr>
-<tr><td>LO1</td><td>Work safely with a powered robot: use lock, keep-alive, E-stop and fall detection, and plan a test so nobody and nothing gets hurt.</td><td>0, 10</td></tr>
-<tr><td>LO2</td><td>Read and keep a part register: part numbers and revisions, why each revision exists, and how a printed part’s orientation and supports affect it.</td><td>1</td></tr>
-<tr><td>LO3</td><td>Command hobby servos by pulse width, set their zeros and directions, and size a servo and battery from torque, speed and current.</td><td>2</td></tr>
+<tr><td>LO1</td><td>Work safely with a powered robot: use lock, keep-alive, E-stop and fall detection, choose a test surface the robot can handle (hard, flat and level), and plan a test so nobody and nothing gets hurt.</td><td>0, 10</td></tr>
+<tr><td>LO2</td><td>Read and keep a part register: part numbers and revisions, why each revision exists, and how a printed part’s orientation, supports and fits (clearance and play) affect it.</td><td>1</td></tr>
+<tr><td>LO3</td><td>Command hobby servos by pulse width, set their zeros and directions to within a degree and check them again, and size a servo and battery from torque, speed and current.</td><td>2</td></tr>
 <tr><td>LO4</td><td>Write the forward and inverse kinematics of a two-link leg, and explain how a curved (rocker) sole moves the ground contact.</td><td>3</td></tr>
-<tr><td>LO5</td><td>Calibrate an IMU, explain a complementary filter, and design and check low-pass and notch filters from a measured spectrum.</td><td>4</td></tr>
+<tr><td>LO5</td><td>Calibrate an IMU, explain a complementary filter, design and check low-pass and notch filters from a measured spectrum, and tell a vibration a filter can remove from an oscillation the control loop itself is feeding.</td><td>4, 7</td></tr>
 <tr><td>LO6</td><td>Use the inverted-pendulum model (LIPM), the ZMP, the capture point and the support region to say whether a biped can stay up.</td><td>5, 6</td></tr>
 <tr><td>LO7</td><td>Plan a quasi-static step and judge it by its margins: contact on the foot tab at lift-off, foot clearance, and the two feet not hitting each other.</td><td>6</td></tr>
-<tr><td>LO8</td><td>Build a state-space model, linearise it, design an LQR with Bryson weights, schedule gains over a gait, and tune them on hardware one change at a time.</td><td>7</td></tr>
+<tr><td>LO8</td><td>Build a state-space model, linearise it, design an LQR with Bryson weights, schedule gains over a gait, tune them on hardware one change at a time, and add what the hardware turns out to need: a delay (Smith) predictor for the robot’s own motion and a hold that starts every step from the same contact.</td><td>7</td></tr>
 <tr><td>LO9</td><td>Read and change real-time firmware: a fixed-rate control loop, a state machine, settings stored in flash, a text protocol over Bluetooth LE, safe over-the-air updates and a flight recorder.</td><td>8</td></tr>
-<tr><td>LO10</td><td>Use a physics simulation critically: compare it with the robot, find where it is wrong, and refuse to count a result its checks have not passed.</td><td>9</td></tr>
-<tr><td>LO11</td><td>Run repeatable experiments, log and plot the data, report successes as counts out of tries, and tell a result from a hope.</td><td>10</td></tr>
+<tr><td>LO10</td><td>Use a physics simulation critically: compare it with the robot, find where it is wrong (here: the play and give in the joints), and refuse to count a result its checks have not passed.</td><td>9</td></tr>
+<tr><td>LO11</td><td>Run repeatable experiments, log and plot the data, report successes as counts out of tries, keep a master copy of what worked, and tell a result from a hope.</td><td>10</td></tr>
+<tr><td>LO12</td><td>Find what really limits a machine: show from measurements that a degree or two of joint play, not strength or torque, decides whether this robot steps, and say what geometry or stiffness change would fix it before reaching for more gain.</td><td>1, 9, 10</td></tr>
 </table></div>
 
 <h2 id="map">Course map and two paths</h2>
@@ -131,7 +132,8 @@ nav.toc a{display:block;text-decoration:none;padding:2px 0}
 <li>It locks itself after 3 s without a keep-alive from the PC, or at once if Bluetooth drops.</li>
 <li>Fall detection: pitch beyond 45° or roll beyond 35° for 60 ms stops walking and makes the servos go limp, to save the gears.</li>
 <li>E-STOP makes every servo limp, acknowledged in about 0.15 s on the real board.</li>
-<li>Telemetry cannot see a hand that catches the robot: a trial’s outcome needs a person or a video.</li></ul></div>
+<li>Telemetry cannot see a hand that catches the robot: a trial’s outcome needs a person or a video.</li>
+<li><span class="tag h">Robot</span> The surface is part of the test. On carpet the stand sits tilted and the robot falls sideways at the first step, and a floor sloping 1.75° was enough to make it fall. Test on a hard, flat, level floor, and check the level first.</li></ul></div>
 <div><h4>Do</h4><ul>
 <li>Connect with the app, unlock, lock, then E-STOP and Reset. Write down each state the robot reports.</li>
 <li>Close MATLAB’s window for 4 s while unlocked (robot held) and watch it lock.</li>
@@ -141,17 +143,20 @@ nav.toc a{display:block;text-decoration:none;padding:2px 0}
 </section>
 
 <section class="unit" id="u1"><h3><span>1</span>Build it: parts, revisions, printing</h3>
-<p class="meta">Outcome LO2 · tools: <code>PART_REGISTER.md</code>, “STL for printing”, SolidWorks (optional)</p>
+<p class="meta">Outcomes LO2, LO12 · tools: <code>PART_REGISTER.md</code>, “STL for printing”, SolidWorks (optional)</p>
 <div class="cols"><div><h4>Learn</h4><ul>
 <li>Every printed part carries an engraved number and revision (“104 J”); a new revision gets a new letter and a row in the register, and numbers are never reused.</li>
-<li>Design iteration with reasons: the links went from rev C to rev J, and the rev K assembly holds each joint on both sides, because on one foot the chassis leaned about 7° from play and bending in the links.</li>
+<li>Design iteration with reasons: the links went from rev C to rev K, and the assembly holds each joint on both sides, because on one foot the chassis leaned about 7.5°. About 1.5° of that was bending; the rest was play.</li>
+<li><span class="tag h">Robot</span> Fits matter more than strength. Each link turns on a Ø12.0 mm printed journal in a Ø12.3 mm ring, which allows about 1.3° of tilt per joint. Moving the support leg’s screw holes 2 mm (108-D) preloads the joint and took the one-foot lean to 3 to 5°; the robot completed a step the day it was fitted.</li>
+<li>Rev L, the robot at the Expo, adds nut pockets (nuts lightly fused in with a soldering iron) and shins with the foot tab moved 4 mm toward the heel. Its links were designed for carbon-fibre ABS but printed in plain ABS.</li>
 <li>Printing for strength: layers are weakest across their bond; some parts need supports, the support legs print on their outside face so the bore comes out round.</li></ul></div>
 <div><h4>Do</h4><ul>
-<li>Print and assemble the rev K robot from the register’s quantities and hardware list.</li>
+<li>Print and assemble the rev L robot from the register’s quantities and hardware list (or the fabrication package).</li>
 <li>Weigh every part and the whole robot. (The project has not done this yet: the 472 g in the simulation is a model value.)</li>
+<li>Robot held, rock each joint by hand and measure its play in degrees with the IMU or a protractor photo.</li>
 <li>Pick one revision in the register and explain in five lines what problem it solved.</li></ul>
-<h4>Show</h4><p>The assembled robot, a mass table (measured against the model), one revision write-up.</p></div></div>
-<p class="src">Sources: <code>analysis/cad/PART_REGISTER.md</code> (rev history, rev K section), simulation summaries in <code>analysis/results_physics/</code>.</p>
+<h4>Show</h4><p>The assembled robot, a mass table (measured against the model), a play table for the four joints, one revision write-up.</p></div></div>
+<p class="src">Sources: <code>analysis/cad/PART_REGISTER.md</code> (rev history, rev K and rev L sections), <code>docs/fabrication_package/</code>, final report §9.6 and §12.</p>
 </section>
 
 <section class="unit" id="u2"><h3><span>2</span>Servos, power and wiring</h3>
@@ -160,13 +165,16 @@ nav.toc a{display:block;text-decoration:none;padding:2px 0}
 <li>A hobby servo holds the angle set by its pulse width; here about 11.1 µs of pulse is 1°, and 1500 µs is mid-travel. The carrier’s co-processor (team firmware 0.3v) makes 1 µs steps in synced 50 Hz frames.</li>
 <li>Zero, direction and connector are three separate settings, each with its own command.</li>
 <li>Sizing: the Rev B plan judged servos by peak torque against stall ÷ 2.28, RMS torque, and speed. The kit-class micro servo is rated about 0.27 N·m stall; the faster gaits needed speed more than torque.</li>
-<li>Power: one 18650 cell feeds the carrier; the servos run from the battery, never from USB.</li></ul></div>
+<li>Power: one 18650 cell feeds the carrier; the servos run from the battery, never from USB.</li>
+<li><span class="tag h">Robot</span> A zero is only as good as its last check. The servo horns have 1 to 2° of play, the zeros drift within a day, and each fall moves the standing trim by about 0.5°. On 5 December, correcting one knee’s zero by 2.0° turned falls in 3 of 5 tries into four steps in a row.</li>
+<li><span class="tag h">Robot</span> Servo hunting: with a steady command a single servo sometimes oscillates by itself at 18 to 37 Hz. The likely cause is the servo’s own position loop working against the horn’s play; the firmware spots it and makes a small settle move.</li></ul></div>
 <div><h4>Do</h4><ul>
 <li>With <code>center &lt;joint&gt;</code>, find which servo is which joint; swap two with <code>map</code>.</li>
 <li>Set the four zeros on the Servo zeros tab until each leg hangs straight down.</li>
 <li>Measure one servo’s stall torque with a 50 mm arm on a kitchen scale, and compare with the rating.</li>
-<li>Read the battery voltage in the app and check it with a multimeter.</li></ul>
-<h4>Show</h4><p>Zero table, torque measurement with its uncertainty, voltage check.</p></div></div>
+<li>Read the battery voltage in the app and check it with a multimeter.</li>
+<li>Set the zeros, then check them again the next day and after a fall. How far did they move?</li></ul>
+<h4>Show</h4><p>Zero table with a repeat check, torque measurement with its uncertainty, voltage check.</p></div></div>
 <p class="src">Sources: <code>pc_controller/README.md</code> (Servo zeros, Tuning), <code>firmware/biped_walker/README.md</code>, <code>analysis/PROJECT_PLAN.html</code> §4–6, §11.</p>
 </section>
 
@@ -192,7 +200,7 @@ nav.toc a{display:block;text-decoration:none;padding:2px 0}
 <li>A gyro measures rate and drifts (bias); an accelerometer measures tilt but is noisy when the robot moves. A complementary filter combines them.</li>
 <li>Calibration: the gyro bias at power-up (keep still 2 s), the axes from two poses (upright, then flat on its front), and why a sign error makes the controller push the robot over.</li>
 <li><span class="tag h">Robot</span> The legs and servos have a lightly damped mode near 27 to 30 Hz. The balance loop’s rate feedback drove it: the recorder showed the left knee commanded ±16° at 30 Hz. A 28 Hz notch and an 8 Hz low-pass cut that signal from about 0.5 to 0.01 of its size, for 11° of extra lag at 1 Hz.</li>
-<li><span class="tag h">Robot</span> On one leg a knee swing near 5 Hz appeared; a second notch at 5.45 Hz was used in the one-leg holds.</li></ul></div>
+<li><span class="tag h">Robot</span> On one leg a knee swing at 4.6 to 7.3 Hz appeared. A notch filter only moved its frequency, because this one was not a vibration: in eight recordings the balance loop’s gain at that frequency was 0.87 to 1.21 with the phase within 3° of zero, so the loop was feeding itself through the chassis. Unit 7 shows what fixed it.</li></ul></div>
 <div><h4>Do</h4><ul>
 <li>Run the IMU calibration window step by step; check that leaning forward gives positive pitch.</li>
 <li>Record 2.56 s with the flight recorder (100 Hz) while tapping the chassis; plot the spectrum of the pitch rate.</li>
@@ -222,7 +230,9 @@ nav.toc a{display:block;text-decoration:none;padding:2px 0}
 <div class="cols"><div><h4>Learn</h4><ul>
 <li>A quasi-static rocking step in five phases: rock onto the standing foot, lift, carry, set down, load. Gait Bd48: 48 mm per step, 3.48 s, the knee folds to 82° so the curved sole clears the floor.</li>
 <li>Margins decide everything. <span class="tag h">Robot</span> The earlier 51 mm gait lifted with the standing contact right on the rear end of its tab (−0.1 mm of margin), and the robot fell backward at the lift.</li>
-<li>A trade-off you can prove: with these feet, the margin at lift-off plus the fore-aft gap between the two tabs is about 9.5 mm whatever the step length (51 mm: −0.1 + 9.4; 48: 2.4 + 6.4; 44: 7.1 + 2.4). Below about 44 mm the tabs pass through each other.</li></ul></div>
+<li>A trade-off you can prove: with these feet, the margin at lift-off plus the fore-aft gap between the two tabs is about 9.5 mm whatever the step length (51 mm: −0.1 + 9.4; 48: 2.4 + 6.4; 44: 7.1 + 2.4). Below about 44 mm the tabs pass through each other.</li>
+<li><span class="tag h">Robot</span> Geometry beat gains. With the tab moved 4 mm toward the heel (shin 105-L, kept in rev L), the robot completed its first two-step sequence on 3 December, 4 times in 8. Analysis suggests 30 mm tabs would raise the margin during a step from about 7 mm to about 20 mm, once the legs are stiff enough.</li>
+<li>The robot steps one step at a time. A step sequencer in the firmware waits until the stand has settled, leans, steps, balances 4 s on landing, moves to the mirrored stance and repeats. A step takes about 11 s, plus 5 to 16 s standing between steps.</li></ul></div>
 <div><h4>Do</h4><ul>
 <li>Plot the Bd48 plan’s joint angles and stance contact (<code>viewer_data.json</code>) and mark the tab ends.</li>
 <li>Derive the 9.5 mm trade-off from the geometry, then say what moving the tab 4 mm toward the heel buys (the project’s answer: about 13.5 mm).</li>
@@ -232,13 +242,15 @@ nav.toc a{display:block;text-decoration:none;padding:2px 0}
 </section>
 
 <section class="unit" id="u7"><h3><span>7</span>Feedback control: PID to gain-scheduled LQR</h3>
-<p class="meta">Outcome LO8 · tools: <code>analysis/physics_tipover_sim.m</code> (<code>lqrTable</code>), <code>analysis/pid_design.m</code>, Tuning window, parameters <code>k_scale</code>, <code>k_knee</code>, <code>s_trim</code></p>
+<p class="meta">Outcomes LO8, LO5 · tools: <code>analysis/physics_tipover_sim.m</code> (<code>lqrTable</code>), <code>analysis/pid_design.m</code>, Tuning window, parameters <code>k_scale</code>, <code>k_knee</code>, <code>s_trim</code></p>
 <div class="cols"><div><h4>Learn</h4><ul>
 <li>State space: state [torso pitch, pitch rate, four joint angles, four joint rates], inputs four servo commands; each servo modelled as a 6 Hz second-order loop.</li>
 <li>Linearise at 64 points of the gait and compute an LQR gain at each (64 × 4 × 10 numbers, about 10 KB). Bryson weights: contact on the sole 30 mm, pitch 10°, rate 60°/s, joints 20°, effort 6°, the lifted leg 10× dearer.</li>
 <li>Why the knees act like ankles: bending the stance knee moves the rocker’s centre.</li>
 <li><span class="tag h">Robot</span> On the robot the whole gain table runs scaled by 0.75 (<code>k_scale</code>). A second loop (the knee auto-trim) and a PC-side lean servo working on the same quantity chased each other until one was frozen: two slow loops in series.</li>
-<li><span class="tag s">Simulation</span> A chassis-tilt balancer made the swing wider in every setting tried, so it was not installed.</li></ul></div>
+<li><span class="tag s">Simulation</span> A chassis-tilt balancer made the swing wider in every setting tried, so it was not installed.</li>
+<li><span class="tag h">Robot</span> A delay (Smith) predictor. On one foot a knee correction tilts the chassis by about 0.21° per degree some 14 ms later, and the IMU reads that as a disturbance. The predictor subtracts a scaled, delayed copy of the knee’s own correction from the measured pitch, so the controller only sees motion it did not cause. In the one recorded test the knee swing fell from 8 to 13° to 2.7°.</li>
+<li><span class="tag h">Robot</span> A contact hold: on two feet, both knees are trimmed until the estimated floor contact sits at a target point on the sole, so every step starts from the same place. With the predictor, the hold and the sequencer, the right-leg step went from rare to 4 of 13 on 5 December, then to 8 of 8 four-step runs once a knee zero was corrected (Unit 2).</li></ul></div>
 <div><h4>Do</h4><ul>
 <li>Design a PD balance for the Balance Lab’s pendulum, then an LQR for the same model; compare.</li>
 <li>Run <code>lqrTable</code> with your own weights and plot the closed-loop poles over the gait.</li>
@@ -265,11 +277,12 @@ nav.toc a{display:block;text-decoration:none;padding:2px 0}
 </section>
 
 <section class="unit" id="u9"><h3><span>9</span>Simulation, and where it goes wrong</h3>
-<p class="meta">Outcome LO10 · tools: <code>physics_tipover_sim.m</code>, <code>score_seq.py</code>, <code>score_hold.py</code>, <code>check_leg_contact.py</code></p>
+<p class="meta">Outcomes LO10, LO12 · tools: <code>physics_tipover_sim.m</code>, <code>score_seq.py</code>, <code>score_hold.py</code>, <code>check_leg_contact.py</code></p>
 <div class="cols"><div><h4>Learn</h4><ul>
 <li>A 3D rigid-body simulation built from the CAD: useful to compare designs and controllers.</li>
 <li><span class="tag s">Simulation</span> It does not predict this robot: it did not reproduce the robot’s finish-move trials, has no 5 Hz knee swing, and a rocking test showed the robot’s restoring torque fading from 6 to 9° while the model’s did not.</li>
 <li>It lets the legs pass through each other. With the tab check applied, every simulated two-step run so far fails (Bd48: the tabs overlap for 37 to 69% of the run), so none counts as a walk.</li>
+<li><span class="tag h">Robot</span> Score card against the robot: the small-swing rocking period, the passive recovery from a tilt, the pitch change into the walking pose and the size of the controller’s corrections all matched. The rocking period at ±9°, the 7.5° one-foot lean, the fall at the first balance-on, the 30 Hz and 5 Hz oscillations and the step time did not. The model got the geometry and the slow dynamics right and missed the play and give in the joints.</li>
 <li>“Not checked” is not “passed”.</li></ul></div>
 <div><h4>Do</h4><ul>
 <li>Run one simulated step, then the leg-contact check on it. Report both.</li>
@@ -279,28 +292,31 @@ nav.toc a{display:block;text-decoration:none;padding:2px 0}
 </section>
 
 <section class="unit" id="u10"><h3><span>10</span>Experiments, data and honest reporting</h3>
-<p class="meta">Outcome LO11 · tools: the Trial log tab, <code>first_walk.py</code> and the Tests tab, webcam logs, the app’s session logs, <code>firmware/master_settings/</code></p>
+<p class="meta">Outcomes LO11, LO12 · tools: the Trial log tab, <code>first_walk.py</code> and the Tests tab, webcam logs, the app’s session logs, <code>firmware/master_settings/</code></p>
 <div class="cols"><div><h4>Learn</h4><ul>
 <li>One change per run; power-cycle before each trial; film every floor run.</li>
-<li>Report counts: <span class="tag h">Robot</span> the best result is one hands-off step with a standing landing in 5 tries with that setting, every failure backward.</li>
-<li>Save a “master copy” of what worked (program, settings, command, logs) so it can be repeated.</li>
+<li>Report counts: <span class="tag h">Robot</span> on 5 and 6 December the four-step sequence completed in 8 of 8 runs (32 of 32 steps), hands-off; the longest unbroken run was six steps, about 0.29 m at the planned step length (the distance on the floor was not measured); the fastest four steps took 57.9 s.</li>
+<li>Report what broke it as carefully: <span class="tag h">Robot</span> after a left-leg part was refitted on 6 December the sequence stopped completing; at the Expo on 7 December the robot stood and took right-leg steps, but the left-leg step completed 0 of 8 times. A result that does not survive reassembly is not yet robust.</li>
+<li>Save a “master copy” of what worked (program, settings, command, logs) so it can be repeated. The project’s is <code>firmware/master_settings/2026-12-05_master_working_walk/</code>.</li>
 <li>Ask what a measurement cannot see: two runs started from the same measured contact had opposite results, because the reading is made from commanded angles and misses joint play.</li></ul></div>
 <div><h4>Do</h4><ul>
 <li>Keep a lab notebook for every unit: date, setting, outcome, files.</li>
 <li>Repeat one of the project’s recorded trials and report your tally.</li></ul>
 <h4>Show</h4><p>The notebook, and a results table where every success has its count of tries.</p></div></div>
-<p class="src">Sources: <code>firmware/master_settings/2026-12-02_whole_step_set18/README.md</code>, cad-state notes of 3 Dec 00:25 to 00:36.</p>
+<p class="src">Sources: <code>firmware/master_settings/2026-12-05_master_working_walk/README.md</code>, <code>firmware/master_settings/2026-12-02_whole_step_set18/README.md</code>, final report §9.10 (Table 9.7), cad-state notes of 3 to 7 Dec.</p>
 </section>
 
 <h2 id="capstone">Capstone challenges</h2>
 <p>Pick one; each can end in a demo, a short report and the files to repeat it.</p>
 <div class="grid">
 <div class="card"><b>One-leg balance, 10 s</b><p>Beat the project’s hands-off hold of about 6.5 to 7 s. Report your count of tries.</p></div>
-<div class="card"><b>A repeatable step</b><p>Make the whole step work 4 times in 5. The project’s best is 1 in 5.</p></div>
-<div class="card"><b>More margin at the lift</b><p>Print the shins with the tab moved 4 mm toward the heel (105-L / 111-B, designed, never printed) and measure the change.</p></div>
+<div class="card"><b>Survive a rebuild</b><p>The project’s four steps worked 8 of 8 times, then stopped after one leg was refitted. Take your robot apart and back together and get the sequence working again; write down what you had to re-check.</p></div>
+<div class="card"><b>Remove the play</b><p>Print the links in carbon-fibre ABS, or clamp the horn to the link, and show a one-foot lean of 2° or less. Then re-run the steps.</p></div>
+<div class="card"><b>More margin at the lift</b><p>Try 30 mm tabs or longer soles (the analysis suggests about 20 mm of margin instead of 7) and measure the change.</p></div>
 <div class="card"><b>Measure the real contact</b><p>Add foot contact sensing (the Rev B plan suggests switches) so the controller knows where the foot really touches.</p></div>
 <div class="card"><b>Close the sim-to-real gap</b><p>Weigh the parts, measure joint play, update the model, and show it now predicts the rocking test.</p></div>
-<div class="card"><b>The second step</b><p>Step again from the mirrored stance. Nobody has tried it yet.</p></div>
+<div class="card"><b>Walk without stopping</b><p>Go from stop-and-go steps (about 11 s each) to a continuous gait, with a controller for the two-foot phase. Nobody has done it on this robot yet.</p></div>
+<div class="card"><b>Repeatable zeros</b><p>Replace setting the zeros by eye with a gauge or a self-calibration routine; a 2° error currently decides success.</p></div>
 </div>
 
 <h2 id="assess">Assessment</h2>
@@ -325,7 +341,7 @@ nav.toc a{display:block;text-decoration:none;padding:2px 0}
 <tr><td>Live plot of chosen channels</td><td>4, 7</td><td>Not built</td><td>Pick channels from the 20 Hz <code>t</code> stream (rate, joints, corrections), not only the tilt.</td></tr>
 <tr><td>Student mode</td><td>0, all</td><td>Not built</td><td>An instructor sets which parameters can change and their safe ranges; risky commands are hidden.</td></tr>
 </table></div>
-<p class="src" style="margin-top:28px">Team Autonomous Biped Controls (G02) · ME 4723 · drafted 3 December 2026 from the repository’s records.</p>
+<p class="src" style="margin-top:28px">Team Autonomous Biped Controls (G02) · ME 4723 · drafted 3 December 2026 from the repository’s records; learning outcomes and robot results updated 11 December 2026 with the trials of 3 to 7 December.</p>
 </main>
 </body>
 </html>

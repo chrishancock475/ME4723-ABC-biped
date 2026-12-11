@@ -19,16 +19,20 @@ end
 D.part = @(k) stlread(fullfile(here, 'stl', [k '.STL']));
 D.asm = loadAsm(fullfile(here, 'stl_asbuilt'));
 D.bom = bomTable();
-S = sheets(); first = true;
+S = sheets(); pg = {}; tmp = tempname; mkdir(tmp);
 for i = 1:numel(S)
   if ~isempty(only) && ~strcmp(S(i).no, only), continue, end
   f = newSheet(); S(i).fn(f, D, S(i)); finishSheet(f, S(i));
   titleBlock(f, S(i), i, numel(S));
-  if isempty(only), exportgraphics(f, pdf, 'Append', ~first, 'ContentType', 'image', 'Resolution', 170); first = false; end
+  if isempty(only), pg{end + 1} = fullfile(tmp, sprintf('%02d.png', i)); exportgraphics(f, pg{end}, 'Resolution', 200); end %#ok<AGROW>
   exportgraphics(f, fullfile(out, 'png', sprintf('%02d_%s.png', i, S(i).no)), 'Resolution', 110);
   close(f); fprintf('sheet %d/%d %s done\n', i, numel(S), S(i).no);
 end
-if isempty(only), fprintf('wrote %s\n', pdf); end
+if isempty(only)   % exportgraphics' own PDF cut off the bottom of each sheet: pack full-sheet PNGs instead
+  [st, msg] = system(sprintf('python "%s" "%s" 200 %s', fullfile(here, 'pngs_to_pdf.py'), pdf, strjoin(strcat('"', pg, '"'), ' ')));
+  if st, error('pngs_to_pdf failed: %s', msg); end
+  rmdir(tmp, 's'); fprintf('%s', msg);
+end
 end
 
 %% ================================================================ sheet list
@@ -43,14 +47,14 @@ add('FAB-004', 'HIP JOINT ASSEMBLY (LEFT SHOWN)', 'ASSY', 'L', 'SEE FAB-002', R,
 add('FAB-005', 'KNEE JOINT ASSEMBLY (LEFT SHOWN)', 'ASSY', 'L', 'SEE FAB-002', R, @shKnee);
 add('FAB-006', 'ELECTRONICS AND BATTERY MOUNT ASSEMBLY', 'ASSY', 'L', 'SEE FAB-002', R, @shElec);
 add('FAB-007', 'WIRING DIAGRAM', 'ASSY', 'L', '-', R, @shWiring);
-add('FAB-101', 'CHASSIS, ARDUINO', '101', 'K', 'ABS, FDM', R, @sh101);
-add('FAB-102', 'BRACKET, BATTERY DROP 70 mm', '102', 'G', 'ABS, FDM, 100% INFILL', R, @sh102);
+add('FAB-101', 'CHASSIS, ARDUINO', '101', 'K', 'ABS BLACK, FDM', R, @sh101);
+add('FAB-102', 'BRACKET, BATTERY DROP 70 mm', '102', 'G', 'ABS BLACK, FDM, 100% INFILL', R, @sh102);
 add('FAB-103', 'HOLDER, 18650 CELL - SCREW MOUNT', '103', 'C', 'SUPPLIED HOLDER (MODIFIED)', R, @sh103);
-add('FAB-104', 'THIGH LINKAGE', '104', 'K', 'ABS, FDM', R, @sh104);
-add('FAB-105', 'SHIN AND FOOT, LEFT (105) AND RIGHT (111)', '105 / 111', 'M / C', 'ABS, FDM', R, @sh105);
-add('FAB-106', 'HIP SUPPORT BODY, LEFT (106) AND RIGHT (107)', '106 / 107', 'D / D', 'ABS, FDM', R, @sh106);
-add('FAB-108', 'SUPPORT LEG, JOURNAL RING', '108', 'D', 'ABS, FDM', R, @sh108);
-add('FAB-109', 'KNEE SUPPORT BODY, LEFT (109) AND RIGHT (110)', '109 / 110', 'D / D', 'ABS, FDM', R, @sh109);
+add('FAB-104', 'THIGH LINKAGE', '104', 'K', 'ABS BLACK, FDM', R, @sh104);
+add('FAB-105', 'SHIN AND FOOT, LEFT (105) AND RIGHT (111)', '105 / 111', 'M / C', 'ABS BLACK, FDM', R, @sh105);
+add('FAB-106', 'HIP SUPPORT BODY, LEFT (106) AND RIGHT (107)', '106 / 107', 'D / D', 'ABS YELLOW, FDM', R, @sh106);
+add('FAB-108', 'SUPPORT LEG, JOURNAL RING', '108', 'D', 'ABS BLACK, FDM', R, @sh108);
+add('FAB-109', 'KNEE SUPPORT BODY, LEFT (109) AND RIGHT (110)', '109 / 110', 'D / D', 'ABS YELLOW, FDM', R, @sh109);
 add('FAB-210', 'SERVO HORN, DOUBLE ARM - DRILLING', '210', 'A', 'SUPPLIED WITH SERVO (MODIFIED)', R, @sh210);
   function add(no, t, p, r, m, resp, fn)
     S(end + 1) = struct('no', no, 'title', t, 'part', p, 'rev', r, 'mat', m, 'resp', resp, 'fn', fn);
@@ -63,7 +67,7 @@ function B = bomTable()
 % Prices: docs/BOM_price_list.md, checked 2026-12-06 (USD, before shipping and tax). Quantities: the robot as built (rev L).
 % Item 27 (M2 x 10, new in rev L) is added at the end so that items 1 to 26 keep their numbers.
 % Printed parts: ABS filament only, solid (100% infill = upper bound): CAD volume x 1.04 g/cm3 x $11.99/kg.
-fil = @(v) sprintf('%.2f', v*1.04*11.99/1000); P = 'In-house print'; F = 'Inland ABS, SKU 407593';
+fil = @(v) sprintf('%.2f', v*1.04*11.99/1000); P = 'In-house print'; F = 'Inland ABS black, SKU 407593'; Fy = 'Inland ABS yellow (priced as black)';
 B = {
  1, '101-K', 'Chassis, Arduino',                          1, 'ABS, FDM (78.1 cm3)',              P, F, fil(78.09), 'FAB-101'
  2, '102-G', 'Bracket, battery drop 70 mm',               1, 'ABS, FDM, 100% infill (9.6 cm3)',  P, F, fil(9.57),  'FAB-102'
@@ -71,11 +75,11 @@ B = {
  4, '104-K', 'Thigh linkage',                             2, 'ABS, FDM (33.8 cm3 ea.)',          P, F, fil(33.79), 'FAB-104'
  5, '105-M', 'Shin and foot, left',                       1, 'ABS, FDM (71.5 cm3)',              P, F, fil(71.47), 'FAB-105'
  6, '111-C', 'Shin and foot, right',                      1, 'ABS, FDM (71.5 cm3)',              P, F, fil(71.48), 'FAB-105'
- 7, '106-D', 'Hip support body, left',                    1, 'ABS, FDM (6.1 cm3)',               P, F, fil(6.09),  'FAB-106'
- 8, '107-D', 'Hip support body, right',                   1, 'ABS, FDM (6.1 cm3)',               P, F, fil(6.09),  'FAB-106'
+ 7, '106-D', 'Hip support body, left',                    1, 'ABS yellow, FDM (6.1 cm3)',        P, Fy, fil(6.09),  'FAB-106'
+ 8, '107-D', 'Hip support body, right',                   1, 'ABS yellow, FDM (6.1 cm3)',        P, Fy, fil(6.09),  'FAB-106'
  9, '108-D', 'Support leg, journal ring',                 4, 'ABS, FDM (6.9 cm3 ea.)',           P, F, fil(6.87),  'FAB-108'
-10, '109-D', 'Knee support body, left',                   1, 'ABS, FDM (7.2 cm3)',               P, F, fil(7.16),  'FAB-109'
-11, '110-D', 'Knee support body, right',                  1, 'ABS, FDM (7.2 cm3)',               P, F, fil(7.16),  'FAB-109'
+10, '109-D', 'Knee support body, left',                   1, 'ABS yellow, FDM (7.2 cm3)',        P, Fy, fil(7.16),  'FAB-109'
+11, '110-D', 'Knee support body, right',                  1, 'ABS yellow, FDM (7.2 cm3)',        P, Fy, fil(7.16),  'FAB-109'
 12, '-',     'Arduino Nano 33 IoT, with headers',         1, 'Microcontroller board, IMU, BLE',  'Micro Center',      'SKU 106807 (ABX00032)', '24.99', 'FAB-006'
 13, '-',     'Arduino Nano Motor Carrier',                1, 'Servo / battery carrier board',    'Arduino (US store)','ABX00041',              '80.10', 'FAB-006'
 14, '-',     'Micro servo, Goteck GS-D9025MG',            4, 'Digital, metal gear, 9025 size',   'DFRobot',           'SER0011',               '7.80',  'FAB-004'
@@ -116,10 +120,11 @@ tbl(pa, 0.8, y - 0.2, [1.05 0.6 3.9 3.8], {'PART', 'QTY', 'ORIENTATION ON THE PL
 y = y - 0.2 - 0.22*(size(P, 1) + 1) - 0.22;
 N = {'Printer and profile used for the robot: Bambu Lab H2S, 0.4 mm nozzle, ABS 1.75 mm, nozzle 270 C, plate 115 C (textured PEI), chamber 60 C,', ...
      '0.10 mm layers, 2 walls, 10% gyroid infill (item 2: 100%). Print files: folder "STL for printing" of the repository (file name = part no - rev).', ...
-     'Every printed part is plain ABS. The CAD files of items 4 to 6 carry "CF" in their names and ABS-CF as their material (a design option): print them in ABS.'};
+     'Every printed part is plain ABS: black, except the hip and knee support bodies (items 7, 8, 10, 11), which are yellow.', ...
+     'The CAD files of items 4 to 6 carry "CF" in their names and ABS-CF as their material (a design option): print them in ABS.'};
 for i = 1:numel(N), txt(pa, 0.8, y - 0.2*(i - 1), N{i}, 7.5); end
 txt(pa, 10.6, 10.2, 'GENERAL NOTES (ALL SHEETS)', 12, 'bold');
-G = {'1. Dimensions in millimetres. Third-angle projection. Dimensioning and', ...
+G = {'1. Dimensions in millimeters. Third-angle projection. Dimensioning and', ...
      '    tolerancing per ASME Y14.5-2018.', ...
      '2. Unless otherwise specified: linear +/-0.2; angles +/-1 deg; printed holes', ...
      '    +0.15/-0.00. Position tolerances apply to the hole axes.', ...
@@ -217,7 +222,7 @@ st = {'0. Nuts first: press all 32 nuts (19, 21, 24) into their hex pockets and'
       '    (18) from the body''s foot plate into the nuts in the thigh''s outer face.', ...
       '6. Horns (15, drilled per FAB-210) into the thigh and shin pockets:', ...
       '    2x M2x8 (17) per horn from the horn side into the nuts in the wells.', ...
-      '7. Centre the servos (app: Motors > Home all). Press each horn onto its', ...
+      '7. Center the servos (app: Motors > Home all). Press each horn onto its', ...
       '    spline with the leg straight down; horn screw (16).', ...
       '8. Support legs (9): ring over the link''s journal, tongue on the body''s', ...
       '    arch. Hips: from outside, 2x M2x10 (27) from the top. Knees: from', ...
@@ -249,7 +254,7 @@ n = {'1. Servo (14) through the wall window of the chassis (1), tabs outside.', 
      '    through horn and thigh at the outer horn holes (13.5 from the', ...
      '    axis) into the nuts (19) in the hex wells of the thigh''s outer face.', ...
      '    Inner horn holes: not used.', ...
-     '4. Servo centred (1500 us). Thigh with its horn onto the spline, leg', ...
+     '4. Servo centered (1500 us). Thigh with its horn onto the spline, leg', ...
      '    straight down; horn screw (16) in through the journal bore.', ...
      '5. Support leg (9) from outside: ring over the thigh''s journal, tongue', ...
      '    on the body''s arch; 2x M2x10 (27) from the top through tongue and', ...
@@ -285,7 +290,7 @@ n = {'1. Knee servo (14) through the window of the thigh (4), tabs on the', ...
      '3. Horn (15) in the shin (5 left, 6 right) pocket: 2x M2x8 (17) from', ...
      '    the horn side at the outer horn holes into the nuts (19) in the', ...
      '    hex wells of the shin.', ...
-     '4. Servo centred. Shin with its horn onto the spline, leg straight;', ...
+     '4. Servo centered. Shin with its horn onto the spline, leg straight;', ...
      '    horn screw (16) in through the journal bore.', ...
      '5. Support leg (9) from the inboard side: ring over the shin''s', ...
      '    journal, tongue on the front of the arch; 2x M2x8 (17) from the', ...
@@ -321,7 +326,7 @@ n = {'1. Carrier (13): component side up on the 4 corner standoffs (6 high)', ..
      '    below, M3 nuts (24) in the hex pockets on the floor top.', ...
      '5. Holder (3) under the small plate: M3x10 csk (23) from inside the', ...
      '    holder into the nuts (24) in the two bosses on the small plate.', ...
-     '6. Cell (25): its centre is 70 below the hip axis.', ...
+     '6. Cell (25): its center is 70 below the hip axis.', ...
      '7. Servo leads run up through the chassis windows to the carrier''s', ...
      '    SERVO headers (FAB-007). Leave slack for the full swing of each', ...
      '    joint; secure the knee leads along the thigh. The knee leads are', ...
@@ -332,7 +337,7 @@ end
 function shWiring(f, ~, ~)
 pa = paper(f);
 txt(pa, 0.8, 10.2, 'WIRING DIAGRAM (SCHEMATIC, NOT TO SCALE)', 14, 'bold');
-blockBox(pa, 6.6, 5.2, 4.2, 3.7, 'NANO MOTOR CARRIER (ITEM 13)', {'Co-processor (SAMD11) with custom firmware 0.3v,', 'firmware/carrier_d11: one synchronised frame for', 'the 4 servos every 20 ms, 1 us pulse steps.', 'Charges the cell from the Nano''s USB.'});
+blockBox(pa, 6.6, 5.2, 4.2, 3.7, 'NANO MOTOR CARRIER (ITEM 13)', {'Co-processor (SAMD11) with custom firmware 0.3v,', 'firmware/carrier_d11: one synchronized frame for', 'the 4 servos every 20 ms, 1 us pulse steps.', 'Charges the cell from the Nano''s USB.'});
 blockBox(pa, 7.4, 5.5, 3.0, 1.0, 'NANO 33 IoT (ITEM 12)', {'Plugged into the carrier headers.', 'IMU and Bluetooth LE on board.'});
 nm = {'SERVO, RIGHT HIP (ITEM 14)', 'SERVO, LEFT HIP (ITEM 14)', 'SERVO, RIGHT KNEE (ITEM 14)', 'SERVO, LEFT KNEE (ITEM 14)'}; jn = {'Joint 2', 'Joint 0', 'Joint 3', 'Joint 1'};
 hd = {'SERVO1', 'SERVO2', 'SERVO3', 'SERVO4'}; yb = [8.3 7.25 6.2 5.15]; yh = [8.45 8.0 7.55 7.1];
@@ -343,13 +348,13 @@ for k = 1:4
   xm = 4.5 + 0.2*k; plot(pa, [4.1 xm xm 5.75], [yb(k) + 0.375, yb(k) + 0.375, yh(k), yh(k)], 'k', 'LineWidth', 1.1);
 end
 txt(pa, 4.2, 9.2, 'Each servo lead: YELLOW = signal, RED = +5 V, BROWN = ground.', 7, 'bold');
-txt(pa, 4.2, 9.0, 'Plug it in with the colours on the header''s S / + / - marking.', 7);
+txt(pa, 4.2, 9.0, 'Plug it in with the colors on the header''s S / + / - marking.', 7);
 blockBox(pa, 0.9, 3.5, 3.2, 0.95, '18650 CELL IN HOLDER (ITEMS 25, 3)', {'One cell, 3.0 to 4.2 V', 'Holder leads to the XT30 lead (26)'});
 rectangle(pa, 'Position', [5.75 5.2 0.85 0.32], 'FaceColor', [0.93 0.93 0.93], 'LineWidth', 0.7); txt(pa, 5.8, 5.36, 'XT30 BATT', 6.5, 'bold');
 plot(pa, [4.1 4.9 4.9 5.75], [4.15 4.15 5.42 5.42], 'r', 'LineWidth', 1.3); plot(pa, [4.1 5.1 5.1 5.75], [3.85 3.85 5.3 5.3], 'k', 'LineWidth', 1.3);
 txt(pa, 4.2, 4.3, '+ (red)', 7); txt(pa, 4.2, 3.7, '- (black)', 7);
 K = {'KNEE LEADS, +120 mm', ...
-     'Splice 120 mm of 3-wire into each knee servo lead (all three wires, colour to colour:', ...
+     'Splice 120 mm of 3-wire into each knee servo lead (all three wires, color to color:', ...
      'yellow signal, red +5 V, brown ground) so that it reaches the carrier from the knee.', ...
      'Heat-shrink tubing over every splice: no bare wire.', ...
      'XT30 SOCKET MOVED', ...
@@ -395,17 +400,17 @@ datum(F, [-25 -12 31], [0 -5], 'A');
 dimH(Rt, [46 42 -31], [46 42 31], 14, '62'); dimV(Rt, [46 -12 -31], [46 42 -31], 8, '54');
 dimV(Rt, [46 -12 6.3], [46 22 6.3], -7, '34'); dimV(Rt, [46 22 6.3], [46 34.5 6.3], -7, '12.5');
 dimH(Rt, [46 34.5 -17.3], [46 34.5 6.3], 4, '23.6');
-note(Rt, [46 28.25 -12], [10 0], 'Hip servo window 23.6 x 12.5 through both side walls, 5.5 off centre toward the rear (Z -17.3..6.3).');
+note(Rt, [46 28.25 -12], [10 0], 'Hip servo window 23.6 x 12.5 through both side walls, 5.5 off center toward the rear (Z -17.3..6.3).');
 dimH(Rt, [46 28.1 9], [46 28.1 -20], -20, '29');
 note(Rt, [46 28.1 -20], [6 6], '4X D2.4 through both side walls, 40.1 above A, 29 apart (M2x12 servo tab screws); M2 nut pocket 4.2 A/F x 1.8 deep in the wall''s inner face at each (3.2 of wall left). POSITION D0.3 | A | B | C.');
-note(Rt, [46 15.35 0], [0 -8], 'USB opening 12.5 x 9.5, corners R2, +X wall only, centred on Z, lower edge 22.6 above A.');
+note(Rt, [46 15.35 0], [0 -8], 'USB opening 12.5 x 9.5, corners R2, +X wall only, centered on Z, lower edge 22.6 above A.');
 dimV(Rt, [46 -12 -6.25], [46 10.6 -6.25], 4, '22.6');
 % top
 dimH(Tp, [-37.3 0 -22.3], [37.3 0 -22.3], 8, '74.6'); dimV(Tp, [37.3 0 22.3], [37.3 0 -22.3], 12, '44.6');
 note(Tp, [-37.3 0 -22.3], [-6 6], '4X D2.9 through the standoffs (M2.5x16 from the top); M2.5 nut pocket 5.2 A/F x 2.2 deep from the floor underside at each. POSITION D0.3 | A | B | C.');
 dimH(Tp, [-20 0 0], [20 0 0], -36, '40');
 note(Tp, [20 0 0], [6 4], '2X D3.4 through + hex pocket 5.7 A/F x 2.5 deep from the floor top (M3 nut, bracket screws). POSITION D0.3 | A | B | C.');
-note(Tp, [0 0 0], [0 -6], 'D3.4 through, centre (spare).');
+note(Tp, [0 0 0], [0 -6], 'D3.4 through, center (spare).');
 note(Tp, [-37 0 -12], [8 8], 'Battery-socket opening 7.15 x 12.28 through the floor: X -40.6..-33.45, Z -18.3..-6.02.');
 note(Tp, [38 0 22.3], [4 -8], 'Standoffs 4 places: pad |X| 33.6..41 x |Z| 18.6..26, 2 high; raised part |X| 35.3..41, 6 high above the floor top.');
 note(Tp, [22 0 15], [-6 -6], 'Floor pockets 4 places, 2.5 deep: |X| 7..38, |Z| 7..23, less the corner |X| > 32.6 and |Z| > 17.6.');
@@ -414,7 +419,7 @@ partNotes(f, s, {'Model: 101-K arduino chassis nut pockets.SLDPRT. Make 1.', ...
   'Print upright, floor (datum A) on the plate; no supports.', ...
   'Walls 5 thick; floor 5 thick. Datum A flat within 0.3.', ...
   'Label "101 K" engraved 0.6 deep on the +Z wall outer face, below the window.', ...
-  'Hip axis: 40.1 above A, on the centre plane between the front and back walls.'});
+  'Hip axis: 40.1 above A, on the center plane between the front and back walls.'});
 end
 
 function sh102(f, D, s)
@@ -435,7 +440,7 @@ partNotes(f, s, {'Model: 102-G battery drop bracket nut bosses.SLDPRT. Make 1.',
   'Print with the long plate (datum A) on the plate, 100% infill; support under the small plate.', ...
   'Datum A = top face of the long plate (against the chassis floor); B = the 2 holes 40 apart.', ...
   'Label "102 G" engraved 0.6 deep under the long plate, beside the +X hole.', ...
-  'Puts the cell centre 70 below the hip axis.'});
+  'Puts the cell center 70 below the hip axis.'});
 end
 
 function sh103(f, D, s)
@@ -445,8 +450,8 @@ F = V.F; Tp = V.T; Rt = V.R; iso(f, T, eye(3));
 label(f, F, 'FRONT (AFTER DRILLING)'); label(f, Tp, 'TOP (BASE)'); label(f, Rt, 'RIGHT');
 dimH(F, [-34 0 0], [34 0 0], 6, '68 REF'); dimV(F, [34 -19.8 0], [34 0 0], 6, '19.8 REF');
 dimH(Tp, [-18 0 0], [18 0 0], 16, '36 +/-0.2');
-note(Tp, [18 0 0], [6 6], '2X drill D3.4 through the base, 36 apart, on the centre line; countersink D6.4 x 90 deg from inside the holder (M3 flat head flush with the cradle). POSITION D0.3 | A.');
-note(Tp, [0 0 0], [0 -8], 'Centre hole (earlier single-screw mount): not required.');
+note(Tp, [18 0 0], [6 6], '2X drill D3.4 through the base, 36 apart, on the center line; countersink D6.4 x 90 deg from inside the holder (M3 flat head flush with the cradle). POSITION D0.3 | A.');
+note(Tp, [0 0 0], [0 -8], 'Center hole (earlier single-screw mount): not required.');
 dimH(Rt, [0 0 -10.5], [0 0 10.5], 6, '21 REF');
 note(Rt, [0 -10.65 0], [8 -6], 'Cell cradle for one 18650 cell (D18.4 x 65).');
 datum(F, [-20 0 0], [0 5], 'A');
@@ -476,7 +481,7 @@ dimH(Rt, p(-20, 0, -14), p(-20, 0, 5), -6, '19');
 datum(Rt, p(60, 0, 5), [-9 0], 'A');
 note(Bk, p(100, 0, -14), [12 10], 'Journal D12.0 +0.00/-0.10, end face 14 from the plate''s outer face; bore D6 through to the horn pocket (horn screw). Datum B = journal axis = hip axis.');
 note(Bk, p(110, 14, -8), [14 0], 'Hub rim 8 high: outer wall R16.5 to R19.5, wall R13 round the ring well R10.5, joined by a spine 15 wide; 2X hex wells 4.2 A/F (M2 horn nuts) through the rim to the plate over the horn screws.');
-note(Bk, p(56, 0, -8), [16 0], 'Ribs 8 high: centre rib 5 wide; outer bars along the neck joined to the cross bar and carried on beside the servo window to the knee end (7 to 9.5 from the centre line).');
+note(Bk, p(56, 0, -8), [16 0], 'Ribs 8 high: center rib 5 wide; outer bars along the neck joined to the cross bar and carried on beside the servo window to the knee end (7 to 9.5 from the center line).');
 partNotes(f, s, {'Model: 104-K thigh linkage nut wells CF.SLDPRT, printed in plain ABS (the file''s material is ABS-CF). Make 2 (same part on both legs).', ...
   'Print with the flat inboard face (datum A) on the plate; no supports. A flat within 0.3.', ...
   'Label "104 K" engraved 0.6 deep on the inboard face between the window hole and the neck.', ...
@@ -496,7 +501,7 @@ q = @(x, z, y) [-x z y];
 dimV(F, q(-46.8, 0, 5), q(-46.8, 120, 5), 6, '120'); dimV(F, q(46.8, 0, 5), q(46.8, 100, 5), -6, '100 +/-0.1');
 dimH(F, q(-46.8, 0, 5), q(46.8, 0, 5), -6, '93.6');
 note(F, q(0, 100, 5), [-16 24], 'KNEE: horn pocket, hub hole D7.6 and 2X D2.2 through at 13.5 from the knee axis, as FAB-104 notes b and c. POSITION D0.2 | A | B.');
-note(F, q(20, 2, 5), [10 -14], 'Rocker sole R200, centre on the leg''s centre line, 200 above the lowest point. PROFILE 0.4 | A | B.');
+note(F, q(20, 2, 5), [10 -14], 'Rocker sole R200, center on the leg''s center line, 200 above the lowest point. PROFILE 0.4 | A | B.');
 note(F, q(7, 56, 5), [10 4], 'Neck 14 wide, R8 (4 places).');
 note(F, q(-17, 100, 5), [12 10], 'Collar about the knee axis on this face: R17 to R19.6, 3.8 high, slots 4.8 wide at the pocket tips.');
 dimH(Rt, [0 0 -61.12], [0 0 17.02], -6, '78.1'); dimH(Rt, [0 0 -10], [0 0 15], -14, '25');
@@ -504,7 +509,7 @@ note(Rt, [0 100 -14], [14 10], 'Journal D12.0 +0.00/-0.10 x 14 long, bore D6 thr
 datum(Rt, [0 60 5], [-9 0], 'A');
 dimH(Bt, [-17 0 -61.12], [25 0 -61.12], -4, '42'); dimH(Bt, [0 0 -61.12], [25 0 -61.12], -12, '25');
 dimH(B2, [-25 0 -61.12], [17 0 -61.12], -4, '42'); dimH(B2, [-25 0 -61.12], [0 0 -61.12], -12, '25');
-note(Bt, [10 0 -40], [16 8], 'Tab 42 long, 4 thick, on the sole radius, tip 61.1 from the plate''s rear face. 105-M: 17 / 25 about the leg''s centre line as shown (4 toward the heel).');
+note(Bt, [10 0 -40], [16 8], 'Tab 42 long, 4 thick, on the sole radius, tip 61.1 from the plate''s rear face. 105-M: 17 / 25 about the leg''s center line as shown (4 toward the heel).');
 note(B2, [-10 0 -40], [16 8], '111-C: tab mirrored (25 / 17). All else as 105-M.');
 partNotes(f, s, {'Models: 105-M shin left nut wells CF.SLDPRT (left leg); 111-C shin right nut wells CF.SLDPRT (right leg). Make 1 each, in plain ABS (the files'' material is ABS-CF).', ...
   'Print on its side, plate face (datum A) down, tree supports under the foot and tab: the sole outline is then in every layer.', ...
@@ -550,7 +555,7 @@ dimV(Rt, r(27.5, -30, 0), r(30.5, -30, 0), 6, '3');
 datum(Rt, r(15, 0, 0), [-9 0], 'A');
 note(Rt, r(15, -5, 0), [12 -6], 'Leg plate 5 thick from 8 above the bore axis to the tongue.');
 dimV(Tp, r(30.5, 0, 0), r(30.5, -15, 0), -18, '15'); dimV(Tp, r(30.5, -15, 0), r(30.5, -20.5, 0), -18, '5.5');
-note(Tp, r(30.5, -20.5, 0), [10 6], '2X D2.4 through the tongue (3 thick), 15.0 and 20.5 from A, on the centre plane (M2x10 at the hip, M2x8 at the knee). POSITION D0.3 | A | B.');
+note(Tp, r(30.5, -20.5, 0), [10 6], '2X D2.4 through the tongue (3 thick), 15.0 and 20.5 from A, on the center plane (M2x10 at the hip, M2x8 at the knee). POSITION D0.3 | A | B.');
 partNotes(f, s, {'Model: 108-D support leg round ring screws moved over 2mm.SLDPRT. Make 4 (hip outer leg and knee inner leg, both sides).', ...
   'Print lying on the outside face (datum A), ring axis upright; no supports. A flat within 0.2.', ...
   'The two holes sit 2.0 nearer to A than the holes of the body (FAB-106 / FAB-109) on purpose: tightening the screws', ...
@@ -586,11 +591,11 @@ F = V.F; Tp = V.T; iso(f, T, R);
 label(f, F, 'FRONT (AFTER DRILLING)'); label(f, Tp, 'TOP');
 dimH(F, [-13.5 0 3], [13.5 0 3], 6, '27 +/-0.1'); dimH(F, [0 0 3], [13.5 0 3], -5, '13.5');
 dimH(F, [-18.92 0 3], [18.15 0 3], 10, '37.1 REF');
-note(F, [13.5 0 3], [3 -4], '2X drill D2.2 through on the arm centre line, 13.5 from the spline centre.');
+note(F, [13.5 0 3], [3 -4], '2X drill D2.2 through on the arm center line, 13.5 from the spline center.');
 note(F, [0 0 3], [-3 -5], 'Spline bore as supplied.');
 dimV(Tp, [18 0 0], [18 0 3], 3, '3 REF');
 partNotes(f, s, {'Start from the double-arm horn supplied with each servo (item 14). Make 4.', ...
-  'Mark 13.5 from the spline centre on both arms, drill D2.2 through, deburr.', ...
+  'Mark 13.5 from the spline center on both arms, drill D2.2 through, deburr.', ...
   'Reference outline = the horn pocket of the thigh and shin (FAB-104, FAB-105).', ...
   'Before drilling, check that the horn sits flush in the pocket; trim the pocket, not the horn, if it does not.'});
 end
@@ -844,7 +849,7 @@ txt(pa, x0 + 0.08, y0 + 1.55, 'MATERIAL', 5.5); txt(pa, x0 + 0.08, y0 + 1.38, s.
 txt(pa, x0 + 3.06, y0 + 1.55, 'DESIGN RESPONSIBILITY', 5.5);
 txt(pa, x0 + 3.06, y0 + 1.38, s.resp, 7.5, 'bold');
 cell6 = {'DWG NO', s.no, 'PART NO / REV', partRev(s), 'SHEET', sprintf('%d OF %d', i, n); ...
-         'SCALE', sc, 'UNITS / PROJECTION', 'mm / THIRD ANGLE', 'DATE', '2026-12-09'; ...
+         'SCALE', sc, 'UNITS / PROJECTION', 'mm / THIRD ANGLE', 'DATE', '2026-12-10'; ...
          'DRAWN', 'C. HANCOCK', 'CHECKED', ' ', 'APPROVED', ' '};
 xs = [x0, x0 + 2.2, x0 + 4.1]; ys = [y0 + 0.85, y0 + 0.45, y0];
 for r = 1:3
