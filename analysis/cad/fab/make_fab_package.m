@@ -1,5 +1,5 @@
 function make_fab_package(only)
-% MAKE_FAB_PACKAGE  ME 4723 Deliverable #2 - Final Drawing and Fabrication Package, Team ABC biped AS BUILT = rev L, the robot at the Expo (2026-12-08).
+% MAKE_FAB_PACKAGE  ME 4723 Deliverable #2 - Final Drawing and Fabrication Package, Team ABC biped AS BUILT = rev L, the robot at the Expo (2026-12-07).
 % One multi-page PDF, every sheet ANSI B (17 x 11 in) with the same border and title block:
 %   docs/fabrication_package/ABC_Biped_Fabrication_Package.pdf  (+ PNG previews in docs/fabrication_package/png)
 % The robot as built = walker assy revL.SLDASM with support legs 108-D (fab/make_asbuilt_asm.py writes fab/stl_asbuilt
