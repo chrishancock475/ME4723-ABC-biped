@@ -1,0 +1,10 @@
+﻿started a hidden SolidWorks
+  label_104-K_isometric.png ok
+  label_104-K_bottom.png ok
+  label_104-K_front.png ok
+  label_104-K_right.png ok
+  label_105-M_isometric.png ok
+  label_105-M_bottom.png ok
+  label_105-M_front.png ok
+  label_105-M_right.png ok
+
