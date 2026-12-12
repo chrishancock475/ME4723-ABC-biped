@@ -8,8 +8,8 @@ HOW TO EDIT THIS DECK
 1. Open this .html file in any text editor (VS Code, Notepad, TextEdit in plain-text mode).
 2. Each slide is a <section class="slide" id="..." data-title="..."> block. Change the text inside it.
    To add a slide, copy a whole <section> block. The slide number and nav fill in automatically.
-3. Assembly animation: the 3D model is assets/models/biped_revJ.glb, exported from the team's rev J SolidWorks
-   assembly (analysis/cad/renders_revJ/stl_revJ_rest in the ABC-biped repo). assets/models/biped_revJ.json says which
+3. Assembly animation: the 3D model is assets/models/biped_revL.glb, built from the team's rev L SolidWorks
+   assembly by tools/make_revL_glb.py (from analysis/cad/renders_revL/stl). assets/models/biped_revL.json says which
    step each part belongs to. The viewer code is assets/assembly3d.js. Edit the step titles and text in this file.
    The 3D view needs the site served over the web (GitHub Pages, or "python -m http.server" locally).
 4. Colors are the variables at the top of the <style> block.
@@ -281,7 +281,7 @@ HOW TO EDIT THIS DECK
 <div class="screen s3d" id="screen"><div class="ph" id="ph"><b>3D assembly</b><span id="phTxt">Open this slide to load the 3D model.</span></div></div>
 <figcaption><b id="capT"></b><div id="capD" class="cap"></div><div id="capP" class="cap" style="font-weight:600"></div></figcaption>
 <div class="row"><button class="btn ghost" id="stPrev" type="button">← Previous step</button><button class="btn ghost" id="stReplay" type="button">↻ Replay</button><button class="btn" id="stNext" type="button">Next step →</button></div>
-<p class="cap">Drag to rotate, scroll or pinch to zoom. Parts added in this step fly in; earlier parts are greyed. Shown in the rest pose (hips ±7.5°). The 3D model is the earlier rev J assembly: it has no support bodies or support legs. Drawing FAB-003 shows rev L. Only the outer horn holes take screws.</p>
+<p class="cap">Drag to rotate, scroll or pinch to zoom. Parts added in this step fly in; earlier parts are greyed. Shown as in the team’s rev L SolidWorks assembly (drawing FAB-003 has the same parts). Only the outer horn holes take screws.</p>
 </figure>
 </div>
 </div></section>
@@ -792,7 +792,7 @@ Deck.anim(cv,t=>{const dt=lastT==null?0:Math.min(.05,t-lastT);lastT=t;
 
 /* ----- assembly: opened as a local file, the 3D viewer can't load, so show a picture and keep the step text working ----- */
 if(location.protocol==='file:'){
-  const ph=$('#ph');ph.innerHTML='<img src="assets/models/revJ_rest_pose.png" alt="The assembled rev J biped in its rest pose" style="max-height:78%;max-width:90%;background:#fff;border-radius:8px"><span>The 3D animation needs the site served over the web. It works on GitHub Pages, or locally with python -m http.server.</span>';
+  const ph=$('#ph');ph.innerHTML='<img src="assets/models/revL_assembled.png" alt="The assembled rev L biped" style="max-height:78%;max-width:90%;background:#fff;border-radius:8px"><span>The 3D animation needs the site served over the web. It works on GitHub Pages, or locally with python -m http.server.</span>';
   const bs=$$('#steps button');let si=0;
   const sel=i=>{si=(i+bs.length)%bs.length;bs.forEach((b,k)=>b.setAttribute('aria-current',k===si?'step':'false'));$('#capT').textContent='Step '+(si+1)+': '+bs[si].querySelector('b').textContent;$('#capD').textContent=bs[si].querySelector('span').textContent;};
   bs.forEach((b,k)=>b.onclick=()=>sel(k));$('#stPrev').onclick=()=>sel(si-1);$('#stNext').onclick=()=>sel(si+1);sel(0);

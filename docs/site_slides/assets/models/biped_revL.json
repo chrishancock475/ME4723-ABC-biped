@@ -1,0 +1,855 @@
+{
+ "center": [
+  687.859,
+  826.654,
+  1299.578
+ ],
+ "parts": {
+  "101-K arduino chassis nut pockets-1": {
+   "step": 1,
+   "kind": "printed",
+   "off": [
+    0.0,
+    70.0,
+    0.0
+   ]
+  },
+  "102-G battery drop bracket nut bosses-1": {
+   "step": 2,
+   "kind": "printed",
+   "off": [
+    0.0,
+    -70.0,
+    0.0
+   ]
+  },
+  "201-A M3 hex nut-11": {
+   "step": 2,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -22.0,
+    -0.0
+   ]
+  },
+  "201-A M3 hex nut-12": {
+   "step": 2,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -22.0,
+    -0.0
+   ]
+  },
+  "202-A M3x8 socket head screw-5": {
+   "step": 2,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    30.0,
+    0.0
+   ]
+  },
+  "202-A M3x8 socket head screw-6": {
+   "step": 2,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    30.0,
+    0.0
+   ]
+  },
+  "103-C kit 18650 holder screw mount v3-1": {
+   "step": 3,
+   "kind": "holder",
+   "off": [
+    0.0,
+    -70.0,
+    0.0
+   ]
+  },
+  "201-A M3 hex nut-13": {
+   "step": 3,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -22.0,
+    -0.0
+   ]
+  },
+  "201-A M3 hex nut-14": {
+   "step": 3,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -22.0,
+    -0.0
+   ]
+  },
+  "203-A M3x10 flat head screw-6": {
+   "step": 3,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -30.0,
+    -0.0
+   ]
+  },
+  "203-A M3x10 flat head screw-7": {
+   "step": 3,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -30.0,
+    -0.0
+   ]
+  },
+  "207-A M2.5x16 pan head screw-1": {
+   "step": 4,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -30.0,
+    -0.0
+   ]
+  },
+  "207-A M2.5x16 pan head screw-2": {
+   "step": 4,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -30.0,
+    -0.0
+   ]
+  },
+  "207-A M2.5x16 pan head screw-3": {
+   "step": 4,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -30.0,
+    -0.0
+   ]
+  },
+  "207-A M2.5x16 pan head screw-4": {
+   "step": 4,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -30.0,
+    -0.0
+   ]
+  },
+  "208-A M2.5 hex nut-1": {
+   "step": 4,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -22.0,
+    -0.0
+   ]
+  },
+  "208-A M2.5 hex nut-2": {
+   "step": 4,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -22.0,
+    -0.0
+   ]
+  },
+  "208-A M2.5 hex nut-3": {
+   "step": 4,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -22.0,
+    -0.0
+   ]
+  },
+  "208-A M2.5 hex nut-4": {
+   "step": 4,
+   "kind": "hardware",
+   "off": [
+    -0.0,
+    -22.0,
+    -0.0
+   ]
+  },
+  "Arduino Nano 33 IoT ABX00027-1": {
+   "step": 4,
+   "kind": "board",
+   "off": [
+    0.0,
+    70.0,
+    0.0
+   ]
+  },
+  "Arduino Nano Motor Carrier ABX00041 XT30 under-1": {
+   "step": 4,
+   "kind": "board",
+   "off": [
+    0.0,
+    70.0,
+    0.0
+   ]
+  },
+  "XT30 male plug envelope-1": {
+   "step": 4,
+   "kind": "plug",
+   "off": [
+    0.0,
+    55.0,
+    0.0
+   ]
+  },
+  "106-D hip support body left nut pockets-1": {
+   "step": 5,
+   "kind": "printed",
+   "off": [
+    55.0,
+    0.0,
+    0.0
+   ]
+  },
+  "107-D hip support body right nut pockets-1": {
+   "step": 5,
+   "kind": "printed",
+   "off": [
+    -55.0,
+    0.0,
+    0.0
+   ]
+  },
+  "204-A M2 hex nut-13": {
+   "step": 5,
+   "kind": "hardware",
+   "off": [
+    22.0,
+    0.0,
+    0.0
+   ]
+  },
+  "204-A M2 hex nut-14": {
+   "step": 5,
+   "kind": "hardware",
+   "off": [
+    -22.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "204-A M2 hex nut-15": {
+   "step": 5,
+   "kind": "hardware",
+   "off": [
+    22.0,
+    0.0,
+    0.0
+   ]
+  },
+  "204-A M2 hex nut-16": {
+   "step": 5,
+   "kind": "hardware",
+   "off": [
+    -22.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "211-A M2x12 pan head screw-1": {
+   "step": 5,
+   "kind": "hardware",
+   "off": [
+    30.0,
+    0.0,
+    0.0
+   ]
+  },
+  "211-A M2x12 pan head screw-2": {
+   "step": 5,
+   "kind": "hardware",
+   "off": [
+    -30.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "211-A M2x12 pan head screw-3": {
+   "step": 5,
+   "kind": "hardware",
+   "off": [
+    30.0,
+    0.0,
+    0.0
+   ]
+  },
+  "211-A M2x12 pan head screw-4": {
+   "step": 5,
+   "kind": "hardware",
+   "off": [
+    -30.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "ServoMotor 2-2": {
+   "step": 5,
+   "kind": "servo",
+   "off": [
+    -55.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ServoMotor 2-6": {
+   "step": 5,
+   "kind": "servo",
+   "off": [
+    55.0,
+    0.0,
+    0.0
+   ]
+  },
+  "104-K thigh linkage nut wells CF-1": {
+   "step": 6,
+   "kind": "printed",
+   "off": [
+    -70.0,
+    0.0,
+    0.0
+   ]
+  },
+  "104-K thigh linkage nut wells CF-2": {
+   "step": 6,
+   "kind": "printed",
+   "off": [
+    70.0,
+    0.0,
+    0.0
+   ]
+  },
+  "109-D knee support body left nut pockets-1": {
+   "step": 6,
+   "kind": "printed",
+   "off": [
+    55.0,
+    0.0,
+    0.0
+   ]
+  },
+  "110-D knee support body right nut pockets-1": {
+   "step": 6,
+   "kind": "printed",
+   "off": [
+    -55.0,
+    0.0,
+    0.0
+   ]
+  },
+  "204-A M2 hex nut-10": {
+   "step": 6,
+   "kind": "hardware",
+   "off": [
+    22.0,
+    0.0,
+    0.0
+   ]
+  },
+  "211-A M2x12 pan head screw-6": {
+   "step": 6,
+   "kind": "hardware",
+   "off": [
+    -30.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "ServoMotor 2-3": {
+   "step": 6,
+   "kind": "servo",
+   "off": [
+    -55.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ServoMotor 2-5": {
+   "step": 6,
+   "kind": "servo",
+   "off": [
+    55.0,
+    0.0,
+    0.0
+   ]
+  },
+  "204-A M2 hex nut-1": {
+   "step": 7,
+   "kind": "hardware",
+   "off": [
+    -22.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "204-A M2 hex nut-2": {
+   "step": 7,
+   "kind": "hardware",
+   "off": [
+    -22.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "204-A M2 hex nut-3": {
+   "step": 7,
+   "kind": "hardware",
+   "off": [
+    22.0,
+    0.0,
+    0.0
+   ]
+  },
+  "204-A M2 hex nut-4": {
+   "step": 7,
+   "kind": "hardware",
+   "off": [
+    22.0,
+    0.0,
+    0.0
+   ]
+  },
+  "205-A M2x8 pan head screw-1": {
+   "step": 7,
+   "kind": "hardware",
+   "off": [
+    30.0,
+    0.0,
+    0.0
+   ]
+  },
+  "205-A M2x8 pan head screw-2": {
+   "step": 7,
+   "kind": "hardware",
+   "off": [
+    30.0,
+    0.0,
+    0.0
+   ]
+  },
+  "205-A M2x8 pan head screw-3": {
+   "step": 7,
+   "kind": "hardware",
+   "off": [
+    -30.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "205-A M2x8 pan head screw-4": {
+   "step": 7,
+   "kind": "hardware",
+   "off": [
+    -30.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "209-A M2x4 servo horn screw-1": {
+   "step": 7,
+   "kind": "hardware",
+   "off": [
+    30.0,
+    0.0,
+    0.0
+   ]
+  },
+  "209-A M2x4 servo horn screw-2": {
+   "step": 7,
+   "kind": "hardware",
+   "off": [
+    -30.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "210-A servo horn double arm drilled-1": {
+   "step": 7,
+   "kind": "horn",
+   "off": [
+    -55.0,
+    0.0,
+    0.0
+   ]
+  },
+  "210-A servo horn double arm drilled-2": {
+   "step": 7,
+   "kind": "horn",
+   "off": [
+    55.0,
+    0.0,
+    0.0
+   ]
+  },
+  "105-M shin left nut wells CF-1": {
+   "step": 8,
+   "kind": "printed",
+   "off": [
+    70.0,
+    0.0,
+    0.0
+   ]
+  },
+  "108-D support leg-1": {
+   "step": 8,
+   "kind": "printed",
+   "off": [
+    70.0,
+    0.0,
+    0.0
+   ]
+  },
+  "108-D support leg-2": {
+   "step": 8,
+   "kind": "printed",
+   "off": [
+    -70.0,
+    0.0,
+    0.0
+   ]
+  },
+  "108-D support leg-3": {
+   "step": 8,
+   "kind": "printed",
+   "off": [
+    -70.0,
+    0.0,
+    0.0
+   ]
+  },
+  "108-D support leg-4": {
+   "step": 8,
+   "kind": "printed",
+   "off": [
+    70.0,
+    0.0,
+    0.0
+   ]
+  },
+  "111-C shin right nut wells CF-1": {
+   "step": 8,
+   "kind": "printed",
+   "off": [
+    -70.0,
+    0.0,
+    0.0
+   ]
+  },
+  "204-A M2 hex nut-11": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    -22.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "204-A M2 hex nut-12": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    -22.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "204-A M2 hex nut-17": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    22.0,
+    0.0
+   ]
+  },
+  "204-A M2 hex nut-18": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    22.0,
+    0.0
+   ]
+  },
+  "204-A M2 hex nut-19": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    22.0,
+    0.0
+   ]
+  },
+  "204-A M2 hex nut-20": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    22.0,
+    0.0
+   ]
+  },
+  "204-A M2 hex nut-21": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    0.0,
+    22.0
+   ]
+  },
+  "204-A M2 hex nut-22": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    0.0,
+    22.0
+   ]
+  },
+  "204-A M2 hex nut-23": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    0.0,
+    22.0
+   ]
+  },
+  "204-A M2 hex nut-24": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    0.0,
+    22.0
+   ]
+  },
+  "204-A M2 hex nut-5": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    -22.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "204-A M2 hex nut-6": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    22.0,
+    0.0,
+    0.0
+   ]
+  },
+  "204-A M2 hex nut-7": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    -22.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "204-A M2 hex nut-8": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    -22.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "204-A M2 hex nut-9": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    22.0,
+    0.0,
+    0.0
+   ]
+  },
+  "205-A M2x8 pan head screw-13": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    0.0,
+    30.0
+   ]
+  },
+  "205-A M2x8 pan head screw-14": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    0.0,
+    30.0
+   ]
+  },
+  "205-A M2x8 pan head screw-15": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    0.0,
+    30.0
+   ]
+  },
+  "205-A M2x8 pan head screw-16": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    0.0,
+    30.0
+   ]
+  },
+  "205-A M2x8 pan head screw-5": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    -30.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "205-A M2x8 pan head screw-6": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    30.0,
+    0.0,
+    0.0
+   ]
+  },
+  "205-A M2x8 pan head screw-7": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    30.0,
+    0.0,
+    0.0
+   ]
+  },
+  "205-A M2x8 pan head screw-8": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    30.0,
+    0.0,
+    0.0
+   ]
+  },
+  "206-A M2x10 pan head screw-1": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    30.0,
+    0.0
+   ]
+  },
+  "206-A M2x10 pan head screw-2": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    30.0,
+    0.0
+   ]
+  },
+  "206-A M2x10 pan head screw-3": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    30.0,
+    0.0
+   ]
+  },
+  "206-A M2x10 pan head screw-4": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    0.0,
+    30.0,
+    0.0
+   ]
+  },
+  "209-A M2x4 servo horn screw-3": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    -30.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "209-A M2x4 servo horn screw-4": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    30.0,
+    0.0,
+    0.0
+   ]
+  },
+  "210-A servo horn double arm drilled-3": {
+   "step": 8,
+   "kind": "horn",
+   "off": [
+    -55.0,
+    0.0,
+    0.0
+   ]
+  },
+  "210-A servo horn double arm drilled-4": {
+   "step": 8,
+   "kind": "horn",
+   "off": [
+    55.0,
+    0.0,
+    0.0
+   ]
+  },
+  "211-A M2x12 pan head screw-5": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    -30.0,
+    -0.0,
+    -0.0
+   ]
+  },
+  "211-A M2x12 pan head screw-7": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    30.0,
+    0.0,
+    0.0
+   ]
+  },
+  "211-A M2x12 pan head screw-8": {
+   "step": 8,
+   "kind": "hardware",
+   "off": [
+    30.0,
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

@@ -1,6 +1,6 @@
 /* 3D assembly viewer for Module 7.
-   Loads assets/models/biped_revJ.glb (every rev J part in its assembled position, exported from the team's
-   SolidWorks assembly) and assets/models/biped_revJ.json (which step each part belongs to and where it flies in from).
+   Loads assets/models/biped_revL.glb (every rev L part in its assembled position, built from the team's
+   SolidWorks assembly by tools/make_revL_glb.py) and assets/models/biped_revL.json (which step each part belongs to and where it flies in from).
    Step buttons in #steps carry data-step="1".."8". Edit the step text in module7.html, not here. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -22,7 +22,7 @@ function prettyCount(st) {
   for (const [n, m] of Object.entries(meta.parts)) if (m.step === st) {
     let base = n.replace(/-\d+$/, '').replace(/^\d{3}-[A-Z] /, '').replace(/(\d)x(\d)/g, '$1×$2')
       .replace('ServoMotor 2', 'micro servo').replace(' ABX00027', '').replace(' ABX00041 XT30 under', '')
-      .replace('XT30 male plug envelope', 'XT30 battery plug').replace(/ revJ hardware| v6 70mm| screw mount v3| M2 horn| drilled/g, '');
+      .replace('XT30 male plug envelope', 'XT30 battery plug').replace(/ revJ hardware| v6 70mm| screw mount v3| M2 horn| drilled| nut pockets| nut wells CF| nut bosses| linkage/g, '').replace(/^arduino chassis/, 'chassis').replace('kit 18650 holder', 'kit 18650 holder, drilled');
     const code = (n.match(/^(\d{3}-[A-Z])/) || [])[1];
     const key = code ? base + ' (' + code + ')' : base;
     c[key] = (c[key] || 0) + 1;
@@ -45,13 +45,13 @@ $('#stReplay').addEventListener('click', () => select(step));
 
 /* ---------- 3D ---------- */
 let renderer, scene, camera, controls, parts = [], anim = null, dirty = true;
-const fallback = msg => { ph.hidden = false; ph.innerHTML = '<img src="assets/models/revJ_rest_pose.png" alt="The assembled rev J biped in its rest pose" style="max-height:78%;max-width:90%;background:#fff;border-radius:8px"><span>' + msg + '</span>'; };
+const fallback = msg => { ph.hidden = false; ph.innerHTML = '<img src="assets/models/revL_assembled.png" alt="The assembled rev L biped" style="max-height:78%;max-width:90%;background:#fff;border-radius:8px"><span>' + msg + '</span>'; };
 
 function visible() { return window.Deck && (Deck.isDoc() || (Deck.current() && Deck.current().id === 'assembly')); }
 
 async function start() {
   if (started) return; started = true;
-  try { meta = await (await fetch('assets/models/biped_revJ.json')).json(); select(step, false); } catch (e) { /* captions only */ }
+  try { meta = await (await fetch('assets/models/biped_revL.json')).json(); select(step, false); } catch (e) { /* captions only */ }
   if (location.protocol === 'file:') { fallback('The 3D view needs the site to be served over the web (it works on GitHub Pages). Opened as a file, it shows this picture instead.'); return; }
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -68,7 +68,7 @@ async function start() {
   controls.enableDamping = true; controls.minDistance = 120; controls.maxDistance = 900;
   controls.addEventListener('change', () => dirty = true);
   phTxt.textContent = 'Loading the 3D model…';
-  const gltf = await new GLTFLoader().loadAsync('assets/models/biped_revJ.glb');
+  const gltf = await new GLTFLoader().loadAsync('assets/models/biped_revL.glb');
   const root = gltf.scene; scene.add(root);
   const byName = {};
   if (meta) for (const [n, m] of Object.entries(meta.parts)) byName[THREE.PropertyBinding.sanitizeNodeName(n)] = m;
